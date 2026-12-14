@@ -498,6 +498,7 @@ Cancel / select tool / clear selection	Abbrechen / Werkzeug wählen / Auswahl au
 Cancelling	Wird abgebrochen	Annulation en cours	Cancelando
 Card	Karte	Carte	Tarjeta
 Cards without station: {}	Karten ohne Station: {}	Cartes sans station : {}	Tarjetas sin estación: {}
+Case	Fall	Cas	Caso
 Cavity plug	Blindstopfen	Bouchon d'alvéole	Tapón de cavidad
 Ceiling lights, downlights and wall lights	Deckenleuchten, Einbaustrahler und Wandleuchten	Plafonniers, spots encastrés et appliques	Luminarias de techo, downlights y apliques
 Cell temperatures of the strings	Zelltemperaturen der Strings	Températures de cellule des chaînes	Temperaturas de célula de los strings
@@ -516,6 +517,8 @@ Changed by another user before you got the lock	Von einem anderen Benutzer geän
 Changed by another user in the meantime: {}. Your version is kept in the Project server pane.	Inzwischen von einem anderen Benutzer geändert: {}. Ihre Fassung bleibt im Bereich Projektserver erhalten.	Modifié entre-temps par un autre utilisateur : {}. Votre version est conservée dans le volet Serveur de projets.	Modificado mientras tanto por otro usuario: {}. Su versión se conserva en el panel Servidor de proyectos.
 Changed cells of a CSV or Excel file exported here (rows by their key)	Geänderte Zellen einer hier exportierten CSV- oder Excel-Datei (Zeilen über ihren Schlüssel)	Cellules modifiées d'un fichier CSV ou Excel exporté ici (lignes par leur clé)	Celdas cambiadas de un archivo CSV o Excel exportado aquí (filas por su clave)
 Changed message levels ({})	Geänderte Meldungsstufen ({})	Niveaux de message modifiés ({})	Niveles de mensaje cambiados ({})
+Changed on both sides	Auf beiden Seiten geändert	Modifié des deux côtés	Cambiado en ambos lados
+Changed on both sides, no history	Auf beiden Seiten geändert, ohne Historie	Modifié des deux côtés, sans historique	Cambiado en ambos lados, sin historial
 Changed since mounted: was at X {} mm, Y {} mm with part {}	Seit Montage geändert: war bei X {} mm, Y {} mm mit Artikel {}	Modifié depuis le montage : était à X {} mm, Y {} mm avec l'article {}	Modificado desde el montaje: estaba en X {} mm, Y {} mm con el artículo {}
 Changed since wired: was {} · {} · {}	Seit dem Verdrahten geändert: war {} · {} · {}	Modifié depuis le câblage : était {} · {} · {}	Modificado desde el cableado: era {} · {} · {}
 Changes	Änderungen	Modifications	Cambios
@@ -581,6 +584,9 @@ Choose image…	Bild wählen…	Choisir une image…	Elegir imagen…
 Choose pages	Seiten wählen	Choisir les pages	Elegir páginas
 Choose the building.	Das Gebäude wählen.	Choisir le bâtiment.	Elija el edificio.
 Chooses the pages whose structure starts with this	Wählt die Seiten, deren Struktur damit beginnt	Choisit les pages dont la structure commence par ceci	Elige las páginas cuya estructura empieza por esto
+Chosen: the item is removed from the project, as in the source	Gewählt: das Element wird wie in der Quelle aus dem Projekt entfernt	Choisi : l'élément est supprimé du projet, comme dans la source	Elegido: el elemento se elimina del proyecto, como en el origen
+Chosen: the source's item replaces the project's (or is added)	Gewählt: das Element der Quelle ersetzt das des Projekts (oder wird hinzugefügt)	Choisi : l'élément de la source remplace celui du projet (ou est ajouté)	Elegido: el elemento del origen reemplaza al del proyecto (o se añade)
+Chosen: the source's item replaces the project's; another item of the project has its key ({}) and must be taken or removed too	Gewählt: das Element der Quelle ersetzt das des Projekts; ein anderes Element des Projekts hat seinen Schlüssel ({}) und muss ebenfalls übernommen oder entfernt werden	Choisi : l'élément de la source remplace celui du projet ; un autre élément du projet a sa clé ({}) et doit aussi être repris ou supprimé	Elegido: el elemento del origen reemplaza al del proyecto; otro elemento del proyecto tiene su clave ({}) y también debe tomarse o eliminarse
 Circle	Kreis	Cercle	Círculo
 Circuit breakers and RCDs	Leitungsschutzschalter und FI-Schutzschalter	Disjoncteurs et interrupteurs différentiels	Interruptores automáticos y diferenciales
 Circuit colours	Stromkreisfarben	Couleurs des circuits	Colores de los circuitos
@@ -1698,6 +1704,7 @@ Inverter or charge controller (devices with PV input data)	Wechselrichter oder L
 Isolines	Isolinien	Isolignes	Isolíneas
 It stands through the working plane: the points in it are no part of the plane	Es steht durch die Nutzebene: die Punkte darin gehören nicht zur Ebene	Il traverse le plan utile : les points qu'il contient ne font pas partie du plan	Atraviesa el plano de trabajo: los puntos que contiene no forman parte del plano
 It takes the place of the bundled template of this name.	Sie tritt an die Stelle der mitgelieferten Vorlage dieses Namens.	Il prend la place du modèle fourni de ce nom.	Ocupa el lugar de la plantilla incluida con este nombre.
+Items changed on both sides without a history are dated by their files: check the proposal.	Auf beiden Seiten ohne Historie geänderte Elemente sind nach ihren Dateien datiert: prüfen Sie den Vorschlag.	Les éléments modifiés des deux côtés sans historique sont datés par leurs fichiers : vérifiez la proposition.	Los elementos cambiados en ambos lados sin historial se fechan por sus archivos: revise la propuesta.
 Items copied: {}	Kopierte Elemente: {}	Éléments copiés : {}	Elementos copiados: {}
 Items copied: {} (devices left out: {}, a device is placed once)	Kopierte Elemente: {} (ausgelassene Betriebsmittel: {}, ein Betriebsmittel wird nur einmal platziert)	Éléments copiés : {} (appareils omis : {}, un appareil n'est placé qu'une fois)	Elementos copiados: {} (dispositivos omitidos: {}, un dispositivo se coloca una sola vez)
 Items cut: {}	Ausgeschnittene Elemente: {}	Éléments coupés : {}	Elementos cortados: {}
@@ -2033,6 +2040,7 @@ Name, if it is not in the list	Name, falls nicht in der Liste	Nom, s'il n'est pa
 Name, parameters, formulas and page conditions of the project as a template	Name, Parameter, Formeln und Seitenbedingungen des Projekts als Vorlage	Nom, paramètres, formules et conditions de page du projet en tant que modèle	Nombre, parámetros, fórmulas y condiciones de página del proyecto como plantilla
 Name; Data Type; Logical Address; Comment – for PLC programming tools	Name; Datentyp; Logische Adresse; Kommentar – für SPS-Programmierwerkzeuge	Nom ; Type de données ; Adresse logique ; Commentaire – pour les outils de programmation API	Nombre; Tipo de datos; Dirección lógica; Comentario – para herramientas de programación PLC
 Named copy of this form, for report blocks	Benannte Kopie dieses Formulars, für Auswertungsblöcke	Copie nommée de ce formulaire, pour les blocs de rapports	Copia con nombre de este formulario, para bloques de informes
+Named {} in the project	Im Projekt {} genannt	Nommé {} dans le projet	Llamado {} en el proyecto
 Navigators	Navigatoren	Navigateurs	Navegadores
 Network system	Netzform	Schéma de liaison à la terre	Esquema de conexión a tierra
 Neutral exchange file…	Neutrale Austauschdatei…	Fichier d'échange neutre…	Archivo de intercambio neutro…
@@ -2056,6 +2064,7 @@ New enclosure like this one	Neues Gehäuse wie dieses	Nouvelle enveloppe comme c
 New enclosure…	Neues Gehäuse…	Nouvelle enveloppe…	Nueva envolvente…
 New graphics page	Neue Grafikseite	Nouvelle page graphique	Nueva página gráfica
 New harness	Neuer Kabelbaum	Nouveau faisceau	Nuevo mazo
+New in the source	Neu in der Quelle	Nouveau dans la source	Nuevo en el origen
 New installation plan page	Neue Installationsplan-Seite	Nouvelle page de plan d'installation	Nueva página de plano de instalación
 New items go onto these layers	Neue Elemente kommen auf diese Ebenen	Les nouveaux éléments vont sur ces calques	Los elementos nuevos van a estas capas
 New items go onto this layer	Neue Objekte kommen auf diese Ebene	Les nouveaux éléments vont sur ce calque	Los nuevos elementos van a esta capa
@@ -2104,6 +2113,7 @@ New terminal strip…	Neue Klemmleiste…	Nouveau bornier…	Nueva regleta de bo
 New token	Neues Token	Nouveau jeton	Nuevo token
 New zone	Neue Zone	Nouvelle zone	Nueva zona
 New, empty placement scheme	Neues, leeres Platzierungsschema	Nouveau schéma de placement vide	Nuevo esquema de colocación vacío
+Newer in the source	Neuer in der Quelle	Plus récent dans la source	Más reciente en el origen
 Newer version: {}	Neuere Version: {}	Version plus récente : {}	Versión más reciente: {}
 Next free contact numbers on this device	Nächste freie Kontaktnummern an diesem Betriebsmittel	Prochains numéros de contact libres sur cet appareil	Próximos números de contacto libres en este dispositivo
 Next item	Nächstes Teil	Élément suivant	Elemento siguiente
@@ -2245,6 +2255,7 @@ Nothing is measured here	Hier wird nichts gemessen	Rien n'est mesuré ici	Aquí 
 Nothing left in this list.	Nichts mehr in dieser Liste.	Plus rien dans cette liste.	No queda nada en esta lista.
 Nothing to show	Nichts anzuzeigen	Rien à afficher	Nada que mostrar
 Nothing to show.	Nichts anzuzeigen.	Rien à afficher.	Nada que mostrar.
+Nothing to synchronize: the library of the project is up to date.	Nichts abzugleichen: die Bibliothek des Projekts ist aktuell.	Rien à synchroniser : la bibliothèque du projet est à jour.	Nada que sincronizar: la biblioteca del proyecto está al día.
 Number contacts automatically (13/14, 21/22 …)	Kontakte automatisch nummerieren (13/14, 21/22 …)	Numéroter les contacts automatiquement (13/14, 21/22 …)	Numerar los contactos automáticamente (13/14, 21/22 …)
 Number cores	Adern nummerieren	Numéroter les conducteurs	Numerar conductores
 Number devices	Betriebsmittel nummerieren	Numéroter les appareils	Numerar dispositivos
@@ -2266,6 +2277,7 @@ Off: the clocks run in the time zone the longitude of the plot lies in. On: what
 Offer it again	Wieder anbieten	La proposer de nouveau	Ofrecerla de nuevo
 Offset	Versatz	Décalage	Desplazamiento
 Offset from one row to the next: downwards for lists, sideways for rows side by side	Versatz von einer Zeile zur nächsten: nach unten für Listen, seitlich für nebeneinanderliegende Zeilen	Décalage d'une ligne à la suivante : vers le bas pour les listes, sur le côté pour des lignes côte à côte	Desplazamiento de una fila a la siguiente: hacia abajo para listas, hacia el lado para filas una junto a otra
+Older in the source	Älter in der Quelle	Plus ancien dans la source	Más antiguo en el origen
 Older version: {}	Ältere Version: {}	Version plus ancienne : {}	Versión anterior: {}
 Ollama (on this computer)	Ollama (auf diesem Computer)	Ollama (sur cet ordinateur)	Ollama (en este equipo)
 On a touch screen and a trackpad. Pan only: pinching does not zoom; zoom only: scrolling with two fingers on a trackpad zooms too, where the system tells trackpads apart. One finger works like the left mouse button.	Auf Touchscreen und Trackpad. Nur verschieben: Spreizen zoomt nicht; nur zoomen: Scrollen mit zwei Fingern auf dem Trackpad zoomt ebenfalls, wo das System Trackpads unterscheidet. Ein Finger wirkt wie die linke Maustaste.	Sur un écran tactile et un pavé tactile. Déplacer seulement : le pincement ne zoome pas ; zoomer seulement : le défilement à deux doigts sur un pavé tactile zoome aussi, là où le système distingue les pavés tactiles. Un doigt agit comme le bouton gauche de la souris.	En una pantalla táctil y un panel táctil. Solo desplazar: pellizcar no hace zoom; solo zoom: desplazar con dos dedos en un panel táctil también hace zoom, donde el sistema distingue los paneles táctiles. Un dedo actúa como el botón izquierdo del ratón.
@@ -2376,6 +2388,7 @@ Origin of the plant	Ursprung der Anlage	Origine de l'installation	Origen de la i
 Origin x	Ursprung x	Origine x	Origen x
 Origin y	Ursprung y	Origine y	Origen y
 Origin z	Ursprung z	Origine z	Origen z
+Other folder…	Anderer Ordner…	Autre dossier…	Otra carpeta…
 Other grid operator	Anderer Netzbetreiber	Autre gestionnaire de réseau	Otro operador de red
 Other service (OpenAI compatible)	Anderer Dienst (OpenAI-kompatibel)	Autre service (compatible OpenAI)	Otro servicio (compatible con OpenAI)
 Other side	Andere Seite	Autre côté	Otro lado
@@ -2642,6 +2655,7 @@ Production wire list and bill of materials	Fertigungs-Leitungsliste und Stückli
 Profile name	Profilname	Nom du profil	Nombre del perfil
 Profiles	Profile	Profils	Perfiles
 Program	Programm	Programme	Programa
+Project (newer)	Projekt (neuer)	Projet (plus récent)	Proyecto (más reciente)
 Project access	Projektzugriff	Accès au projet	Acceso al proyecto
 Project and user settings in one dialog	Projekt- und Benutzereinstellungen in einem Dialog	Paramètres du projet et de l'utilisateur dans une seule boîte de dialogue	Ajustes del proyecto y del usuario en un solo diálogo
 Project compressed	Projekt komprimiert	Projet compressé	Proyecto comprimido
@@ -2688,7 +2702,9 @@ Property name shown	Eigenschaftsname angezeigt	Nom de la propriété affiché	No
 Property placement	Eigenschaftsplatzierung	Placement des propriétés	Colocación de propiedades
 Property removed with {} values	Eigenschaft mit {} Werten entfernt	Propriété supprimée avec {} valeurs	Propiedad eliminada con {} valores
 Property values no definition explains ({})	Eigenschaftswerte, die keine Definition erklärt ({})	Valeurs de propriétés qu'aucune définition n'explique ({})	Valores de propiedades que ninguna definición explica ({})
+Proposal	Vorschlag	Proposition	Propuesta
 Propose to delete it	Zum Löschen vorschlagen	Proposer de le supprimer	Proponer su eliminación
+Proposed	Vorgeschlagen	Proposé	Propuesto
 Protections and fixings ({})	Schutz und Befestigungen ({})	Protections et fixations ({})	Protecciones y fijaciones ({})
 Protective device up to	Schutzeinrichtung bis	Dispositif de protection jusqu'à	Dispositivo de protección hasta
 Publish	Veröffentlichen	Publier	Publicar
@@ -2817,6 +2833,8 @@ Remove unused entries	Unbenutzte Einträge entfernen	Supprimer les entrées inut
 Remove unused project parts	Nicht verwendete Projektartikel entfernen	Supprimer les articles du projet inutilisés	Quitar artículos del proyecto no usados
 Remove {}	{} entfernen	Retirer {}	Quitar {}
 Remove {} old marks	{} alte Markierungen entfernen	Supprimer {} anciennes marques	Eliminar {} marcas antiguas
+Removed in the project	Im Projekt entfernt	Supprimé dans le projet	Eliminado en el proyecto
+Removed in the source	In der Quelle entfernt	Supprimé dans la source	Eliminado en el origen
 Removes the definitions no page or device uses	Entfernt die Definitionen, die keine Seite und kein Betriebsmittel verwendet	Supprime les définitions qu'aucune page ni aucun appareil n'utilise	Elimina las definiciones que ninguna página ni dispositivo usa
 Removes the mounting plane with everything mounted on it	Entfernt die Montageebene mit allem, was darauf montiert ist	Retire le plan de montage avec tout ce qui y est monté	Quita el plano de montaje con todo lo montado sobre él
 Removes the option; its content stays in the project	Entfernt die Option; ihr Inhalt bleibt im Projekt	Supprime l'option ; son contenu reste dans le projet	Quita la opción; su contenido permanece en el proyecto
@@ -2980,6 +2998,7 @@ Run the simulation to record its timing diagram.	Die Simulation starten, um ihr 
 Run the simulation to watch the inputs, outputs and variables of the PLC and to set them by hand.	Simulation ausführen, um die Ein- und Ausgänge und Variablen der SPS zu beobachten und von Hand zu setzen.	Lancez la simulation pour observer les entrées, sorties et variables de l'automate et les régler à la main.	Ejecute la simulación para observar las entradas, salidas y variables del PLC y fijarlas a mano.
 SVG drawing	SVG-Zeichnung	Dessin SVG	Dibujo SVG
 Safety functions of ISO 13849-1: each subsystem (input, logic, output) with the devices of a channel, its category, diagnostic coverage and operations per year. Devices count with PL / PFHd, MTTFd or B10d of their parts.	Sicherheitsfunktionen nach ISO 13849-1: jedes Teilsystem (Eingang, Logik, Ausgang) mit den Betriebsmitteln eines Kanals, seiner Kategorie, dem Diagnosedeckungsgrad und den Schaltspielen pro Jahr. Betriebsmittel zählen mit PL / PFHd, MTTFd oder B10d ihrer Artikel.	Fonctions de sécurité de l'ISO 13849-1 : chaque sous-système (entrée, logique, sortie) avec les appareils d'un canal, sa catégorie, sa couverture de diagnostic et ses manœuvres par an. Les appareils comptent avec le PL / PFHd, le MTTFd ou le B10d de leurs articles.	Funciones de seguridad de ISO 13849-1: cada subsistema (entrada, lógica, salida) con los equipos de un canal, su categoría, cobertura de diagnóstico y maniobras por año. Los equipos cuentan con el PL / PFHd, MTTFd o B10d de sus artículos.
+Same on both sides	Auf beiden Seiten gleich	Identique des deux côtés	Igual en ambos lados
 Save a selection under this name with another variant to add one.	Eine Auswahl unter diesem Namen mit einer anderen Variante speichern, um eine hinzuzufügen.	Enregistrer une sélection sous ce nom avec une autre variante pour en ajouter une.	Guardar una selección con este nombre y otra variante para añadir una.
 Save access	Zugriff speichern	Enregistrer l'accès	Guardar acceso
 Save and release	Speichern und freigeben	Enregistrer et libérer	Guardar y liberar
@@ -3135,6 +3154,7 @@ Set for the project	Für das Projekt gesetzt	Défini pour le projet	Fijado para 
 Set scale	Maßstab setzen	Définir l'échelle	Fijar escala
 Set the cable lengths to the planned cut lengths	Kabellängen auf die geplanten Schnittlängen setzen	Régler les longueurs de câble sur les longueurs de coupe prévues	Fijar las longitudes de cable en las longitudes de corte planificadas
 Set value	Wert setzen	Définir la valeur	Establecer valor
+Sets every choice back to what the sync proposes	Setzt jede Wahl auf den Vorschlag des Abgleichs zurück	Remet chaque choix à ce que la synchronisation propose	Restablece cada elección a lo que propone la sincronización
 Sets the aspects of the pages and adds the template's identifiers	Setzt die Aspekte der Seiten und fügt die Kennzeichen der Vorlage hinzu	Définit les aspects des pages et ajoute les identificateurs du modèle	Establece los aspectos de las páginas y añade los identificadores de la plantilla
 Sets the column of all filtered rows to the replacement	Setzt die Spalte aller gefilterten Zeilen auf den Ersatz	Met la colonne de toutes les lignes filtrées au remplacement	Fija la columna de todas las filas filtradas al reemplazo
 Sets the text, format, box, value and unit settings of this property in every scheme of the project that places it and places the schemes again	Setzt die Einstellungen für Text, Format, Textfeld, Wert und Einheit dieser Eigenschaft in jedem Schema des Projekts, das sie platziert, und platziert die Schemas neu	Définit les réglages de texte, de format, de cadre, de valeur et d'unité de cette propriété dans chaque schéma du projet qui la place, puis replace les schémas	Fija los ajustes de texto, formato, cuadro, valor y unidad de esta propiedad en cada esquema del proyecto que la coloca y vuelve a colocar los esquemas
@@ -3303,10 +3323,12 @@ Sort by designation	Nach Bezeichnung sortieren	Trier par désignation	Ordenar po
 Sort order	Sortierung	Ordre de tri	Orden
 Sort pages by designation	Seiten nach Kennzeichnung sortieren	Trier les pages par désignation	Ordenar páginas por designación
 Sorts the pages within their sections by their designation: the levels of the page tree and the order of the document kinds (structure management)	Sortiert die Seiten innerhalb ihrer Abschnitte nach ihrer Kennzeichnung: die Ebenen des Seitenbaums und die Reihenfolge der Dokumentarten (Strukturkennzeichenverwaltung)	Trie les pages dans leurs sections par leur désignation : les niveaux de l'arborescence des pages et l'ordre des types de document (gestion des identificateurs de structure)	Ordena las páginas dentro de sus secciones por su designación: los niveles del árbol de páginas y el orden de los tipos de documento (gestión de identificadores de estructura)
+Source (newer)	Quelle (neuer)	Source (plus récente)	Origen (más reciente)
 Source and target	Quelle und Ziel	Source et cible	Origen y destino
 Source and target of connections	Quelle und Ziel von Verbindungen	Source et cible des liaisons	Origen y destino de las conexiones
 Source language	Quellsprache	Langue source	Idioma de origen
 Source or target	Quelle oder Ziel	Source ou cible	Origen o destino
+Source: {}	Quelle: {}	Source : {}	Origen: {}
 Space	Leertaste	Espace	Espacio
 Space behind the door that devices must keep free (door-mounted devices, handles)	Raum hinter der Tür, den Betriebsmittel freihalten müssen (Türeinbaugeräte, Griffe)	Espace derrière la porte à laisser libre (appareils en porte, poignées)	Espacio detrás de la puerta que los dispositivos deben dejar libre (dispositivos en puerta, manetas)
 Space kept free of routes, or for one class only: click two corners	Raum, der frei von Verlegungen bleibt oder nur einer Klasse vorbehalten ist: zwei Ecken klicken	Espace gardé libre de tracés, ou pour une seule classe : cliquer deux angles	Espacio libre de recorridos, o solo para una clase: haga clic en dos esquinas
@@ -3416,7 +3438,10 @@ Symbols using it keep their placed properties	Symbole, die es verwenden, behalte
 Symbols, macros, devices and unplaced functions: search, favorites, recently used	Symbole, Makros, Betriebsmittel und nicht platzierte Funktionen: Suche, Favoriten, zuletzt verwendet	Symboles, macros, appareils et fonctions non placées : recherche, favoris, récents	Símbolos, macros, dispositivos y funciones no colocadas: búsqueda, favoritos, recientes
 Synchronize	Abgleichen	Synchroniser	Sincronizar
 Synchronize function texts	Funktionstexte abgleichen	Synchroniser les textes de fonction	Sincronizar los textos de función
+Synchronize library	Bibliothek abgleichen	Synchroniser la bibliothèque	Sincronizar biblioteca
+Synchronize library…	Bibliothek abgleichen…	Synchroniser la bibliothèque…	Sincronizar biblioteca…
 Synchronize project parts from database	Projektartikel aus der Datenbank synchronisieren	Synchroniser les articles du projet depuis la base	Sincronizar los artículos del proyecto desde la base de datos
+Synchronizes the library items of the project from another project folder by their hashes and histories: newer items are taken, older ones kept (desktop only)	Gleicht die Bibliothekselemente des Projekts anhand ihrer Hashes und Historien mit einem anderen Projektordner ab: neuere Elemente werden übernommen, ältere bleiben (nur Desktop)	Synchronise les éléments de bibliothèque du projet depuis un autre dossier de projet selon leurs empreintes et historiques : les éléments plus récents sont repris, les plus anciens conservés (bureau uniquement)	Sincroniza los elementos de biblioteca del proyecto desde otra carpeta de proyecto según sus hashes e historiales: los elementos más recientes se toman, los más antiguos se conservan (solo escritorio)
 System {}: {} new, {} changed, {} unchanged, {} ambiguous	System {}: {} neu, {} geändert, {} unverändert, {} nicht eindeutig	Système {} : {} nouveaux, {} modifiés, {} inchangés, {} ambigus	Sistema {}: {} nuevos, {} modificados, {} sin cambios, {} ambiguos
 T Text	T Text	T Texte	T Texto
 T-connections	T-Verbindungen	Jonctions en T	Uniones en T
@@ -3428,6 +3453,7 @@ Tag field	Kennzeichenfeld	Champ de repère	Campo de designación
 Tag new devices by format	Neue Betriebsmittel nach Format kennzeichnen	Repérer les nouveaux appareils selon un format	Designar los nuevos dispositivos según un formato
 Tag placed by hand	Kennzeichen von Hand platziert	Repère placé manuellement	Identificación colocada a mano
 Tags shown as	BMK anzeigen als	Repères affichés	Identificadores mostrados como
+Take	Übernehmen	Reprendre	Tomar
 Take it	Übernehmen	Le prendre	Tomarla
 Take off all plastic covers	Alle Kunststoffabdeckungen abnehmen	Retirer tous les capots plastiques	Quitar todas las cubiertas de plástico
 Take off the plastic covers of all panels of the field grids of every enclosure: the frames, the rails and the wiring behind them are seen; again to fit them all	Die Kunststoffabdeckungen aller Felder der Feldraster jedes Gehäuses abnehmen: die Rahmen, die Schienen und die Verdrahtung dahinter werden sichtbar; erneut, um alle wieder anzubringen	Retirer les capots plastiques de tous les champs des grilles de champs de chaque enveloppe : les cadres, les rails et le câblage derrière eux sont visibles ; à nouveau pour tous les reposer	Quitar las cubiertas de plástico de todos los campos de las retículas de campos de cada envolvente: se ven los bastidores, los carriles y el cableado detrás de ellos; de nuevo para colocarlas todas
@@ -3662,6 +3688,7 @@ The project has no rooms	Das Projekt hat keine Räume	Le projet n'a pas de salle
 The project is analysed and checked in the background; the results shown are those of an earlier state until that ends. After pages, devices or wires were added or deleted, the views that need the analysis stay empty until it is done.	Das Projekt wird im Hintergrund analysiert und geprüft; bis das fertig ist, zeigen die Ergebnisse einen früheren Stand. Nach dem Hinzufügen oder Löschen von Seiten, Geräten oder Leitungen bleiben die Ansichten, die die Analyse brauchen, bis dahin leer.	Le projet est analysé et vérifié en arrière-plan ; d'ici là, les résultats affichés sont ceux d'un état antérieur. Après l'ajout ou la suppression de pages, d'appareils ou de fils, les vues qui ont besoin de l'analyse restent vides jusqu'à la fin.	El proyecto se analiza y comprueba en segundo plano; hasta que termine, los resultados mostrados son los de un estado anterior. Tras añadir o eliminar páginas, aparatos o hilos, las vistas que necesitan el análisis permanecen vacías hasta entonces.
 The project is being saved.	Das Projekt wird gespeichert.	Le projet est en cours d'enregistrement.	El proyecto se está guardando.
 The project is checked in a worker beside the page; the results shown are those of an earlier state until it ends. After pages, devices or wires were added or deleted, messages that point at a place are hidden until the project is checked again.	Das Projekt wird in einem Worker neben der Seite geprüft; die angezeigten Ergebnisse sind die eines früheren Stands, bis die Prüfung endet. Wurden Seiten, Geräte oder Leitungen hinzugefügt oder gelöscht, sind Meldungen, die auf eine Stelle zeigen, bis zur nächsten Prüfung des Projekts ausgeblendet.	Le projet est vérifié dans un worker à côté de la page ; les résultats affichés sont ceux d'un état antérieur jusqu'à la fin de la vérification. Après l'ajout ou la suppression de pages, d'appareils ou de fils, les messages qui désignent un emplacement sont masqués jusqu'à la prochaine vérification du projet.	El proyecto se comprueba en un worker junto a la página; los resultados mostrados son los de un estado anterior hasta que termine. Tras añadir o eliminar páginas, dispositivos o hilos, los mensajes que señalan un lugar se ocultan hasta que el proyecto se vuelva a comprobar.
+The project is not in a project folder: its items have no history, and the sync records none.	Das Projekt liegt nicht in einem Projektordner: seine Elemente haben keine Historie, und der Abgleich schreibt keine.	Le projet n'est pas dans un dossier de projet : ses éléments n'ont pas d'historique, et la synchronisation n'en enregistre aucun.	El proyecto no está en una carpeta de proyecto: sus elementos no tienen historial y la sincronización no registra ninguno.
 The project is not in a project folder: the items show their hashes and no history.	Das Projekt liegt in keinem Projektordner: Die Elemente zeigen ihre Hashes und keinen Verlauf.	Le projet n'est pas dans un dossier de projet : les éléments affichent leurs hashs et aucun historique.	El proyecto no está en una carpeta de proyecto: los elementos muestran sus hashes y ningún historial.
 The project is open on the project server again (a new session). Your changes are kept and lock again as needed.	Das Projekt ist wieder auf dem Projektserver geöffnet (eine neue Sitzung). Ihre Änderungen bleiben erhalten und werden bei Bedarf erneut gesperrt.	Le projet est de nouveau ouvert sur le serveur de projets (une nouvelle session). Vos modifications sont conservées et verrouillées à nouveau si nécessaire.	El proyecto vuelve a estar abierto en el servidor de proyectos (una nueva sesión). Sus cambios se conservan y se vuelven a bloquear según sea necesario.
 The project is open on the project server again. Changed by another user meanwhile: {}. Your version is kept in the Project server pane.	Das Projekt ist wieder auf dem Projektserver geöffnet. Inzwischen von einem anderen Benutzer geändert: {}. Ihre Fassung bleibt im Bereich Projektserver erhalten.	Le projet est de nouveau ouvert sur le serveur de projets. Modifié entre-temps par un autre utilisateur : {}. Votre version est conservée dans le volet Serveur de projets.	El proyecto vuelve a estar abierto en el servidor de proyectos. Modificado mientras tanto por otro usuario: {}. Su versión se conserva en el panel Servidor de proyectos.
@@ -3745,6 +3772,7 @@ The tutorial in 13 chapters, from the first project to the automation	Das Tutori
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Die vereinheitlichte Blendungsbewertung (UGR) der Leuchten an dem Sitzplatz, an dem sie am stärksten blenden	Le taux d'éblouissement unifié (UGR) des luminaires à la place où ils éblouissent le plus	El índice de deslumbramiento unificado (UGR) de las luminarias en el asiento donde más deslumbran
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Die vereinheitlichte Blendungsbewertung (UGR) der Leuchten, die der Beobachter sieht, im Neuzustand	Le taux d'éblouissement unifié (UGR) des luminaires que voit l'observateur, à l'état neuf	El índice de deslumbramiento unificado (UGR) de las luminarias que ve el observador, en estado nuevo
 The update failed	Das Update ist fehlgeschlagen	La mise à jour a échoué	La actualización ha fallado
+The values are texts in the source language: the dictionary translates them and the missing words list them	Die Werte sind Texte in der Quellsprache: das Wörterbuch übersetzt sie und die Liste der fehlenden Wörter zeigt sie	Les valeurs sont des textes dans la langue source : le dictionnaire les traduit et la liste des mots manquants les affiche	Los valores son textos en el idioma de origen: el diccionario los traduce y la lista de palabras que faltan los muestra
 The vertical wire	Die senkrechte Leitung	Le fil vertical	El cable vertical
 The web version is updated on its server.	Die Webversion wird auf ihrem Server aktualisiert.	La version web est mise à jour sur son serveur.	La versión web se actualiza en su servidor.
 The wire tool routes around symbols and other wires	Das Verbindungswerkzeug führt um Symbole und andere Verbindungen herum	L'outil fil contourne les symboles et les autres fils	La herramienta de cable rodea los símbolos y otros cables
@@ -3816,6 +3844,8 @@ Touch screen	Touchscreen	Écran tactile	Pantalla táctil
 Town	Ort	Ville	Localidad
 Transfer project parts to database	Projektartikel in die Datenbank übernehmen	Transférer les articles du projet dans la base	Transferir los artículos del proyecto a la base de datos
 Translate the project texts; documentation per language	Projekttexte übersetzen; Dokumentation je Sprache	Traduire les textes du projet ; documentation par langue	Traducir los textos del proyecto; documentación por idioma
+Translate the values	Werte übersetzen	Traduire les valeurs	Traducir los valores
+Translation	Übersetzung	Traduction	Traducción
 Translations of texts that are gone ({})	Übersetzungen von Texten, die es nicht mehr gibt ({})	Traductions de textes disparus ({})	Traducciones de textos que ya no existen ({})
 Transmittance	Transmissionsgrad	Facteur de transmission	Transmitancia
 Transparency: how much of the paper shows through	Transparenz: wie viel vom Papier durchscheint	Transparence : part du papier qui transparaît	Transparencia: cuánto del papel se ve a través
@@ -4379,6 +4409,8 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} items deleted	{} Elemente gelöscht	{} éléments supprimés	{} elementos eliminados
 {} items selected	{} Elemente ausgewählt	{} éléments sélectionnés	{} elementos seleccionados
 {} items, {} %	{} Elemente, {} %	{} éléments, {} %	{} elementos, {} %
+{} library items are the same on both sides.	{} Bibliothekselemente sind auf beiden Seiten gleich.	{} éléments de bibliothèque sont identiques des deux côtés.	{} elementos de biblioteca son iguales en ambos lados.
+{} library items synchronized	{} Bibliothekselemente abgeglichen	{} éléments de bibliothèque synchronisés	{} elementos de biblioteca sincronizados
 {} links created, {} function texts copied	{} Verknüpfungen erstellt, {} Funktionstexte übernommen	{} liens créés, {} textes de fonction copiés	{} vínculos creados, {} textos de función copiados
 {} lm	{} lm	{} lm	{} lm
 {} lm, an emergency luminaire: dark while the mains are there	{} lm, eine Notleuchte: dunkel, solange das Netz da ist	{} lm, un bloc de secours : éteint tant que le secteur est présent	{} lm, una luminaria de emergencia: apagada mientras hay red
@@ -4417,6 +4449,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} of {} enclosures	{} von {} Gehäusen	{} enveloppes sur {}	{} de {} envolventes
 {} of {} entries shown: search to narrow the list	{} von {} Einträgen angezeigt: suchen, um die Liste einzugrenzen	{} entrées sur {} affichées : recherchez pour réduire la liste	{} de {} entradas mostradas: busque para acotar la lista
 {} of {} items	{} von {} Teilen	{} sur {} éléments	{} de {} elementos
+{} of {} items chosen	{} von {} Elementen gewählt	{} éléments choisis sur {}	{} de {} elementos elegidos
 {} of {} pages locked	{} von {} Seiten gesperrt	{} pages sur {} verrouillées	{} de {} páginas bloqueadas
 {} of {} parts · double-click: place	{} von {} Artikeln · Doppelklick: platzieren	{} sur {} articles · double-clic : placer	{} de {} artículos · doble clic: colocar
 {} of {} pins used	{} von {} Stiften belegt	{} broches utilisées sur {}	{} de {} pines usados

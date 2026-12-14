@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Copiază textele de funcție între schema monofilară și schema multifilară acolo unde una dintre ele este goală
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Copiază elementele de mai multe ori la o distanță fixă cu datele dispozitivelor lor (articole, cabluri, șiruri de borne, carduri PLC); dispozitivele primesc identificatori noi, bornele numere noi
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Copiază elemente împreună cu elementele montate pe ele la x / y pe o față, și a altei carcase; dispozitivele sunt omise (un dispozitiv se plasează o singură dată)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Copiază traducerile din dicționarul de sistem în dicționarul proiectului pentru liniile care lipsesc într-o limbă țintă
 Copper bar cutting list	Listă de debitare a barelor de cupru
 Core designation	Denumirea firului
 Core designation to put it before; without it: at the end	Denumirea firului înaintea căruia să fie plasat; fără: la sfârșit
@@ -618,6 +619,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Listează schemele de marcare pentru programele de marcare (integrate și ale proiectului) și pe cea selectată
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Listează clasele codurilor de litere cu literele simbolurilor lor și codul lor în schema proiectului
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Listează elementele de bibliotecă ale proiectului cu tip, cheie, ID și hash de conținut; hash-ul se schimbă la fiecare modificare a elementului, inclusiv la redenumire, acolo unde elementul își conține numele
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Listează liniile textelor proiectului fără traducere, pentru fiecare limbă țintă, cu locurile în care apar
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Listează planurile de montaj ale dulapurilor cu fețele, tablele și distanțierele lor
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Listează schemele de numerotare ale elementelor de bibliotecă: tip, segmente și nivelurile arborelui
 Lists the page templates (built-in and the project's own)	Listează șabloanele de pagină (cele integrate și cele proprii ale proiectului)
@@ -1390,6 +1392,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Valoarea trebuie să fie un număr
 The value of {} must be a text, a number or true/false	Valoarea lui {} trebuie să fie un text, un număr sau true/false
 The value; empty removes the project's value	Valoarea; goală elimină valoarea proiectului
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Valorile sunt texte în limba sursă: dicționarul le traduce și missing_words le listează (doar proprietăți text; omis, o redefinire păstrează marcajul)
 The width factor must be from 0.1 to 10	Factorul de lățime trebuie să fie între 0,1 și 10
 The wire has no length	Conexiunea nu are lungime
 The wire that jumps: vertical or horizontal	Firul care sare: vertical sau horizontal
@@ -1618,6 +1621,7 @@ z of the foot of the rod in the floor plan of the building, mm	z al bazei tijei 
 {} and {} are needed together	{} și {} sunt necesare împreună
 {} cannot be bayed to itself	{} nu poate fi alăturat lui însuși
 {} cannot be mounted on the {}	{} nu poate fi montat pe {}
+{} cannot be translated: only the values of text properties can	{} nu poate fi tradus: doar valorile proprietăților text pot fi traduse
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} nu poate prelua valoarea unei regiuni: pot doar proprietățile dispozitivelor, funcțiilor, bornelor și punctelor de conectare PLC fără format care permit o valoare pe obiect
 {} exists already: pass merge to make both one identifier	{} există deja: indicați merge pentru a le uni într-un singur identificator
 {} has no enclosure bayed to its right side	{} nu are nicio carcasă alăturată în partea dreaptă

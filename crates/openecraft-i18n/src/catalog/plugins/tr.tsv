@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Bir tarafın boş olduğu yerlerde fonksiyon metinlerini tek hat şeması ile şema arasında kopyalar
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Öğeleri cihazlarının verileriyle (parçalar, kablolar, klemens blokları, PLC kartları) birlikte sabit aralıkla birkaç kez kopyalar; cihazlar yeni etiketler, klemensler yeni numaralar alır
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Öğeleri üzerlerine monte edilmiş öğelerle birlikte bir yüzeyde x / y konumuna, başka bir panoya da kopyalar; cihazlar atlanır (bir cihaz yalnızca bir kez yerleştirilir)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Sistem sözlüğündeki çevirileri, bir hedef dilde eksik olan satırlar için proje sözlüğüne kopyalar
 Copper bar cutting list	Bakır bara kesim listesi
 Core designation	Damar tanımı
 Core designation to put it before; without it: at the end	Önüne konacağı damarın tanımı; olmadan: sona
@@ -618,6 +619,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Etiketleme programları için etiketleme şemalarını (yerleşik ve projeye ait) ve seçili olanı listeler
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Harf kodu sınıflarını sembollerinin harfleri ve projenin düzenindeki kodlarıyla listeler
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Projenin kütüphane öğelerini tür, anahtar, kimlik ve içerik özetiyle listeler; özet, öğe kendi adını içeriyorsa yeniden adlandırma dahil öğenin her değişikliğinde değişir
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Proje metinlerinin çevirisi olmayan satırlarını her hedef dil için kullanıldıkları yerlerle listeler
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Panoların montaj düzlemlerini yüzeyleri, sacları ve mesafe parçalarıyla listeler
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Kütüphane öğelerinin numaralandırma şemalarını listeler: tür, segmentler ve ağacın düzeyleri
 Lists the page templates (built-in and the project's own)	Sayfa şablonlarını listeler (yerleşik ve projenin kendi şablonları)
@@ -1390,6 +1392,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Değer bir sayı olmalıdır
 The value of {} must be a text, a number or true/false	{} değeri bir metin, bir sayı veya true/false olmalıdır
 The value; empty removes the project's value	Değer; boş bırakılırsa projenin değeri kaldırılır
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Değerler kaynak dildeki metinlerdir: sözlük bunları çevirir ve missing_words listeler (yalnızca metin özellikleri; belirtilmezse yeniden tanımlama işareti korur)
 The width factor must be from 0.1 to 10	Genişlik faktörü 0,1 ile 10 arasında olmalıdır
 The wire has no length	Bağlantının uzunluğu yok
 The wire that jumps: vertical or horizontal	Atlayan tel: vertical veya horizontal
@@ -1618,6 +1621,7 @@ z of the foot of the rod in the floor plan of the building, mm	Çubuğun ayağı
 {} and {} are needed together	{} ve {} birlikte gerekli
 {} cannot be bayed to itself	{} kendisine yan yana bağlanamaz
 {} cannot be mounted on the {}	{}, {} üzerine monte edilemez
+{} cannot be translated: only the values of text properties can	{} çevrilemez: yalnızca metin özelliklerinin değerleri çevrilebilir
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} bir bölgenin değerini alamaz: bunu yalnızca formatı olmayan ve nesne başına değere izin veren cihaz, fonksiyon, klemens ve PLC bağlantı noktası özellikleri yapabilir
 {} exists already: pass merge to make both one identifier	{} zaten var: ikisini tek tanımlayıcıda birleştirmek için merge belirtin
 {} has no enclosure bayed to its right side	{} panosunun sağ tarafına yan yana bağlı pano yok

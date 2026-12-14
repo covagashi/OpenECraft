@@ -347,6 +347,22 @@ pub fn folder_of(fs: &dyn FileSystem, path: &Path) -> Result<std::path::PathBuf,
     Ok(dir)
 }
 
+/// Both sides of a sync of the project `prj` (in the folder `folder`, none: not in one, no
+/// history) from `source` (a folder or a file in it): the source's folder, the project's side
+/// with its items as the project holds them now, and the source's side.
+pub fn sides(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path) -> Result<(std::path::PathBuf, Side, Side), String> {
+    let source_dir = folder_of(fs, source)?;
+    let theirs = side_of(fs, &source_dir)?;
+    let mut ours = match folder {
+        Some(dir) => side_of(fs, dir)?,
+        None => Side::default(),
+    };
+    // The items as the project holds them now, not as its folder was last written.
+    ours.items = library::items(prj)?.items;
+    ours.files.clear();
+    Ok((source_dir, ours, theirs))
+}
+
 /// What a sync gives the tool: its answer and, unless it was a dry run or nothing is taken,
 /// the project with the take and the notes for its save.
 #[derive(Debug)]
@@ -359,15 +375,7 @@ pub struct Outcome {
 /// history) synchronized from the folder `source`; `take` names further rows to take
 /// (`<kind>:<key>`, [`Row::name`]) beside those taken by default; `dry_run` takes nothing.
 pub fn sync(fs: &dyn FileSystem, prj: &Project, folder: Option<&Path>, source: &Path, dry_run: bool, take: &[String]) -> Result<Outcome, String> {
-    let source_dir = folder_of(fs, source)?;
-    let theirs = side_of(fs, &source_dir)?;
-    let mut ours = match folder {
-        Some(dir) => side_of(fs, dir)?,
-        None => Side::default(),
-    };
-    // The items as the project holds them now, not as its folder was last written.
-    ours.items = library::items(prj)?.items;
-    ours.files.clear();
+    let (source_dir, ours, theirs) = sides(fs, prj, folder, source)?;
     let plan = plan(&ours, &theirs);
     let named: BTreeSet<&str> = take.iter().map(|t| t.trim()).filter(|t| !t.is_empty()).collect();
     if let Some(unknown) = named.iter().find(|n| !plan.rows.iter().any(|r| r.name() == **n && r.case != Case::Same)) {

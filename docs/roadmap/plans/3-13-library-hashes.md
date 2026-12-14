@@ -412,6 +412,16 @@ its three translations. Done-when 1 in the editor. Tests: the dialog's model (no
 prepared pair of folders, proposes the newer date for diverged items and applies only the chosen ones; the shell
 tests.
 
+As built: the command `sync_library` of the shell (*Master data › Library*, beside *Library items*; enabled where
+the editor has a file system) picks the folder and opens a dialog; its model is `SyncDialog` of
+`openecraft-panes/src/app/library_sync_ui.rs` over `store::library_sync::sides`, `plan` and `apply` (`sides` is the
+part of `sync` that reads both folders, shared now). A row is first chosen when the rule takes it by default or,
+changed on both sides, when the source's date is newer and no other item holds its key; *Proposal* sets the choices
+back. *Synchronize* leaves the notes on the session's writer and makes the take one undo step through `edit_copy`
+(typed ops), as the editor's host does. A plan made before the project changed is made again (the choices of its
+rows kept) and nothing is taken until the user confirms again. The tests run on two project folders in the
+temporary folder, edited through sessions, since the editor's session writes its folder on the disk.
+
 **PR 6 (S). The by-name imports of the front ends follow the rule.** The merge functions stay as they are
 (`forms::merge` in layer 5 and `properties::merge_library` in `openecraft-model` cannot reach `store`). Instead
 `store::library_sync::older(fs, dir, prj, incoming)` gives the incoming items whose hash is in the project item's

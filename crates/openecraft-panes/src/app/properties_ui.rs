@@ -426,6 +426,11 @@ pub fn draft_editor(ui: &mut egui::Ui, prj: &Project, draft: &mut Draft) -> bool
         ui.label(tr("Protection"));
         protection_picker(ui, &mut d.protection);
         ui.end_row();
+        if matches!(d.ty, DataType::Text | DataType::MultiLine) {
+            ui.label(tr("Translation"));
+            ui.checkbox(&mut d.translate, tr("Translate the values")).on_hover_text(tr("The values are texts in the source language: the dictionary translates them and the missing words list them"));
+            ui.end_row();
+        }
         ui.label(tr("Description"));
         ui.text_edit_singleline(&mut d.description);
         ui.end_row();

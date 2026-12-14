@@ -58,6 +58,7 @@ impl App {
         self.whats_new_window(ctx);
         self.template_windows(ctx);
         self.wizard_window(ctx);
+        self.library_sync_window(ctx);
     }
 
     /// What is done while a project opens (its analysis is built in the background):

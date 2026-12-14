@@ -143,6 +143,10 @@ pub struct PropDef {
     pub deprecated: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub inherit_from_region: bool,
+    /// Values are texts of the project in its source language, translated by the dictionary
+    /// (`crate::translation`): in the missing-word query and in output of another language.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub translate: bool,
     #[serde(skip)]
     pub builtin: bool,
     /// The format that computes the value of a block property (roadmap 2.7); empty = a

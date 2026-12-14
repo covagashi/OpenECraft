@@ -3059,6 +3059,7 @@ The timing diagram follows this value now	Diagrama de timp urmărește acum acea
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	Indicele unificat de orbire (UGR) al corpurilor de iluminat la locul unde orbesc cel mai tare
 The unified glare rating (UGR) of the luminaires the observer sees, as new	Indicele unificat de orbire (UGR) al corpurilor de iluminat pe care le vede observatorul, în stare nouă
 The update failed	Actualizarea a eșuat
+The values are texts in the source language: the dictionary translates them and the missing words list them	Valorile sunt texte în limba sursă: dicționarul le traduce și lista cuvintelor lipsă le afișează
 The vertical wire	Firul vertical
 The web version is updated on its server.	Versiunea web este actualizată pe serverul ei.
 The wire tool routes around symbols and other wires	Instrumentul de conductor ocolește simbolurile și alte conductoare
@@ -3118,6 +3119,8 @@ Total selectivity	Selectivitate totală
 Touch screen	Ecran tactil
 Transfer project parts to database	Transfer articole proiect în baza de date
 Translate the project texts; documentation per language	Traducerea textelor proiectului; documentație pe limbi
+Translate the values	Tradu valorile
+Translation	Traducere
 Transmittance	Factor de transmisie
 Try again	Reîncercare
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	Rotire în jurul verticalei, în sens antiorar văzut de sus (90 °: fețele frontale sunt orientate spre dreapta)

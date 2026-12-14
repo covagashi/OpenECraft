@@ -72,6 +72,7 @@ Deletes a user of the parts server (administrators only)	Poistaa osapalvelimen k
 Descending order	Laskeva järjestys
 Description (default: the one the workspace has)	Kuvaus (oletus: työtilan kuvaus)
 Description of the copy (default: the one of the workspace)	Kopion kuvaus (oletus: työtilan kuvaus)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sanastotiedosto järjestelmäsanaston tiedoston sijaan (OPENECRAFT_DICTIONARY tai dictionary.csv datakansiossa)
 Discard unsaved changes of the open project	Hylkää avoimen projektin tallentamattomat muutokset
 Downloads a file of a part from the parts server	Lataa osan tiedoston osapalvelimelta
 Downloads a file version from the vault	Lataa tiedostoversion Vaultista
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor tai Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Lukee toisen järjestelmän tiedoston (CSV, JSON, KiCad-netlista tai FreeCAD-dokumentti) konnektorilla ja luettelee muutokset; valinnalla apply ne otetaan käyttöön (ristiriidat vain valinnalla overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Lukee viitepiirustusten linkitetyt tiedostot uudelleen: niiden piirustus korvataan, sijoitus ja vaihdetut tasot säilyvät
 Reads the project files and archives of a folder (and its subfolders) into the project database	Lukee kansion (ja sen alikansioiden) projektitiedostot ja arkistot projektitietokantaan
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Lukee käännökset CSV:stä kaikkien projektien yhteiseen järjestelmäsanastoon: ensimmäinen sarake lähderivi, yksi sarake kielikoodia kohden, eroteltuna puolipisteillä tai sarkaimilla
 Reads translations from CSV: first column the source line, one column per language code	Lukee käännökset CSV:stä: ensimmäinen sarake on lähderivi, yksi sarake kielikoodia kohden
 Reference drawing: its id, or its name if no other has it (default: all)	Viitepiirustus: sen id tai sen nimi, jos millään toisella ei ole sitä (oletus: kaikki)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Poista näin monta päivää vanhemmat historiamerkinnät; osan uusin merkintä säilyy (oletus: palvelimen asetus)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	N�
 Shows the favorites of the signed in user, optionally adding or removing a part	Näyttää kirjautuneen käyttäjän suosikit ja valinnaisesti lisää tai poistaa osan
 Shows the manifest of a project archive	Näyttää projektiarkiston manifestin
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Näyttää osapalvelimen roolit, myönnöt ja hakemistopalvelut ja valinnaisesti asettaa anonyymien pyyntöjen roolin (vain järjestelmänvalvojat)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Näyttää kaikkien projektien yhteisen järjestelmäsanaston: sen tiedoston, merkintöjen määrän ja kielet
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Näyttää, voivatko käyttäjät rekisteröityä osapalvelimelle itse (lukijoina), ja valinnaisesti avaa tai sulkee rekisteröitymisen (vain järjestelmänvalvojat)
 Sign in in the web browser: {}	Kirjaudu verkkoselaimessa: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Kirjautuu Cloudflare Access-palvelun takana olevaan osapalvelimeen verkkoselaimessa (hallittu OAuth) ja tallentaa kirjautumisen tälle Windows-käyttäjälle; OpenECraft, komentorivi ja MCP käyttävät sitä
