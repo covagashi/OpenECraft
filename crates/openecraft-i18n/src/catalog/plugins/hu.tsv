@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Funkciószövegeket másol az egyvonalas rajz és a kapcsolási rajz között, ahol az egyik oldal üres
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Többször lemásolja az elemeket rögzített távolságra a készülékeik adataival (cikkek, kábelek, sorkapocslécek, PLC-kártyák); a készülékek új azonosítót, a sorkapcsok új számot kapnak
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Elemeket másol a rájuk szerelt elemekkel együtt egy felület x / y pontjára, másik szekrénybe is; a készülékek kimaradnak (egy készüléket csak egyszer lehet elhelyezni)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Átmásolja a rendszerszótár fordításait a projektszótárba azokhoz a sorokhoz, amelyek egy célnyelven hiányoznak
 Copper bar cutting list	Rézsínek szabási listája
 Core designation	Ér megnevezése
 Core designation to put it before; without it: at the end	Annak az érnek a megnevezése, amely elé kerül; nélküle: a végére
@@ -619,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Felsorolja a feliratozóprogramokhoz való feliratozási sémákat (beépítetteket és a projekt sémáit), valamint a kiválasztottat
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Felsorolja a betűkód-osztályokat a szimbólumaik betűivel és a projekt sémájában lévő kódjukkal
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Felsorolja a projekt könyvtárelemeit fajtával, kulccsal, azonosítóval és tartalom-hash-sel; a hash az elem minden változásával változik, átnevezéskor is, ha az elem tartalmazza a nevét
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Felsorolja a projektszövegek fordítás nélküli sorait célnyelvenként, a használatuk helyeivel
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Felsorolja a szekrények szerelősíkjait felületeikkel, lemezeikkel és távtartóikkal
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Felsorolja a könyvtárelemek számozási sémáit: fajta, szegmensek és a fa szintjei
 Lists the page templates (built-in and the project's own)	Felsorolja az oldalsablonokat (a beépítetteket és a projekt sajátjait)
@@ -1392,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Az értéknek számnak kell lennie
 The value of {} must be a text, a number or true/false	A(z) {} értékének szövegnek, számnak vagy true/false értéknek kell lennie
 The value; empty removes the project's value	Az érték; üresen a projekt értékét eltávolítja
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Az értékek forrásnyelvű szövegek: a szótár lefordítja őket, a missing_words felsorolja őket (csak szöveges tulajdonságok; elhagyva az újradefiniálás megtartja a jelölést)
 The width factor must be from 0.1 to 10	A szélességi tényező 0,1 és 10 között legyen
 The wire has no length	A kapcsolatnak nincs hossza
 The wire that jumps: vertical or horizontal	Az átugró vezeték: vertical vagy horizontal
@@ -1621,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	A rúd talppontj�
 {} and {} are needed together	{} és {} csak együtt adható meg
 {} cannot be bayed to itself	{} nem sorolható önmagához
 {} cannot be mounted on the {}	{0} nem szerelhető erre: {1}
+{} cannot be translated: only the values of text properties can	{} nem fordítható: csak szöveges tulajdonságok értékei fordíthatók
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} nem kaphatja meg egy tartomány értékét: erre csak a formátum nélküli, objektumonkénti értéket engedő készülék-, funkció-, sorkapocs- és PLC-csatlakozópont-tulajdonságok képesek
 {} exists already: pass merge to make both one identifier	A(z) {} már létezik: adja meg a merge paramétert a kettő egyesítéséhez
 {} has no enclosure bayed to its right side	{} jobb oldalához nincs szekrény sorolva

@@ -313,6 +313,7 @@ No 2D front view: a plain rectangle is drawn	Ei 2D-etunäkymää: piirretään p
 No 3D model: a box of the mounting dimensions is drawn	Ei 3D-mallia: piirretään asennusmittojen mukainen laatikko
 No devices found	Laitteita ei löytynyt
 No ended sessions	Ei päättyneitä istuntoja
+No file for the system dictionary: set {}	Järjestelmäsanastolle ei ole tiedostoa: aseta {}
 No grants: the rights by manufacturer apply	Ei myöntöjä: valmistajakohtaiset oikeudet ovat voimassa
 No grants: the roles of the users apply	Ei myöntöjä: käyttäjien roolit ovat voimassa
 No grants: users have the rights of their role	Ei myöntöjä: käyttäjillä on roolinsa oikeudet
