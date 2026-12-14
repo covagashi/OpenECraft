@@ -309,6 +309,7 @@ No 2D front view: a plain rectangle is drawn	2D 정면도 없음: 단순한 사�
 No 3D model: a box of the mounting dimensions is drawn	3D 모델 없음: 장착 치수의 상자가 그려짐
 No devices found	장치를 찾을 수 없음
 No ended sessions	종료된 세션 없음
+No file for the system dictionary: set {}	시스템 사전 파일이 없습니다: {}을(를) 설정하세요
 No grants: the rights by manufacturer apply	권한 부여 없음: 제조업체별 권한이 적용됩니다
 No grants: the roles of the users apply	권한 부여 없음: 사용자의 역할이 적용됩니다
 No grants: users have the rights of their role	권한 부여 없음: 사용자는 자신의 역할 권한을 가집니다

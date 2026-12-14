@@ -73,3 +73,19 @@ fn with_level_replaces_one_level_and_outer_reads_it() {
     let found = settings::with_levels(levels, || settings::outer(settings::WARN_MOVED));
     assert_eq!(found, Some(("true".to_string(), SettingLevel::Workstation)));
 }
+
+#[test]
+fn the_dictionary_is_written_whole_by_a_rename_and_its_variable_names_an_absolute_file() {
+    let dir = std::env::temp_dir().join(format!("oec-dictionary-{}", std::process::id()));
+    let path = dir.join("company").join("dictionary.csv");
+    let dict = openecraft_core::translation::dictionary_from_csv("en;de\nMotor;Motor\n").unwrap();
+    write_dictionary(&path, &dict).unwrap();
+    let more = openecraft_core::translation::dictionary_from_csv("en;de\nMotor;Motor\nPump;Pumpe\n").unwrap();
+    write_dictionary(&path, &more).unwrap();
+    assert_eq!(read_dictionary(&path).unwrap(), more, "the second write replaces the file");
+    let files: Vec<String> = std::fs::read_dir(path.parent().unwrap()).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    assert_eq!(files, ["dictionary.csv"], "no temporary file is left beside it");
+    assert!(absolute_dictionary(PathBuf::from("dictionary.csv")).unwrap_err().contains(DICTIONARY_VAR));
+    assert_eq!(absolute_dictionary(path.clone()), Ok(path));
+    let _ = std::fs::remove_dir_all(dir);
+}

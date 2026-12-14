@@ -66,6 +66,7 @@ Deletes a user of the parts server (administrators only)	部品サーバーの�
 Descending order	降順
 Description (default: the one the workspace has)	説明 (既定: ワークスペースの説明)
 Description of the copy (default: the one of the workspace)	コピーの説明 (既定: ワークスペースの説明)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	システム辞書のファイルの代わりに使う辞書ファイル（OPENECRAFT_DICTIONARY またはデータフォルダーの dictionary.csv）
 Discard unsaved changes of the open project	開いているプロジェクトの未保存の変更を破棄
 Downloads a file of a part from the parts server	部品のファイルを部品サーバーからダウンロードします
 Downloads a file version from the vault	ファイルバージョンを Vault からダウンロードします
@@ -231,6 +232,7 @@ Puts the project, an export, a connector export or a local file into the vault; 
 Reader, Manufacturer, Editor or Admin	Reader、Manufacturer、Editor または Admin
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	参照図面のリンクされたファイルを再読み込みします：図面は置き換えられ、配置と切り替えたレイヤーは維持されます
 Reads the project files and archives of a folder (and its subfolders) into the project database	フォルダー (およびサブフォルダー) のプロジェクトファイルとアーカイブをプロジェクトデータベースに読み込みます
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	CSV から翻訳を全プロジェクト共通のシステム辞書に読み込みます：1 列目はソース行、言語コードごとに 1 列、セミコロンまたはタブ区切り
 Reads translations from CSV: first column the source line, one column per language code	CSV から翻訳を読み込みます: 最初の列はソース行、言語コードごとに 1 列
 Reference drawing: its id, or its name if no other has it (default: all)	参照図面：その ID、または他に同じ名前がなければ名前（既定：すべて）
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	この日数より古い履歴を削除します。部品の最新の履歴は残ります (既定: サーバーの設定)
@@ -271,6 +273,7 @@ Shows the changes of a part on the parts server, or the part as of one change	�
 Shows the favorites of the signed in user, optionally adding or removing a part	サインインしているユーザーのお気に入りを表示し、必要に応じて部品を追加または削除します
 Shows the manifest of a project archive	プロジェクトアーカイブのマニフェストを表示します
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	部品サーバーのロール、付与、ディレクトリを表示し、必要に応じて匿名リクエストのロールを設定します (管理者のみ)
+Shows the system dictionary that all projects share: its file, number of entries and languages	全プロジェクト共通のシステム辞書を表示します：ファイル、エントリ数、言語
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	ユーザーが部品サーバーに自分で登録できるか (閲覧者として) を表示し、必要に応じて登録の受け付けを開始または停止します (管理者のみ)
 Sign in in the web browser: {}	Web ブラウザーでサインインしてください: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Web ブラウザーで Cloudflare Access の背後にある部品サーバーにサインインし (マネージド OAuth)、この Windows ユーザーのサインインを保存します。OpenECraft、コマンド ライン、MCP が使用します
