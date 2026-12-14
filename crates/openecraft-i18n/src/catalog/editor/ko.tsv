@@ -3013,6 +3013,7 @@ The timing diagram follows this value now	이제 타임 차트에서 이 값을 
 The unified glare rating (UGR) of the luminaires at the seat where they glare most	조명기구가 가장 눈부신 좌석의 통일 눈부심 등급(UGR)
 The unified glare rating (UGR) of the luminaires the observer sees, as new	관찰자가 보는 조명기구의 통일 눈부심 등급(UGR), 새로
 The update failed	업데이트에 실패했습니다
+The values are texts in the source language: the dictionary translates them and the missing words list them	값은 원본 언어의 텍스트입니다: 사전이 번역하고 누락 단어 목록에 표시됩니다
 The vertical wire	세로 전선
 The web version is updated on its server.	웹 버전은 해당 서버에서 업데이트됩니다.
 The wires after its poles (1 to 2, 3 to 4, N to N') take the potential before them, with its colour and cross-section: the wire after a circuit breaker is still L1	극 뒤의 전선(1에서 2, 3에서 4, N에서 N')은 앞의 전위를 색상 및 단면적과 함께 이어받습니다: 차단기 뒤의 전선은 여전히 L1입니다
@@ -3071,6 +3072,8 @@ Total selectivity	완전 선택 차단
 Touch screen	터치스크린
 Transfer project parts to database	프로젝트 부품을 데이터베이스로 전송
 Translate the project texts; documentation per language	프로젝트 텍스트 번역, 언어별 문서
+Translate the values	값 번역
+Translation	번역
 Transmittance	투과율
 Try again	다시 시도
 Turn about the vertical, counter-clockwise seen from above (90 °: the fronts face to the right)	수직축 기준 회전, 위에서 볼 때 시계 반대 방향(90 °: 전면이 오른쪽을 향함)

@@ -198,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Zkopíruje texty funkcí mezi jednopólovým schématem a schématem zapojení tam, kde je jedna strana prázdná
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Zkopíruje prvky několikrát v pevné vzdálenosti s daty jejich přístrojů (díly, kabely, svorkovnice, karty PLC); přístroje dostanou nová označení, svorky nová čísla
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Zkopíruje prvky s prvky na nich namontovanými na x / y na ploše, i jiné skříně; přístroje se vynechají (přístroj se umisťuje jen jednou)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Zkopíruje překlady ze systémového slovníku do slovníku projektu pro řádky, které v cílovém jazyce chybí
 Copper bar cutting list	Seznam dělení měděných přípojnic
 Core designation	Označení žíly
 Core designation to put it before; without it: at the end	Označení žíly, před kterou ji umístit; bez něj: na konec
@@ -618,6 +619,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Vypíše schémata popisování pro programy pro popisování (vestavěná a projektová) a vybrané schéma
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Vypíše třídy písmenných kódů s písmeny jejich symbolů a jejich kódem v systému projektu
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Vypíše položky knihovny projektu s druhem, klíčem, ID a hashem obsahu; hash se mění s každou změnou položky, včetně přejmenování, pokud položka obsahuje svůj název
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Vypíše řádky textů projektu bez překladu pro každý cílový jazyk s místy, kde se vyskytují
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Vypíše montážní roviny rozváděčů s jejich plochami, plechy a distančními sloupky
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Vypíše schémata číslování položek knihovny: druh, segmenty a úrovně stromu
 Lists the page templates (built-in and the project's own)	Vypíše šablony stránek (vestavěné i vlastní šablony projektu)
@@ -1390,6 +1392,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Hodnota musí být číslo
 The value of {} must be a text, a number or true/false	Hodnota {} musí být text, číslo nebo true/false
 The value; empty removes the project's value	Hodnota; prázdná odstraní hodnotu projektu
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Hodnoty jsou texty ve zdrojovém jazyce: slovník je překládá a missing_words je vypíše (jen textové vlastnosti; při vynechání nová definice příznak zachová)
 The width factor must be from 0.1 to 10	Šířkový faktor musí být od 0,1 do 10
 The wire has no length	Spoj nemá délku
 The wire that jumps: vertical or horizontal	Vodič, který přeskakuje: vertical nebo horizontal
@@ -1618,6 +1621,7 @@ z of the foot of the rod in the floor plan of the building, mm	z paty tyče v p�
 {} and {} are needed together	{} a {} jsou potřeba společně
 {} cannot be bayed to itself	{} nelze připojit do řady samo k sobě
 {} cannot be mounted on the {}	{} nelze namontovat na {}
+{} cannot be translated: only the values of text properties can	{} nelze přeložit: přeložit lze jen hodnoty textových vlastností
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} nemůže převzít hodnotu oblasti: mohou to jen vlastnosti přístrojů, funkcí, svorek a přípojných bodů PLC bez formátu, které dovolují hodnotu pro objekt
 {} exists already: pass merge to make both one identifier	{} již existuje: zadejte merge pro sloučení obou do jednoho identifikátoru
 {} has no enclosure bayed to its right side	K pravé straně {} není připojena žádná skříň

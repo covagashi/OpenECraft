@@ -195,6 +195,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	単線結線図と回路図の間で、一方が空の機能テキストをコピーします
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	アイテムをデバイスのデータ（部品、ケーブル、端子台、PLC カード）とともに一定の間隔で複数回コピーします。デバイスには新しいタグ、端子には新しい番号が付きます
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	要素をその上に取り付けられた要素と一緒に面上の x / y へコピーします (別のエンクロージャーにも可)。デバイスは除外されます (デバイスは一度だけ配置されます)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	システム辞書の翻訳を、ターゲット言語で不足している行についてプロジェクト辞書にコピーします
 Copper bar cutting list	銅バー切断リスト
 Core designation	心線の名称
 Core designation to put it before; without it: at the end	その前に置く心線の名称。省略時: 末尾
@@ -610,6 +611,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	マーキングプログラム用のラベリングスキーム (組み込みおよびプロジェクト) と選択中のスキームを一覧表示します
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	英字コードのクラスを、シンボルの文字とプロジェクトのスキームでのコードとともに一覧表示します
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	プロジェクトのライブラリ項目を種類、キー、ID、コンテンツハッシュとともに一覧表示します。ハッシュは、項目が名前を持つ場合は名前の変更を含め、項目が変更されるたびに変わります
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	プロジェクトテキストのうち翻訳のない行を、ターゲット言語ごとに使用箇所とともに一覧表示します
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	エンクロージャーの取付面を、その面、板、スペーサーとともに一覧表示します
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	ライブラリ項目の番号体系を一覧表示します: 種類、セグメント、ツリーのレベル
 Lists the page templates (built-in and the project's own)	ページテンプレート (組み込みとプロジェクト独自のもの) を一覧表示します
@@ -1375,6 +1377,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	値は数値である必要があります
 The value of {} must be a text, a number or true/false	{} の値はテキスト、数値、または true/false である必要があります
 The value; empty removes the project's value	値。空にするとプロジェクトの値を削除します
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	値はソース言語のテキストです：辞書が翻訳し、missing_words が一覧表示します（テキストプロパティのみ。省略すると再定義でフラグが保持されます）
 The width factor must be from 0.1 to 10	幅係数は 0.1 から 10 の間でなければなりません
 The wire has no length	接続に長さがありません
 The wire that jumps: vertical or horizontal	ジャンプする配線: vertical または horizontal
@@ -1603,6 +1606,7 @@ z of the foot of the rod in the floor plan of the building, mm	建物の平面�
 {} and {} are needed together	{} と {} は同時に指定する必要があります
 {} cannot be bayed to itself	{} は自分自身に連結できません
 {} cannot be mounted on the {}	{} は {} に取り付けできません
+{} cannot be translated: only the values of text properties can	{} は翻訳できません：翻訳できるのはテキストプロパティの値だけです
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} は領域の値を受け取れません: 受け取れるのは、書式がなくオブジェクトごとの値を許すデバイス、機能、端子、PLC 接続点のプロパティだけです
 {} exists already: pass merge to make both one identifier	{} は既に存在します: 両方を 1 つの識別子にまとめるには merge を指定してください
 {} has no enclosure bayed to its right side	{} の右側に連結されたエンクロージャーはありません

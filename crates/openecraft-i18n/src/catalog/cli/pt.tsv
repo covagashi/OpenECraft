@@ -72,6 +72,7 @@ Deletes a user of the parts server (administrators only)	Exclui um usuário do s
 Descending order	Ordem decrescente
 Description (default: the one the workspace has)	Descrição (padrão: a do espaço de trabalho)
 Description of the copy (default: the one of the workspace)	Descrição da cópia (padrão: a do espaço de trabalho)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Arquivo de dicionário em vez do dicionário do sistema (OPENECRAFT_DICTIONARY ou dictionary.csv na pasta de dados)
 Discard unsaved changes of the open project	Descartar as alterações não salvas do projeto aberto
 Downloads a file of a part from the parts server	Baixa um arquivo de uma peça do servidor de peças
 Downloads a file version from the vault	Baixa uma versão de arquivo do vault
@@ -246,6 +247,7 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor ou Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Lê um arquivo de outro sistema (CSV, JSON, uma netlist do KiCad ou um documento do FreeCAD) com um conector e lista as alterações; com apply elas são adotadas (conflitos somente com overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Lê novamente os arquivos vinculados dos desenhos de referência: o desenho deles é substituído, o posicionamento e as camadas alternadas permanecem
 Reads the project files and archives of a folder (and its subfolders) into the project database	Lê os arquivos de projeto e arquivos compactados de uma pasta (e suas subpastas) para o banco de dados de projetos
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Lê traduções de um CSV no dicionário do sistema que todos os projetos compartilham: primeira coluna a linha de origem, uma coluna por código de idioma, separadas por ponto e vírgula ou tabulações
 Reads translations from CSV: first column the source line, one column per language code	Lê traduções de CSV: primeira coluna a linha de origem, uma coluna por código de idioma
 Reference drawing: its id, or its name if no other has it (default: all)	Desenho de referência: o seu id, ou o seu nome se nenhum outro o tiver (padrão: todos)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Remover entradas de histórico mais antigas que esse número de dias; a entrada mais recente de uma peça permanece (padrão: a configuração do servidor)
@@ -286,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Mo
 Shows the favorites of the signed in user, optionally adding or removing a part	Mostra os favoritos do usuário conectado, opcionalmente adicionando ou removendo uma peça
 Shows the manifest of a project archive	Mostra o manifesto de um arquivo compactado de projeto
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Mostra as funções, concessões e serviços de diretório do servidor de peças, opcionalmente definindo a função das solicitações anônimas (somente administradores)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Mostra o dicionário do sistema que todos os projetos compartilham: seu arquivo, número de entradas e idiomas
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Mostra se os usuários podem se cadastrar sozinhos no servidor de peças (como leitores), abrindo ou fechando opcionalmente o cadastro (somente administradores)
 Sign in in the web browser: {}	Faça login no navegador: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Faz login no servidor de peças por trás do Cloudflare Access no navegador (OAuth gerenciado) e salva o login para este usuário do Windows; o OpenECraft, a linha de comando e o MCP o usam
