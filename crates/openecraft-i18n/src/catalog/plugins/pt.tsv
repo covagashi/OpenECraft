@@ -864,7 +864,6 @@ Only schematic, overview and graphics pages keep a grid size	Somente páginas de
 Only shows the package, no job is recorded	Somente mostra o pacote, nenhuma ordem é registrada
 Only shows what would change	Somente mostra o que mudaria
 Only the area around the items, in the middle	Somente a área ao redor dos itens, no centro
-Only the items of this kind, e.g. part, symbol or title_block	Somente os itens deste tipo, p. ex. part, symbol ou title_block
 Only the items whose number starts with these segments, e.g. 1.10	Somente os itens cujo número começa com estes segmentos, ex.: 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Somente as páginas deste nó de estrutura, p. ex. =A1, +L1 ou =A1+L1
 Only the pages of this work area (list_structure)	Apenas as páginas desta área de trabalho (list_structure)

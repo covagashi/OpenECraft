@@ -864,7 +864,6 @@ Only schematic, overview and graphics pages keep a grid size	Csak a kapcsolási 
 Only shows the package, no job is recorded	Csak a csomagot jeleníti meg, megbízás nem kerül rögzítésre
 Only shows what would change	Csak megjeleníti, mi változna
 Only the area around the items, in the middle	Csak az elemek körüli terület, középen
-Only the items of this kind, e.g. part, symbol or title_block	Csak az ilyen fajtájú elemek, pl. part, symbol vagy title_block
 Only the items whose number starts with these segments, e.g. 1.10	Csak azok az elemek, amelyek száma ezekkel a szegmensekkel kezdődik, pl. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Csak ennek a struktúracsomópontnak az oldalai, pl. =A1, +L1 vagy =A1+L1
 Only the pages of this work area (list_structure)	Csak ennek a munkaterületnek az oldalai (list_structure)
