@@ -24,6 +24,21 @@ fn merge_adds_and_updates() {
 }
 
 #[test]
+fn reset_and_bulk_delete_of_an_overfilled_database() {
+    let mut db = PartsDb::default();
+    let catalog = db.parts.len();
+    db.merge((0..1000).map(|i| Part { number: format!("IMPORTED.{i}"), ..Default::default() }).collect());
+    assert_eq!(db.parts.len(), catalog + 1000);
+    // Bulk delete takes exactly the named parts, unknown numbers are ignored.
+    let checked: std::collections::BTreeSet<String> = ["IMPORTED.1".into(), "IMPORTED.999".into(), "NOPE".into()].into();
+    assert_eq!(db.remove_parts(&checked), 2);
+    assert!(db.get("IMPORTED.1").is_none() && db.get("IMPORTED.2").is_some());
+    // Reset drops the import and restores the example catalog a fresh database holds.
+    assert_eq!(db.reset(), catalog + 998);
+    assert_eq!(db, PartsDb::default());
+}
+
+#[test]
 fn unique_numbers() {
     let list = vec![Part { number: "X".into(), ..Default::default() }, Part { number: "X_1".into(), ..Default::default() }];
     assert_eq!(unique_number(&list, "Y"), "Y");

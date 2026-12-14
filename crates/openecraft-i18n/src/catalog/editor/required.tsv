@@ -548,6 +548,7 @@ Check scheme (JSON)	Prüfschema (JSON)	Schéma de vérification (JSON)	Esquema d
 Check scheme taken over	Prüfschema übernommen	Schéma de vérification repris	Esquema de comprobación aplicado
 Check settings: checks, message levels, accepted messages	Prüfeinstellungen: Prüfungen, Meldungsstufen, akzeptierte Meldungen	Réglages de vérification : vérifications, niveaux des messages, messages acceptés	Ajustes de comprobación: comprobaciones, niveles de mensajes, mensajes aceptados
 Check settings…	Prüfeinstellungen…	Réglages de vérification…	Ajustes de comprobación…
+Check shown	Angezeigte anhaken	Cocher les affichés	Marcar los mostrados
 Check the entire project	Das gesamte Projekt prüfen	Vérifier tout le projet	Comprobar todo el proyecto
 Check the project as it is now	Das Projekt im jetzigen Stand prüfen	Vérifier le projet dans son état actuel	Comprobar el proyecto en su estado actual
 Check the selection	Die Auswahl prüfen	Vérifier la sélection	Comprobar la selección
@@ -560,6 +561,7 @@ Checking the saved sign-in…	Gespeicherte Anmeldung wird geprüft…	Vérificat
 Checklist	Checkliste	Liste de contrôle	Lista de verificación
 Checklist with the mounting state	Checkliste mit Montagestand	Liste de contrôle avec l'état du montage	Lista de comprobación con el estado del montaje
 Checklist with the wiring state	Checkliste mit dem Verdrahtungsstand	Liste de contrôle avec l'état du câblage	Lista de comprobación con el estado del cableado
+Checks every part the filter shows, for deleting them together	Hakt alle vom Filter gezeigten Artikel an, um sie gemeinsam zu löschen	Coche tous les articles montrés par le filtre, pour les supprimer ensemble	Marca todos los artículos que muestra el filtro, para eliminarlos juntos
 Checks switched off and message levels as a file for other projects	Abgeschaltete Prüfungen und Meldungsstufen als Datei für andere Projekte	Vérifications désactivées et niveaux des messages dans un fichier pour d'autres projets	Comprobaciones desactivadas y niveles de mensajes en un archivo para otros proyectos
 Checks the project data (ids, references, device data, options, subprojects) together with the engineering checks.	Prüft die Projektdaten (IDs, Verweise, Gerätedaten, Optionen, Teilprojekte) zusammen mit den Engineering-Prüfungen.	Vérifie les données du projet (ID, références, données d'appareil, options, sous-projets) avec les contrôles d'ingénierie.	Verifica los datos del proyecto (ID, referencias, datos de dispositivo, opciones, subproyectos) junto con las comprobaciones de ingeniería.
 Choices	Auswahlwerte	Choix	Opciones
@@ -909,6 +911,7 @@ Define	Definieren	Définir	Definir
 Define all used	Alle verwendeten definieren	Définir tous les utilisés	Definir todos los usados
 Defined potentials	Definierte Potenziale	Potentiels définis	Potenciales definidos
 Del	Entf	Suppr	Supr
+Delete ({})	Löschen ({})	Supprimer ({})	Eliminar ({})
 Delete PV array	PV-Anlage löschen	Supprimer le champ photovoltaïque	Eliminar campo fotovoltaico
 Delete air-termination rod	Fangstange löschen	Supprimer la tige captrice	Eliminar la punta captadora
 Delete building; its rooms stay where they stand	Gebäude löschen; seine Räume bleiben, wo sie stehen	Supprimer le bâtiment ; ses pièces restent où elles sont	Eliminar el edificio; sus salas quedan donde están
@@ -946,11 +949,13 @@ Delete the group {}?	Gruppe {} löschen?	Supprimer le groupe {} ?	¿Eliminar el 
 Delete the layer; its items move to the default layer	Ebene löschen; ihre Objekte kommen auf die Standardebene	Supprimer le calque ; ses éléments passent sur le calque par défaut	Eliminar la capa; sus elementos pasan a la capa predeterminada
 Delete the property and all its values	Eigenschaft mit allen Werten löschen	Supprimer la propriété et toutes ses valeurs	Eliminar la propiedad y todos sus valores
 Delete the workspace {}?	Arbeitsbereich {} löschen?	Supprimer l'espace de travail {} ?	¿Eliminar el espacio de trabajo {}?
+Delete the {} checked parts?	Die {} angehakten Artikel löschen?	Supprimer les {} articles cochés ?	¿Eliminar los {} artículos marcados?
 Delete this workspace	Diesen Arbeitsbereich löschen	Supprimer cet espace de travail	Eliminar este espacio de trabajo
 Delete variant	Variante löschen	Supprimer la variante	Eliminar variante
 Delete zone	Zone löschen	Supprimer la zone	Eliminar zona
 Deleted completely: {} items of the layout, {} functions on the pages	Vollständig gelöscht: {} Elemente des Aufbaus, {} Funktionen auf den Seiten	Supprimé entièrement : {} éléments de l'implantation, {} fonctions sur les pages	Eliminado por completo: {} elementos del diseño, {} funciones en las páginas
 Deleted completely: {} items of the layout, {} functions on the pages; {} functions stay on pages that cannot be edited	Vollständig gelöscht: {} Elemente des Aufbaus, {} Funktionen auf den Seiten; {} Funktionen bleiben auf Seiten, die nicht bearbeitet werden können	Supprimé entièrement : {} éléments de l'implantation, {} fonctions sur les pages ; {} fonctions restent sur des pages qui ne peuvent pas être modifiées	Eliminado por completo: {} elementos del diseño, {} funciones en las páginas; {} funciones quedan en páginas que no se pueden editar
+Deletes every checked part	Löscht alle angehakten Artikel	Supprime tous les articles cochés	Elimina todos los artículos marcados
 Deletes the report blocks at and below this level with the pages they generated	Löscht die Auswertungsblöcke auf und unter dieser Ebene mit den Seiten, die sie erzeugt haben	Supprime les blocs de rapports de ce niveau et des niveaux inférieurs avec les pages qu'ils ont générées	Elimina los bloques de informes de este nivel y de los niveles inferiores con las páginas que generaron
 Deletes the selected devices from the whole project: their functions on all pages, their places in the panel layout and the 3D view, their device data; a selected terminal goes alone	Löscht die markierten Betriebsmittel aus dem ganzen Projekt: ihre Funktionen auf allen Seiten, ihre Plätze im Schaltschrankaufbau und in der 3D-Ansicht, ihre Betriebsmitteldaten; eine markierte Klemme wird allein gelöscht	Supprime les appareils sélectionnés de tout le projet : leurs fonctions sur toutes les pages, leurs emplacements dans l'implantation d'armoire et la vue 3D, leurs données d'appareil ; une borne sélectionnée est supprimée seule	Elimina los dispositivos seleccionados de todo el proyecto: sus funciones en todas las páginas, sus posiciones en el diseño del armario y en la vista 3D, sus datos de dispositivo; un borne seleccionado se elimina solo
 Deletes this copy of your changes for good	Löscht diese Kopie Ihrer Änderungen endgültig	Supprime définitivement cette copie de vos modifications	Elimina definitivamente esta copia de sus cambios
@@ -1143,6 +1148,7 @@ Drop onto a level to put the room on it	Auf eine Ebene ziehen, um den Raum darau
 Drop {} here	{} hier ablegen	Déposer {} ici	Soltar {} aquí
 Drop {} onto one of the highlighted places	{} auf einer der hervorgehobenen Stellen ablegen	Déposez {} sur l'un des emplacements mis en évidence	Suelte {} sobre uno de los lugares resaltados
 Drop {} onto {} to add it to the device	{} auf {} ablegen, um es dem Betriebsmittel hinzuzufügen	Déposez {} sur {} pour l'ajouter à l'appareil	Suelte {} sobre {} para añadirlo al dispositivo
+Drops every part of the database and restores the example catalog, e.g. after importing a huge database	Verwirft alle Artikel der Datenbank und stellt den Beispielkatalog wieder her, z. B. nach dem Import einer riesigen Datenbank	Supprime tous les articles de la base et restaure le catalogue d'exemple, p. ex. après l'import d'une énorme base	Descarta todos los artículos de la base y restaura el catálogo de ejemplo, p. ej. tras importar una base enorme
 Drops the accepted check messages that no finding matches any more	Entfernt die akzeptierten Prüfmeldungen, zu denen es keinen Befund mehr gibt	Supprime les messages de contrôle acceptés auxquels plus aucun résultat ne correspond	Elimina los mensajes de comprobación aceptados a los que ya no corresponde ningún hallazgo
 Drops the stored topology	Verwirft die gespeicherte Topologie	Abandonne la topologie enregistrée	Descarta la topología guardada
 Duct fill	Kanalfüllung	Remplissage goulottes	Llenado de canaletas
@@ -2479,7 +2485,9 @@ Partly saved	Teilweise gespeichert	Enregistré en partie	Guardado en parte
 Partly saved (revision {}). Not saved, locked or changed by another user: {}. Your version is kept in the Project server pane.	Teilweise gespeichert (Revision {}). Nicht gespeichert, von einem anderen Benutzer gesperrt oder geändert: {}. Ihre Fassung bleibt im Bereich Projektserver erhalten.	Enregistré en partie (révision {}). Non enregistré, verrouillé ou modifié par un autre utilisateur : {}. Votre version est conservée dans le volet Serveur de projets.	Guardado en parte (revisión {}). No guardado, bloqueado o modificado por otro usuario: {}. Su versión se conserva en el panel Servidor de proyectos.
 Partly saved to the project server (revision {})	Teilweise auf dem Projektserver gespeichert (Revision {})	Enregistré en partie sur le serveur de projets (révision {})	Guardado en parte en el servidor de proyectos (revisión {})
 Partly saved: the project server left changes out. Your version of them is kept below; they are not saved on the server.	Teilweise gespeichert: Der Projektserver hat Änderungen ausgelassen. Ihre Fassung davon wird unten aufbewahrt; sie sind nicht auf dem Server gespeichert.	Enregistré en partie : le serveur de projets a laissé des modifications de côté. Votre version est conservée ci-dessous ; elles ne sont pas enregistrées sur le serveur.	Guardado en parte: el servidor de proyectos ha omitido cambios. Su versión de ellos se conserva abajo; no están guardados en el servidor.
+Parts already copied into projects stay there. This cannot be undone.	Bereits in Projekte kopierte Artikel bleiben dort. Das kann nicht rückgängig gemacht werden.	Les articles déjà copiés dans les projets y restent. Ceci ne peut pas être annulé.	Los artículos ya copiados a proyectos se quedan allí. Esto no se puede deshacer.
 Parts can only be dropped onto pages that can be changed; this one is released, locked or generated	Artikel können nur auf änderbare Seiten gezogen werden; diese ist freigegeben, gesperrt oder generiert	Les articles ne peuvent être déposés que sur des pages modifiables ; celle-ci est validée, verrouillée ou générée	Los artículos solo se pueden soltar en páginas que se pueden cambiar; esta está liberada, bloqueada o generada
+Parts database reset: {} parts dropped, {} example catalog parts restored	Artikeldatenbank zurückgesetzt: {} Artikel verworfen, {} Artikel des Beispielkatalogs wiederhergestellt	Base d'articles réinitialisée : {} articles supprimés, {} articles du catalogue d'exemple restaurés	Base de datos de artículos restablecida: {} artículos descartados, {} del catálogo de ejemplo restaurados
 Parts import	Artikelimport	Import des articles	Importación de artículos
 Parts management	Artikelverwaltung	Gestion des articles	Gestión de artículos
 Parts marked for floor mounting (pumps, tanks, compressors): choose one, then click where it stands on the floor of the room	Für Bodenmontage gekennzeichnete Artikel (Pumpen, Behälter, Kompressoren): einen wählen, dann an die Stelle auf dem Boden des Raums klicken	Articles marqués pour le montage au sol (pompes, réservoirs, compresseurs) : en choisir un, puis cliquer à son emplacement sur le sol de la salle	Artículos marcados para montaje en suelo (bombas, depósitos, compresores): elija uno y haga clic donde va en el suelo de la sala
@@ -2871,7 +2879,10 @@ Reserve per cable end	Zugabe je Kabelende	Réserve par extrémité de câble	Res
 Reset	Zurücksetzen	Réinitialiser	Restablecer
 Reset all to the defaults	Alle auf die Vorgaben zurücksetzen	Tout réinitialiser aux valeurs par défaut	Restablecer todo a los valores predeterminados
 Reset base point	Basispunkt zurücksetzen	Réinitialiser le point de base	Restablecer punto base
+Reset database	Datenbank zurücksetzen	Réinitialiser la base	Restablecer la base
 Reset pane layout	Anordnung der Fenster zurücksetzen	Réinitialiser la disposition des panneaux	Restablecer la disposición de los paneles
+Reset parts database…	Artikeldatenbank zurücksetzen…	Réinitialiser la base d'articles…	Restablecer la base de datos de artículos…
+Reset the parts database? Its {} parts are dropped and the example catalog is restored.	Artikeldatenbank zurücksetzen? Ihre {} Artikel werden verworfen und der Beispielkatalog wiederhergestellt.	Réinitialiser la base d'articles ? Ses {} articles sont supprimés et le catalogue d'exemple est restauré.	¿Restablecer la base de datos de artículos? Se descartan sus {} artículos y se restaura el catálogo de ejemplo.
 Reset the ribbon	Menüband zurücksetzen	Réinitialiser le ruban	Restablecer la cinta de opciones
 Reset to automatic placement	Auf automatische Platzierung zurücksetzen	Revenir au placement automatique	Volver a la colocación automática
 Reset to inherited	Auf geerbten Wert zurücksetzen	Rétablir la valeur héritée	Restablecer al valor heredado
@@ -3755,6 +3766,7 @@ These settings are edited in their panes:	Diese Einstellungen werden in ihren Fe
 They stay and shine with the field; otherwise the field takes their place	Sie bleiben und leuchten mit dem Feld; sonst tritt das Feld an ihre Stelle	Ils restent et éclairent avec le champ ; sinon le champ prend leur place	Permanecen e iluminan junto con el campo; si no, el campo ocupa su lugar
 Thickness	Dicke	Épaisseur	Grosor
 Thinner air needs more air flow	Dünnere Luft braucht mehr Luftvolumenstrom	Un air plus rare demande plus de débit d'air	El aire más enrarecido necesita más caudal de aire
+This cannot be undone.	Das kann nicht rückgängig gemacht werden.	Ceci ne peut pas être annulé.	Esto no se puede deshacer.
 This change would edit the released pages {}.	Diese Änderung würde die freigegebenen Seiten {} ändern.	Cette modification changerait les pages libérées {}.	Este cambio modificaría las páginas liberadas {}.
 This format is saved when the property is saved in the property database.	Dieses Format wird gespeichert, wenn die Eigenschaft in der Eigenschaftsdatenbank gespeichert wird.	Ce format est enregistré lorsque la propriété est enregistrée dans la base de propriétés.	Este formato se guarda cuando se guarda la propiedad en la base de propiedades.
 This graphics driver draws a window without the title bar of the system shifted against the mouse pointer: OpenECraft keeps it	Dieser Grafiktreiber zeichnet ein Fenster ohne die Titelleiste des Systems gegen den Mauszeiger verschoben: OpenECraft behält sie	Ce pilote graphique dessine une fenêtre sans la barre de titre du système décalée par rapport au pointeur de la souris : OpenECraft la garde	Este controlador gráfico dibuja una ventana sin la barra de título del sistema desplazada respecto al puntero del ratón: OpenECraft la mantiene
@@ -3838,6 +3850,7 @@ UGR {}, at most {}	UGR {}, höchstens {}	UGR {}, au plus {}	UGR {}, como máximo
 UI scale	Skalierung der Oberfläche	Échelle de l'interface	Escala de la interfaz
 UTC {} h	UTC {} h	UTC {} h	UTC {} h
 Unchanged	Unverändert	Inchangé	Sin cambios
+Uncheck all	Alle Haken entfernen	Tout décocher	Desmarcar todo
 Understood	Verstanden	Compris	Entendido
 Undo brings it back.	Rückgängig holt es zurück.	Annuler le rétablit.	Deshacer lo recupera.
 Undo brings the page back.	Rückgängig holt die Seite zurück.	Annuler rétablit la page.	Deshacer recupera la página.
@@ -4284,6 +4297,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} change requests added, {} updated	{} Änderungsanträge hinzugefügt, {} aktualisiert	{} demandes de modification ajoutées, {} mises à jour	{} solicitudes de cambio añadidas, {} actualizadas
 {} changed since mounted · {} problems	{} seit Montage geändert · {} Probleme	{} modifiés depuis le montage · {} problèmes	{} modificados desde el montaje · {} problemas
 {} changed since wired · {} problems	{} seit dem Verdrahten geändert · {} Probleme	{} modifiés depuis le câblage · {} problèmes	{} modificados desde el cableado · {} problemas
+{} checked	{} angehakt	{} cochés	{} marcados
 {} checks	{} Prüfungen	{} vérifications	{} comprobaciones
 {} circuits, {} of {} module spaces, {} % free	{} Stromkreise, {} von {} Teilungseinheiten, {} % frei	{} circuits, {} de {} modules, {} % libres	{} circuitos, {} de {} módulos, {} % libres
 {} commands, {} checks, {} reports, {} exports	{} Befehle, {} Prüfungen, {} Berichte, {} Exporte	{} commandes, {} vérifications, {} rapports, {} exports	{} comandos, {} comprobaciones, {} informes, {} exportaciones
@@ -4431,6 +4445,7 @@ x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm	x {} mm, z {} mm
 {} pages, users: {}	{} Seiten, Benutzer: {}	{} pages, utilisateurs : {}	{} páginas, usuarios: {}
 {} pages; their names start with {}	{} Seiten; ihre Namen beginnen mit {}	{} pages ; leurs noms commencent par {}	{} páginas; sus nombres empiezan por {}
 {} parts added to the database	{} Artikel zur Datenbank hinzugefügt	{} articles ajoutés à la base de données	{} artículos añadidos a la base de datos
+{} parts deleted	{} Artikel gelöscht	{} articles supprimés	{} artículos eliminados
 {} parts of the database updated – synchronize the project parts in parts management	{} Artikel der Datenbank aktualisiert – synchronisieren Sie die Projektartikel in der Artikelverwaltung	{} articles de la base mis à jour – synchronisez les articles du projet dans la gestion des articles	{} artículos de la base de datos actualizados – sincronice los artículos del proyecto en la gestión de artículos
 {} parts of the network	{} Teilnetze	{} parties du réseau	{} partes de la red
 {} parts were not imported completely	{} Artikel wurden nicht vollständig importiert	{} articles n'ont pas été importés entièrement	{} artículos no se importaron por completo

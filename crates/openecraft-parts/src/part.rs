@@ -772,6 +772,21 @@ impl PartsDb {
         upsert(&mut self.parts, part);
     }
 
+    /// Back to the example catalog a fresh database starts with: every imported or
+    /// edited part is dropped. Returns how many parts the database held before.
+    pub fn reset(&mut self) -> usize {
+        let before = self.parts.len();
+        self.parts = crate::default_catalog();
+        before
+    }
+
+    /// Removes every part whose number is in `numbers`. Returns how many were removed.
+    pub fn remove_parts(&mut self, numbers: &std::collections::BTreeSet<String>) -> usize {
+        let before = self.parts.len();
+        self.parts.retain(|p| !numbers.contains(&p.number));
+        before - self.parts.len()
+    }
+
     pub fn sort(&mut self) {
         self.parts.sort_by(|a, b| natural_cmp(&a.number, &b.number));
     }

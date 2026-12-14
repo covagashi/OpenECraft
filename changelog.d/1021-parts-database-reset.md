@@ -1,0 +1,1 @@
+- **Reset an overfilled parts database:** parts management can now reset the parts database to the example catalog (Extras › Reset parts database…, with confirmation), and parts can be checked in the tree — or all shown parts checked at once — and deleted together, so a huge import can be undone without deleting part by part.
