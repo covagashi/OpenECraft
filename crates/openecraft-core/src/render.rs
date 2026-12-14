@@ -1217,11 +1217,12 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
             }
         }
     }
-    let on_page = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i));
-    for net in on_page.flat_map(|n| wirenum::units_of(prj, n)) {
+    let on_page: Vec<_> = open.nets.iter().filter(|n| n.wires.iter().any(|w| w.0 == page_i)).collect();
+    let points = crate::conndef::Index::new(prj, on_page.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
+    for net in on_page.into_iter().flat_map(|n| wirenum::units_of(prj, n)) {
         let Some(w) = wirenum::label_wire(page, page_i, &net) else { continue };
         d.item(Some(w.id));
-        let number = wirenum::number_of(prj, &net);
+        let number = wirenum::number_in(prj, &points, &net);
         if !number.is_empty() {
             // The number goes into the middle of the longer part of the wire beside
             // the cable stroke, clear of the ends with the connection point

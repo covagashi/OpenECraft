@@ -112,8 +112,19 @@ pub fn wires_of<'a>(prj: &'a Project, net: &Net) -> Vec<&'a Wire> {
     v
 }
 
-/// Number of a connection (the first number found on its wires).
+/// Number of a connection ([`crate::model::connection::effective`]).
 pub fn number_of(prj: &Project, net: &Net) -> String {
+    number_in(prj, &crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0)), net)
+}
+
+/// Number of a connection with the definition points of `index` (built once for many).
+pub fn number_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> String {
+    let points = crate::model::connection::values_of(&crate::model::connection::definition_points_of(index, &net.wires));
+    crate::model::connection::effective(&points.number, wire_number(prj, net)).text
+}
+
+/// The first number found on the wires of a connection.
+pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
     wires_of(prj, net).iter().find(|w| !w.number.is_empty()).map(|w| w.number.clone()).unwrap_or_default()
 }
 

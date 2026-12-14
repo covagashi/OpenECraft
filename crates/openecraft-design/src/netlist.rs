@@ -602,6 +602,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
     let tees = junctions::Tees::new(prj);
     let paths = paths::Paths::new(prj, open);
     let pos = crate::panel::positions(&prj.layout);
+    let points = crate::model::connection::Index::all(prj);
     for net in open.nets.iter().filter(|n| !n.fluid) {
         let on = tees.on_net(prj, net);
         let traced = paths.trace(prj, open, net, &on);
@@ -650,10 +651,11 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let core_wire=own.as_ref().map_or_else(||wires.iter().copied().find(|w|!w.cable.is_empty()),|v|v[i]).filter(|_|route.is_none_or(|r|!r.is_empty()));
             let (cable,core) = core_wire.map(|w| (w.cable.clone(),w.core.clone())).unwrap_or_default();
             let color=core_wire.filter(|w|!w.color.is_empty()).map(|w|w.color.clone()).unwrap_or(color);
-            let number = core_wire.filter(|w|!w.number.is_empty()).map(|w|w.number.clone()).unwrap_or_else(|| {
-                let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
-                crate::wirenum::number_of(prj, part.unwrap_or(physical))
-            });
+            let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
+            let unit = part.unwrap_or(physical);
+            let number = core_wire.filter(|w|!w.number.is_empty()).map(|w|w.number.clone()).unwrap_or_else(|| crate::wirenum::wire_number(prj, unit));
+            let given = crate::model::connection::values_of(&crate::model::connection::definition_points_of(&points, &unit.wires));
+            let number = crate::model::connection::effective(&given.number, number).text;
             let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
             let [a, b] = ends::orient(prj, *pair, stated);
             out.push(Connection {
