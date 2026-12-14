@@ -388,7 +388,7 @@ fn project_value(prj: &Project) -> Value {
 fn wire_numbers(prj: &Project) -> std::collections::HashMap<(u64, u64), (String, bool)> {
     use openecraft_core::{conndef, wirenum};
     let mut out = std::collections::HashMap::new();
-    if !prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty()) {
+    if !prj.pages.iter().any(|pg| pg.conn_defs.iter().any(|c| !c.number.is_empty()) || pg.wires.iter().any(|w| w.has_legacy_number())) {
         return out;
     }
     let open = openecraft_core::netlist::Netlist::build(prj, false);
@@ -418,6 +418,8 @@ fn wires_mut(page: &mut Value) -> impl Iterator<Item = &mut Value> {
 /// wires of one connection, the last); an empty one takes none away.
 fn answered_project(sent: &Project, mut answer: Value) -> Result<Project, String> {
     let numbers = wire_numbers(sent);
+    // A number a wire of the sent project still carries (a project not normalized) is set again, not stripped away.
+    let legacy: std::collections::HashSet<(u64, u64)> = sent.pages.iter().flat_map(|pg| pg.wires.iter().filter(|w| w.has_legacy_number()).map(move |w| (pg.id, w.id))).collect();
     let mut changed = Vec::new();
     for page in pages_mut(&mut answer) {
         let pid = page["id"].as_u64().unwrap_or_default();
@@ -425,7 +427,7 @@ fn answered_project(sent: &Project, mut answer: Value) -> Result<Project, String
             let id = w["id"].as_u64().unwrap_or_default();
             let got = numbers.get(&(pid, id)).map_or(("", false), |(n, f)| (n.as_str(), *f));
             let given = (w["number"].as_str().unwrap_or_default(), w["number_fixed"].as_bool().unwrap_or_default());
-            if !given.0.is_empty() && given != got {
+            if !given.0.is_empty() && (given != got || legacy.contains(&(pid, id))) {
                 changed.push((pid, id, given.0.to_string(), given.1));
             }
             if let Some(w) = w.as_object_mut() {

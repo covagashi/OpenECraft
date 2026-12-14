@@ -242,3 +242,19 @@ fn wire_numbers_of_an_older_file_move_onto_points() {
     assert!(loaded.pages[0].conn_defs.iter().all(|c| c.on_line(&loaded.pages[0].wires)));
     assert_eq!(Project::from_json(&text).unwrap().to_json(), text, "the second save is the same");
 }
+
+/// A file that kept the point placed for a wire's number and wrote a number on the wire
+/// gives that point the number: no second point to lose against the first.
+#[test]
+fn a_wire_number_beside_its_point_goes_onto_the_point() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 20, pos: p(20.0, 0.0), line: 10, t: 0.5, hidden: true, number: "4".into(), ..Default::default() });
+    prj.fix_next_id();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    (old["pages"][0]["wires"][0]["number"], old["pages"][0]["wires"][0]["number_fixed"]) = ("5".into(), true.into());
+    let loaded = Project::from_json(&old.to_string()).unwrap();
+    let points: Vec<(u64, bool, &str)> = loaded.pages[0].conn_defs.iter().map(|c| (c.id, c.fixed, c.number.as_str())).collect();
+    assert_eq!(points, [(20, true, "5")]);
+    assert!(loaded.pages[0].wires.iter().all(|w| !w.has_legacy_number()));
+}
