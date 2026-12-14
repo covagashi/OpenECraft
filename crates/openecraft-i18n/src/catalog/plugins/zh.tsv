@@ -195,6 +195,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	在单线图和原理图之间复制功能文本（仅当一侧为空时）
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	以固定距离多次复制元素及其设备的数据（部件、电缆、端子排、PLC 卡）；设备获得新标识符，端子获得新编号
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	将元素连同安装在其上的元素复制到某个面的 x / y 处，也可复制到其他机柜；设备会被省略（设备只放置一次）
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	将系统词典中的翻译复制到项目词典中，用于目标语言中缺少的行
 Copper bar cutting list	铜排下料清单
 Core designation	芯线标识
 Core designation to put it before; without it: at the end	要放在其前面的芯线标识；省略：放在末尾
@@ -610,6 +611,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	列出用于标记程序的标记方案（内置和项目中的）以及所选方案
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	列出字母代码类别及其符号的字母和在项目方案中的代码
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	列出项目的库条目及其类型、键、ID 和内容散列；条目的每次更改（若条目包含其名称，则包括重命名）都会改变散列
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	按目标语言列出项目文本中没有翻译的行及其所在位置
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	列出机柜的安装平面及其面、板和支座
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	列出库条目的编号方案：类型、分段和树的层级
 Lists the page templates (built-in and the project's own)	列出页模板（内置的和项目自己的）
@@ -1375,6 +1377,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	值必须是数字
 The value of {} must be a text, a number or true/false	{} 的值必须是文本、数字或 true/false
 The value; empty removes the project's value	值；留空则删除项目的值
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	这些值是源语言的文本：词典翻译它们，missing_words 列出它们（仅限文本属性；省略时重新定义保留该标记）
 The width factor must be from 0.1 to 10	宽度系数必须在 0.1 到 10 之间
 The wire has no length	连接没有长度
 The wire that jumps: vertical or horizontal	跳线的导线：vertical 或 horizontal
@@ -1603,6 +1606,7 @@ z of the foot of the rod in the floor plan of the building, mm	接闪杆底部�
 {} and {} are needed together	{} 和 {} 需要同时指定
 {} cannot be bayed to itself	{} 不能与自身并柜
 {} cannot be mounted on the {}	{} 无法安装在 {} 上
+{} cannot be translated: only the values of text properties can	{} 无法翻译：只有文本属性的值可以翻译
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} 不能取区域的值：只有没有格式且允许按对象设值的设备、功能、端子和 PLC 连接点属性可以
 {} exists already: pass merge to make both one identifier	{} 已存在：指定 merge 可将两者合并为一个标识符
 {} has no enclosure bayed to its right side	{} 的右侧没有并柜的机柜
