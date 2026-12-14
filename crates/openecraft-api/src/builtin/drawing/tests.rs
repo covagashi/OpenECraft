@@ -556,6 +556,38 @@ fn locked_pages_are_not_changed() {
     assert!(err.contains("released pages 1") && err.contains("start_revision"), "{err}");
 }
 
+/// Regression: a number typed for a wire goes to the definition points of its connection,
+/// so a point on a released page refuses it.
+#[test]
+fn a_number_typed_is_refused_for_a_point_on_a_released_page() {
+    let mut prj = Project::new_default();
+    let mut second = prj.pages[0].clone();
+    (second.id, second.name) = (prj.new_id(), "2".into());
+    prj.pages.push(second);
+    let def = prj.symbol("intr").unwrap();
+    let pin = def.pin_world(0, p(100.0, 100.0), 0, false);
+    let mut wires = Vec::new();
+    for pi in 0..2 {
+        let (sid, wid) = (prj.new_id(), prj.new_id());
+        prj.pages[pi].symbols.push(SymbolInst { id: sid, sym: "intr".into(), label: "X1".into(), pos: p(100.0, 100.0), ..Default::default() });
+        prj.pages[pi].wires.push(Wire { id: wid, a: pin, b: p(pin.x, pin.y - 40.0), ..Default::default() });
+        wires.push(wid);
+    }
+    let mut cd = ConnDef { id: prj.new_id(), pos: p(pin.x, pin.y - 20.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[1].wires);
+    prj.pages[1].conn_defs.push(cd);
+    prj.pages[1].locked = true;
+    let open = openecraft_core::netlist::Netlist::build(&prj, false);
+    assert_eq!(openecraft_core::wirenum::unit_of_wire(&prj, &open, wires[0]).unwrap().wires.len(), 2, "one connection over both pages");
+    let mut s = crate::builtin::testing::with_project(prj);
+    let err = run(&mut s, "update_wire", json!({ "page": "1", "id": wires[0], "number": "W8" })).unwrap_err();
+    assert!(err.contains("released pages 2"), "{err}");
+    let prj = s.project().unwrap();
+    assert_eq!((prj.pages[1].conn_defs[0].number.as_str(), prj.pages[0].wires[0].number.as_str()), ("W7", ""));
+    // Other values are still taken.
+    run(&mut s, "update_wire", json!({ "page": "1", "id": wires[0], "color": "BU" })).unwrap();
+}
+
 #[test]
 fn routing_autoconnect_and_definitions() {
     let mut s = new_session();

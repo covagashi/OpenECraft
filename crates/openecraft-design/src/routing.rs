@@ -190,7 +190,7 @@ pub fn apply_autoconnect_to(prj: &mut Project, page: usize, sel: &BTreeSet<u64>,
 /// at the two points and the piece between them goes. A wire that something else
 /// connects to between the two points stays as it is. The added piece keeps the
 /// properties of the wire, not its number, cable core or labels; the wire keeps only a
-/// number set by hand or held by a definition point on it. Returns the number of wires cut.
+/// number set by hand. Returns the number of wires cut.
 pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) -> usize {
     let symbols = prj.symbol_table();
     let pg = &prj.pages[page];
@@ -227,6 +227,10 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
         let mut pieces = [(w.a, first), (last, w.b)].into_iter().filter(|(a, b)| !a.same(*b));
         if let Some(kept) = prj.pages[page].wires.iter_mut().find(|x| x.id == id) {
             (kept.a, kept.b) = pieces.next().unwrap_or((w.a, first));
+            // A new connection: automatic numbering gives it its number.
+            if !kept.number_fixed {
+                kept.number.clear();
+            }
         }
         if let Some((a, b)) = pieces.next() {
             let nid = prj.new_id();
@@ -252,14 +256,6 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
     let pg = &mut prj.pages[page];
     for c in pg.conn_defs.iter_mut().filter(|c| cuts.iter().any(|cut| cut.0 == c.line)) {
         c.bind(&pg.wires);
-    }
-    // A new connection, automatic numbering gives it its number; a point still on the
-    // kept piece keeps the connection.
-    for &(id, ..) in &cuts {
-        let held = pg.conn_defs.iter().any(|c| c.line == id && c.on_line(&pg.wires));
-        if let Some(kept) = pg.wires.iter_mut().find(|w| w.id == id && !w.number_fixed && !held) {
-            kept.number.clear();
-        }
     }
     cuts.len()
 }

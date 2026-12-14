@@ -318,6 +318,24 @@ fn wires_follow_the_connection_points_of_a_scaled_symbol() {
     assert!(openecraft_core::ops::set_symbol_scale(&mut prj, 0, 4, 2.0).is_err());
 }
 
+/// Regression: a connection definition point near the end of a wire that a scaled
+/// symbol shortens stays on its line, at the same share of it.
+#[test]
+fn a_definition_point_follows_the_wire_of_a_scaled_symbol() {
+    let mut prj = scaled_project();
+    let mut cd = openecraft_core::model::ConnDef { id: 5, pos: p(100.0, 90.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[0].wires);
+    let t = cd.t;
+    prj.pages[0].conn_defs.push(cd);
+    openecraft_core::ops::set_symbol_scale(&mut prj, 0, 1, 2.0).unwrap();
+    let pg = &prj.pages[0];
+    let cd = &pg.conn_defs[0];
+    assert!(cd.on_line(&pg.wires), "{cd:?}");
+    assert_eq!((cd.line, cd.t), (2, t));
+    let open = openecraft_core::netlist::Netlist::build(&prj, false);
+    assert_eq!(openecraft_core::wirenum::number_of(&prj, &open.nets[open.wire_net[&2]]), "W7");
+}
+
 #[test]
 fn dragging_a_factor_keeps_few_scaled_symbols() {
     let prj = scaled_project();

@@ -979,8 +979,9 @@ impl App {
         // Number, connected points, first wire and all wires (page, id).
         type Row = (String, String, (usize, u64), Vec<(usize, u64)>);
         let mut rows: Vec<Row> = Vec::new();
+        let points = openecraft_core::conndef::Index::all(&self.session.prj);
         for net in wirenum::units(&self.session.prj, &self.session.analysis.open).iter().filter(|n| !n.wires.is_empty()) {
-            let number = wirenum::number_of(&self.session.prj, net);
+            let number = wirenum::number_in(&self.session.prj, &points, net);
             let mut pins: Vec<String> = net.pins.iter().map(|p| pin_designation(&self.session.prj, *p)).collect();
             pins.sort_by(|a, b| natural_cmp(a, b));
             pins.dedup();

@@ -127,6 +127,12 @@ fn point_number(index: &crate::model::connection::Index, net: &Net) -> crate::mo
     crate::model::connection::values_of(&crate::model::connection::definition_points_of(index, &net.wires)).number
 }
 
+/// Whether the number of a connection is set by hand: fixed on its wires or given by a
+/// definition point of `index`.
+pub fn fixed_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> bool {
+    wires_of(prj, net).iter().any(|w| w.number_fixed && !w.number.is_empty()) || !point_number(index, net).text.is_empty()
+}
+
 /// The first number found on the wires of a connection.
 pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
     wires_of(prj, net).iter().find(|w| !w.number.is_empty()).map(|w| w.number.clone()).unwrap_or_default()
@@ -214,9 +220,7 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     let count_text = |n: u32| format!("{n:0digits$}");
     let units = units(prj, open);
     let order = connections_in_order(prj, &units);
-    // A number on a definition point is set by hand too.
     let points = crate::model::connection::Index::all(prj);
-    let fixed = |prj: &Project, net: &Net| wires_of(prj, net).iter().any(|w| w.number_fixed && !w.number.is_empty()) || !point_number(&points, net).text.is_empty();
     let def_of = |name: &str| prj.potentials.iter().find(|d| d.name == name);
     let mut used: HashSet<String> = HashSet::new();
     let mut todo = Vec::new();
@@ -224,8 +228,8 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
     for st in order {
         let net = &units[st.net];
         let kind = potential_of(prj, net, bridged).filter(|p| p.named).and_then(|p| def_of(&p.name)).map(|d| d.kind);
-        if !overwrite_fixed && fixed(prj, net) {
-            used.insert(number_of(prj, net));
+        if !overwrite_fixed && fixed_in(prj, &points, net) {
+            used.insert(number_in(prj, &points, net));
         } else if !net.fluid && kind.is_some_and(|k| settings.skip_kinds.contains(&k)) {
             skipped.push(st.net);
         } else {

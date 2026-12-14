@@ -635,6 +635,9 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
         };
         // Numbered per wire: the number of the wire between the pair as drawn.
         let parts = (traced.is_none() && prj.wire_numbering.per == crate::model::NumberPer::Wire).then(|| crate::wirenum::split(prj, net));
+        // A traced route takes the points of the part that carries its number, as the
+        // label, the tables and renumbering read it.
+        let numbered = traced.is_some().then(|| crate::wirenum::units_of(prj, net));
         for (i,pair) in pairs.iter().enumerate() {
             // A pair joined without a wire of its own keeps the properties of its net.
             let route = traced.as_ref().map(|t| &t.wire_routes[i]);
@@ -654,7 +657,8 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let part = parts.as_ref().and_then(|v| v.iter().find(|u| u.pins.contains(&pair[0]) && u.pins.contains(&pair[1])));
             let unit = part.unwrap_or(physical);
             let number = core_wire.filter(|w|!w.number.is_empty()).map(|w|w.number.clone()).unwrap_or_else(|| crate::wirenum::wire_number(prj, unit));
-            let given = crate::model::connection::values_of(&crate::model::connection::definition_points_of(&points, &unit.wires));
+            let held = numbered.as_ref().zip(scoped.as_ref()).and_then(|(units, s)| units.iter().find(|u| u.wires.contains(&s.wires[0])));
+            let given = crate::model::connection::values_of(&crate::model::connection::definition_points_of(&points, &held.map_or(unit, |u| &**u).wires));
             let number = crate::model::connection::effective(&given.number, number).text;
             let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
             let [a, b] = ends::orient(prj, *pair, stated);

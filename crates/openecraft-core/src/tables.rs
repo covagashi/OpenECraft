@@ -234,6 +234,7 @@ fn net_key(net: &Net) -> String {
 }
 
 /// The rows of a table. `nl`: potentials, `open`: connections (terminal sides apart).
+#[allow(clippy::too_many_lines)]
 pub fn rows(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind) -> Vec<Row> {
     let mut out = Vec::new();
     match kind {
@@ -259,6 +260,7 @@ pub fn rows(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind) -> Vec
             }
         }
         TableKind::Connections => {
+            let points = crate::model::connection::Index::all(prj);
             for net in connection_nets(prj, open).iter().map(|u| &**u) {
                 let wires = crate::wirenum::wires_of(prj, net);
                 let mut ends: Vec<String> = net
@@ -278,7 +280,7 @@ pub fn rows(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind) -> Vec
                         ends.first().cloned().unwrap_or_default(),
                         ends.get(1..).map(|r| r.join(", ")).unwrap_or_default(),
                         potential,
-                        crate::wirenum::number_of(prj, net),
+                        crate::wirenum::number_in(prj, &points, net),
                         first(|w| &w.color),
                         first(|w| &w.cross_section),
                         first(|w| &w.cable),

@@ -2,7 +2,7 @@
 //! drawing, never stored with the connection itself; and the values its definition
 //! points give, read through one funnel ([`effective`]).
 
-use super::{ConnDef, Project};
+use super::{ConnDef, Project, Wire, ON_WIRE};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
@@ -72,8 +72,9 @@ impl<'a> Index<'a> {
     pub fn new(prj: &'a Project, pages: impl IntoIterator<Item = usize>) -> Self {
         let mut map: HashMap<(usize, u64), Vec<&'a ConnDef>> = HashMap::new();
         for pi in pages.into_iter().collect::<BTreeSet<_>>() {
-            let Some(pg) = prj.pages.get(pi) else { continue };
-            for cd in pg.conn_defs.iter().filter(|c| c.on_line(&pg.wires)) {
+            let Some(pg) = prj.pages.get(pi).filter(|pg| !pg.conn_defs.is_empty()) else { continue };
+            let wires: HashMap<u64, &Wire> = pg.wires.iter().map(|w| (w.id, w)).collect();
+            for cd in pg.conn_defs.iter().filter(|c| c.line != 0 && wires.get(&c.line).is_some_and(|w| w.distance_to(c.pos) < ON_WIRE)) {
                 map.entry((pi, cd.line)).or_default().push(cd);
             }
         }

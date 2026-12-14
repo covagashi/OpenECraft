@@ -166,8 +166,8 @@ morceau de fil quand le fil est déplacé, étiré, retracé, coupé par un symb
 joint à un fil aligné. Le numéro est lu sur le point et tient donc à travers ces
 modifications ; un numéro saisi pour la liaison devient aussi celui du point. La
 vérification signale les points contradictoires et les lignes de câbles inconnus ; la
-vérification *Points de définition sur
-aucun fil* (`orphan_definition_point`) signale les points à côté des fils.
+vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
+les points à côté des fils.
 
 ## Symboles de liaison : pièces en T, coins, croisements et ponts
 

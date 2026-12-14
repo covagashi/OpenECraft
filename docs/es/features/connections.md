@@ -164,9 +164,8 @@ tramo del hilo cuando el hilo se mueve, se estira, se vuelve a trazar, se divide
 símbolo insertado o se une con un hilo alineado. El número se lee del punto, así que se
 mantiene con estos cambios; un número escrito para la conexión pasa también al punto. La
 comprobación notifica los puntos contradictorios y las líneas de cables desconocidos; la
-comprobación
-*Puntos de definición sin línea* (`orphan_definition_point`) notifica los puntos
-situados junto a los hilos.
+comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
+puntos situados junto a los hilos.
 
 ## Símbolos de conexión: piezas en T, esquinas, cruces y puentes
 

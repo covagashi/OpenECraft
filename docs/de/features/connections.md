@@ -173,8 +173,8 @@ der Leitung, wenn die Leitung verschoben, gestreckt, neu geführt, durch ein ein
 Symbol geteilt oder mit einer Leitung in einer Flucht verbunden wird. Die Nummer wird vom
 Punkt gelesen und bleibt so bei diesen Änderungen erhalten; eine für die Verbindung
 eingegebene Nummer erhält auch der Punkt. Die Prüfung meldet widersprüchliche Punkte und
-Linien unbekannter Kabel; die Prüfung
-*Definitionspunkte auf keiner Verbindung* (`orphan_definition_point`) meldet Punkte neben
+Linien unbekannter Kabel; die Prüfung *Definitionspunkte auf keiner Verbindung*
+(`orphan_definition_point`) meldet Punkte neben
 Leitungen.
 
 ## Verbindungssymbole: T-Stücke, Ecken, Kreuzungen und Brücken

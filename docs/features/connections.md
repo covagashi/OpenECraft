@@ -144,9 +144,8 @@ numbered cores, or a chosen one). A point stays on its piece of the wire when th
 is moved, stretched, rerouted, split by an inserted symbol or joined with a wire in line.
 The number is read from the point, so it holds through these edits; a number typed for
 the connection is the point's too. The check reports contradicting points and lines of
-unknown cables; the
-check *Definition points on no line* (`orphan_definition_point`) reports points beside
-wires.
+unknown cables; the check *Definition points on no line* (`orphan_definition_point`)
+reports points beside wires.
 
 ## Connection symbols: T-junctions, corners, crossings and bridges
 

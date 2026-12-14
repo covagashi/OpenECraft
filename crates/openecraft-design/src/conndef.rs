@@ -20,7 +20,8 @@ fn net_of<'a>(page: &Page, open: &'a Netlist, cd: &ConnDef) -> Option<&'a Net> {
     wire_at(page, cd.pos).and_then(|w| open.net_of_wire(w.id))
 }
 
-/// A new point at `pos` that shows the current values of the connection there.
+/// A new point at `pos` that shows the current values of the connection there; the
+/// number only when set by hand, so that placing a point does not fix an automatic one.
 pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
     let pg = &prj.pages[page];
     let mut cd = ConnDef { pos, ..Default::default() };
@@ -31,9 +32,11 @@ pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
         cd.class = w.class.clone();
         cd.set_cable(w.cable.clone());
         cd.core = w.core.clone();
-        cd.number = w.number.clone();
         if let Some(unit) = crate::wirenum::unit_of_wire(prj, open, w.id) {
-            cd.number = crate::wirenum::number_of(prj, &unit);
+            let index = Index::new(prj, unit.wires.iter().map(|w| w.0));
+            if crate::wirenum::fixed_in(prj, &index, &unit) {
+                cd.number = crate::wirenum::number_in(prj, &index, &unit);
+            }
         }
     }
     cd
@@ -108,6 +111,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
     // (connection, page, point, wires with its number)
     type Seen = (usize, usize, u64, Vec<(usize, u64)>);
     let mut seen: Vec<Seen> = Vec::new();
+    let index = Index::all(prj);
     for (pi, pg) in prj.pages.iter().enumerate() {
         for cd in &pg.conn_defs {
             let target = Some((pi, cd.id));
@@ -121,7 +125,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
                 let other = prj.pages[*opi].conn_defs.iter().find(|c| c.id == *oid);
                 let same = other.is_some_and(|o| (o.number == cd.number || !one_number) && o.color == cd.color && o.cross_section == cd.cross_section && o.class == cd.class);
                 if !same {
-                    v.push(crate::issue!(Severity::Warning, target, "Connection {} has contradicting connection definition points", crate::wirenum::number_of(prj, &open.nets[n])));
+                    v.push(crate::issue!(Severity::Warning, target, "Connection {} has contradicting connection definition points", crate::wirenum::number_in(prj, &index, &open.nets[n])));
                 }
             } else {
                 seen.push((n, pi, cd.id, numbered));

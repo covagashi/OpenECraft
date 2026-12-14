@@ -42,6 +42,7 @@ fn adopt_takes_the_current_values() {
     let mut prj = project();
     prj.pages[0].wires[1].color = "RD".into();
     prj.pages[0].wires[0].number = "5".into();
+    prj.pages[0].wires[0].number_fixed = true;
     let open = Netlist::build(&prj, false);
     let cd = adopt(&prj, &open, 0, p(60.0, 40.0));
     assert_eq!((cd.number.as_str(), cd.color.as_str()), ("5", "RD"));
@@ -109,6 +110,21 @@ fn the_number_of_a_point_beats_the_wires_and_follows_a_number_typed() {
     assert_eq!(crate::wirenum::clear(&mut prj, false), 0, "W8 is set by hand");
     crate::wirenum::clear(&mut prj, true);
     assert_eq!(crate::wirenum::number_of(&prj, &net), "");
+}
+
+/// Regression: a point placed for its colour does not fix the automatic number of its
+/// connection; a number set by hand it shows.
+#[test]
+fn a_placed_point_takes_only_a_number_set_by_hand() {
+    let mut prj = project();
+    for w in &mut prj.pages[0].wires {
+        w.number = "5".into();
+    }
+    let open = Netlist::build(&prj, false);
+    let cd = adopt(&prj, &open, 0, p(40.0, 20.0));
+    assert_eq!((cd.line, cd.number.as_str()), (10, ""));
+    prj.pages[0].wires[1].number_fixed = true;
+    assert_eq!(adopt(&prj, &open, 0, p(40.0, 20.0)).number, "5");
 }
 
 #[test]

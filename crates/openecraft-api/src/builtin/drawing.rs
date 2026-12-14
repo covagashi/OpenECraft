@@ -1388,10 +1388,15 @@ fn update_wire(prj: &mut Project, a: &Args) -> Result<Value, String> {
     } else { None };
     let color = a.str("color").map(|v| wire_color(prj, v)).transpose()?;
     let cross = a.str("cross_section").map(cross_section).transpose()?;
-    // The number of the connection is read from its definition points first.
-    if let Some(n) = a.str("number").filter(|_| prj.pages.iter().any(|pg| !pg.conn_defs.is_empty())) {
+    // The number of the connection is read from its definition points first; those on a
+    // released page stay as they are.
+    if let Some(n) = a.str("number").filter(|_| prj.pages.iter().flat_map(|pg| &pg.conn_defs).any(|c| !c.number.is_empty())) {
         let open = openecraft_core::netlist::Netlist::build(prj, false);
         if let Some(unit) = openecraft_core::wirenum::unit_of_wire(prj, &open, id) {
+            let locked: Vec<u64> = unit.wires.iter().map(|&(pi, line)| (&prj.pages[pi], line)).filter(|(pg, line)| pg.locked && pg.conn_defs.iter().any(|c| c.line == *line && !c.number.is_empty())).map(|(pg, _)| pg.id).collect();
+            if !locked.is_empty() {
+                return Err(openecraft_core::model::released::Refusal::of(prj, locked).refuse());
+            }
             conndef::set_number(prj, &unit.wires, n);
         }
     }
