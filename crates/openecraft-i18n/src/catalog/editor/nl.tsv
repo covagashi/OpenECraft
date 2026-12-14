@@ -3331,8 +3331,8 @@ Workspaces imported: {}	Werkruimten geïmporteerd: {}
 Wrap width (mm)	Afbreekbreedte (mm)
 Write the file for the other system; later imports detect conflicts against this export	Het bestand voor het andere systeem schrijven; latere imports detecteren conflicten ten opzichte van deze export
 Writes the program into the project; a running simulation starts at rest with it	Schrijft het programma naar het project; een lopende simulatie begint daarmee weer in rust
-Writing the cache of the project folder	Cache van de projectmap wordt geschreven
 Writes the saved workspaces to a file for another computer	Schrijft de opgeslagen werkruimten naar een bestand voor een andere computer
+Writing the cache of the project folder	Cache van de projectmap wordt geschreven
 Writing…	Schrijven…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	JJJJ-MM-DD

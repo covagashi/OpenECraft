@@ -3330,8 +3330,8 @@ Workspaces imported: {}	Импортированы рабочие простра
 Wrap width (mm)	Ширина переноса (мм)
 Write the file for the other system; later imports detect conflicts against this export	Записать файл для другой системы; последующие импорты выявляют конфликты относительно этого экспорта
 Writes the program into the project; a running simulation starts at rest with it	Записывает программу в проект; запущенная симуляция начинается с ней заново из состояния покоя
-Writing the cache of the project folder	Запись кэша папки проекта
 Writes the saved workspaces to a file for another computer	Записывает сохранённые рабочие пространства в файл для другого компьютера
+Writing the cache of the project folder	Запись кэша папки проекта
 Writing…	Пишет…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	ГГГГ-ММ-ДД
