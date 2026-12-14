@@ -152,9 +152,17 @@ enum Part {
 /// `files/<hash>.<ext>`): resolved and normalised, as reading its files gives it. An
 /// embedded file a section names that `documents` lacks is an error.
 pub fn decode(sections: &[(&str, &[u8])], codec: Codec, drawn: &BTreeMap<String, Vec<u8>>, documents: &BTreeMap<String, Vec<u8>>) -> Result<Project, String> {
+    let mut prj = decode_resolved(sections, codec, drawn, documents)?;
+    prj.normalize();
+    Ok(prj)
+}
+
+/// [`decode`] without the normalisation: for the sections of a normalised project, whose
+/// open takes what normalising derives from an index of the cache (`storage::indexes`).
+pub fn decode_resolved(sections: &[(&str, &[u8])], codec: Codec, drawn: &BTreeMap<String, Vec<u8>>, documents: &BTreeMap<String, Vec<u8>>) -> Result<Project, String> {
     let content: Arc<BTreeMap<String, Shared<String>>> = Arc::new(documents.iter().map(|(path, bytes)| (path.clone(), Shared::from(base64_encode(bytes)))).collect());
     let missing = Arc::new(Mutex::new(None::<String>));
-    let parts = par_map(sections, |(name, bytes)| -> Result<(Part, usize), String> {
+    let parts = crate::phases::time("decode", || par_map(sections, |(name, bytes)| -> Result<(Part, usize), String> {
         let (content, missing) = (content.clone(), missing.clone());
         let reader = Box::new(move |stored: &str| {
             let path = stored.strip_prefix(FILE_REF)?;
@@ -181,7 +189,7 @@ pub fn decode(sections: &[(&str, &[u8])], codec: Codec, drawn: &BTreeMap<String,
             })
             .map(|(pg, n)| (Part::Page(Box::new(pg)), n))
         })
-    });
+    }));
     let (mut prj, mut pages, mut waiting) = (None, Vec::new(), 0);
     for part in parts {
         let (part, n) = part?;
@@ -196,8 +204,7 @@ pub fn decode(sections: &[(&str, &[u8])], codec: Codec, drawn: &BTreeMap<String,
     }
     let mut prj = prj.ok_or_else(|| tr_fmt!("The project file {} is missing", REST))?;
     prj.pages = pages;
-    prj.resolve_parts(waiting);
-    prj.normalize();
+    crate::phases::time("resolve", || prj.resolve_parts(waiting));
     Ok(prj)
 }
 

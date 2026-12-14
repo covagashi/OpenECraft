@@ -16,6 +16,7 @@ pub mod item_number;
 pub mod keywords;
 pub mod parallel;
 pub mod params;
+pub mod phases;
 pub mod qr;
 pub mod raster;
 pub mod sexpr;

@@ -174,6 +174,21 @@ impl<T> ByDevice<T> {
         }
     }
 
+    /// Keeps every row under a pending id, in the order of the tags: the table as reading
+    /// it gives it.
+    pub fn forget_ids(&mut self) {
+        let mut rows = std::mem::take(&mut self.rows);
+        self.pending = 0;
+        for id in self.tags.values_mut() {
+            self.pending += 1;
+            let pending = PENDING | self.pending;
+            if let Some(row) = rows.remove(id) {
+                self.rows.insert(pending, row);
+            }
+            *id = pending;
+        }
+    }
+
     /// Keeps the row of `tag` under `id` (a pending id becomes the id of the device).
     pub fn set_id(&mut self, tag: &str, id: u64) {
         let Some(old) = self.tags.get(tag).copied() else { return };

@@ -3547,7 +3547,7 @@ impl Project {
         // The pages of a file name their structure identifiers by row: resolved when the whole project is read.
         structure_refs::reading(
             || {
-                serde_json::from_str(text).map_err(|e| {
+                crate::phases::time("parse", || serde_json::from_str(text)).map_err(|e| {
                     let mut de = serde_json::Deserializer::from_str(text);
                     let error = match serde_path_to_error::deserialize::<_, Project>(&mut de) {
                         Err(at) if at.path().iter().next().is_some() => format!("{}: {}", at.path(), e),
@@ -3556,7 +3556,7 @@ impl Project {
                     tr_fmt!("Not a valid project file: {}", error)
                 })
             },
-            Project::resolve_references,
+            |prj: &mut Project| crate::phases::time("resolve", || prj.resolve_references()),
         )
     }
 
@@ -3594,18 +3594,39 @@ impl Project {
         self.pages.iter().any(|p| !p.designation.is_empty()) || !self.structures.page_aspects.is_empty()
     }
 
+    /// Prepares a project read from files for editing: what it derives from them (the format,
+    /// the counter of ids, the ids of devices and properties, the pins of symbols, the part
+    /// assignments and rail mounts of older files) is a pure function of the files and the
+    /// build. Its phases are measured ([`crate::phases`]).
     pub fn normalize(&mut self) {
-        self.standards.normalize_names();
-        self.format = self.file_format();
-        self.fix_next_id();
-        if self.clients.get(0).is_none() {
-            self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });
-        }
-        self.sync_device_ids();
-        let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
-        self.property_db.assign_ids_above(self.client, floor);
-        // Make sure each symbol has a designation for each pin.
-        let symbols = self.symbol_table();
+        crate::phases::time("normalise", || {
+            self.standards.normalize_names();
+            self.format = self.file_format();
+            crate::phases::time("ids", || {
+                self.fix_next_id();
+                if self.clients.get(0).is_none() {
+                    self.clients.add(crate::objectid::Client { number: 0, name: "local".into(), computer: String::new() });
+                }
+                self.sync_device_ids();
+                let floor = self.property_rows.next_prop_above((self.client as u32 + 1) << 16);
+                self.property_db.assign_ids_above(self.client, floor);
+            });
+            let symbols = crate::phases::time("symbol table", || self.symbol_table());
+            crate::phases::time("pins", || self.normalize_pins(&symbols));
+            crate::phases::time("parts", || {
+                self.migrate_part_assignments();
+                self.refresh_rail_mounts();
+            });
+            if self.pages.is_empty() {
+                let id = self.new_id();
+                self.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
+            }
+        })
+    }
+
+    /// Gives each placed symbol a designation for each pin of its symbol in `symbols`, and
+    /// migrates what older files held on a symbol.
+    fn normalize_pins(&mut self, symbols: &crate::symlib::Symbols) {
         for pg in &mut self.pages {
             for s in &mut pg.symbols {
                 if let Some(def) = symbols.get(&s.sym) {
@@ -3616,12 +3637,6 @@ impl Project {
                 }
                 migrate(s);
             }
-        }
-        self.migrate_part_assignments();
-        self.refresh_rail_mounts();
-        if self.pages.is_empty() {
-            let id = self.new_id();
-            self.pages.push(Page::new(id, "1", "Schematic", PageKind::Schematic));
         }
     }
 

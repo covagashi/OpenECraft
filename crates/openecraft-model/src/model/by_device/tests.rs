@@ -82,3 +82,15 @@ fn retain_and_extend() {
     assert_eq!(t.values().copied().collect::<Vec<_>>(), [0, 1, 2]);
     assert_eq!(t.clone().into_iter().count(), 3);
 }
+
+#[test]
+fn forgotten_ids_are_those_reading_the_table_gives() {
+    let mut t = table();
+    t.set_id("-K2", 42);
+    t.forget_ids();
+    let read: ByDevice<u32> = serde_json::from_str(&serde_json::to_string(&t).unwrap()).unwrap();
+    let ids = |t: &ByDevice<u32>| t.keys().map(|tag| t.id_of(tag)).collect::<Vec<_>>();
+    assert_eq!(ids(&t), ids(&read));
+    assert!(ids(&t).iter().all(|id| id.is_some_and(is_pending)));
+    assert_eq!((t.get("-K2"), t.len()), (Some(&2), 3));
+}

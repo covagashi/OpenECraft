@@ -804,8 +804,8 @@ and converting its files:
   anew) and the temporary files of writes that failed, when they were not written for 30 days by the time of the file
   system (the change time of the cache just written), so the caches of co-workers who open the folder stay.
 - An open lists the folder and checks every file against its stamp (`storage::stamps`); when all match and the header
-  is that of this build, user and folder, the sections are decoded on all threads and the project is resolved and
-  normalised as an open of the files does. When files were added, changed or removed since (a checkout, a merge,
+  is that of this build, user and folder, the sections are decoded on all threads and the project is resolved, and
+  normalised as an open of the files does unless the cache's index of normalising holds (below). When files were added, changed or removed since (a checkout, a merge,
   another program, a commit of the editor), they are read alone and their sections taken from them (PR 3): a page
   file is the section of its page as it stands (the files and the sections share the store form in JSON), a graphics
   file the drawing of its page, the index gives the order of the pages, and any other file (the index, `data/`, the
@@ -853,6 +853,31 @@ and converting its files:
   written through a link: `.cache` itself a link means no cache, its temporary files have a name of their own made
   anew (`create_new`), so another program writing the same cache has its own, and the clock is made anew after what
   is at its name was removed (under a name of its own while another program holds that one).
+- **Open-time indexes** (PR 5, `storage::indexes`): what an open derives from the files beyond the model is kept
+  after the sections as parts named by the index and its version (`index/<name>/<version>`; cache format 2). Each
+  index says which files feed it (`Feeds`: the pages with `project.json`, which orders them, and `data/` and
+  `documents/`, whose rows and files a page names and its read resolves; the rest; all); an open with changed files rebuilds the indexes
+  they feed and the cache it writes keeps only the others; a part of another version or an unknown index is not
+  taken. The first is `normalised`, what `Project::normalize` derives (the counter of ids, with the number of pages
+  and device IDs that tell its sections): written only when normalising the project changes nothing (an open of the
+  files always; a save of a project whose ids are out of step has none), and taken by an open from the cache instead
+  of normalising. The references of symbols, wires, layout and harnesses to devices and cables and the ids the rows
+  of the device tables are kept under are not written and take no part in `==`: taking the index keeps the rows
+  under the ids of their devices (`Project::adopt_device_ids`) and binds the references (`Project::bind_devices`),
+  and the index is written only when that gives them as normalising does (`Project::bound_ids`,
+  `Project::device_tables_agree`). Every file feeds it, so an open with changed files normalises, and so does every open after it
+  until the cache is written whole again (a save; PR 4 writes it in the background). The symbol table has no index:
+  it costs nothing measurable and is built only when used; the indexes of 3.14 and 3.15 join as they are built.
+- **The open in phases** (`openecraft_base::phases`): the store marks list, read, join, convert (parse, resolve,
+  normalise), cache, check, graphics, decode, resolve and indexes; `OPENECRAFT_CACHE_LOG` prints them for every open
+  and the speed benchmark prints those of an open from the cache through the session and its analysis. Measured on
+  the benchmark plant at 1,000 pages on the memory file system (release, Windows, 2026-12-12), before the index of
+  normalising: an open from the cache took about 260 ms (read and check the cache 30 ms, list 65 ms, check the
+  stamps 20 ms, decode 30 ms, resolve 25 ms, normalise 58 ms: the ids 32 ms, part assignments and rail mounts 24 ms,
+  pins 2 ms, the symbol table 0 ms), the read of the files about 650 ms (list 80 ms, read 100 ms, join 72 ms,
+  convert 400 ms, of it normalise 66 ms).
+  Normalising was the largest phase that is a pure function of the files, so its index came first; the session
+  normalises the project once more when it takes it (`Session::new`, `replace`), about 45 ms.
 - An embedded file is read by the open of the files under any name of one plain component
   (`storage::is_document_name`), by the open of the cache only under a name `storage::embedded_path` gives
   (`storage::is_embedded_name`: a SHA-256 hash and an extension): a text that looks like a reference to another path

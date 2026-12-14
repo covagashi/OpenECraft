@@ -32,6 +32,7 @@ pub mod canonical;
 pub mod file_check;
 pub mod folder;
 pub mod graphics;
+pub mod indexes;
 pub mod library;
 pub mod merge;
 pub mod part_file;
@@ -840,6 +841,31 @@ impl<'a> Serializer for Capture<'a> {
 
 /// The project of the files written by [`split`].
 pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
+    let (text, embedded) = crate::phases::time("join", || join_text(files))?;
+    let missing = Rc::new(RefCell::new(None::<String>));
+    let (content, noted) = (embedded.clone(), missing.clone());
+    let reader = move |stored: &str| {
+        let path = stored.strip_prefix(FILE_REF)?;
+        let data = content.borrow().get(path).cloned();
+        if data.is_none() {
+            noted.borrow_mut().get_or_insert_with(|| path.to_string());
+        }
+        data
+    };
+    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text)))?;
+    let missing = missing.borrow_mut().take();
+    match missing {
+        Some(path) => Err(missing_file(&path)),
+        None => Ok((prj, conv)),
+    }
+}
+
+/// The embedded files of a project, encoded, by their paths (`files/<hash>.<ext>`).
+type Embedded = Rc<RefCell<BTreeMap<String, Shared<String>>>>;
+
+/// The JSON text of the whole project of the split files `files` and the embedded files it
+/// names, encoded, by their paths.
+fn join_text(files: &Files) -> Result<(String, Embedded), String> {
     let index: Index = parse(files, INDEX)?;
     check_layout(index.layout)?;
     let mut project = index.project;
@@ -849,8 +875,7 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
     join_data(files, &mut project)?;
     // Embedded files are read wherever the project holds one; a file used several
     // times is decoded once and shared.
-    let embedded: Rc<RefCell<BTreeMap<String, Shared<String>>>> = Rc::default();
-    let missing = Rc::new(RefCell::new(None::<String>));
+    let embedded: Embedded = Rc::default();
     // The reader must own what it reads from: the files the project names are
     // encoded before, found by their names in the JSON files.
     for (_, content) in files.iter().filter(|(name, _)| !name.starts_with(EMBEDDED)) {
@@ -863,21 +888,7 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
         }
     }
     let text = serde_json::to_string(&project).map_err(unwritable)?;
-    let (content, noted) = (embedded.clone(), missing.clone());
-    let reader = move |stored: &str| {
-        let path = stored.strip_prefix(FILE_REF)?;
-        let data = content.borrow().get(path).cloned();
-        if data.is_none() {
-            noted.borrow_mut().get_or_insert_with(|| path.to_string());
-        }
-        data
-    };
-    let (prj, conv) = with_reader(Box::new(reader), || archive::convert(&text))?;
-    let missing = missing.borrow_mut().take();
-    match missing {
-        Some(path) => Err(missing_file(&path)),
-        None => Ok((prj, conv)),
-    }
+    Ok((text, embedded))
 }
 
 /// The fields of the project stored apart in `data/` put into `project`, the fields of the index.
