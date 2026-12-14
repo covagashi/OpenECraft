@@ -64,9 +64,9 @@ Deletes a part from the parts server	从部件服务器删除部件
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	从模板文件夹中删除用户模板（同名的内置模板会恢复）
 Deletes a user of the parts server (administrators only)	删除部件服务器的用户（仅限管理员）
 Descending order	降序
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
 Description (default: the one the workspace has)	说明（默认：工作区原有的说明）
 Description of the copy (default: the one of the workspace)	副本说明（默认：工作区的说明）
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
 Discard unsaved changes of the open project	放弃已打开项目中未保存的更改
 Downloads a file of a part from the parts server	从部件服务器下载部件的文件
 Downloads a file version from the vault	从 Vault 下载文件版本

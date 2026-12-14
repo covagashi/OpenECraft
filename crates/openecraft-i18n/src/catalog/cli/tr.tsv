@@ -70,9 +70,9 @@ Deletes a part from the parts server	Parça sunucusundan bir parçayı siler
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Kullanıcının bir şablonunu şablon klasöründen siler (aynı adlı birlikte gelen şablon geri gelir)
 Deletes a user of the parts server (administrators only)	Parça sunucusunun bir kullanıcısını siler (yalnızca yöneticiler)
 Descending order	Azalan sıra
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sistem sözlüğününki yerine sözlük dosyası (OPENECRAFT_DICTIONARY veya veri klasöründe dictionary.csv)
 Description (default: the one the workspace has)	Açıklama (varsayılan: çalışma alanının açıklaması)
 Description of the copy (default: the one of the workspace)	Kopyanın açıklaması (varsayılan: çalışma alanının açıklaması)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sistem sözlüğününki yerine sözlük dosyası (OPENECRAFT_DICTIONARY veya veri klasöründe dictionary.csv)
 Discard unsaved changes of the open project	Açık projenin kaydedilmemiş değişikliklerini at
 Downloads a file of a part from the parts server	Bir parçanın dosyasını parça sunucusundan indirir
 Downloads a file version from the vault	Kasadan bir dosya sürümünü indirir
