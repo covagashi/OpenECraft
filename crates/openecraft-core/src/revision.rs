@@ -129,7 +129,6 @@ fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
 
 fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     let d = changed(&[
-        (tr_const!("Wire number"), o.number.clone(), n.number.clone()),
         (tr_const!("Colour"), o.color.clone(), n.color.clone()),
         (tr_const!("Cross-section"), o.cross_section.clone(), n.cross_section.clone()),
         (tr_const!("Cable"), o.cable.clone(), n.cable.clone()),
@@ -187,6 +186,10 @@ fn diff<T: PartialEq>(old: &[T], new: &[T], k: &Kind<T>, out: &mut Vec<Change>) 
     }
 }
 
+fn number_details(o: &ConnDef, n: &ConnDef) -> Vec<Detail> {
+    changed(&[(tr_const!("Wire number"), o.number.clone(), n.number.clone())])
+}
+
 fn no_details<T>(_: &T, _: &T) -> Vec<Detail> {
     Vec::new()
 }
@@ -232,7 +235,7 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 }
                 let sym = Kind { what: "Symbol", id: &|s: &SymbolInst| s.id, describe: &|s: &SymbolInst| (format!("{} {}", s.tag, s.label).trim().to_string(), s.pos), details: &symbol_details };
                 diff(&o.symbols, &n.symbols, &sym, &mut changes);
-                let wire = Kind { what: "Wire", id: &|w: &Wire| w.id, describe: &|w: &Wire| (w.number.clone(), mid(w.a, w.b)), details: &wire_details };
+                let wire = Kind { what: "Wire", id: &|w: &Wire| w.id, describe: &|w: &Wire| (String::new(), mid(w.a, w.b)), details: &wire_details };
                 diff(&o.wires, &n.wires, &wire, &mut changes);
                 let text = Kind { what: "Text", id: &|t: &TextItem| t.id, describe: &|t: &TextItem| (t.text.lines().next().unwrap_or("").to_string(), t.pos), details: &text_details };
                 diff(&o.texts, &n.texts, &text, &mut changes);
@@ -243,7 +246,12 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
                 diff(og.images(), ng.images(), &image, &mut changes);
                 let conn = Kind { what: "Connection definition point", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (String::new(), c.pos), details: &no_details };
-                diff(&o.conn_defs, &n.conn_defs, &conn, &mut changes);
+                let (o_numbers, o_points): (Vec<ConnDef>, Vec<ConnDef>) = o.conn_defs.iter().cloned().partition(|c| c.hidden);
+                let (n_numbers, n_points): (Vec<ConnDef>, Vec<ConnDef>) = n.conn_defs.iter().cloned().partition(|c| c.hidden);
+                diff(&o_points, &n_points, &conn, &mut changes);
+                // A point placed for a number is the number of its wire.
+                let number = Kind { what: "Wire number", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (c.number.clone(), c.pos), details: &number_details };
+                diff(&o_numbers, &n_numbers, &number, &mut changes);
                 let cable = Kind { what: "Cable definition", id: &|c: &CableDef| c.id, describe: &|c: &CableDef| (c.cable.clone(), mid(c.a, c.b)), details: &no_details };
                 diff(&o.cable_defs, &n.cable_defs, &cable, &mut changes);
                 let tee = Kind { what: "T-junction", id: &|j: &Junction| j.id, describe: &|j: &Junction| (String::new(), j.pos), details: &no_details };

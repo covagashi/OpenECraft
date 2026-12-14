@@ -108,35 +108,47 @@ fn hose_properties_change_the_wires_in_one_step() {
     let name = fluid::fluid_nets(&session.prj, &open).into_iter().next().expect("the press has hoses").net;
     let net = open.nets.iter().find(|n| n.name == name).unwrap().clone();
     let steps = session.history.undo_steps();
+    let start = session.prj.clone();
     let wire = |s: &Session| net.wires.iter().map(|(pi, id)| s.prj.pages[*pi].wires.iter().find(|w| w.id == *id).unwrap().clone()).collect::<Vec<_>>();
-    let start = wire(&session);
-    let props = |color: &str| HoseProps { medium: start[0].medium, size: start[0].cross_section.clone(), color: color.into(), length: start[0].length, hose: start[0].hose.clone() };
-    // Frames of typing: the ops stay open, one step with one op per wire at the commit.
+    let first = wire(&session)[0].clone();
+    let props = |color: &str| HoseProps { medium: first.medium, size: first.cross_section.clone(), color: color.into(), length: first.length, hose: first.hose.clone() };
+    // Frames of typing: the edit stays open, one step at the commit.
     for (color, number) in [("B", "H"), ("BU", "H 9"), ("light blue ", " H 9")] {
         let p = props(color);
-        let ops = wire_ops(&session.prj, &net, |w| set_hose(w, Some(&p), Some(number)));
-        assert_eq!(ops.len(), net.wires.len());
-        session.apply_ops(ops).unwrap();
+        openecraft_panes::app::open_copy(&mut session, |prj| {
+            edit_hose(prj, &net, Some(&p), Some(number));
+            Ok(())
+        })
+        .unwrap();
     }
-    assert!(wire_ops(&session.prj, &net, |w| set_hose(w, Some(&props("light blue")), Some("H 9"))).is_empty(), "nothing to change");
     assert!(session.commit(true));
     assert_eq!(session.history.undo_steps(), steps + 1);
-    assert_eq!(session.history.log().entries().last().unwrap().txn.ops.len(), net.wires.len(), "one op per wire");
-    assert!(wire(&session).iter().all(|w| w.color == "light blue" && w.number == "H 9" && w.number_fixed));
+    let points = openecraft_core::conndef::Index::all(&session.prj);
+    assert!(wire(&session).iter().all(|w| w.color == "light blue"));
+    assert_eq!(openecraft_core::wirenum::number_in(&session.prj, &points, &net), "H 9", "on a definition point");
+    assert!(openecraft_core::wirenum::fixed_in(&session.prj, &points, &net));
     session.undo();
-    assert_eq!(wire(&session), start);
+    assert_eq!(session.prj.pages, start.pages);
 }
 
 #[test]
 fn the_hose_form_sets_what_changed() {
-    let mut w = Wire { number: "H1".into(), number_fixed: true, color: "BK".into(), ..Default::default() };
+    let mut prj = press();
+    let open = openecraft_core::netlist::Netlist::build(&prj, false);
+    let name = fluid::fluid_nets(&prj, &open).into_iter().next().unwrap().net;
+    let net = open.nets.iter().find(|n| n.name == name).unwrap().clone();
+    let number = |prj: &openecraft_core::model::Project| openecraft_core::wirenum::number_of(prj, &net);
+    edit_hose(&mut prj, &net, None, Some(" H 9 "));
+    assert_eq!(number(&prj), "H 9");
     let p = HoseProps { medium: Some(Medium::ALL[0]), size: " 8 mm ".into(), color: "light blue".into(), length: 2.5, hose: None };
     // The colour alone keeps the number.
-    set_hose(&mut w, Some(&p), None);
-    assert_eq!((w.color.as_str(), w.cross_section.as_str(), w.length, w.number.as_str(), w.number_fixed), ("light blue", "8 mm", 2.5, "H1", true));
-    // An empty number is no fixed number; the properties stay.
-    set_hose(&mut w, None, Some("  "));
-    assert_eq!((w.number.as_str(), w.number_fixed, w.color.as_str()), ("", false, "light blue"));
-    set_hose(&mut w, None, Some(" H 9 "));
-    assert_eq!((w.number.as_str(), w.number_fixed), ("H 9", true));
+    edit_hose(&mut prj, &net, Some(&p), None);
+    let w = prj.pages[net.wires[0].0].wires.iter().find(|w| w.id == net.wires[0].1).unwrap();
+    assert_eq!((w.color.as_str(), w.cross_section.as_str(), w.length, number(&prj).as_str()), ("light blue", "8 mm", 2.5, "H 9"));
+    // An empty number is none; the properties stay.
+    edit_hose(&mut prj, &net, None, Some("  "));
+    assert_eq!(number(&prj), "");
+    let mut w = Wire::default();
+    set_hose(&mut w, &p);
+    assert_eq!((w.color.as_str(), w.cross_section.as_str()), ("light blue", "8 mm"));
 }

@@ -73,6 +73,39 @@ fn the_split_folder_facade_is_used_only_by_the_pinned_callers() {
 "));
 }
 
+/// Plan 2.20 PR 4: the number of a connection is on its definition points. `Wire::number` and
+/// `Wire::number_fixed` are deprecated, so a new write warns (and clippy fails); only these files
+/// may allow it: the load migration of older files and the wire fallback of the read funnel.
+/// This list may only shrink.
+const LEGACY_WIRE_NUMBER: &[&str] = &[
+    // the load migration (`Project::normalize`) and the clear of the wires of a pasted clip
+    "crates/openecraft-model/src/model.rs",
+    // the number a wire of a project not normalized gives (`wirenum::wire_number`, `fixed_in`, `numbers_in`)
+    "crates/openecraft-design/src/wirenum.rs",
+];
+
+#[test]
+fn wire_numbers_are_written_only_by_the_load_migration() {
+    let needle = format!("allow({})", "deprecated");
+    let mut found = Vec::new();
+    for file in all_rust_files().into_iter().filter(|f| !is_test_file(f)) {
+        let name = display(&file);
+        if LEGACY_WIRE_NUMBER.contains(&name.as_str()) {
+            continue;
+        }
+        if std::fs::read_to_string(&file).unwrap().contains(&needle) {
+            found.push(name);
+        }
+    }
+    assert_pins_in_use(LEGACY_WIRE_NUMBER, |text| text.contains(&needle));
+    let model = std::fs::read_to_string(root().join(LEGACY_WIRE_NUMBER[0])).unwrap().replace("\r\n", "\n");
+    for field in ["pub number: String,", "pub number_fixed: bool,"] {
+        let held = model.split("pub struct Wire {").nth(1).and_then(|w| w.split(field).next()).is_some_and(|before| before.trim_end().lines().last().is_some_and(|l| l.trim_start().starts_with("#[deprecated")));
+        assert!(held, "Wire::{field} stays deprecated");
+    }
+    assert!(found.is_empty(), "write the number of a connection on its definition points (`connection::set_number`), not on its wires, in:\n{}", found.join("\n"));
+}
+
 /// Files that still read and write a project folder through `ProjectFolder` itself (load,
 /// save, commit, archive, import) instead of the `ProjectStore` trait (`ProjectFolderStore`,
 /// roadmap 3.2). New code goes through the trait; this list may only shrink.

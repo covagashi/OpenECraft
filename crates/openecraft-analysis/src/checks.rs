@@ -213,13 +213,15 @@ fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, pa
         // first of items sharing an id is the one named (collected backwards, it is kept).
         let symbols: HashMap<u64, &SymbolInst> = page.symbols.iter().rev().map(|s| (s.id, s)).collect();
         let wires: HashMap<u64, &Wire> = page.wires.iter().rev().map(|w| (w.id, w)).collect();
+        let numbers = openecraft_core::wirenum::wire_numbers(prj, open, Some(page_i));
+        let number_of = |w: &Wire| numbers.get(&w.id).cloned().unwrap_or_default();
         let first_text: HashMap<(u64, bool), usize> = d.texts.iter().enumerate().rev().map(|(i, t)| ((t.owner, t.symbol), i)).collect();
         let wire = |(owner, symbol): (u64, bool)| if symbol { None } else { wires.get(&owner).copied() };
         // A symbol by its tag (an interruption point by its name), a wire by its number, any
         // other item by the text it draws; one without any by where the text is.
         let name = |(owner, symbol): (u64, bool), text: Option<usize>, at: P| {
             let tag = symbols.get(&owner).filter(|_| symbol).map(|s| if s.tag.is_empty() { s.label.clone() } else { s.tag.clone() });
-            let number = wire((owner, symbol)).map(|w| w.number.clone());
+            let number = wire((owner, symbol)).map(number_of);
             let drawn_text = text.or_else(|| first_text.get(&(owner, symbol)).copied()).map(|i| quoted(&d.texts[i].text));
             tag.into_iter().chain(number).chain(drawn_text).find(|n| !n.is_empty()).unwrap_or_else(|| openecraft_core::frame::reference(prj, page_i, at))
         };
@@ -232,7 +234,7 @@ fn readability_on(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, pa
             let i = match f.clash {
                 Clash::Text => issue!(Severity::Warning, at, "A text of {} overlaps a text of {}", this, name(f.other, f.other_text, t.at)),
                 Clash::Symbol => issue!(Severity::Warning, at, "A text of {} lies on the symbol {}", this, name(f.other, None, t.at)),
-                Clash::Line => match wire(f.other).map(|w| w.number.as_str()) {
+                Clash::Line => match wire(f.other).map(number_of).as_deref() {
                     Some("") => issue!(Severity::Warning, at, "A text of {} lies on a wire at {}", this, place),
                     Some(number) => issue!(Severity::Warning, at, "A text of {} lies on wire {}", this, number),
                     None => issue!(Severity::Warning, at, "A text of {} lies on a line at {}", this, place),
@@ -643,8 +645,9 @@ pub fn check_wires(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Issue> {
     }
     // Wire numbers: one per connection (or wire), not shared by different potentials.
     let mut by_number: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
+    let points = openecraft_core::conndef::Index::all(prj);
     for net in openecraft_core::wirenum::units(prj, open) {
-        let numbers = openecraft_core::wirenum::numbers_of(prj, &net);
+        let numbers = openecraft_core::wirenum::numbers_in(prj, &points, &net);
         let at = net.wires.first().copied();
         if numbers.len() > 1 {
             v.push(openecraft_core::issue!(Severity::Warning, at, "Different wire numbers in one connection: {}", numbers.join(", ")));

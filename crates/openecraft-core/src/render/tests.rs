@@ -286,6 +286,7 @@ fn attribute_block_part_values_use_full_identity_on_structured_pages() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let mut prj = Project::default();
     prj.pages[0].wires.push(Wire { id: 10, a: p(20., 20.), b: p(80., 20.), number: "101".into(), cable: "-W1".into(), core: "BN".into(), hide_labels: true, ..Default::default() });
@@ -293,13 +294,13 @@ fn separately_annotated_wires_keep_properties_without_duplicate_labels() {
     let analysis = Analysis::build(&prj);
     let mut hidden = Rec::default();
     draw_wire_labels(&mut hidden, &prj, (&analysis.netlist, &analysis.open), 0, &core_labels_with_index(&prj, &analysis.index, 0));
-    assert!(hidden.texts.is_empty() && hidden.lines.is_empty());
-    assert_eq!(prj.pages[0].wires[0].number, "101");
+    assert!(hidden.texts.is_empty() && hidden.lines.is_empty(), "nor the point the number moved onto");
+    assert_eq!((prj.pages[0].conn_defs[0].number.as_str(), prj.pages[0].conn_defs[0].hidden), ("101", true));
     let mut visible = prj.clone();
     visible.pages[0].wires[0].hide_labels = false;
     let mut draw = Rec::default();
     draw_wire_labels(&mut draw, &visible, (&analysis.netlist, &analysis.open), 0, &core_labels_with_index(&visible, &analysis.index, 0));
-    assert!(draw.texts.iter().any(|(_,text,_,_)| text == "101"));
+    assert_eq!(draw.texts.iter().filter(|(_,text,_,_)| text == "101").count(), 1, "the number once");
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "-W1"));
     assert!(draw.texts.iter().any(|(_,text,_,_)| text == "BN"));
     assert!(!serde_json::from_str::<Wire>("{}").unwrap().hide_labels);

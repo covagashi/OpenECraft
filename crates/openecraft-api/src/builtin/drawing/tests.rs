@@ -583,7 +583,8 @@ fn a_number_typed_is_refused_for_a_point_on_a_released_page() {
     let err = run(&mut s, "update_wire", json!({ "page": "1", "id": wires[0], "number": "W8" })).unwrap_err();
     assert!(err.contains("released pages 2"), "{err}");
     let prj = s.project().unwrap();
-    assert_eq!((prj.pages[1].conn_defs[0].number.as_str(), prj.pages[0].wires[0].number.as_str()), ("W7", ""));
+    assert_eq!(prj.pages[1].conn_defs[0].number, "W7");
+    assert!(prj.pages[0].conn_defs.is_empty(), "no point placed for the number");
     // Other values are still taken.
     run(&mut s, "update_wire", json!({ "page": "1", "id": wires[0], "color": "BU" })).unwrap();
 }
@@ -608,7 +609,7 @@ fn routing_autoconnect_and_definitions() {
     assert!(cd["wires_changed"].as_u64().unwrap() >= 1);
     let prj = s.project().unwrap();
     let w = prj.pages[0].wires.iter().find(|w| w.id == wire).unwrap();
-    assert_eq!((w.number.as_str(), w.color.as_str()), ("", "BU"), "the number stays on the point");
+    assert_eq!(w.color, "BU");
     let open = openecraft_core::netlist::Netlist::build(prj, false);
     assert_eq!(openecraft_core::wirenum::number_of(prj, &open.nets[open.wire_net[&wire]]), "W5");
     // A number typed for the wire is the point's too.
@@ -1817,7 +1818,7 @@ fn turning_back_keeps_the_labels_of_the_corner() {
 /// A corner leg with other properties than the wire keeps them: it does not fold.
 #[test]
 fn turning_back_keeps_a_corner_with_its_own_properties() {
-    for change in [json!({"color":"BU"}), json!({"number":"7"})] {
+    for change in [json!({"color":"BU"}), json!({"cross_section":"2.5 mm²"})] {
         let mut s = new_session();
         let (arrow, across) = arrow_turned(&mut s);
         let mut args = json!({"page":"1","id":across});
@@ -1830,6 +1831,22 @@ fn turning_back_keeps_a_corner_with_its_own_properties() {
         assert!(kept.same_properties(&leg), "{change}");
         assert!(breaker_turned_nets(s.project().unwrap()), "{change}");
     }
+}
+
+/// A number is on a definition point, no property of the wire: the corner folds, the
+/// connection keeps its number.
+#[test]
+fn turning_back_folds_a_numbered_corner_and_keeps_the_number() {
+    let mut s = new_session();
+    let (arrow, across) = arrow_turned(&mut s);
+    let answer = run(&mut s, "update_wire", json!({"page":"1","id":across,"number":"7"})).unwrap();
+    assert_eq!(answer["number"], "7");
+    run(&mut s, "update_symbol", json!({"page":"1","id":arrow,"rotation":0})).unwrap();
+    let prj = s.project().unwrap();
+    assert!(prj.pages[0].wires.iter().all(|w| w.id != across), "the corner folds");
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    let numbers = openecraft_core::wirenum::wire_numbers(prj, &open, None);
+    assert!(prj.pages[0].wires.iter().all(|w| numbers.get(&w.id).is_some_and(|n| n == "7")), "{numbers:?}");
 }
 
 /// A cable definition line across the corner leg keeps the corner: a straight wire

@@ -295,7 +295,9 @@ fn wire_numbers_and_tags_are_checked() {
     let numbered: Vec<&openecraft_core::netlist::Net> = open.nets.iter().filter(|n| n.wires.len() > 1 && !n.pins.is_empty()).collect();
     // Two numbers in one connection
     let (pi, id) = numbered[0].wires[0];
-    prj.pages[pi].wires.iter_mut().find(|w| w.id == id).unwrap().number = "X99".into();
+    let pos = prj.pages[pi].wires.iter().find(|w| w.id == id).unwrap().point_at(0.5);
+    let point = ConnDef { id: prj.new_id(), pos, line: id, t: 0.5, hidden: true, number: "X99".into(), ..Default::default() };
+    prj.pages[pi].conn_defs.push(point);
     assert!(find(&messages(&prj), "Different wire numbers in one connection").is_some());
     // The same number on two potentials
     let pot = |n: &openecraft_core::netlist::Net| {

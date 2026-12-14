@@ -31,34 +31,32 @@ fn with_points() -> Vec<(&'static str, Project)> {
     v
 }
 
-/// Decision 8 of plan 2.20: once the points are applied, reading them gives what the
-/// wires give; with the numbers taken off the wires the points alone give them.
+/// Decision 8 of plan 2.20, after PR 4: the numbers of the samples are on points placed
+/// for them, one per numbered connection; points placed by hand that give the same values
+/// change nothing.
 #[test]
 fn reading_the_points_equals_reading_the_wires_in_every_sample() {
     let mut placed = 0;
+    let mut numbered = 0;
     for (key, prj) in with_points() {
         let mut bare = prj.clone();
-        bare.pages.iter_mut().for_each(|pg| pg.conn_defs.clear());
+        bare.pages.iter_mut().for_each(|pg| pg.conn_defs.retain(|c| c.hidden));
         let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
-        placed += prj.pages.iter().map(|pg| pg.conn_defs.len()).sum::<usize>();
+        placed += prj.pages.iter().map(|pg| pg.conn_defs.iter().filter(|c| !c.hidden).count()).sum::<usize>();
         assert_eq!(connections(&prj, &nl, &open), connections(&bare, &nl, &open), "{key}: connections");
-        let mut points_only = prj.clone();
-        let index = Index::all(&prj);
-        for unit in wirenum::units(&prj, &open).iter().filter(|u| !conndef::values_of(&conndef::definition_points_of(&index, &u.wires)).number.text.is_empty()) {
-            for &(pi, id) in &unit.wires {
-                let w = points_only.pages[pi].wires.iter_mut().find(|w| w.id == id).unwrap();
-                (w.number, w.number_fixed) = (String::new(), false);
-            }
-        }
-        assert_eq!(connections(&points_only, &nl, &open), connections(&bare, &nl, &open), "{key}: connections from the points alone");
+        let (index, bare_index) = (Index::all(&prj), Index::all(&bare));
         for unit in wirenum::units(&prj, &open) {
             let number = wirenum::number_of(&bare, &unit);
             assert_eq!(wirenum::number_of(&prj, &unit), number, "{key}: number of {:?}", unit.wires);
             let given = conndef::values_of(&conndef::definition_points_of(&index, &unit.wires)).number;
             assert!(given.text.is_empty() || given.text == number, "{key}: point {given:?} on {number}");
+            let carriers = conndef::definition_points_of(&bare_index, &unit.wires).len();
+            assert_eq!(carriers, usize::from(!number.is_empty()), "{key}: points of {number}");
+            numbered += carriers;
         }
     }
     assert!(placed > 100, "{placed} points");
+    assert!(numbered > 100, "{numbered} numbers on points");
 }
 
 fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
@@ -95,6 +93,7 @@ fn the_point(prj: &Project, id: u64) -> &ConnDef {
 
 /// The connections through the incremental queries and through a full build, equal; the
 /// connection that carries the point `id` has `number`, read from the point alone.
+#[allow(deprecated)]
 fn read(prj: &Project, q: &mut NetQueries, id: u64, number: &str, step: &str) -> Vec<Connection> {
     let c = the_point(prj, id);
     assert!(c.on_line(&prj.pages[0].wires), "{step}: {c:?}");

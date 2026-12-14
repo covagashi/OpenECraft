@@ -433,13 +433,15 @@ fn a_wire_between_connection_points_gets_a_jog_with_its_properties() {
     let moved = sym(&mut prj, "no", p(40.0, 120.0));
     let id = wire(&mut prj, p(40.0, 44.0), p(40.0, 116.0));
     prj.pages[0].wires[0].color = "BU".into();
-    prj.pages[0].wires[0].number = "7".into();
+    prj.fix_next_id();
+    conndef::set_number(&mut prj, &[(0, id)], "7", true);
     let nets = connections(&prj);
     move_selection(&mut prj, 0, &BTreeSet::from([moved]), p(40.0, 0.0));
     let wires = &prj.pages[0].wires;
     assert_eq!(wires.len(), 3, "{wires:?}");
     assert!(square(&prj));
-    assert!(wires.iter().all(|w| w.color == "BU" && w.number == "7"));
+    let numbers = openecraft_core::wirenum::wire_numbers(&prj, &openecraft_core::netlist::Netlist::build(&prj, false), None);
+    assert!(wires.iter().all(|w| w.color == "BU" && numbers[&w.id] == "7"), "{numbers:?}");
     assert!(wires.iter().any(|w| w.id == id));
     let ids: BTreeSet<u64> = wires.iter().map(|w| w.id).collect();
     assert_eq!(ids.len(), 3, "new ids");
@@ -1299,15 +1301,18 @@ fn a_symbol_put_onto_a_wire_is_inserted_into_it() {
     let bottom = sym(&mut prj, "lamp", p(40.0, 100.0));
     let run = wire(&mut prj, p(40.0, 24.0), p(40.0, 96.0));
     prj.pages[0].wires[0].color = "BU".into();
-    prj.pages[0].wires[0].number = "28".into();
+    prj.fix_next_id();
+    openecraft_core::conndef::set_number(&mut prj, &[(0, run)], "28", false);
+    let number = |prj: &Project, id: u64| openecraft_core::wirenum::wire_numbers(prj, &openecraft_core::netlist::Netlist::build(prj, false), None).get(&id).cloned().unwrap_or_default();
     let sensor = sym(&mut prj, "prox", p(40.0, 60.0));
     assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 1);
     let pins = symbol_pins(&prj, &prj.symbol_table(), sensor);
     assert_eq!((the_wire(&prj, run).a, the_wire(&prj, run).b), (p(40.0, 24.0), pins[0]));
-    assert_eq!(the_wire(&prj, run).number, "", "an automatic number goes with the old connection");
+    assert_eq!(number(&prj, run), "", "an automatic number goes with the old connection");
     let added = prj.pages[0].wires.iter().find(|w| w.id != run).unwrap();
     assert_eq!((added.a, added.b), (pins[1], p(40.0, 96.0)));
-    assert_eq!((added.color.as_str(), added.number.as_str()), ("BU", ""), "a new connection with the properties of the wire");
+    assert_eq!((added.color.as_str(), number(&prj, added.id).as_str()), ("BU", ""), "a new connection with the properties of the wire");
+    assert!(prj.pages[0].conn_defs.is_empty());
     let mut want = vec![vec![(top, 1), (sensor, 0)], vec![(bottom, 0), (sensor, 1)]];
     want.iter_mut().for_each(|g| g.sort());
     want.sort();
@@ -1315,11 +1320,13 @@ fn a_symbol_put_onto_a_wire_is_inserted_into_it() {
     assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 0, "inserted already");
     // A number set by hand stays on the wire.
     let lower = wire(&mut prj, p(40.0, 104.0), p(40.0, 180.0));
-    let w = prj.pages[0].wires.iter_mut().find(|w| w.id == lower).unwrap();
-    (w.number, w.number_fixed) = ("W7".into(), true);
-    let lamp = sym(&mut prj, "lamp", p(40.0, 140.0));
+    prj.fix_next_id();
+    openecraft_core::conndef::set_number(&mut prj, &[(0, lower)], "W7", true);
+    // Inserted where the point is: it goes onto the kept piece.
+    let lamp = sym(&mut prj, "lamp", p(40.0, 142.0));
     assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([lamp])), 1);
-    assert_eq!(the_wire(&prj, lower).number, "W7");
+    assert_eq!(number(&prj, lower), "W7");
+    assert_eq!(prj.pages[0].conn_defs.iter().map(|c| (c.line, c.t)).collect::<Vec<_>>(), [(lower, 0.5)]);
 }
 
 /// Points on a wire cut by an inserted symbol: one before the cut stays on the kept

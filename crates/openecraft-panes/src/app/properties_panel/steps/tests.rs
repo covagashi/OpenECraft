@@ -335,7 +335,7 @@ fn every_kind_of_open_edit_is_one_step_with_exact_undo_and_redo() {
     let after = WireFields { hide_labels: true, explicit_junctions: Some(true), core_offset: Some(openecraft_core::geom::p(1.0, 1.0)), labels: vec![WireLabel::default()], ..wf.clone() };
     one_open(&mut session, Open::Wire { page, wire: wires[0], before: Box::new(wf), after: Box::new(after) });
     one_open(&mut session, Open::WireNumber { wires: vec![(page, wires[0])], number: "77".into() });
-    assert!(find_wire(&session, page, wires[0]).number_fixed);
+    assert!(session.prj.pages[page.index].conn_defs.iter().any(|c| c.line == wires[0] && c.number == "77" && c.fixes_number()), "on a point placed for it");
     one_open(&mut session, Open::ConnectionHarness { a: "-K1:1".into(), b: "-X1:1".into(), tag: "-WH1".into() });
     let sf = SymbolFields::of(find_symbol(&session, spage, sid));
     one_open(&mut session, Open::Symbol { page: spage, symbol: sid, before: Box::new(sf.clone()), after: Box::new(SymbolFields { function_text: "Contactor".into(), pin_label: Some(PinLabel { offset: openecraft_core::geom::p(1.0, 2.0), anchor: openecraft_core::symbols::Anchor::Left }), ..sf }) });
@@ -481,8 +481,8 @@ fn pages_are_addressed_by_position_so_a_repeated_page_id_edits_the_page_that_was
     let at = session.prj.pages.iter().position(|pg| pg.wires.len() > 1).unwrap();
     let wire = session.prj.pages[at].wires[1].id;
     one_open(&mut session, Open::WireNumber { wires: vec![(PageRef { index: at, id: 0 }, wire)], number: "88".into() });
-    assert!(session.prj.pages[at].wires[1].number_fixed);
-    assert!(session.prj.pages.iter().enumerate().all(|(i, pg)| i == at || pg.wires.iter().all(|w| !w.number_fixed)));
+    assert!(session.prj.pages[at].conn_defs.iter().any(|c| c.line == wire && c.number == "88" && c.fixes_number()));
+    assert!(session.prj.pages.iter().enumerate().all(|(i, pg)| i == at || pg.conn_defs.iter().all(|c| c.number != "88")));
 }
 
 #[test]

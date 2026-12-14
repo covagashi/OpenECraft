@@ -49,6 +49,7 @@ fn explicit_function_articles_resolve_shared_device_and_cable_tags_without_bom_d
 }
 
 #[test]
+#[allow(deprecated)]
 fn files_without_structure_cables_and_numbers_still_load() {
     let old = r#"{"pages":[{"id":1,"name":"1","kind":"Schematic","wires":[{"id":2,"a":{"x":0,"y":0},"b":{"x":0,"y":8},"color":"","cross_section":""}]}],"next_id":3}"#;
     let prj: Project = serde_json::from_str(old).unwrap();
@@ -219,4 +220,25 @@ fn a_grid_size_out_of_range_never_reaches_the_next_save() {
         assert!(!text.contains("grid"), "{text}");
         assert_eq!(serde_json::from_str::<Page>(&text).unwrap().grid, 0.0);
     }
+}
+
+/// Plan 2.20 PR 4: the numbers an older file keeps on its wires move onto points placed
+/// for them, the wires keep none; a second save writes the same.
+#[test]
+fn wire_numbers_of_an_older_file_move_onto_points() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 11, a: p(40.0, 0.0), b: p(40.0, 20.0), ..Default::default() });
+    prj.fix_next_id();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let wires = old["pages"][0]["wires"].as_array_mut().unwrap();
+    wires[0]["number"] = "5".into();
+    (wires[1]["number"], wires[1]["number_fixed"]) = ("W7".into(), true.into());
+    let loaded = Project::from_json(&old.to_string()).unwrap();
+    let text = loaded.to_json();
+    assert!(!text.contains("number_fixed"), "{text}");
+    let points: Vec<(u64, f32, P, bool, bool, &str)> = loaded.pages[0].conn_defs.iter().map(|c| (c.line, c.t, c.pos, c.hidden, c.fixed, c.number.as_str())).collect();
+    assert_eq!(points, [(10, 0.5, p(20.0, 0.0), true, false, "5"), (11, 0.5, p(40.0, 10.0), true, true, "W7")]);
+    assert!(loaded.pages[0].conn_defs.iter().all(|c| c.on_line(&loaded.pages[0].wires)));
+    assert_eq!(Project::from_json(&text).unwrap().to_json(), text, "the second save is the same");
 }

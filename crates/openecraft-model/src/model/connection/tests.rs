@@ -27,3 +27,70 @@ fn serde_writes_the_text_form() {
     assert_eq!(serde_json::from_str::<ConnectionKey>(&json).unwrap(), key);
     assert!(serde_json::from_str::<ConnectionKey>("\"12\"").is_err());
 }
+
+/// Two connections on one page: wires 10 (short) + 11 (long), and wire 12.
+fn two_connections() -> Project {
+    use crate::geom::p;
+    let mut prj = Project::default();
+    let pg = &mut prj.pages[0];
+    pg.wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(10.0, 0.0), ..Default::default() });
+    pg.wires.push(Wire { id: 11, a: p(10.0, 0.0), b: p(10.0, 40.0), ..Default::default() });
+    pg.wires.push(Wire { id: 12, a: p(50.0, 0.0), b: p(90.0, 0.0), ..Default::default() });
+    prj.fix_next_id();
+    prj
+}
+
+const A: &[(usize, u64)] = &[(0, 10), (0, 11)];
+
+fn number(prj: &Project, wires: &[(usize, u64)]) -> String {
+    values_of(&definition_points_of(&Index::all(prj), wires)).number.text
+}
+
+#[test]
+fn a_number_goes_onto_a_point_placed_for_it() {
+    let mut prj = two_connections();
+    assert_eq!(set_numbers(&mut prj, &[(A, "1"), (&[(0, 12)], "2")], false), 2);
+    let pg = &prj.pages[0];
+    assert_eq!(pg.conn_defs.len(), 2);
+    let c = &pg.conn_defs[0];
+    assert_eq!((c.line, c.t, c.hidden, c.fixed, c.pos), (11, 0.5, true, false, crate::geom::p(10.0, 20.0)), "in the middle of the longest wire");
+    assert!(!c.fixes_number());
+    assert_eq!((number(&prj, A), number(&prj, &[(0, 12)])), ("1".to_string(), "2".to_string()));
+    // Again: the point takes the new number, no second one comes.
+    assert_eq!(set_number(&mut prj, A, "7", true), 1);
+    assert_eq!(prj.pages[0].conn_defs.len(), 2);
+    assert!(prj.pages[0].conn_defs[0].fixes_number());
+    assert_eq!(set_number(&mut prj, A, "7", true), 0, "nothing to change");
+    // No number: the point goes.
+    assert_eq!(set_number(&mut prj, A, "", false), 1);
+    assert_eq!(prj.pages[0].conn_defs.iter().map(|c| c.line).collect::<Vec<_>>(), [12]);
+    assert_eq!(number(&prj, A), "");
+}
+
+#[test]
+fn a_point_placed_by_hand_takes_the_number_and_wins() {
+    let mut prj = two_connections();
+    // Two points placed for numbers (as the load of an older file leaves them) and a later point by hand.
+    for (id, line, n) in [(1, 10, "3"), (2, 11, "4")] {
+        let w = prj.pages[0].wires.iter().find(|w| w.id == line).unwrap().clone();
+        prj.pages[0].conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line, t: 0.5, hidden: true, number: n.into(), ..Default::default() });
+    }
+    assert_eq!(number(&prj, A), "3", "the lowest ID of those placed for a number");
+    let w = prj.pages[0].wires[1].clone();
+    prj.pages[0].conn_defs.push(ConnDef { id: 9, pos: w.point_at(0.25), line: 11, t: 0.25, number: "W7".into(), ..Default::default() });
+    assert_eq!(number(&prj, A), "W7", "placed by hand first");
+    set_number(&mut prj, A, "W8", false);
+    let left: Vec<(u64, &str, bool)> = prj.pages[0].conn_defs.iter().map(|c| (c.id, c.number.as_str(), c.fixes_number())).collect();
+    assert_eq!(left, [(9, "W8", true)], "the points placed for a number go");
+}
+
+#[test]
+fn points_placed_for_a_number_collapse_into_one() {
+    let mut prj = two_connections();
+    for (id, line) in [(1, 10), (2, 11)] {
+        let w = prj.pages[0].wires.iter().find(|w| w.id == line).unwrap().clone();
+        prj.pages[0].conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line, t: 0.5, hidden: true, number: "5".into(), ..Default::default() });
+    }
+    set_number(&mut prj, A, "6", false);
+    assert_eq!(prj.pages[0].conn_defs.iter().map(|c| (c.id, c.number.as_str())).collect::<Vec<_>>(), [(1, "6")]);
+}

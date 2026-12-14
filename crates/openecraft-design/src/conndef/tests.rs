@@ -22,17 +22,17 @@ fn applies_to_the_whole_connection() {
     let pg = &mut prj.pages[0];
     pg.conn_defs[0].bind(&pg.wires);
     assert_eq!(crate::wirenum::number_of(&prj, &open.nets[open.wire_net[&11]]), "W7", "read from the point");
-    let mut placed = prj.clone();
-    assert_eq!(apply(&mut placed, &open, 0, 1, false), 2);
-    assert!(placed.pages[0].wires.iter().all(|w| w.number.is_empty()), "the number stays on the point");
-    assert_eq!(apply(&mut prj, &open, 0, 1, true), 2);
+    assert_eq!(apply(&mut prj, &open, 0, 1), 2);
     let w = &prj.pages[0].wires;
-    assert_eq!((w[1].number.as_str(), w[1].color.as_str(), w[1].number_fixed), ("W7", "BU", true));
+    #[allow(deprecated)]
+    let numbers = w.iter().all(|w| w.number.is_empty());
+    assert!(numbers, "the number stays on the point");
+    assert_eq!(w[1].color, "BU");
     // The cable core goes to the wire under the point only.
     assert_eq!((w[0].cable.as_str(), w[0].core.as_str()), ("-W1", "2"));
     assert!(w[1].cable.is_empty());
     // The other connection is untouched.
-    assert!(w[2].number.is_empty() && w[2].color.is_empty());
+    assert!(w[2].color.is_empty());
     let open = Netlist::build(&prj, false);
     assert!(problems(&prj, &open).is_empty());
 }
@@ -41,9 +41,8 @@ fn applies_to_the_whole_connection() {
 fn adopt_takes_the_current_values() {
     let mut prj = project();
     prj.pages[0].wires[1].color = "RD".into();
-    prj.pages[0].wires[0].number = "5".into();
-    prj.pages[0].wires[0].number_fixed = true;
     let open = Netlist::build(&prj, false);
+    crate::wirenum::set(&mut prj, &open.nets[open.wire_net[&10]], "5", true);
     let cd = adopt(&prj, &open, 0, p(60.0, 40.0));
     assert_eq!((cd.number.as_str(), cd.color.as_str()), ("5", "RD"));
 }
@@ -88,6 +87,7 @@ fn a_point_whose_line_is_deleted_is_an_orphan_and_keeps_its_line() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn the_number_of_a_point_beats_the_wires_and_follows_a_number_typed() {
     let mut prj = project();
     prj.pages[0].wires[0].number = "5".into();
@@ -109,7 +109,7 @@ fn the_number_of_a_point_beats_the_wires_and_follows_a_number_typed() {
     assert_eq!(prj.pages[0].conn_defs[1].number, "W9", "not on the connection");
     assert_eq!(crate::wirenum::clear(&mut prj, false), 0, "W8 is set by hand");
     crate::wirenum::clear(&mut prj, true);
-    assert_eq!(crate::wirenum::number_of(&prj, &net), "");
+    assert_eq!(crate::wirenum::number_of(&prj, &net), "5", "the wire's own, of a project not normalized");
 }
 
 /// Regression: a point placed for its colour does not fix the automatic number of its
@@ -117,13 +117,12 @@ fn the_number_of_a_point_beats_the_wires_and_follows_a_number_typed() {
 #[test]
 fn a_placed_point_takes_only_a_number_set_by_hand() {
     let mut prj = project();
-    for w in &mut prj.pages[0].wires {
-        w.number = "5".into();
-    }
     let open = Netlist::build(&prj, false);
+    let net = open.nets[open.wire_net[&10]].clone();
+    crate::wirenum::set(&mut prj, &net, "5", false);
     let cd = adopt(&prj, &open, 0, p(40.0, 20.0));
     assert_eq!((cd.line, cd.number.as_str()), (10, ""));
-    prj.pages[0].wires[1].number_fixed = true;
+    crate::wirenum::set(&mut prj, &net, "5", true);
     assert_eq!(adopt(&prj, &open, 0, p(40.0, 20.0)).number, "5");
 }
 

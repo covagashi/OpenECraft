@@ -2,9 +2,9 @@
 //! drawing, never stored with the connection itself; and the values its definition
 //! points give, read through one funnel ([`effective`]).
 
-use super::{ConnDef, Project, Wire, ON_WIRE};
+use super::{ConnDef, Project, Wire, ON_WIRE, P};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::str::FromStr;
 
@@ -87,10 +87,11 @@ impl<'a> Index<'a> {
     }
 }
 
-/// The points on the wires `wires` of a connection (page index, wire ID), lowest ID first.
+/// The points on the wires `wires` of a connection (page index, wire ID): those placed by
+/// hand first, then those placed for a number ([`ConnDef::hidden`]), each lowest ID first.
 pub fn definition_points_of<'a>(index: &Index<'a>, wires: &[(usize, u64)]) -> Vec<&'a ConnDef> {
     let mut v: Vec<&ConnDef> = wires.iter().filter_map(|w| index.0.get(w)).flatten().copied().collect();
-    v.sort_by_key(|c| c.id);
+    v.sort_by_key(|c| (c.hidden, c.id));
     v.dedup_by_key(|c| c.id);
     v
 }
@@ -125,7 +126,7 @@ pub struct Values {
 }
 
 /// The values of the points `points` ([`definition_points_of`]): each from the first
-/// point that sets it (lowest ID); empty values define nothing.
+/// point that sets it; empty values define nothing.
 pub fn values_of(points: &[&ConnDef]) -> Values {
     let first = |f: fn(&ConnDef) -> &String| {
         points.iter().find(|c| !f(c).is_empty()).map(|c| Value { text: f(c).clone(), source: Source::Point(c.id) }).unwrap_or_default()
@@ -149,19 +150,80 @@ pub fn effective(point: &Value, wire: String) -> Value {
     Value { source: if wire.is_empty() { Source::None } else { Source::Wire }, text: wire }
 }
 
-/// Gives the points on `wires` that set a number the number `number` (empty: none), so
-/// that a number typed for the connection shows. Returns the number of points changed.
-pub fn set_number(prj: &mut Project, wires: &[(usize, u64)], number: &str) -> usize {
+/// Gives the connection of the wires `wires` (page index, wire ID) the number `number`,
+/// set by hand when `fixed` (decision 9 of plan 2.20). Its points placed by hand that give
+/// a number take it; without one, a point placed for the number does, in the middle of the
+/// longest wire of its first page, and the other points placed for a number go. An empty
+/// number takes it away: points placed for a number go. Returns the number of points
+/// changed.
+pub fn set_number(prj: &mut Project, wires: &[(usize, u64)], number: &str, fixed: bool) -> usize {
+    set_numbers(prj, &[(wires, number)], fixed)
+}
+
+/// [`set_number`] for many connections at once (renumbering), each by its wires.
+pub fn set_numbers(prj: &mut Project, numbers: &[(&[(usize, u64)], &str)], fixed: bool) -> usize {
+    // The wires and the points of each line, by (page, line), found once.
+    let mut lines: HashMap<(usize, u64), &Wire> = HashMap::new();
+    let mut at: HashMap<(usize, u64), Vec<usize>> = HashMap::new();
+    for pi in numbers.iter().flat_map(|(wires, _)| wires.iter().map(|w| w.0)).collect::<BTreeSet<_>>() {
+        let pg = &prj.pages[pi];
+        lines.extend(pg.wires.iter().map(|w| ((pi, w.id), w)));
+        for (i, c) in pg.conn_defs.iter().enumerate().filter(|(_, c)| c.line != 0 && lines.get(&(pi, c.line)).is_some_and(|w| w.distance_to(c.pos) < ON_WIRE)) {
+            at.entry((pi, c.line)).or_default().push(i);
+        }
+    }
+    let mut set: Vec<(usize, usize, &str)> = Vec::new();
+    let mut gone: HashSet<(usize, usize)> = HashSet::new();
+    let mut placed: Vec<((usize, u64), P, &str)> = Vec::new();
+    for &(wires, number) in numbers {
+        let points: Vec<(usize, usize)> = wires.iter().flat_map(|&(pi, line)| at.get(&(pi, line)).into_iter().flatten().map(move |&i| (pi, i))).collect();
+        let point = |&(pi, i): &(usize, usize)| &prj.pages[pi].conn_defs[i];
+        let by_hand: Vec<(usize, usize)> = points.iter().copied().filter(|p| !point(p).hidden && !point(p).number.is_empty()).collect();
+        let mut hidden: Vec<(usize, usize)> = points.iter().copied().filter(|p| point(p).hidden).collect();
+        hidden.sort_by_key(|p| point(p).id);
+        set.extend(by_hand.iter().map(|&(pi, i)| (pi, i, number)));
+        let keep = (by_hand.is_empty() && !number.is_empty()).then(|| hidden.first().copied()).flatten();
+        gone.extend(hidden.iter().filter(|&&p| Some(p) != keep));
+        match keep {
+            Some((pi, i)) => set.push((pi, i, number)),
+            None if by_hand.is_empty() && !number.is_empty() => placed.extend(label_line(&lines, wires).map(|(l, w)| (l, w.point_at(0.5), number))),
+            None => {}
+        }
+    }
+    drop(lines);
     let mut n = 0;
-    for &(pi, line) in wires {
-        let pg = &mut prj.pages[pi];
-        let on: Vec<u64> = pg.conn_defs.iter().filter(|c| c.line == line && !c.number.is_empty() && c.number != number && c.on_line(&pg.wires)).map(|c| c.id).collect();
-        for c in pg.conn_defs.iter_mut().filter(|c| on.contains(&c.id)) {
-            c.number = number.to_string();
+    for (pi, i, number) in set {
+        let c = &mut prj.pages[pi].conn_defs[i];
+        // A point placed by hand keeps what it says about being fixed ([`ConnDef::fixes_number`]).
+        let fixed = if c.hidden { fixed } else { c.fixed };
+        if c.number != number || c.fixed != fixed {
+            (c.number, c.fixed) = (number.to_string(), fixed);
             n += 1;
         }
     }
+    n += gone.len();
+    for pi in gone.iter().map(|g| g.0).collect::<BTreeSet<_>>() {
+        let mut i = 0;
+        prj.pages[pi].conn_defs.retain(|_| {
+            i += 1;
+            !gone.contains(&(pi, i - 1))
+        });
+    }
+    for ((pi, line), pos, number) in placed {
+        let id = prj.new_id();
+        prj.pages[pi].conn_defs.push(ConnDef { id, pos, line, t: 0.5, hidden: true, fixed, number: number.to_string(), ..Default::default() });
+        n += 1;
+    }
     n
+}
+
+/// The wire of `wires` a point placed for the number sits on: the longest one of the
+/// first page with wires that have a length (`wirenum::label_wire` draws the number).
+fn label_line<'a>(lines: &HashMap<(usize, u64), &'a Wire>, wires: &[(usize, u64)]) -> Option<((usize, u64), &'a Wire)> {
+    let len = |w: &Wire| w.a.dist(w.b);
+    let found: Vec<((usize, u64), &Wire)> = wires.iter().filter_map(|w| lines.get(w).map(|&l| (*w, l))).filter(|(_, w)| len(w) > 0.0).collect();
+    let first = found.iter().map(|f| f.0 .0).min()?;
+    found.into_iter().filter(|f| f.0 .0 == first).max_by(|a, b| (!a.1.hide_labels).cmp(&!b.1.hide_labels).then(len(a.1).total_cmp(&len(b.1))).then(b.1.id.cmp(&a.1.id)))
 }
 
 #[cfg(test)]

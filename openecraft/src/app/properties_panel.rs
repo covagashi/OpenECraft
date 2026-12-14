@@ -294,6 +294,7 @@ impl App {
             let open_net = self.session.analysis.open.wire_net.get(&id).map(|&n| self.session.analysis.open.nets[n].clone());
             let numbered = wirenum::unit_of_wire(&self.session.prj, &self.session.analysis.open, id);
             let number_now = numbered.as_ref().map(|n| wirenum::number_of(&self.session.prj, n)).unwrap_or_default();
+            let manual = numbered.as_ref().is_some_and(|n| wirenum::fixed_in(&self.session.prj, &openecraft_core::conndef::Index::new(&self.session.prj, n.wires.iter().map(|w| w.0)), n));
             let mut number = number_now.clone();
             let here = Dt::of_page(&self.session.prj.pages[pi]);
             let cables: Vec<(String, Vec<String>)> = self.session.prj.cables.iter().map(|c| (c.tag.clone(), c.core_list())).collect();
@@ -332,7 +333,7 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut number).hint_text(tr("not numbered")).desired_width(90.0))
                         .on_hover_text(tr("Applies to all wires of this connection; automatic numbering keeps manual numbers"));
-                    if w.number_fixed {
+                    if manual {
                         ui.weak(tr("manual"));
                     }
                 });

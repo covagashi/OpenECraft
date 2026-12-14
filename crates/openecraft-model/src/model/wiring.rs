@@ -64,7 +64,8 @@ impl WireLabel {
         match self.kind {
             WireLabelKind::Core => &wire.core,
             WireLabelKind::Cable => &wire.cable,
-            WireLabelKind::Number => &wire.number,
+            // On the definition points of its connection (`render`).
+            WireLabelKind::Number => "",
             WireLabelKind::Color => &wire.color,
             WireLabelKind::CrossSection => &wire.cross_section,
             WireLabelKind::Unknown => "",

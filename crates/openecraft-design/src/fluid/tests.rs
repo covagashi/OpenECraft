@@ -92,7 +92,10 @@ fn hoses_are_numbered_apart_from_the_wires() {
     let open = Netlist::build(&prj, false);
     let bridged = Netlist::build(&prj, true);
     crate::wirenum::renumber(&mut prj, &open, &bridged, false);
-    let numbers = |prj: &Project, ids: &[u64]| -> Vec<String> { ids.iter().map(|id| prj.pages[0].wires.iter().find(|w| w.id == *id).unwrap().number.clone()).collect() };
+    let numbers = |prj: &Project, ids: &[u64]| -> Vec<String> {
+        let n = crate::wirenum::wire_numbers(prj, &open, None);
+        ids.iter().map(|id| n.get(id).cloned().unwrap_or_default()).collect()
+    };
     let mut hoses = numbers(&prj, &[10, 11, 12]);
     hoses.sort();
     assert_eq!(hoses, ["H1", "H2", "H3"]);

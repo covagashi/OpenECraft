@@ -227,10 +227,6 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
         let mut pieces = [(w.a, first), (last, w.b)].into_iter().filter(|(a, b)| !a.same(*b));
         if let Some(kept) = prj.pages[page].wires.iter_mut().find(|x| x.id == id) {
             (kept.a, kept.b) = pieces.next().unwrap_or((w.a, first));
-            // A new connection: automatic numbering gives it its number.
-            if !kept.number_fixed {
-                kept.number.clear();
-            }
         }
         if let Some((a, b)) = pieces.next() {
             let nid = prj.new_id();
@@ -239,8 +235,6 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
                 a,
                 b,
                 labels: Vec::new(),
-                number: String::new(),
-                number_fixed: false,
                 cable: String::new(),
                 cable_ref: Default::default(),
                 core: String::new(),
@@ -252,10 +246,18 @@ pub fn insert_into_wires(prj: &mut Project, page: usize, ids: &BTreeSet<u64>) ->
         }
     }
     // A point stays where it is, on the piece there; one under the symbol keeps its line
-    // and is an orphan.
+    // and is an orphan. A new connection: automatic numbering gives it its number, the
+    // point placed for an automatic one goes.
     let pg = &mut prj.pages[page];
+    pg.conn_defs.retain(|c| !(c.hidden && !c.fixed && cuts.iter().any(|cut| cut.0 == c.line)));
     for c in pg.conn_defs.iter_mut().filter(|c| cuts.iter().any(|cut| cut.0 == c.line)) {
         c.bind(&pg.wires);
+    }
+    // One placed for a fixed number under the symbol goes onto the middle of the kept piece.
+    for c in pg.conn_defs.iter_mut().filter(|c| c.hidden && !c.on_line(&pg.wires)) {
+        if let Some(w) = pg.wires.iter().find(|w| w.id == c.line) {
+            (c.t, c.pos) = (0.5, w.point_at(0.5));
+        }
     }
     cuts.len()
 }

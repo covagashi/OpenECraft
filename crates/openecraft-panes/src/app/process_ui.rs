@@ -8,7 +8,7 @@ use super::typed_text::{parse_tags, typed_text};
 use crate::session::Session;
 use openecraft_api::Plugins;
 use openecraft_core::electrofluid::{self, DeviceGroup, GroupKind};
-use openecraft_core::engine::{FieldValue, Object, Op, Origin, TypedOp};
+use openecraft_core::engine::{FieldValue, Op, Origin, TypedOp};
 use openecraft_core::fluid::{self, Medium};
 use openecraft_core::model::{Project, ReportId, ReportKind, Wire};
 use openecraft_core::netlist::Net;
@@ -72,32 +72,23 @@ pub struct HoseProps {
     pub hose: Option<fluid::HoseConfig>,
 }
 
-/// Sets the hose form's values on a wire: the properties `props` (texts trimmed) where given, and
-/// the hose number `number` where given, fixed unless empty (as `wirenum::set`).
-pub fn set_hose(w: &mut Wire, props: Option<&HoseProps>, number: Option<&str>) {
-    if let Some(p) = props {
-        (w.medium, w.cross_section, w.color, w.length) = (p.medium, p.size.trim().to_string(), p.color.trim().to_string(), p.length);
-        w.hose = p.hose.clone();
-    }
-    if let Some(n) = number {
-        w.number = n.trim().to_string();
-        w.number_fixed = !w.number.is_empty();
-    }
+/// Sets the hose form's properties `props` (texts trimmed) on a wire.
+pub fn set_hose(w: &mut Wire, p: &HoseProps) {
+    (w.medium, w.cross_section, w.color, w.length) = (p.medium, p.size.trim().to_string(), p.color.trim().to_string(), p.length);
+    w.hose = p.hose.clone();
 }
 
-/// The ops that change each wire of `net` by `f`, one for every wire that differs afterwards.
-pub fn wire_ops(prj: &Project, net: &Net, f: impl Fn(&mut Wire)) -> Vec<Op> {
-    let mut ops = Vec::new();
+/// Sets the hose form's values on the hose `net`: the properties `props` on each of its wires where
+/// given, and the hose number `number` (trimmed) where given, fixed unless empty (`wirenum::set`).
+pub fn edit_hose(prj: &mut Project, net: &Net, props: Option<&HoseProps>, number: Option<&str>) {
     for (pi, wid) in &net.wires {
-        let Some(pg) = prj.pages.get(*pi) else { continue };
-        let Some(w) = pg.wires.iter().find(|w| w.id == *wid) else { continue };
-        let mut after = w.clone();
-        f(&mut after);
-        if after != *w {
-            ops.push(Op::Typed(TypedOp::Update { object: w.id, page: pg.id, before: Object::Wire(Box::new(w.clone())), after: Object::Wire(Box::new(after)) }));
+        if let (Some(p), Some(w)) = (props, prj.pages.get_mut(*pi).and_then(|pg| pg.wires.iter_mut().find(|w| w.id == *wid))) {
+            set_hose(w, p);
         }
     }
-    ops
+    if let Some(n) = number.map(str::trim) {
+        openecraft_core::wirenum::set(prj, net, n, !n.is_empty());
+    }
 }
 
 /// What the user did in the pane, done after drawing as one undo step each.

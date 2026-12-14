@@ -266,6 +266,7 @@ fn check_files(_: &mut Session, a: &Args) -> Result<Value, String> {
 /// The name of every object of the project by its id.
 fn names(prj: &Project) -> HashMap<u64, String> {
     let mut names = HashMap::new();
+    let numbers = openecraft_core::wirenum::wire_numbers(prj, &openecraft_core::netlist::Netlist::build(prj, false), None);
     for pg in &prj.pages {
         let page = tr_fmt!("page {}", pg.name);
         for id in openecraft_core::options::item_ids(pg) {
@@ -275,8 +276,8 @@ fn names(prj: &Project) -> HashMap<u64, String> {
             let name = if s.tag.is_empty() { &s.sym } else { &s.tag };
             names.insert(s.id, tr_fmt!("{} on page {}", name, pg.name));
         }
-        for w in pg.wires.iter().filter(|w| !w.number.is_empty()) {
-            names.insert(w.id, tr_fmt!("wire {} on page {}", w.number, pg.name));
+        for (w, number) in pg.wires.iter().filter_map(|w| numbers.get(&w.id).map(|n| (w, n))) {
+            names.insert(w.id, tr_fmt!("wire {} on page {}", number, pg.name));
         }
         names.insert(pg.id, page);
     }

@@ -73,13 +73,15 @@ fn manual_numbers_are_kept_unless_overwritten() {
     set(&mut prj, target, "MOTOR-U", true);
     renumber(&mut prj, &open, &bridged, false);
     assert_eq!(number_of(&prj, target), "MOTOR-U");
-    let automatic = prj.pages.iter().flat_map(|p| &p.wires).filter(|w| !w.number.is_empty() && !w.number_fixed).count();
+    let points = |prj: &Project| prj.pages.iter().flat_map(|p| &p.conn_defs).cloned().collect::<Vec<_>>();
+    let automatic = points(&prj).iter().filter(|c| !c.number.is_empty() && !c.fixes_number()).count();
+    assert!(points(&prj).iter().all(|c| c.hidden), "numbers on points placed for them");
     assert_eq!(clear(&mut prj, false), automatic);
     assert_eq!(number_of(&prj, target), "MOTOR-U");
     renumber(&mut prj, &open, &bridged, true);
     assert_ne!(number_of(&prj, target), "MOTOR-U");
     assert!(clear(&mut prj, true) > 0);
-    assert!(prj.pages.iter().flat_map(|p| &p.wires).all(|w| w.number.is_empty()));
+    assert!(points(&prj).is_empty(), "they go with their numbers");
 }
 
 #[test]
@@ -142,8 +144,8 @@ fn looped() -> Project {
     prj
 }
 
-fn wire_number(prj: &Project, id: u64) -> &str {
-    &prj.pages[0].wires.iter().find(|w| w.id == id).unwrap().number
+fn wire_number(prj: &Project, id: u64) -> String {
+    wire_numbers(prj, &Netlist::build(prj, false), None).get(&id).cloned().unwrap_or_default()
 }
 
 #[test]
@@ -206,7 +208,7 @@ fn numbered_per_wire_a_wire_over_an_interruption_point_keeps_one_number() {
     let parts = units_of(&prj, net);
     assert_eq!(parts.len(), 2, "{parts:?}");
     renumber(&mut prj, &open, &bridged, false);
-    assert_eq!(wire_number(&prj, 23), prj.pages[1].wires[0].number);
+    assert_eq!(wire_number(&prj, 23), wire_number(&prj, 40));
     assert_ne!(wire_number(&prj, 23), wire_number(&prj, 20));
 }
 

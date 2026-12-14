@@ -108,6 +108,7 @@ fn trace_wire_routes(prj:&Project,a:&Args)->Result<Value,String> {
     let pairs=a.value("routes").and_then(|v|v.get("pairs")).and_then(Value::as_array).ok_or_else(invalid)?;
     let open=Netlist::build(prj,false);
     let routes=openecraft_core::netlist::LocalRoutes::new(prj,&open);
+    let numbers=openecraft_core::wirenum::wire_numbers(prj,&open,None);
     pairs.iter().map(|pair| {
         let endpoint=|side:&str|->Result<(u64,usize),String> {
             let symbol=pair.get(side).and_then(|v|v.get("symbol")).and_then(Value::as_u64).ok_or_else(invalid)?;
@@ -117,7 +118,7 @@ fn trace_wire_routes(prj:&Project,a:&Args)->Result<Value,String> {
         let route=routes.route(endpoint("from")?,endpoint("to")?);
         let wires=route.iter().flatten().filter_map(|(page,id)| {
             let p=&prj.pages[*page];let w=p.wires.iter().find(|w|w.id==*id)?;
-            Some(json!({"page":p.id,"id":id,"wire_type":w.wire_type,"color":w.color,"cross_section":w.cross_section,"number":w.number}))
+            Some(json!({"page":p.id,"id":id,"wire_type":w.wire_type,"color":w.color,"cross_section":w.cross_section,"number":numbers.get(id).cloned().unwrap_or_default()}))
         }).collect::<Vec<_>>();
         Ok(json!({"from":pair["from"],"to":pair["to"],"route_traced":route.is_some(),"wires":wires}))
     }).collect::<Result<Vec<_>,_>>().map(Value::Array)

@@ -66,7 +66,8 @@ fn a_copied_page_gets_new_ids_and_the_targets_standard_and_the_source_is_unchang
 
     // New ids of the target: none was in use there, every one from its counter.
     let ids = ids_of(pg);
-    assert_eq!(ids.len(), ids_of(&original).len());
+    let automatic = original.conn_defs.iter().filter(|c| c.hidden && !c.fixes_number()).count();
+    assert_eq!(ids.len(), ids_of(&original).len() - automatic, "the points of automatic numbers stay behind");
     assert!(ids.iter().all(|id| !used.contains(id) && crate::objectid::counter_of(*id) >= first));
     let all = to.object_ids();
     assert_eq!(all.len(), all.iter().collect::<BTreeSet<_>>().len(), "no id twice in the target");
@@ -754,20 +755,20 @@ fn duplicated_pages_keep_the_links_of_their_reference_drawings() {
 #[test]
 fn duplicated_pages_drop_the_fixed_wire_numbers_the_project_uses() {
     let (mut prj, _) = across_pages();
-    let w = &mut prj.pages[0].wires[0];
-    (w.number, w.number_fixed) = ("W7".into(), true);
+    let line = prj.pages[0].wires[0].id;
+    crate::conndef::set_number(&mut prj, &[(0, line)], "W7", true);
     let id = prj.new_id();
-    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(60.0, 40.0), number: "W7".into(), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id, pos: p(65.0, 40.0), number: "W7".into(), ..Default::default() });
+    prj.pages[0].bind_points();
     let source = prj.clone();
     duplicate_pages(&mut prj, &[0], None).unwrap();
-    let copy = &prj.pages[1];
-    assert_eq!((copy.wires[0].number.as_str(), copy.wires[0].number_fixed), ("", false));
-    assert_eq!(copy.conn_defs[0].number, "");
-    assert_eq!((prj.pages[0].wires[0].number.as_str(), prj.pages[0].conn_defs[0].number.as_str()), ("W7", "W7"));
+    let numbers = |pg: &Page| pg.conn_defs.iter().map(|c| (c.number.clone(), c.hidden)).collect::<Vec<_>>();
+    assert_eq!(numbers(&prj.pages[1]), [(String::new(), false)], "the point placed for the number stays behind");
+    assert_eq!(numbers(&prj.pages[0]), [("W7".into(), true), ("W7".into(), false)]);
     let mut to = Project::new_default();
     let r = copy_pages(&source, &[source.pages[0].id], &mut to, 1).unwrap();
     let pg = to.pages.iter().find(|p| p.id == r.pages[0]).unwrap();
-    assert_eq!((pg.wires[0].number.as_str(), pg.wires[0].number_fixed, pg.conn_defs[0].number.as_str()), ("W7", true, "W7"));
+    assert_eq!(numbers(pg), [("W7".into(), true), ("W7".into(), false)]);
 }
 
 /// A definition point of a duplicated page is bound to the copy of its line.

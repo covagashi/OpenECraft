@@ -127,23 +127,51 @@ fn point_number(index: &crate::model::connection::Index, net: &Net) -> crate::mo
     crate::model::connection::values_of(&crate::model::connection::definition_points_of(index, &net.wires)).number
 }
 
-/// Whether the number of a connection is set by hand: fixed on its wires or given by a
-/// definition point of `index`.
+/// Whether the number of a connection is set by hand ([`ConnDef::fixes_number`]), by a
+/// definition point of `index` or on a wire not read since (see [`wire_number`]).
+#[allow(deprecated)]
 pub fn fixed_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> bool {
-    wires_of(prj, net).iter().any(|w| w.number_fixed && !w.number.is_empty()) || !point_number(index, net).text.is_empty()
+    crate::model::connection::definition_points_of(index, &net.wires).iter().any(|c| c.fixes_number())
+        || wires_of(prj, net).iter().any(|w| w.number_fixed && !w.number.is_empty())
 }
 
-/// The first number found on the wires of a connection.
+/// The first number found on the wires of a connection: the wires of a project only read
+/// carry none, their numbers are on definition points ([`Project::normalize`]).
+#[allow(deprecated)]
 pub(crate) fn wire_number(prj: &Project, net: &Net) -> String {
     wires_of(prj, net).iter().find(|w| !w.number.is_empty()).map(|w| w.number.clone()).unwrap_or_default()
 }
 
-/// Different numbers on the wires of one connection (e.g. after joining two).
+/// Different numbers of one connection (e.g. after joining two): those of its points
+/// placed by hand, else those of its points placed for a number, and of its wires.
 pub fn numbers_of(prj: &Project, net: &Net) -> Vec<String> {
-    let mut v: Vec<String> = wires_of(prj, net).iter().filter(|w| !w.number.is_empty()).map(|w| w.number.clone()).collect();
+    numbers_in(prj, &crate::model::connection::Index::new(prj, net.wires.iter().map(|w| w.0)), net)
+}
+
+/// [`numbers_of`] with the definition points of `index` (built once for many).
+#[allow(deprecated)]
+pub fn numbers_in(prj: &Project, index: &crate::model::connection::Index, net: &Net) -> Vec<String> {
+    let points = crate::model::connection::definition_points_of(index, &net.wires);
+    let by_hand = points.iter().any(|c| !c.hidden && !c.number.is_empty());
+    let mut v: Vec<String> = points.iter().filter(|c| c.hidden != by_hand).map(|c| c.number.clone()).chain(wires_of(prj, net).iter().map(|w| w.number.clone())).filter(|n| !n.is_empty()).collect();
     v.sort_by(|a, b| natural_cmp(a, b));
     v.dedup();
     v
+}
+
+/// The number of every wire (by its ID) of the connections in `open`, of the page `page`
+/// only when given; for what reads a wire alone (names in messages, search, lists).
+pub fn wire_numbers(prj: &Project, open: &Netlist, page: Option<usize>) -> HashMap<u64, String> {
+    let nets: Vec<&Net> = open.nets.iter().filter(|n| page.is_none_or(|p| n.wires.iter().any(|w| w.0 == p))).collect();
+    let index = crate::model::connection::Index::new(prj, nets.iter().flat_map(|n| n.wires.iter().map(|w| w.0)));
+    let mut out = HashMap::new();
+    for unit in nets.into_iter().flat_map(|n| units_of(prj, n)) {
+        let number = number_in(prj, &index, &unit);
+        if !number.is_empty() {
+            out.extend(unit.wires.iter().filter(|w| page.is_none_or(|p| w.0 == p)).map(|w| (w.1, number.clone())));
+        }
+    }
+    out
 }
 
 /// Where a connection starts: page, column (1-based) and row label.
@@ -307,44 +335,28 @@ pub fn renumber(prj: &mut Project, open: &Netlist, bridged: &Netlist, overwrite_
         numbers.push((st.net, number));
     }
     let count = numbers.len();
-    for (ni, number) in numbers {
-        set(prj, &units[ni], &number, false);
-    }
-    for ni in skipped {
-        set(prj, &units[ni], "", false);
-    }
+    let mut all: Vec<(&[(usize, u64)], &str)> = numbers.iter().map(|(ni, n)| (units[*ni].wires.as_slice(), n.as_str())).collect();
+    all.extend(skipped.iter().map(|ni| (units[*ni].wires.as_slice(), "")));
+    crate::model::connection::set_numbers(prj, &all, false);
     count
 }
 
-/// Sets the number of a connection: of all its wires and of its definition points that
-/// give one.
+/// Sets the number of a connection, by hand when `fixed`: on its definition points, placing
+/// one where it has none ([`crate::model::connection::set_number`]).
 pub fn set(prj: &mut Project, net: &Net, number: &str, fixed: bool) {
-    crate::model::connection::set_number(prj, &net.wires, number);
-    set_wires(prj, net, number, fixed);
+    crate::model::connection::set_number(prj, &net.wires, number, fixed);
 }
 
-/// Sets the number of all wires of a connection.
-pub(crate) fn set_wires(prj: &mut Project, net: &Net, number: &str, fixed: bool) {
-    for (pi, id) in &net.wires {
-        if let Some(w) = prj.pages[*pi].wires.iter_mut().find(|w| w.id == *id) {
-            w.number = number.to_string();
-            w.number_fixed = fixed && !number.is_empty();
-        }
-    }
-}
-
-/// Removes wire numbers (manually set ones, those of definition points too, only with
-/// `include_fixed`). Returns the number of wires and points changed.
+/// Removes wire numbers (manually set ones, those of definition points placed by hand
+/// too, only with `include_fixed`). Returns the number of points changed.
 pub fn clear(prj: &mut Project, include_fixed: bool) -> usize {
     let mut n = 0;
-    for c in prj.pages.iter_mut().flat_map(|pg| pg.conn_defs.iter_mut()).filter(|c| include_fixed && !c.number.is_empty()) {
-        c.number.clear();
-        n += 1;
-    }
-    for w in prj.pages.iter_mut().flat_map(|pg| pg.wires.iter_mut()) {
-        if !w.number.is_empty() && (include_fixed || !w.number_fixed) {
-            w.number.clear();
-            w.number_fixed = false;
+    for pg in &mut prj.pages {
+        let before = pg.conn_defs.len();
+        pg.conn_defs.retain(|c| !c.hidden || c.number.is_empty() || (c.fixes_number() && !include_fixed));
+        n += before - pg.conn_defs.len();
+        for c in pg.conn_defs.iter_mut().filter(|c| include_fixed && !c.number.is_empty()) {
+            c.number.clear();
             n += 1;
         }
     }

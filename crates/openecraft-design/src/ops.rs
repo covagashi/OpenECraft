@@ -709,7 +709,8 @@ pub fn delete(page: &mut Page, sel: &BTreeSet<u64>) {
         page.graphics_mut().dimensions_mut().retain(|s| !sel.contains(&s.id));
         page.graphics_mut().images_mut().retain(|s| !sel.contains(&s.id));
     }
-    page.conn_defs.retain(|s| !sel.contains(&s.id));
+    // A point placed for a number goes with its wire.
+    page.conn_defs.retain(|s| !sel.contains(&s.id) && !(s.hidden && sel.contains(&s.line)));
     page.cable_defs.retain(|s| !sel.contains(&s.id));
     page.junctions.retain(|s| !sel.contains(&s.id));
     page.structure_boxes.retain(|s| !sel.contains(&s.id));
@@ -736,17 +737,20 @@ pub fn restack(page: &mut Page, sel: &BTreeSet<u64>, front: bool) -> usize {
     n
 }
 
-/// Removes zero length wires and merges exact duplicates.
+/// Removes zero length wires and merges exact duplicates; the definition points of a
+/// duplicate go to the wire kept.
 pub fn cleanup_wires(page: &mut Page) {
     page.wires.retain(|w| !w.a.same(w.b));
     let mut seen:HashMap<_,Vec<usize>> = HashMap::new();
     let mut kept: Vec<Wire> = Vec::new();
+    let mut merged: HashMap<u64, u64> = HashMap::new();
     for w in std::mem::take(&mut page.wires) {
         let (a, b) = (w.a.key(), w.b.key());
         let k = if a <= b { (a, b) } else { (b, a) };
         let group=seen.entry(k).or_default();
         if let Some(&index) = group.iter().find(|&&index| w.same_properties(&kept[index])) {
             let target = &mut kept[index];
+            merged.insert(w.id, target.id);
             for mut label in w.labels.clone() {
                 label.rebase(&w, target.a, target.b);
                 if !target.labels.contains(&label) {target.labels.push(label);}
@@ -754,6 +758,9 @@ pub fn cleanup_wires(page: &mut Page) {
         } else {group.push(kept.len());kept.push(w);}
     }
     page.wires = kept;
+    for c in &mut page.conn_defs {
+        c.line = merged.get(&c.line).copied().unwrap_or(c.line);
+    }
 }
 
 const CLIP_MAGIC: &str = "openecraft-clipboard-v1";
@@ -1221,8 +1228,7 @@ fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cabl
         w.id = prj.new_id();
         w.a = w.a + d;
         w.b = w.b + d;
-        w.number.clear();
-        w.number_fixed = false;
+        w.clear_legacy_number();
         if let Some(tag)=cable_tags.get(&w.cable) {w.set_cable(tag.clone());}
         else {w.set_cable("");w.core.clear();}
         new_ids.push((old, w.id));
@@ -1262,8 +1268,9 @@ fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cabl
         new_ids.push((old, x.id));
         prj.pages[page_i].graphics_mut().images_mut().push(x);
     }
-    // Only cable references backed by a portable definition may be retained.
-    for x in &clip.conn_defs {
+    // Only cable references backed by a portable definition may be retained. The numbers
+    // stay behind, and the points placed for them.
+    for x in clip.conn_defs.iter().filter(|x| !x.hidden) {
         let mut x = x.clone();
         let old = x.id;
         x.id = prj.new_id();

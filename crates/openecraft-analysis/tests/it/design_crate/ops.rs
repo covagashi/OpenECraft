@@ -578,6 +578,7 @@ fn wires_get_free_cores_in_order() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn paste_drops_numbers_and_cores() {
     let mut prj = Project::default();
     prj.pages[0].wires.push(Wire { id: 5, a: p(0.0, 0.0), b: p(0.0, 20.0), number: "7".into(), cable: "-W1".into(), core: "BN".into(), ..Default::default() });
@@ -804,12 +805,15 @@ fn renaming_reaches_lists_of_tags_and_inactive_options() {
 }
 
 #[test]
-fn cleanup_ignores_automatic_numbers_but_keeps_fixed_ones() {
+fn cleanup_merges_numbered_duplicates_and_keeps_their_points() {
     let mut prj=Project::default();
-    let wire=Wire {id:1,a:p(0.,0.),b:p(40.,0.),number:"1".into(),..Default::default()};
-    prj.pages[0].wires=vec![wire.clone(),Wire {id:2,number:"2".into(),..wire.clone()},Wire {id:3,number:"3".into(),number_fixed:true,..wire}];
+    let wire=Wire {id:1,a:p(0.,0.),b:p(40.,0.),..Default::default()};
+    prj.pages[0].wires=vec![wire.clone(),Wire {id:2,..wire.clone()},Wire {id:3,..wire}];
+    prj.fix_next_id();
+    openecraft_core::conndef::set_number(&mut prj, &[(0, 3)], "3", true);
     cleanup_wires(&mut prj.pages[0]);
-    assert_eq!(prj.pages[0].wires.iter().map(|w|w.id).collect::<Vec<_>>(),[1,3]);
+    assert_eq!(prj.pages[0].wires.iter().map(|w|w.id).collect::<Vec<_>>(),[1], "a number is no property of the wire");
+    assert_eq!(prj.pages[0].conn_defs.iter().map(|c|(c.line,c.number.as_str())).collect::<Vec<_>>(),[(1,"3")]);
 }
 
 #[test]

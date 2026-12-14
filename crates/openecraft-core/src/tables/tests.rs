@@ -105,9 +105,11 @@ fn connections_change_all_their_wires() {
     assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 9, "H07V-K", &ViewUnits::new()).unwrap());
     let net = &open.nets[open.wire_net[&r.key.parse::<u64>().unwrap()]];
     for w in crate::wirenum::wires_of(&prj, net) {
-        assert_eq!((w.color.as_str(), w.number.as_str(), w.number_fixed), ("OG", "W77", true));
-        assert_eq!(w.wire_type, "H07V-K");
+        assert_eq!((w.color.as_str(), w.wire_type.as_str()), ("OG", "H07V-K"));
     }
+    let points = crate::conndef::Index::all(&prj);
+    assert_eq!(crate::wirenum::number_in(&prj, &points, net), "W77", "on a definition point");
+    assert!(crate::wirenum::fixed_in(&prj, &points, net));
     assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 6, "-W99", &ViewUnits::new()).unwrap_err().contains("Unknown cable"));
     let restored: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
     let row = table(&restored, TableKind::Connections).into_iter().find(|row| row.key == r.key).unwrap();

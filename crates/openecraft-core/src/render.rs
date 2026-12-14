@@ -271,7 +271,8 @@ pub fn draw_sheet(d: &mut dyn Draw, prj: &Project, idx: &Index, (nets, open): (&
         let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
         draw_cable_def(d, prj, page, cd, ink);
     }
-    for cd in &page.conn_defs {
+    // A point placed for a number shows as the number of its wire.
+    for cd in page.conn_defs.iter().filter(|c| !c.hidden) {
         d.item(Some(cd.id));
         let ink = if opts.selected.contains(&cd.id) { Ink::Selected } else { Ink::Line };
         draw_conn_def(d, page, cd, ink);
@@ -1201,6 +1202,8 @@ fn cabled_wires(page: &Page) -> Vec<(&Wire, bool)> {
 /// per page the cable tag).
 fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Netlist, &netlist::Netlist), page_i: usize, labels: &[CoreLabel]) {
     let page = &prj.pages[page_i];
+    // The number of a connection is on its definition points, not on its wires.
+    let numbers = page.wires.iter().any(|w| w.labels.iter().any(|l| l.kind == WireLabelKind::Number)).then(|| wirenum::wire_numbers(prj, open, Some(page_i)));
     for w in &page.wires {
         d.item(Some(w.id));
         let resulting = w.labels.iter().any(WireLabel::is_resulting).then(|| crate::potentials::props_of_wire(prj, nets, open, w.id));
@@ -1208,6 +1211,7 @@ fn draw_wire_labels(d: &mut dyn Draw, prj: &Project, (nets, open): (&netlist::Ne
             let text = match (label.kind, &resulting) {
                 (WireLabelKind::Color, Some(r)) if !r.color.is_empty() => &r.color,
                 (WireLabelKind::CrossSection, Some(r)) if !r.cross_section.is_empty() => &r.cross_section,
+                (WireLabelKind::Number, _) => numbers.as_ref().and_then(|n| n.get(&w.id)).map_or("", String::as_str),
                 _ => label.text(w),
             };
             if !text.is_empty() {

@@ -2,14 +2,14 @@
 //! cross-section and connection class of the whole connection (the number of the wire
 //! alone when the project numbers every wire) and the cable core of that wire. The
 //! number is read from the point ([`effective`]), so it holds through edits to the line;
-//! the other values go onto the wires when a point is placed or changed, all of them
-//! when the points are applied again.
+//! numbering writes it onto points too ([`set_number`]). The other values go onto the
+//! wires when a point is placed or changed, or when the points are applied again.
 
 use crate::geom::P;
 use crate::model::*;
 use crate::netlist::{Net, Netlist};
 use crate::issue::{Issue, Severity};
-pub use crate::model::connection::{definition_points_of, effective, set_number, values_of, Index, Source, Value, Values};
+pub use crate::model::connection::{definition_points_of, effective, set_number, set_numbers, values_of, Index, Source, Value, Values};
 
 /// Wire of the page the point `q` lies on.
 pub fn wire_at(page: &Page, q: P) -> Option<&Wire> {
@@ -42,17 +42,12 @@ pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
     cd
 }
 
-/// Gives the connection under point `id` its values, the number too when `number`
-/// (a correction run: the number is read from the point). Returns the number of wires
-/// changed.
-pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64, number: bool) -> usize {
+/// Gives the connection under point `id` its values but the number, which is read from
+/// the point. Returns the number of wires changed.
+pub fn apply(prj: &mut Project, open: &Netlist, page: usize, id: u64) -> usize {
     let Some(cd) = prj.pages[page].conn_defs.iter().find(|c| c.id == id).cloned() else { return 0 };
     let Some(net) = net_of(&prj.pages[page], open, &cd).cloned() else { return 0 };
     let before = prj.clone();
-    let numbered = wire_at(&prj.pages[page], cd.pos).and_then(|w| crate::wirenum::unit_of_wire(prj, open, w.id));
-    if let Some(unit) = numbered.filter(|_| number && !cd.number.is_empty()) {
-        crate::wirenum::set_wires(prj, &unit, &cd.number, true);
-    }
     for (pi, wid) in &net.wires {
         if let Some(w) = prj.pages[*pi].wires.iter_mut().find(|w| w.id == *wid) {
             if !cd.color.is_empty() {
@@ -90,7 +85,7 @@ pub fn apply_all(prj: &mut Project) -> usize {
     let ids: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(pi, pg)| pg.conn_defs.iter().map(move |c| (pi, c.id))).collect();
     let before = prj.clone();
     for (pi, id) in ids {
-        apply(prj, &open, pi, id, true);
+        apply(prj, &open, pi, id);
     }
     count_changed(&before, prj)
 }
@@ -113,7 +108,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
     let mut seen: Vec<Seen> = Vec::new();
     let index = Index::all(prj);
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for cd in &pg.conn_defs {
+        for cd in pg.conn_defs.iter().filter(|c| !c.hidden) {
             let target = Some((pi, cd.id));
             // A point on no wire is an orphan ([`orphans`]).
             let Some(w) = wire_at(pg, cd.pos) else { continue };
@@ -141,7 +136,7 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
 pub fn orphans(prj: &Project) -> Vec<Issue> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for cd in pg.conn_defs.iter().filter(|c| c.from.is_none() && !c.on_line(&pg.wires) && wire_at(pg, c.pos).is_none()) {
+        for cd in pg.conn_defs.iter().filter(|c| !c.hidden && c.from.is_none() && !c.on_line(&pg.wires) && wire_at(pg, c.pos).is_none()) {
             v.push(crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection definition point on page {} is not on a wire", pg.name));
         }
     }

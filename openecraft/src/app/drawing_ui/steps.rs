@@ -136,7 +136,7 @@ fn open_conn_def(session: &mut Session, page: usize, before: &ConnDef, after: &C
         *c = after.clone();
     }
     let open_net = Netlist::build(&next, false);
-    conndef::apply(&mut next, &open_net, page, after.id, false);
+    conndef::apply(&mut next, &open_net, page, after.id);
     let ops = engine::diff(prj, &next);
     open(session, ops)
 }
@@ -224,7 +224,7 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
             edit_copy(session, "reapply_connection_definition", |prj| {
                 check(prj, page, id, |pg| pg.conn_defs.as_slice(), |c| c.id)?;
                 let open_net = Netlist::build(prj, false);
-                conndef::apply(prj, &open_net, page, id, false);
+                conndef::apply(prj, &open_net, page, id);
                 Ok(())
             })?;
             Ok(Done::Nothing)
