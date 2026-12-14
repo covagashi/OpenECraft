@@ -70,9 +70,9 @@ Deletes a part from the parts server	Exclui uma peça do servidor de peças
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Exclui um modelo do usuário da pasta de modelos (um incluído com o mesmo nome volta a aparecer)
 Deletes a user of the parts server (administrators only)	Exclui um usuário do servidor de peças (somente administradores)
 Descending order	Ordem decrescente
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Arquivo de dicionário em vez do dicionário do sistema (OPENECRAFT_DICTIONARY ou dictionary.csv na pasta de dados)
 Description (default: the one the workspace has)	Descrição (padrão: a do espaço de trabalho)
 Description of the copy (default: the one of the workspace)	Descrição da cópia (padrão: a do espaço de trabalho)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Arquivo de dicionário em vez do dicionário do sistema (OPENECRAFT_DICTIONARY ou dictionary.csv na pasta de dados)
 Discard unsaved changes of the open project	Descartar as alterações não salvas do projeto aberto
 Downloads a file of a part from the parts server	Baixa um arquivo de uma peça do servidor de peças
 Downloads a file version from the vault	Baixa uma versão de arquivo do vault

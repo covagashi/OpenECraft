@@ -64,9 +64,9 @@ Deletes a part from the parts server	部品サーバーから部品を削除し�
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	ユーザーのテンプレートをテンプレートフォルダーから削除します (同じ名前の組み込みテンプレートが戻ります)
 Deletes a user of the parts server (administrators only)	部品サーバーのユーザーを削除します (管理者のみ)
 Descending order	降順
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	システム辞書のファイルの代わりに使う辞書ファイル（OPENECRAFT_DICTIONARY またはデータフォルダーの dictionary.csv）
 Description (default: the one the workspace has)	説明 (既定: ワークスペースの説明)
 Description of the copy (default: the one of the workspace)	コピーの説明 (既定: ワークスペースの説明)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	システム辞書のファイルの代わりに使う辞書ファイル（OPENECRAFT_DICTIONARY またはデータフォルダーの dictionary.csv）
 Discard unsaved changes of the open project	開いているプロジェクトの未保存の変更を破棄
 Downloads a file of a part from the parts server	部品のファイルを部品サーバーからダウンロードします
 Downloads a file version from the vault	ファイルバージョンを Vault からダウンロードします
