@@ -69,6 +69,7 @@ Also properties without a value	Även egenskaper utan värde
 Also remove entries the project no longer uses	Ta även bort poster som projektet inte längre använder
 Also renumber terminal strips, plugs and PLC cards	Numrera även om plintrader, kontaktdon och PLC-kort
 Also renumber wires with a fixed number	Numrera även om ledningar med fast nummer
+Also the items of layers that are not printed	Även objekten på lager som inte skrivs ut
 Altitude of the site in m	Platsens höjd över havet i m
 Ambient temperature of the conductors in °C	Ledarnas omgivningstemperatur i °C
 An object without a value of its own takes the value of the innermost region that contains it and has one	Ett objekt utan eget värde får värdet från det innersta område som innehåller det och har ett
@@ -101,9 +102,11 @@ Bend radius of tubes as a multiple of the diameter	Böjradie för slangar som en
 Bend radius of wires as a multiple of the diameter	Böjradie för ledningar som en multipel av diametern
 Bends between the segments: angle, e for edgewise, r<radius>, e.g. 90; -90 e; 45 r10	Bockningar mellan avsnitten: vinkel, e för högkant, r<radie>, t.ex. 90; -90 e; 45 r10
 Between page and column (default .)	Mellan sida och kolumn (standard .)
+Black on white, as printed in black and white	Svart på vitt, som utskrivet i svartvitt
 Bonding point	Anslutningspunkt för potentialutjämning
 Border around the text	Kantlinje runt texten
 Both classes are needed	Båda klasserna behövs
+Brings symbols, texts, pictures and shapes to the front of the others of their kind	Flyttar symboler, texter, bilder och former framför de andra av samma slag
 Building (location, e.g. +B1); without building and roof: a freestanding array on the plot	Byggnad (plats, t.ex. +B1); utan byggnad och tak: ett markmonterat fält på tomten
 Building (location, e.g. +B1); without it: all buildings	Byggnad (plats, t.ex. +B1); utan: alla byggnader
 Buildings of the plant with levels, shafts, stairs and roofs with PV arrays, earth electrodes and lightning protection, rooms on the levels and links between buildings	Anläggningens byggnader med nivåer, schakt, trappor och tak med solcellsfält, jordtag och åskskydd, rum på nivåerna och förbindelser mellan byggnader
@@ -176,6 +179,7 @@ Column to move: Material, Category, Text, Count, Enclosure, Group, No	Kolumn att
 Column to put it before; without it: at the end	Kolumn den ska placeras före; utan: sist
 Column {} is listed twice	Kolumnen {} anges två gånger
 Columns of the pattern	Mönstrets kolumner
+Columns per page (page), continued over the project (project) or over the pages of the same structure (the key of an aspect: function, location …)	Kolumner per sida (page), fortsatta över projektet (project) eller över sidorna i samma struktur (nyckeln för en aspekt: function, location …)
 Columns, comma separated: Material, Category, Text, Count, Enclosure, Group, No	Kolumner, kommaavgränsade: Material, Category, Text, Count, Enclosure, Group, No
 Conductive frame that needs equipotential bonding	Ledande stativ som måste ingå i potentialutjämningen
 Configuration of an enclosure for the configurator of the enclosure maker: system, size, components, accessories and machining	Konfiguration av en kapsling för kapslingstillverkarens konfigurator: system, storlek, komponenter, tillbehör och bearbetning
@@ -194,6 +198,7 @@ Copies a library item into a standard other than General, as the project resolve
 Copies function texts between the single-line diagram and the schematic where one side is empty	Kopierar funktionstexter mellan enlinjeschemat och kretsschemat där den ena sidan är tom
 Copies items several times at a fixed distance with the data of their devices (parts, cables, terminal strips, PLC cards); devices get new tags, terminals new numbers	Kopierar objekt flera gånger med ett fast avstånd med data för deras apparater (artiklar, kablar, plintrader, PLC-kort); apparater får nya beteckningar, plintar nya nummer
 Copies items with the items mounted on them to x / y on a face, also of another enclosure; devices are left out (a device is placed once)	Kopierar element med elementen som är monterade på dem till x / y på en yta, även i en annan kapsling; apparater utelämnas (en apparat placeras bara en gång)
+Copies the translations of the system dictionary into the project dictionary for the lines missing in a target language	Kopierar översättningarna i systemordlistan till projektets ordlista för raderna som saknas på ett målspråk
 Copper bar cutting list	Kaplista för kopparskenor
 Core designation	Ledarens beteckning
 Core designation to put it before; without it: at the end	Beteckning på ledaren den ska placeras före; utan: sist
@@ -321,6 +326,7 @@ Draw wires in their colour	Rita ledningar i deras färg
 Draw wires to the connection points facing its free arms	Rita ledare till anslutningspunkterna som är vända mot dess fria armar
 Drawing scale: real length per millimetre on the page, e.g. 50 for 1 : 50 (sizes of shapes, new dimensions)	Ritningsskala: verklig längd per millimeter på sidan, t.ex. 50 för 1 : 50 (storlekar på former, nya måttsättningar)
 Draws a circuit from a description on a new page	Ritar en krets utifrån en beskrivning på en ny sida
+Draws a page as SVG as its preview shows it; options: in black and white, centred on items, with the items of layers that are not printed, without cross references (each off by default)	Ritar en sida som SVG så som förhandsvisningen visar den; alternativ: i svartvitt, centrerad på objekt, med objekten på lager som inte skrivs ut, utan korsreferenser (vart och ett av som standard)
 Draws a region with an outline of any shape: the devices whose main function lies in it take its structure identifiers instead of the page's	Ritar ett område med en kontur av valfri form: apparaterna vars huvudfunktion ligger i det får dess strukturbeteckningar i stället för sidans
 Draws a wire between two connection points, e.g. -K1:A1 to -S1:14 (#id:pin for ambiguous ones, the name for potentials, 1, 2… for points without designation)	Ritar en ledning mellan två anslutningspunkter, t.ex. -K1:A1 till -S1:14 (#id:pin för tvetydiga, namnet för potentialer, 1, 2… för punkter utan beteckning)
 Draws a wire through two or more points	Ritar en ledning genom två eller fler punkter
@@ -521,6 +527,7 @@ Item id	Objekt-ID
 Item id of the frame	Elementets id för ramen
 Item ids	Objekt-ID:n
 Item numbers	Objektnummer
+Items drawn selected, which centre_view shows (in the editor: default the selection)	Objekt som ritas markerade och som centre_view visar (i redigeraren: som standard markeringen)
 Its name	Dess namn
 Jumper number	Bygelnummer
 Jumper number (terminals with the same number are bridged); 0 removes it	Bygelnummer (plintar med samma nummer byglas); 0 tar bort det
@@ -613,6 +620,7 @@ Lists the items of the panel layout in mounting order with place, size, part and
 Lists the labeling schemes for marking programs (built-in and of the project) and the selected one	Listar märkningsschemana för märkningsprogram (inbyggda och projektets) och det valda
 Lists the letter-code classes with the letters of their symbols and their code in the project's scheme	Listar bokstavskodsklasserna med symbolernas bokstäver och deras kod i projektets schema
 Lists the library items of the project with kind, key, ID and content hash; the hash changes with every change of the item, a rename included where the item holds its name	Listar projektets biblioteksobjekt med typ, nyckel, ID och innehållshash; hashen ändras vid varje ändring av objektet, även vid namnbyte där objektet innehåller sitt namn
+Lists the lines of the project texts without a translation, for each target language, with the places they are used	Listar raderna i projekttexterna utan översättning, för varje målspråk, med platserna där de används
 Lists the mounting planes of the cabinets with their faces, sheets and stand-offs	Listar skåpens monteringsplan med deras ytor, plåtar och distanser
 Lists the numbering schemes of the library items: kind, segments and the levels of the tree	Listar numreringsschemana för biblioteksobjekten: typ, segment och trädets nivåer
 Lists the page templates (built-in and the project's own)	Listar sidmallarna (inbyggda och projektets egna)
@@ -858,6 +866,7 @@ Only meters and generic functions declare pairs of connection points the current
 Only schematic, overview and graphics pages keep a grid size	Endast kretsschema-, översikts- och grafiksidor behåller en rutnätsstorlek
 Only shows the package, no job is recorded	Visar bara paketet, ingen order registreras
 Only shows what would change	Visar bara vad som skulle ändras
+Only the area around the items, in the middle	Bara området runt objekten, i mitten
 Only the items of this kind, e.g. part, symbol or title_block	Endast objekten av denna typ, t.ex. part, symbol eller title_block
 Only the items whose number starts with these segments, e.g. 1.10	Bara objekten vars nummer börjar med dessa segment, t.ex. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Endast sidorna i denna strukturnod, t.ex. =A1, +L1 eller =A1+L1
@@ -899,6 +908,7 @@ PLC program of the simulation	Simuleringens PLC-program
 PNG or JPEG file kept in the title block (default: the project logo)	PNG- eller JPEG-fil som sparas i namnrutan (standard: projektets logotyp)
 PNG or JPEG file of the project logo (cover page, title blocks); empty removes it	PNG- eller JPEG-fil med projektets logotyp (försättsblad, namnrutor); tomt tar bort den
 PV arrays on roofs are mounted parallel, tilted or east_west	Solcellsfält på tak monteras parallel, tilted eller east_west
+Page (in the editor: default the page shown)	Sida (i redigeraren: som standard den visade sidan)
 Page (svg: required, dxf, dwg: default all pages)	Sida (svg: krävs, dxf, dwg: standard alla sidor)
 Page macro name	Sidmakronamn
 Page macro that generates its schematic	Sidmakro som genererar dess kretsschema
@@ -1135,6 +1145,7 @@ Segment {} already exists	Segmentet {} finns redan
 Segments not to use, comma separated	Avsnitt som inte ska användas, kommaavgränsade
 Selective up to this short-circuit current in kA (0: not given)	Selektiv upp till den här kortslutningsströmmen i kA (0: inte angiven)
 Selectivity and back-up protection of device pairs from the manufacturers' tables, by part number; adds, replaces or removes an entry	Selektivitet och back-up-skydd för apparatpar från tillverkarnas tabeller, efter artikelnummer; lägger till, ersätter eller tar bort en post
+Sends symbols, texts, pictures and shapes to the back of the others of their kind	Flyttar symboler, texter, bilder och former bakom de andra av samma slag
 Separator: semicolon, comma or tab	Avgränsare: semicolon, comma eller tab
 Sets a setting for the project; the project level wins over user, workstation and company (settings of this computer such as project.reopen_last_project excepted)	Anger en inställning för projektet; projektnivån går före användare, arbetsstation och företag (utom inställningar för den här datorn som project.reopen_last_project)
 Sets how cross references are shown (only the given settings) and shows the settings	Anger hur korsreferenser visas (endast de angivna inställningarna) och visar inställningarna
@@ -1329,6 +1340,7 @@ The connection points of symbol {} ({}) are not those of a function of part {} (
 The copies would leave the page	Kopiorna skulle hamna utanför sidan
 The counters this computer kept for the project, by client number	Räknarna som den här datorn sparade för projektet, per klientnummer
 The counting step must be at least 1	Räknesteget måste vara minst 1
+The cross references (default: shown)	Korsreferenserna (standard: visas)
 The cycle time has to be between 1 and 10000 ms	Cykeltiden måste ligga mellan 1 och 10000 ms
 The devices do not fit onto rail {}	Apparaterna får inte plats på skena {}
 The drawing as DXF text	Ritningen som DXF-text
@@ -1382,6 +1394,7 @@ The two arms of a corner, vertical and horizontal, e.g. down left (default: from
 The value must be a number	Värdet måste vara ett tal
 The value of {} must be a text, a number or true/false	Värdet av {} måste vara en text, ett tal eller true/false
 The value; empty removes the project's value	Värdet; tomt tar bort projektets värde
+The values are texts in the source language: the dictionary translates them and missing_words lists them (text properties only; left out, a redefinition keeps the flag)	Värdena är texter på källspråket: ordlistan översätter dem och missing_words listar dem (endast textegenskaper; utelämnat behåller en omdefinition markeringen)
 The width factor must be from 0.1 to 10	Breddfaktorn måste vara från 0,1 till 10
 The wire has no length	Förbindningen har ingen längd
 The wire that jumps: vertical or horizontal	Ledningen som hoppar: vertical eller horizontal
@@ -1405,6 +1418,7 @@ Top edge in mm from the top of the title block area	Överkant i mm från namnrut
 Top edge in the coordinates of the face it is parallel to, mm	Överkant i koordinaterna för ytan det är parallellt med, mm
 Top edge on the face in mm	Överkant på ytan i mm
 Top edge on the mounting plate in mm	Överkant på monteringsplåten i mm
+Total weight of the enclosures in kg: their own parts (body, walls, plinth) and the devices, rails, ducts, busbars and accessories mounted in them; parts without a weight and items without a part count as 0 kg and are listed	Kapslingarnas totala vikt i kg: deras egna delar (stomme, väggar, sockel) och apparater, skenor, kabelkanaler, samlingsskenor och tillbehör monterade i dem; delar utan vikt och element utan del räknas som 0 kg och listas
 Translated line	Översatt rad
 Turn about the origin in degrees, counter-clockwise	Vridning kring ursprunget i grader, moturs
 Turn about the vertical in degrees, clockwise on the plan	Vridning runt lodlinjen i grader, medurs i planen
@@ -1428,6 +1442,7 @@ Unknown bus system: {}	Okänt bussystem: {}
 Unknown cable: {}	Okänd kabel: {}
 Unknown check: {}	Okänd kontroll: {}
 Unknown class: {}	Okänd klass: {}
+Unknown column numbering: {}	Okänd kolumnnumrering: {}
 Unknown connection end: {}	Okänd förbindelseände: {}
 Unknown data type: {}	Okänd datatyp: {}
 Unknown direction {}: left, right, up or down	Okänd riktning {}: left, right, up eller down
@@ -1609,6 +1624,7 @@ z of the foot of the rod in the floor plan of the building, mm	z för stavens fo
 {} and {} are needed together	{} och {} krävs tillsammans
 {} cannot be bayed to itself	{} kan inte byggas samman med sig själv
 {} cannot be mounted on the {}	{} kan inte monteras på {}
+{} cannot be translated: only the values of text properties can	{} kan inte översättas: endast värden för textegenskaper kan det
 {} cannot take the value of a region: only properties of devices, functions, terminals and PLC points without a format that allow a value per object can	{} kan inte få ett områdes värde: det kan bara egenskaper för apparater, funktioner, plintar och PLC-anslutningspunkter utan format som tillåter ett värde per objekt
 {} exists already: pass merge to make both one identifier	{} finns redan: ange merge för att slå ihop båda till en beteckning
 {} has no enclosure bayed to its right side	{} har ingen kapsling sammanbyggd på sin högra sida

@@ -101,7 +101,7 @@ const READ: &[&str] = &[
     "plot", "locate", "measure", "check_settings", "preview_core_labels", "preview_cable_definition",
     "short_circuit", "load_calculation", "emc_check", "electrical_sizing", "verify_project", "harness_data", "harness_topology",
     "integration_status", "preplanning", "find", "wiring_list", "harness_nailboard", "marking_schemes", "mounting_list", "terminations",
-    "fitting_places", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
+    "fitting_places", "enclosure_weight", "make_macro", "simulate", "temperature_rise", "plan_symbols", "trace_wire_routes",
     "grid_operators", "grid_requirements", "export_grid_profiles", "module_fill", "plan_meter_cabinet", "cnc_program", "copper_bar_program", "export_enclosure_configuration",
     "eval_format", "check_format", "query_property", "library_items", "resolve_library_item",
 ];
@@ -294,7 +294,7 @@ pub const TYPED: &[&str] = &[
     // drawing
     "merge_symbol_definitions", "set_pin_connection_directions", "set_pin_designation_side", "import_ema", "set_symbol_junction_paths", "wire_settings",
     "insert_macro", "create_symbol_from_image", "import_eplan_symbol_definitions", "make_macro", "list_symbols", "place_symbol", "place_part", "update_symbol", "place_pin_label", "place_contact_image", "add_wire", "connect", "update_wire",
-    "add_text", "update_text", "add_shape", "update_shape", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "place_interruption_texts", "copy_items", "delete_items",
+    "add_text", "update_text", "add_shape", "update_shape", "move_layer", "rename_layer", "remove_layer", "move_items", "move_wire_end", "align_items", "distribute_items", "bring_to_front", "send_to_back", "place_interruption_texts", "copy_items", "delete_items",
     "route", "autoconnect", "preview_core_labels", "align_core_labels", "preview_cable_definition", "apply_cable_definition", "add_cable_definition",
     "add_connection_definition", "add_t_junction", "add_corner", "add_crossing", "add_bridge", "update_connection_symbol", "list_connection_symbols",
     // plugs, potentials, single line, languages, templates, check settings, integration, racks, pre-planning, engineering, reports, lifecycle
@@ -323,7 +323,7 @@ pub const TYPED: &[&str] = &[
     "set_earth_electrode", "set_lightning_protection", "add_air_rod", "set_air_rod",
     "place_panel_device", "place_cabinet_device", "set_auto_glands", "add_cable_glands", "add_enclosure", "set_enclosure", "bay_enclosure", "move_enclosure",
     "attach_enclosure", "set_covers", "add_cable_passage", "place_accessory", "place_mounting_plate", "add_mounting_plane", "set_mounting_plane", "remove_mounting_plane", "set_panel_item", "arrange_panel_items",
-    "copy_panel_items", "group_panel_items", "save_panel_macro", "insert_panel_macro",
+    "copy_panel_items", "group_panel_items", "save_panel_macro", "insert_panel_macro", "enclosure_weight",
     "get_panel_points", "list_enclosures", "list_compartments", "fitting_places", "list_panel_macros", "list_mounting_planes",
     "apply_cable_part", "routing_rules", "set_laying", "installation_zones", "add_routing_path", "add_routing_reservation", "remove_routing_object",
     "freeze_routes", "add_control_point", "move_control_point", "remove_control_point", "set_cable_shield", "add_cable", "set_cable", "move_cable_core",

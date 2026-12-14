@@ -63,7 +63,7 @@ impl App {
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
             // In the lighting view Delete takes the furniture or the task area picked.
             Cmd::Delete if self.active_doc == Pane::LightingView => self.lighting.can_delete(),
-            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
+            Cmd::Cut | Cmd::Copy | Cmd::Delete | Cmd::Mirror | Cmd::BringToFront | Cmd::SendToBack | Cmd::MoveBy | Cmd::MultipleCopy | Cmd::SaveSelectionAsMacro | Cmd::AutoConnectSelection => has_sel,
             Cmd::Paste => self.editor.clip.is_some(),
             Cmd::CopyToProject => self.active_doc != Pane::LayoutView && !self.copy_targets().is_empty() && self.copy_source_ok(),
             Cmd::AlignCoreLabels => self.core_label_definition().is_some(),
@@ -552,6 +552,16 @@ impl App {
                     }
                 }
             }
+            Cmd::BringToFront | Cmd::SendToBack => {
+                let (front, name) = if cmd == Cmd::BringToFront { (true, "bring_to_front") } else { (false, "send_to_back") };
+                let sel = self.editor.selection.clone();
+                if let Err(e) = step(&mut self.session, name, |prj| {
+                    ops::restack(&mut prj.pages[page], &sel, front);
+                    Ok(())
+                }) {
+                    self.notify_error(ctx, e);
+                }
+            }
             Cmd::Find => {
                 self.find_ui.open = true;
                 // Also a Find pane hidden to an edge or in a tab behind another.
@@ -728,7 +738,13 @@ impl App {
             Cmd::WorkspacePreplanning => self.set_workspace(Workspace::Preplanning),
             Cmd::WorkspaceSimulation => self.set_workspace(Workspace::Simulation),
             Cmd::WorkspaceLighting => self.set_workspace(Workspace::Lighting),
-            Cmd::SaveWorkspace => self.layout_name = Some(String::new()),
+            Cmd::SaveWorkspace => {
+                self.layout_name = Some(String::new());
+                self.layout_description.clear();
+            }
+            Cmd::ManageWorkspaces => self.manage_layouts(),
+            Cmd::ImportWorkspaces => self.io.open(ctx, Purpose::Workspaces),
+            Cmd::ExportWorkspaces => self.export_layouts(ctx, &[]),
             Cmd::ResetLayout => self.reset_layout(),
             Cmd::View3dInWindow => {
                 if self.workspace.is_workshop() {
@@ -1372,6 +1388,13 @@ impl App {
         if self.dialogs.begin(esc && !peek, &order) {
             ctx.input_mut(|i| i.consume_key(egui::Modifiers::NONE, Key::Escape));
         }
+        self.dialogs.tab(ctx);
+        // Ctrl+Tab goes to the tabs in front before Next page tab: taken only when there
+        // are some (not `zip`, which would take it always).
+        self.tab_step = match self.tabbed_front() {
+            Some(front) => openecraft_ui::tabs::take(ctx).map(|back| (front, back)),
+            None => None,
+        };
         if self.recording.is_some() {
             self.record_shortcut(ctx);
             return;
@@ -1379,6 +1402,7 @@ impl App {
         if self.ribbon.tips.is_some() {
             return;
         }
+        self.backstage_keys(ctx);
         let page_active = self.active_doc.is_page() && self.backstage.is_none();
         self.editor.keys_active = page_active && !self.search.is_open();
         self.panel_ui.keys_active = self.active_doc == Pane::LayoutView;
@@ -1390,6 +1414,30 @@ impl App {
         if self.backstage.is_some() && ctx.input(|i| i.key_pressed(Key::Escape)) {
             self.backstage = None;
         }
+    }
+
+    /// The tabs Ctrl+Tab switches: those of the dialog on top, or of the Properties pane
+    /// worked in while no dialog is open.
+    fn tabbed_front(&self) -> Option<Tabbed> {
+        let top = |source: &str| self.dialogs.top == Some(dialog::dialog_id(source));
+        if top("settings") {
+            Some(Tabbed::Settings)
+        } else if top("properties") || (self.dialogs.top.is_none() && self.active_pane == Some(Pane::Properties)) {
+            Some(Tabbed::Properties)
+        } else if top("format") {
+            Some(Tabbed::Format)
+        } else {
+            None
+        }
+    }
+
+    /// Ctrl+Tab for the tabs `t`: whether it goes back. Taken once.
+    pub(super) fn tab_step(&mut self, t: Tabbed) -> Option<bool> {
+        let (front, back) = self.tab_step?;
+        (front == t).then(|| {
+            self.tab_step = None;
+            back
+        })
     }
 
     /// The page list is the pane clicked last and is shown in the main window (docked or
@@ -1554,6 +1602,14 @@ impl App {
             }
         }
     }
+}
+
+/// The tabs Ctrl+Tab switches in the editor.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Tabbed {
+    Settings,
+    Properties,
+    Format,
 }
 
 #[cfg(test)]

@@ -643,7 +643,6 @@ fn a_command_that_renames_or_removes_a_library_item_takes_its_id_along_and_undo_
     assert!(!prj.library_ids["property"].contains_key("user.a"));
     go(&mut prj, "remove_property_definition", json!({ "key": "user.b" })).unwrap();
     assert!(prj.library_ids.get("property").is_none_or(|ids| ids.is_empty()));
-    drop(go);
     h.undo(&mut prj);
     assert_eq!(prj.library_ids["property"].get("user.b"), Some(&id));
     h.undo(&mut prj);

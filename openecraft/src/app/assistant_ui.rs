@@ -69,6 +69,10 @@ impl Workspace for Tools<'_> {
         self.moved("redone", can, refused)
     }
 
+    fn editing(&self) -> bool {
+        self.1
+    }
+
     fn about(&self) -> Map<String, Value> {
         let s = &self.0;
         [("file", json!(s.file_name)), ("unsaved", json!(s.dirty())), ("can_undo", json!(s.can_undo())), ("can_redo", json!(s.history.can_redo()))].into_iter().map(|(k, v)| (k.to_string(), v)).collect()
@@ -128,12 +132,12 @@ impl App {
         self.assistant.follow_project(ctx, &key);
         self.assistant.poll();
         self.assistant.follow_endpoint(ctx);
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+        let (page, selection) = self.agent_view();
         let busy = self.input_busy(ctx);
-        let (a, page) = (&mut self.assistant, self.session.page);
+        let a = &mut self.assistant;
         let (changed, show) = {
             let mut work = Tools(&mut self.session, busy);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.clone());
+            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
             let offer = editor_offer();
             a.agent.advance(&mut host, &offer, &a.settings.approvals);
             if a.agent.busy() && !a.agent.streaming() && a.agent.waiting().is_none() {
@@ -162,15 +166,18 @@ impl App {
             }
             (Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
+        // What the tools showed is applied after this frame: the next calls see it already.
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        let mut view = shown.unwrap_or_else(|| self.agent_view());
         let busy = self.assistant.agent.busy();
         if !busy && self.assistant.running {
             self.assistant.running = false;
             self.session.commit(true);
             self.assistant.keep_chat();
         }
-        self.endpoint_frame(ctx, &selection);
-        self.program_frame(ctx, &selection);
+        self.endpoint_frame(ctx, &mut view);
+        self.program_frame(ctx, &mut view);
     }
 
     /// The tools changed the project or want to show something.
@@ -193,7 +200,7 @@ impl App {
 
     /// The messages of agents through the endpoint: changes wait for the user unless
     /// they are allowed.
-    fn endpoint_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn endpoint_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let asks = mcp::called(&inc.message).and_then(|(tool, args)| {
@@ -209,7 +216,7 @@ impl App {
                     self.show_pane(Pane::Tool(ToolPane::Assistant));
                     self.notify(ctx, tr("An AI agent asks to change the project: see the AI assistant."));
                 }
-                None => self.answer_external(ctx, inc, selection),
+                None => self.answer_external(ctx, inc, view),
             }
         }
     }
@@ -235,7 +242,7 @@ impl App {
 
     /// The calls of the agent program running a request: changes as those of the
     /// assistant (never in Ask mode, otherwise once allowed).
-    fn program_frame(&mut self, ctx: &egui::Context, selection: &[u64]) {
+    fn program_frame(&mut self, ctx: &egui::Context, view: &mut (usize, Vec<u64>)) {
         let incoming = self.assistant.program_endpoint.as_ref().map(|e| e.poll()).unwrap_or_default();
         for inc in incoming {
             let change = mcp::called(&inc.message).and_then(|(tool, args)| {
@@ -249,22 +256,59 @@ impl App {
                 Some((tool, args)) if !(a.settings.approvals.everything || self.approval_names(&tool, &args).iter().all(|n| a.settings.approvals.always.contains(n) || a.agent.allowed(n))) => {
                     self.assistant.program_waiting.push_back(External { incoming: inc, tool, args });
                 }
-                _ => self.answer_external(ctx, inc, selection),
+                _ => self.answer_external(ctx, inc, view),
             }
         }
     }
 
-    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, selection: &[u64]) {
+    /// Answers the call of an agent on the page and selection of `view`, which follows what the call showed.
+    fn answer_external(&mut self, ctx: &egui::Context, inc: openecraft_assistant::endpoint::Incoming, view: &mut (usize, Vec<u64>)) {
         let busy = self.input_busy(ctx);
+        let page_id = self.session.prj.pages.get(view.0).map(|p| p.id);
         let (reply, changed, show) = {
-            let page = self.session.page;
             let mut work = Tools(&mut self.session, busy);
-            let mut host = EditorHost::new(&self.plugins, &mut work, page, selection.to_vec());
+            let mut host = EditorHost::new(&self.plugins, &mut work, view.0, view.1.clone());
             let reply = mcp::handle(&mut host, &editor_offer(), &inc.message);
             (reply, Changed { project: host.project.changed, undone: host.project.undone }, host.show.take())
         };
         inc.answer(reply);
+        let shown = show.clone();
         self.assistant_changed(ctx, changed, show);
+        self.follow_view(view, page_id, changed, shown);
+    }
+
+    /// The page and the selection of agents after a call on `view`, whose page had the id
+    /// `page_id`: what the call showed or, after a change or a step taken back, that page where
+    /// it is now (also one a call of this frame opened, not shown yet) with the items still on
+    /// it; the page of the panes once it is gone.
+    fn follow_view(&self, view: &mut (usize, Vec<u64>), page_id: Option<u64>, changed: Changed, shown: Option<(usize, Vec<u64>)>) {
+        match shown {
+            Some(shown) => *view = shown,
+            None if changed.project || changed.undone => {
+                let prj = &self.session.prj;
+                *view = match page_id.and_then(|id| prj.pages.iter().position(|p| p.id == id)) {
+                    Some(page) => {
+                        let on = openecraft_core::ops::all_ids(&prj.pages[page]);
+                        (page, view.1.iter().copied().filter(|id| on.contains(id)).collect())
+                    }
+                    None => self.agent_view(),
+                };
+            }
+            None => {}
+        }
+    }
+
+    /// The page and the selection the tools of agents work on: those of the page pane worked
+    /// in or, when it is frozen, those of the page pane that took its last jump (where
+    /// open_page and show_items opened a page); only items still on the page.
+    pub(super) fn agent_view(&self) -> (usize, Vec<u64>) {
+        let jumped = self.stepped_view().filter(|_| self.page_frozen()).and_then(|n| self.views.slots.iter().find(|s| s.view == n));
+        let (page, selection) = jumped
+            .and_then(|s| self.session.prj.pages.iter().position(|p| p.id == s.page).map(|i| (i, &s.editor.selection)))
+            .unwrap_or((self.session.page, &self.editor.selection));
+        let page = page.min(self.session.prj.pages.len().saturating_sub(1));
+        let on = self.session.prj.pages.get(page).map(openecraft_core::ops::all_ids).unwrap_or_default();
+        (page, selection.iter().copied().filter(|id| on.contains(id)).collect())
     }
 
     /// Sends the request typed (or `text`); `/name` runs a prompt of the plugins.
@@ -414,9 +458,9 @@ impl App {
             self.restore_checkpoint(at);
         }
         if let Some(allow) = decision {
-            let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
+            let (page, selection) = self.agent_view();
             let busy = self.input_busy(ui.ctx());
-            let (a, page) = (&mut self.assistant, self.session.page);
+            let a = &mut self.assistant;
             let (changed, show) = {
                 let mut work = Tools(&mut self.session, busy);
                 let mut host = EditorHost::new(&self.plugins, &mut work, page, selection);
@@ -619,8 +663,8 @@ impl App {
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = self.agent_view();
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn decide_external(&mut self, ctx: &egui::Context, allow: Allow) {
@@ -640,8 +684,8 @@ impl App {
             }
             Allow::Once => {}
         }
-        let selection: Vec<u64> = self.editor.selection.iter().copied().collect();
-        self.answer_external(ctx, e.incoming, &selection);
+        let mut view = self.agent_view();
+        self.answer_external(ctx, e.incoming, &mut view);
     }
 
     fn assistant_input(&mut self, ui: &mut egui::Ui) {

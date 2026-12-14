@@ -183,6 +183,16 @@ y debajo de ella (*Rótulos de filas también a la derecha*, *Rótulos de column
 abajo*; `set_frame` con `margin_y`, `right_strip`, `bottom_strip`). Un marco tomado de una
 norma del proyecto (*Normas* abajo) se lista con su norma y no se puede editar: cópielo para
 cambiarlo.
+*Numeración de columnas* (`set_frame` con `column_numbering`) empieza las columnas de nuevo
+en cada página (*Empezar de nuevo en cada página*), las continúa por las páginas del proyecto (*En todo el
+proyecto*) o por las páginas de la misma estructura (p. ej. *Por la estructura: Función*:
+las páginas de `=A1` siguen contando juntas, `=A2` vuelve a empezar en 1). Las páginas sin
+franjas, como la portada, no añaden columnas, y las referencias cruzadas nombran las
+columnas que muestran las franjas. Textos especiales del marco: `{frame}`, `{frame.paper}`,
+`{frame.size}`, `{frame.columns}`, `{frame.rows}`, `{frame.column.first}` y
+`{frame.column.last}` en los cajetines; los textos de un dibujo de marco rellenan todos los
+marcadores de los cajetines y admiten además `{frame.column}` y `{frame.row}`, la columna y
+la fila en el texto.
 **Sello**: un texto grande que cruza cada página y sigue el flujo de trabajo de
 revisiones, p. ej. BORRADOR mientras se prepara una revisión, PARA APROBACIÓN en
 revisión, nada (o SEGÚN CONSTRUCCIÓN) cuando está liberada (*Formularios › Cajetines ›

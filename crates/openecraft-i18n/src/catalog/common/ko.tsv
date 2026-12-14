@@ -399,6 +399,7 @@ NO contact	a접점
 Name	이름
 Name (default: the name of the file)	이름(기본값: 파일 이름)
 Name of the block	블록 이름
+Name of the copy	사본 이름
 Name of the plot, e.g. the cadastral parcel	부지 이름 (예: 지번)
 Name of the point, e.g. a survey point	점 이름 (예: 측량점)
 Name of the scheme	스키마 이름
@@ -463,6 +464,7 @@ No title block named {}	이름이 {}인 표제란이 없습니다
 No title block of the project named {}	프로젝트에 이름이 {}인 표제란이 없습니다
 No user defined property {}	사용자 정의 속성 {}이(가) 없습니다
 No wire with id {}	ID가 {}인 전선 없음
+No workspace named {}	{}(이)라는 작업 공간이 없습니다
 Nominal size	호칭경
 None	없음
 Not OK	OK 아님
@@ -830,6 +832,7 @@ To check	확인 필요
 Tools	공구
 Top	위쪽
 Total	총계
+Total weight	총 중량
 Transformer	변압기
 Tutorial	튜토리얼
 Type	유형

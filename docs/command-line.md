@@ -41,6 +41,23 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   follows a change (report pages that follow the project, the files of a project folder, in
   the editor the analysis and the drawing) follows once, after the last command. When a
   command fails, the whole batch is taken back and the error names the step, counted from 0.
+- **Unattended runs:** `run_script` runs the same steps on several projects one after
+  another: `--files "a.oec;b.oecproj"` or `--folder <folder>` (with its subfolders) chooses
+  them, `--steps '[{"command": "set_project_info", "args": {"company": "ACME"}}, {"command": "check"}]'`
+  or `--script <file>.json` (a list of steps, or an object with `steps`) gives the steps. A
+  step may be any command or tool of this list, `save_project` and `export` too; `{project}`
+  in a value is the file name of the project without its extension (`"path": "out/{project}.pdf"`).
+  Each project is opened in a session of its own, the steps run on it and it is written back;
+  `--dry_run` writes no project (not a project folder either) and refuses `save_project`. The
+  answer has a result for each project (`ok`, the answers of the steps, and for a failure the
+  error, its `code` and the `step`, counted from 0, `write` for writing the project back, or
+  none when the project did not open) and its log, which `--output <folder>` also writes as
+  `<project file>.log`, under its path in `--folder`. After a step that fails the project is
+  not written back; what a step before it wrote itself, such as `save_project`, stays. A folder
+  leaves out archives, hidden folders and the kept originals of upgraded projects (`.bak`). The run stops at the
+  first project that fails and lists the others as `skipped`, unless `--on_error continue`.
+  When a project failed, the command line ends with exit status 1 and writes the answer,
+  after a line that counts the failures, to stderr.
 - **Older file formats:** a project of an older file format opens and is read like any
   other, converted in memory; nothing is written. It is written over only with consent:
   `open_project --upgrade`, or `save_project --upgrade`, which keeps the changes made
@@ -101,6 +118,19 @@ openecraft-cli --project drawing.oec import_eplan_symbols --path relay_3D.ema --
   start, on the page shown last (only the levels of this computer count for them: no
   project is open yet, and `set_setting` refuses them); more of the settings dialog are
   to follow. In the browser only the program default and the project count.
+- **Workspaces**: the saved workspaces of the editor go to a file with *View ›
+  Workspaces › Export workspaces…* and come back on another computer with *Import
+  workspaces…* (a name in use gets a number). The command line works on such a file
+  without a project: `list_workspaces --path ws.json` lists them with their built-in
+  workspace and description, `workspace_save --path ws.json --name PLC --builtin panel
+  --description "PLC work"` saves a workspace in the arrangement of a built-in one (also
+  over one of the file, its description kept), `copy_workspace`, `delete_workspace`,
+  `import_workspaces --workspaces other.json --conflict refuse|rename` and `export_workspaces
+  --output out.json --names "PLC, Review"` copy, remove, merge and pick them, and
+  `workspace_open --path ws.json --name PLC` hands one to the editor of this computer,
+  which opens it at its next start and keeps it as a saved workspace. In the editor,
+  `workspace_open` and `workspace_save` are commands of the command line in the status
+  bar as well.
 - **Item numbers**: every shipped library item has a number by the numbering scheme of
   its kind (trade, area, category, group, connection points, definition, symbol and variant for a
   symbol, `1.10.20.10.2.0.1.A` for the NO contact). `list_numbering_schemes` lists the
@@ -463,7 +493,13 @@ run without asking* is on; each is one undo step. The editor offers the tools
 of the project, here and to its built-in *AI assistant*, also `undo` and `redo` of the agent's
 own steps in the editor's history (never over a step of the user or an edit still open), `assign_part` (parts of the project
 and the built-in catalog), `table_get`, `project_info`, `set_project_info` and
-`add_title_block_image`, and `batch`, one undo step of the agent that waits until the commands in it are allowed; it reads and writes no files for the agent. The tools it leaves to the
+`add_title_block_image`, and `batch`, one undo step of the agent that waits until the commands in it are allowed; it reads and writes no files for the agent. It also steers the editor:
+`open_page` opens a page by name, by device (the page of its main function) or by position,
+`set_selection` selects items or the functions of a device on it instead of the selection (nothing: none), `get_selection` and `show_items`
+tell and show what the user looks at, and `preview` draws the page as SVG with the options
+`black_white`, `centre_view` (around the selection), `invisible_objects` (layers that are not
+printed) and `cross_references` (`false` leaves them out); the server on a project file offers
+`preview` too, with `page`. The tools it leaves to the
 server on a project file (`new_project`, `open_project`, `save_project`, the `parts_…` and
 `vault_…` tools and those that read files) are named by `find_tools` and `describe_tool` with
 why: the project is opened and saved in the editor. `mcp --attach` passes the messages of

@@ -404,6 +404,7 @@ NO contact	Sluttekontakt
 Name	Navn
 Name (default: the name of the file)	Navn (standard: filens navn)
 Name of the block	Blokkens navn
+Name of the copy	Navn på kopien
 Name of the plot, e.g. the cadastral parcel	Grundens navn, f.eks. matriklen
 Name of the point, e.g. a survey point	Punktets navn, f.eks. et målepunkt
 Name of the scheme	Skemaets navn
@@ -468,6 +469,7 @@ No title block named {}	Intet tegningshoved med navnet {}
 No title block of the project named {}	Intet tegningshoved i projektet med navnet {}
 No user defined property {}	Ingen brugerdefineret egenskab {}
 No wire with id {}	Ingen ledning med id {}
+No workspace named {}	Der er intet arbejdsområde med navnet {}
 Nominal size	Nominel størrelse
 None	Ingen
 Not OK	Ikke OK
@@ -835,6 +837,7 @@ To check	Skal kontrolleres
 Tools	Værktøjer
 Top	Øverst
 Total	I alt
+Total weight	Samlet vægt
 Transformer	Transformer
 Tutorial	Selvstudium
 Type	Type

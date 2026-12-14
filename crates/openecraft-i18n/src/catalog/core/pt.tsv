@@ -294,6 +294,7 @@ Circuit breaker 3-pole QF (GB)	Disjuntor tripolar QF (GB)
 Circuit breaker 3-pole QF (GOST)	Disjuntor tripolar QF (GOST)
 Circuit breaker 3-pole, thermal-magnetic	Disjuntor tripolar, termomagnético
 Circuit breaker 4-pole	Disjuntor 4 polos
+Circuit breaker 4-pole, thermal-magnetic	Disjuntor 4 polos, termomagnético
 Circuit breakers, fuses, disconnectors and overload relays	Disjuntores, fusíveis, seccionadores e relés de sobrecarga
 Circuit diagrams	Esquemas elétricos
 Circuits, protective devices, switches and terminals labelled	Circuitos, dispositivos de proteção, interruptores e bornes identificados
@@ -522,6 +523,8 @@ Disconnector 3-pole DS (JIS)	Seccionador tripolar DS (JIS)
 Disconnector 3-pole QS (GB)	Seccionador tripolar QS (GB)
 Disconnector 3-pole QS (GOST)	Seccionador tripolar QS (GOST)
 Disconnector 3-pole, lockable	Seccionador tripolar, com cadeado
+Disconnector 4-pole	Seccionador 4 polos
+Disconnector 4-pole, lockable	Seccionador 4 polos, com cadeado
 Displacement	Volume de deslocamento
 Distribution board	Quadro de distribuição
 Distribution board (IEC 61439)	Quadro de distribuição (IEC 61439)
@@ -686,6 +689,7 @@ Filter fan with outlet filter	Ventilador com filtro e filtro de saída
 Filter rating	Grau de filtragem
 Fire barriers and protection against thermal effects	Barreiras corta-fogo e proteção contra efeitos térmicos
 Firmware version	Versão de firmware
+First column of the page (continues over the project or the structure)	Primeira coluna da página (continua pelo projeto ou pela estrutura)
 First end only	Somente a primeira extremidade
 First floor	Primeiro andar
 Fitting	Engate
@@ -993,6 +997,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	Esquema de etiquetagem (padrão: o esquema selecionado no projeto)
 Lamp voltage	Tensão da lâmpada
 Languages and dictionary	Idiomas e dicionário
+Last column of the page	Última coluna da página
 Last edited by	Última edição por
 Last inspection	Última inspeção
 Last revision	Última revisão
@@ -1073,6 +1078,7 @@ Main switch	Chave geral
 Main switch 1-pole	Chave geral unipolar
 Main switch 2-pole	Chave geral bipolar
 Main switch 3-pole	Chave geral 3 polos
+Main switch 4-pole	Chave geral 4 polos
 Main switchboard	Quadro geral
 Mains	Rede
 Mains and delta contactor	Contator de rede e de triângulo
@@ -1302,6 +1308,7 @@ Nothing required	Nada exigido
 Number of NC contacts	Número de contatos NF
 Number of NO contacts	Número de contatos NA
 Number of changeover contacts	Número de contatos reversores
+Number of columns of the plot frame	Número de colunas da moldura
 Number of cores	Número de veias
 Number of devices	Número de dispositivos
 Number of functions	Número de funções
@@ -1310,6 +1317,7 @@ Number of pages	Número de páginas
 Number of parts	Número de peças
 Number of phases	Número de fases
 Number of poles	Número de polos
+Number of rows of the plot frame	Número de linhas da moldura
 Number of sheets	Número de folhas
 Number of switch positions	Número de posições de comutação
 Number of symbols	Número de símbolos
@@ -1364,6 +1372,8 @@ Outputs to	Saídas para
 Outside	Fora
 Outside of wall {}	Lado externo da parede {}
 Outside wall	Parede externa
+Over the project	Em todo o projeto
+Over the structure: {}	Pela estrutura: {}
 Overcast sky	Céu nublado
 Overload aux contact NC	Contato auxiliar de sobrecarga NF
 Overload auxiliary contact	Contato auxiliar do relé de sobrecarga
@@ -1455,6 +1465,8 @@ Panel layout in 3D (glTF)	Layout do painel em 3D (glTF)
 Panel layout in 3D for FreeCAD (macro)	Layout do painel em 3D para FreeCAD (macro)
 Panel layout settings	Configurações do layout do painel
 Panel legend	Legenda do painel
+Paper format of the plot frame	Formato de papel da moldura
+Paper format, orientation and size of the plot frame	Formato de papel, orientação e tamanho da moldura de plotagem
 Paper size	Tamanho do papel
 Parallel to the roof on roof hooks	Paralelo ao telhado sobre ganchos
 Parking garage	Garagem
@@ -1505,6 +1517,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	Plástico
 Plastic enclosure	Caixa plástica
 Plate {}	Placa {}
+Plot frame of the page	Moldura de plotagem da página
 Plot frame {} comes from standard {}, further down the list than {}	A moldura de plotagem {} vem da norma {}, mais abaixo na lista que {}
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	Conectores com suas peças: um sensor em M12 e uma válvula em M8, um ventilador e seu termostato em conectores aviação GX16 e GX12, uma campainha em um D-sub 9 e um painel de operação em um cabo flat entre dois soquetes IDC; a janela de conectores mostra a pinagem de cada conector em suas faces de acoplamento com as cores dos fios e condutores.
 Plug data of {} without pins	Dados de plugue de {} sem pinos
@@ -1721,6 +1734,10 @@ Report form	Formulário de relatório
 Report kind	Tipo de relatório
 Report pages	Páginas de relatório
 Report {} is not available: the plugin that provides it is not loaded	O relatório {} não está disponível: o plugin que o fornece não está carregado
+Residual current circuit breaker 1-pole + N (RCBO)	Disjuntor DR unipolar + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	Disjuntor DR bipolar (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	Disjuntor DR tripolar + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	Disjuntor DR 4 polos (RCBO)
 Residual current device	Dispositivo DR
 Residual current device 1-pole	Dispositivo DR unipolar
 Residual current device 2-pole	Dispositivo DR bipolar
@@ -1956,6 +1973,7 @@ Star	Estrela
 Star contactor	Contator de estrela
 Star time	Tempo em estrela
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	Circuito liga / desliga com um relé: bobina e contatos formam um dispositivo com referências cruzadas e imagem de contatos, régua de bornes, números de fios, diagrama de bornes e lista de conexões.
+Start again on every page	Recomeçar em cada página
 Start date	Data de início
 Starting current ratio	Relação de corrente de partida
 Starting torque	Torque de partida
@@ -2027,10 +2045,16 @@ Switch, 1-pole (installation)	Interruptor simples (instalação)
 Switch-disconnector (single-line)	Interruptor-seccionador (unifilar)
 Switch-disconnector 1-pole	Interruptor-seccionador unipolar
 Switch-disconnector 1-pole, automatic tripping	Interruptor-seccionador unipolar, disparo automático
+Switch-disconnector 1-pole, rotary operated	Interruptor-seccionador unipolar, com acionamento rotativo
 Switch-disconnector 2-pole	Interruptor-seccionador bipolar
 Switch-disconnector 2-pole, automatic tripping	Interruptor-seccionador bipolar, disparo automático
+Switch-disconnector 2-pole, rotary operated	Interruptor-seccionador bipolar, com acionamento rotativo
 Switch-disconnector 3-pole	Interruptor-seccionador tripolar
 Switch-disconnector 3-pole, automatic tripping	Interruptor-seccionador tripolar, disparo automático
+Switch-disconnector 3-pole, rotary operated	Interruptor-seccionador tripolar, com acionamento rotativo
+Switch-disconnector 4-pole	Interruptor-seccionador 4 polos
+Switch-disconnector 4-pole, automatic tripping	Interruptor-seccionador 4 polos, disparo automático
+Switch-disconnector 4-pole, rotary operated	Interruptor-seccionador 4 polos, com acionamento rotativo
 Switches / Sensors	Chaves / sensores
 Switches, pushbuttons	Chaves, botões
 Switching frequency	Frequência de manobras
@@ -2261,7 +2285,6 @@ Tonne	Tonelada
 Total length (m)	Comprimento total (m)
 Total length (mm)	Comprimento total (mm)
 Total price	Preço total
-Total weight	Peso total
 Touch sensor, 2-wire	Sensor de toque, 2 fios
 Touch sensor, 3-wire	Sensor de toque, 3 fios
 Trade	Disciplina

@@ -282,6 +282,7 @@ Circuit breaker 3-pole QF (GB)	차단기 3극 QF(GB)
 Circuit breaker 3-pole QF (GOST)	차단기 3극 QF(GOST)
 Circuit breaker 3-pole, thermal-magnetic	차단기 3극, 열동-전자식
 Circuit breaker 4-pole	차단기 4극
+Circuit breaker 4-pole, thermal-magnetic	차단기 4극, 열동-전자식
 Circuit breakers, fuses, disconnectors and overload relays	차단기, 퓨즈, 단로기 및 과부하 계전기
 Circuit diagrams	회로도
 Circuits, protective devices, switches and terminals labelled	회로, 보호 장치, 스위치 및 단자 표시됨
@@ -504,6 +505,8 @@ Disconnector 3-pole DS (JIS)	단로기 3극 DS(JIS)
 Disconnector 3-pole QS (GB)	단로기 3극 QS(GB)
 Disconnector 3-pole QS (GOST)	단로기 3극 QS(GOST)
 Disconnector 3-pole, lockable	단로기 3극, 잠금 가능
+Disconnector 4-pole	단로기 4극
+Disconnector 4-pole, lockable	단로기 4극, 잠금 가능
 Displacement	배제 용적
 Distribution board	분전반
 Distribution board (IEC 61439)	분전반(IEC 61439)
@@ -666,6 +669,7 @@ Filter fan with outlet filter	배출 필터가 있는 필터 팬
 Filter rating	여과 등급
 Fire barriers and protection against thermal effects	방화 구획 및 열적 영향에 대한 보호
 Firmware version	펌웨어 버전
+First column of the page (continues over the project or the structure)	페이지의 첫 번째 열(프로젝트 또는 구조에 걸쳐 이어짐)
 First end only	첫 번째 끝만
 First floor	2층
 Fitting	피팅
@@ -952,6 +956,7 @@ LED	LED
 Labeling scheme (default: the scheme selected in the project)	라벨링 스키마(기본값: 프로젝트에서 선택한 스키마)
 Lamp voltage	램프 전압
 Languages and dictionary	언어 및 사전
+Last column of the page	페이지의 마지막 열
 Last edited by	마지막 편집자
 Last inspection	최종 점검
 Last revision	마지막 개정
@@ -1032,6 +1037,7 @@ Main switch	주 스위치
 Main switch 1-pole	주 스위치 1극
 Main switch 2-pole	주 스위치 2극
 Main switch 3-pole	메인 스위치 3극
+Main switch 4-pole	주 스위치 4극
 Main switchboard	주 배전반
 Mains	전원
 Mains and delta contactor	주 접촉기 및 델타 접촉기
@@ -1251,6 +1257,7 @@ Nothing required	요구 없음
 Number of NC contacts	b접점 수
 Number of NO contacts	a접점 수
 Number of changeover contacts	c접점 수
+Number of columns of the plot frame	플롯 프레임의 열 수
 Number of cores	심선 수
 Number of devices	장치 수
 Number of functions	기능 수
@@ -1259,6 +1266,7 @@ Number of pages	페이지 수
 Number of parts	부품 수
 Number of phases	상수
 Number of poles	극수
+Number of rows of the plot frame	플롯 프레임의 행 수
 Number of sheets	시트 수
 Number of switch positions	스위치 위치 수
 Number of symbols	심볼 수
@@ -1311,6 +1319,8 @@ Output signal	출력 신호
 Output voltage	출력 전압
 Outputs to	출력 대상
 Outside	외부
+Over the project	프로젝트 전체
+Over the structure: {}	구조별: {}
 Overcast sky	흐린 하늘
 Overload aux contact NC	과부하 보조 접점 b접점
 Overload auxiliary contact	과부하 보조 접점
@@ -1401,6 +1411,8 @@ Panel layout in 3D (SolidCraft)	3D 패널 레이아웃(SolidCraft)
 Panel layout in 3D (glTF)	3D 패널 레이아웃(glTF)
 Panel layout settings	패널 레이아웃 설정
 Panel legend	패널 범례
+Paper format of the plot frame	플롯 프레임의 용지 형식
+Paper format, orientation and size of the plot frame	플롯 프레임의 용지 형식, 방향 및 크기
 Paper size	용지 크기
 Parallel to the roof on roof hooks	지붕 후크 위에 지붕과 평행
 Parking garage	주차장
@@ -1450,6 +1462,7 @@ Plant structure after IEC 81346 (functions and locations), page sections, single
 Plastic	플라스틱
 Plastic enclosure	플라스틱 외함
 Plate {}	판 {}
+Plot frame of the page	페이지의 플롯 프레임
 Plot frame {} comes from standard {}, further down the list than {}	플롯 프레임 {}은(는) 표준 {}에서 왔으며, 목록에서 {}보다 아래에 있습니다
 Plug connectors with their parts: a sensor on M12 and a valve on M8, a fan and its thermostat on GX16 and GX12 aviation connectors, a buzzer on a D-sub 9 and an operator panel on a ribbon cable between two IDC sockets; the plugs window shows the pin-out of each plug on its mating faces with the wire and core colours.	부품이 지정된 커넥터: M12의 센서와 M8의 밸브, GX16 및 GX12 항공 커넥터의 팬과 온도 스위치, D-sub 9의 부저, 두 IDC 소켓 사이 리본 케이블의 조작 패널; 플러그 창은 각 플러그의 핀 배치를 결합면에 전선과 심선 색상으로 표시합니다.
 Plug data of {} without pins	핀이 없는 {}의 플러그 데이터
@@ -1664,6 +1677,10 @@ Report form	보고서 양식
 Report kind	보고서 종류
 Report pages	보고서 페이지
 Report {} is not available: the plugin that provides it is not loaded	보고서 {}을(를) 사용할 수 없습니다: 이를 제공하는 플러그인이 로드되지 않았습니다
+Residual current circuit breaker 1-pole + N (RCBO)	과전류 보호 누전 차단기 1극 + N (RCBO)
+Residual current circuit breaker 2-pole (RCBO)	과전류 보호 누전 차단기 2극 (RCBO)
+Residual current circuit breaker 3-pole + N (RCBO)	과전류 보호 누전 차단기 3극 + N (RCBO)
+Residual current circuit breaker 4-pole (RCBO)	과전류 보호 누전 차단기 4극 (RCBO)
 Residual current device	누전 차단기
 Residual current device 1-pole	누전 차단기 1극
 Residual current device 2-pole	누전 차단기 2극
@@ -1895,6 +1912,7 @@ Star	스타
 Star contactor	스타 접촉기
 Star time	스타 시간
 Start / stop circuit with a relay: coil and contacts form one device with cross references and contact image, terminal strip, wire numbers, terminal diagram and connection list.	릴레이를 이용한 시작 / 정지 회로: 코일과 접점이 상호 참조 및 접점 이미지와 함께 하나의 장치를 구성; 단자대, 전선 번호, 단자도 및 연결 목록.
+Start again on every page	페이지마다 다시 시작
 Start date	시작일
 Starting current ratio	기동 전류비
 Starting torque	기동 토크
@@ -1965,10 +1983,16 @@ Switch, 1-pole (installation)	스위치, 단극(옥내 배선)
 Switch-disconnector (single-line)	부하 개폐기(단선)
 Switch-disconnector 1-pole	부하 개폐기 1극
 Switch-disconnector 1-pole, automatic tripping	부하 개폐기 1극, 자동 트립
+Switch-disconnector 1-pole, rotary operated	부하 개폐기 1극, 회전 조작
 Switch-disconnector 2-pole	부하 개폐기 2극
 Switch-disconnector 2-pole, automatic tripping	부하 개폐기 2극, 자동 트립
+Switch-disconnector 2-pole, rotary operated	부하 개폐기 2극, 회전 조작
 Switch-disconnector 3-pole	부하 개폐기 3극
 Switch-disconnector 3-pole, automatic tripping	부하 개폐기 3극, 자동 트립
+Switch-disconnector 3-pole, rotary operated	부하 개폐기 3극, 회전 조작
+Switch-disconnector 4-pole	부하 개폐기 4극
+Switch-disconnector 4-pole, automatic tripping	부하 개폐기 4극, 자동 트립
+Switch-disconnector 4-pole, rotary operated	부하 개폐기 4극, 회전 조작
 Switches / Sensors	스위치 / 센서
 Switches, pushbuttons	스위치, 푸시버튼
 Switching frequency	개폐 빈도
@@ -2183,7 +2207,6 @@ Tonne	톤
 Total length (m)	총 길이(m)
 Total length (mm)	총 길이(mm)
 Total price	총 가격
-Total weight	총 중량
 Touch sensor, 2-wire	터치 센서, 2선식
 Touch sensor, 3-wire	터치 센서, 3선식
 Trade	분야

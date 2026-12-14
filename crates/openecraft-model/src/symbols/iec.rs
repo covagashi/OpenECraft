@@ -170,6 +170,18 @@ impl B {
         }
         self
     }
+    /// Pins of n poles like [`B::pole_pins`], the last pole the switched neutral (N / N'):
+    /// without a designation number it is neither a line nor a load side of a phase.
+    fn neutral_pins(&mut self, n: usize) -> &mut Self {
+        const TOP: [&str; 4] = ["1", "3", "5", "7"];
+        const BOTTOM: [&str; 4] = ["2", "4", "6", "8"];
+        for (row, y, n_label) in [(TOP, -4.0, "N"), (BOTTOM, 4.0, "N'")] {
+            for (i, label) in row.into_iter().take(n).enumerate() {
+                self.pin(i as f32 * 8.0, y, if i + 1 == n { n_label } else { label });
+            }
+        }
+        self
+    }
     /// Dashed linkage from the operating device at `x0` across n poles.
     fn gang(&mut self, n: usize, x0: f32, bx: f32) -> &mut Self {
         self.dl(x0, 0.0, (n - 1) as f32 * 8.0 + bx, 0.0)
@@ -377,7 +389,22 @@ pub fn kind(key: &str) -> Option<FnKind> {
     KINDS.get().and_then(|k| k.get(key).copied())
 }
 
-type SwitchRow = (&'static str, &'static str, bool, Op, bool, &'static str, FnKind);
+/// Residual current circuit breakers (RCBO): key, name, poles, the last pole a switched
+/// neutral, function kind (that of the circuit breaker with as many poles).
+const RCBOS: &[(&str, &str, usize, bool, FnKind)] = &[
+    ("rcbo1n", "Residual current circuit breaker 1-pole + N (RCBO)", 2, true, K::Breaker2),
+    ("rcbo2", "Residual current circuit breaker 2-pole (RCBO)", 2, false, K::Breaker2),
+    ("rcbo3n", "Residual current circuit breaker 3-pole + N (RCBO)", 4, true, K::Breaker4),
+    ("rcbo4", "Residual current circuit breaker 4-pole (RCBO)", 4, false, K::Breaker4),
+];
+
+/// A circuit breaker of this library with a residual current release (RCBO): it is a
+/// protective device and the residual current device of its own circuit.
+pub fn rcbo(key: &str) -> bool {
+    RCBOS.iter().any(|r| r.0 == key)
+}
+
+type SwitchRow =(&'static str, &'static str, bool, Op, bool, &'static str, FnKind);
 
 /// Switches and sensor contacts: key, name, NC, operating device, latching, letter, kind.
 const SWITCHES: &[SwitchRow] = &[
@@ -761,30 +788,43 @@ fn switches(lib: &mut Lib) {
     lib.push(def("co_inter", "Intermediate switch, manually operated", C::Switches, "S", MAIN), Some(K::Changeover));
 
     // Disconnectors (IEC 60617-07-13-06), switch-disconnectors (07-13-08) and main
-    // switches, 1 to 3 poles.
+    // switches, 1 to 4 poles; the fourth pole switches the neutral (N / N').
+    // Rotary switch-disconnectors: 07-13-08 operated by turning (02-13-05).
     let names = [
-        ["Disconnector 1-pole", "Disconnector 2-pole", "Disconnector 3-pole"],
-        ["Disconnector 1-pole, lockable", "Disconnector 2-pole, lockable", "Disconnector 3-pole, lockable"],
-        ["Switch-disconnector 1-pole", "Switch-disconnector 2-pole", "Switch-disconnector 3-pole"],
-        ["Switch-disconnector 1-pole, automatic tripping", "Switch-disconnector 2-pole, automatic tripping", "Switch-disconnector 3-pole, automatic tripping"],
-        ["Main switch 1-pole", "Main switch 2-pole", ""],
+        ["Disconnector 1-pole", "Disconnector 2-pole", "Disconnector 3-pole", "Disconnector 4-pole"],
+        ["Disconnector 1-pole, lockable", "Disconnector 2-pole, lockable", "Disconnector 3-pole, lockable", "Disconnector 4-pole, lockable"],
+        ["Switch-disconnector 1-pole", "Switch-disconnector 2-pole", "Switch-disconnector 3-pole", "Switch-disconnector 4-pole"],
+        [
+            "Switch-disconnector 1-pole, automatic tripping",
+            "Switch-disconnector 2-pole, automatic tripping",
+            "Switch-disconnector 3-pole, automatic tripping",
+            "Switch-disconnector 4-pole, automatic tripping",
+        ],
+        ["Main switch 1-pole", "Main switch 2-pole", "", ""],
+        [
+            "Switch-disconnector 1-pole, rotary operated",
+            "Switch-disconnector 2-pole, rotary operated",
+            "Switch-disconnector 3-pole, rotary operated",
+            "Switch-disconnector 4-pole, rotary operated",
+        ],
     ];
     let keys = [
-        ["isol1", "isol2", "isol3"],
-        ["isol1_lock", "isol2_lock", "isol3_lock"],
-        ["swdisc1", "swdisc2", "swdisc3"],
-        ["swdisc1_trip", "swdisc2_trip", "swdisc3_trip"],
-        ["main_sw1", "main_sw2", ""],
+        ["isol1", "isol2", "isol3", "isol4"],
+        ["isol1_lock", "isol2_lock", "isol3_lock", "isol4_lock"],
+        ["swdisc1", "swdisc2", "swdisc3", "swdisc4"],
+        ["swdisc1_trip", "swdisc2_trip", "swdisc3_trip", "swdisc4_trip"],
+        ["main_sw1", "main_sw2", "", ""],
+        ["swdisc1_turn", "swdisc2_turn", "swdisc3_turn", "swdisc4_turn"],
     ];
     for (variant, (names, keys)) in names.iter().zip(keys).enumerate() {
-        for n in 1..=3 {
+        for n in 1..=4 {
             if keys[n - 1].is_empty() {
                 continue;
             }
             for i in 0..n {
                 let x = i as f32 * 8.0;
                 lib.b.no(x).disconnector_bar(x);
-                if (2..=3).contains(&variant) {
+                if matches!(variant, 2 | 3 | 5) {
                     lib.b.switch_circle(x);
                 }
                 if variant == 3 {
@@ -798,13 +838,20 @@ fn switches(lib: &mut Lib) {
                 4 => {
                     lib.b.dl(-5.0, 0.0, NO_BX, 0.0).l(-5.0, -1.5, -5.0, 1.5).l(-5.0, -1.5, -6.5, -1.5);
                 }
+                5 => {
+                    lib.b.op(NO_BX, Op::Turn, false);
+                }
                 _ => {}
             }
             if n > 1 {
-                lib.b.gang(n, if matches!(variant, 1 | 4) { -5.0 } else { NO_BX }, NO_BX);
+                lib.b.gang(n, if matches!(variant, 1 | 4 | 5) { -5.0 } else { NO_BX }, NO_BX);
             }
-            lib.b.pole_pins(n);
-            let kind = if n == 3 { K::Disconnector3 } else { K::SwitchNo };
+            if n == 4 {
+                lib.b.neutral_pins(n);
+            } else {
+                lib.b.pole_pins(n);
+            }
+            let kind = if n >= 3 { K::Disconnector3 } else { K::SwitchNo };
             lib.push(def(keys[n - 1], names[n - 1], C::Switches, "Q", MAIN), Some(kind));
         }
     }
@@ -920,16 +967,45 @@ fn sensors(lib: &mut Lib) {
 
 fn protection(lib: &mut Lib) {
     let n_names = |s: [&'static str; 3], n: usize| s[n - 1];
-    // Circuit breakers with thermal and magnetic release (IEC 60617-07-13-05).
-    for n in 1..=3 {
+    // Circuit breakers with thermal and magnetic release (IEC 60617-07-13-05), 1 to 4
+    // protected poles.
+    for n in 1..=4 {
         for i in 0..n {
             lib.b.no(i as f32 * 8.0).breaker_x(i as f32 * 8.0);
         }
         lib.b.gang(n, -5.0, NO_BX).release_tm(-5.0).pole_pins(n);
-        let key = n_names(["cb1_tm", "cb2_tm", "cb3_tm"], n);
-        let name = n_names(["Circuit breaker 1-pole, thermal-magnetic", "Circuit breaker 2-pole, thermal-magnetic", "Circuit breaker 3-pole, thermal-magnetic"], n);
-        let kind = [K::Breaker1, K::Breaker2, K::Breaker3][n - 1];
-        lib.push(def(key, name, C::Protection, if n == 3 { "Q" } else { "F" }, MAIN), Some(kind));
+        let key = ["cb1_tm", "cb2_tm", "cb3_tm", "cb4_tm"][n - 1];
+        let name = [
+            "Circuit breaker 1-pole, thermal-magnetic",
+            "Circuit breaker 2-pole, thermal-magnetic",
+            "Circuit breaker 3-pole, thermal-magnetic",
+            "Circuit breaker 4-pole, thermal-magnetic",
+        ][n - 1];
+        let kind = [K::Breaker1, K::Breaker2, K::Breaker3, K::Breaker4][n - 1];
+        lib.push(def(key, name, C::Protection, if n >= 3 { "Q" } else { "F" }, MAIN), Some(kind));
+    }
+    // Residual current circuit breakers with overcurrent protection (RCBO): the
+    // circuit breaker poles (07-13-05) with their thermal and magnetic releases, the
+    // summation current transformer around all conductors and the residual current
+    // release of an RCD. A switched neutral (1P+N, 3P+N) is a plain switching pole
+    // without the breaker cross, its pins N / N'; protected poles are numbered.
+    for &(key, name, poles, neutral, kind) in RCBOS {
+        for i in 0..poles {
+            let x = i as f32 * 8.0;
+            lib.b.no(x);
+            if !(neutral && i + 1 == poles) {
+                lib.b.breaker_x(x);
+            }
+        }
+        let right = (poles - 1) as f32 * 8.0;
+        lib.b.rect(-1.5, 2.6, right + 1.5, 3.4, false);
+        lib.b.gang(poles, -5.0, NO_BX).release_tm(-5.0).rect(-20.0, -1.5, -14.0, 1.5, false).text(-17.0, 0.0, "IΔ", 1.6, Center);
+        if neutral {
+            lib.b.neutral_pins(poles);
+        } else {
+            lib.b.pole_pins(poles);
+        }
+        lib.push(def(key, name, C::Protection, "F", MAIN), Some(kind));
     }
     // Motor circuit breakers: rotary drive, thermal and magnetic releases.
     for n in 1..=2 {

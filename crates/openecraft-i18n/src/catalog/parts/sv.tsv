@@ -14,6 +14,8 @@ A project names who changed it last.	Ett projekt anger vem som senast ändrade d
 A role is a set of rights. Grants give a user or a group a role on projects (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	En roll är en uppsättning rättigheter. Tilldelningar ger en användare eller grupp en roll för projekt (* och ? som jokertecken, * för alla); en nekande tilldelning tar bort rollens rättigheter, oavsett vad andra tilldelningar ger.
 A role is a set of rights. Grants give a user or a group a role on the parts of a manufacturer (* and ? as wildcards, * for all); a deny grant takes the rights of the role away, whatever other grants give.	En roll är en uppsättning rättigheter. Tilldelningar ger en användare eller grupp en roll för en tillverkares artiklar (* och ? som jokertecken, * för alla); en nekande tilldelning tar bort rollens rättigheter, oavsett vad andra tilldelningar ger.
 A user name must not be empty or contain blanks	Ett användarnamn får inte vara tomt eller innehålla blanksteg
+A workspace named {} exists already	Det finns redan en arbetsyta med namnet {}
+A workspace needs a name	En arbetsyta behöver ett namn
 Accept any certificate (test installations only)	Acceptera alla certifikat (endast testinstallationer)
 Access rights	Åtkomsträttigheter
 Access settings saved	Åtkomstinställningarna har sparats
@@ -308,6 +310,7 @@ No 2D front view: a plain rectangle is drawn	Ingen 2D-frontvy: en enkel rektange
 No 3D model: a box of the mounting dimensions is drawn	Ingen 3D-modell: en låda med monteringsmåtten ritas
 No devices found	Inga apparater hittades
 No ended sessions	Inga avslutade sessioner
+No file for the system dictionary: set {}	Ingen fil för systemordlistan: ange {}
 No grants: the rights by manufacturer apply	Inga tilldelningar: rättigheterna per tillverkare gäller
 No grants: the roles of the users apply	Inga tilldelningar: användarnas roller gäller
 No grants: users have the rights of their role	Inga tilldelningar: användarna har sin rolls rättigheter
@@ -319,6 +322,7 @@ No users	Inga användare
 Nobody works on a project	Ingen arbetar med något projekt
 Non-return valves	Backventiler
 None (only grants)	Ingen (endast tilldelningar)
+Not a workspace file: {}	Inte en fil med arbetsytor: {}
 Not mounted	Inte monterat
 Not saved	Inte sparad
 Nothing to save	Inget att spara
@@ -601,7 +605,9 @@ Transmitter	Mätomvandlare
 Transporter	Transportanordning
 Undefined	Odefinierad
 Under the part (base)	Under artikeln (sockel)
+Unknown conflict rule: {} (refuse or rename)	Okänd konfliktregel: {} (refuse eller rename)
 Unknown format	Okänt format
+Unknown workspace template: {} ({})	Okänd mall för arbetsyta: {} ({})
 Uploading {} to Vault ({} %)…	Laddar upp {} till Vault ({} %)…
 Uploading {} to Vault…	Laddar upp {} till Vault…
 User account	Användarkonto

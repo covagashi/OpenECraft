@@ -1,6 +1,7 @@
 # English<TAB>Svenska – the command line and MCP server (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (MCP server only)	(endast MCP-server)
 A merge, rebase or cherry-pick is under way: abort it first (git merge --abort, git rebase --abort or git cherry-pick --abort), then run resolve_client_clash	En sammanslagning, rebase eller cherry-pick pågår: avbryt den först (git merge --abort, git rebase --abort eller git cherry-pick --abort) och kör sedan resolve_client_clash
+A name in use: refuse (default, nothing is imported) or rename (the next free name, Name (2))	Ett upptaget namn: refuse (standard, inget importeras) eller rename (nästa lediga namn, Namn (2))
 A name is given to the copy of one project only	Ett namn ges bara till kopian av ett enda projekt
 A save of the project was stopped: the next open finishes it, check the files after that	En sparning av projektet avbröts: nästa öppning slutför den, kontrollera filerna efter det
 A squash merge, a revert or files not merged yet are under way: undo it first (git reset --merge, or git revert --abort), then run resolve_client_clash	En squash-sammanslagning, en revert eller ännu inte sammanslagna filer pågår: ångra det först (git reset --merge eller git revert --abort) och kör sedan resolve_client_clash
@@ -9,6 +10,7 @@ Access token for changes	Åtkomsttoken för ändringar
 Access token of a Vault session or an Autodesk account instead of user and password	Åtkomsttoken för en Vault-session eller ett Autodesk-konto i stället för användare och lösenord
 Address of the Vault server, e.g. https://vault.example.com	Vault-serverns adress, t.ex. https://vault.example.com
 Adds the definitions and schemes of a property library file to the project	Lägger till definitionerna och schemana från en egenskapsbiblioteksfil i projektet
+Adds the workspaces of another workspace file to a workspace file (created if missing)	Lägger till arbetsytorna i en annan fil med arbetsytor i en fil med arbetsytor (skapas om den saknas)
 Agree that a project of an older file format is written over in the current one; the original is kept beside it	Godkänn att ett projekt i ett äldre filformat skrivs över i det aktuella; originalet behålls bredvid
 Agree to write over a project of an older file format at path; the original is kept beside it	Godkänn att ett projekt i ett äldre filformat på path skrivs över; originalet behålls bredvid
 All project files of a folder	Alla projektfiler i en mapp
@@ -24,6 +26,7 @@ Archive file (.oecz)	Arkivfil (.oecz)
 Author of comments without one (default: the user name)	Författare till kommentarer som saknar en (standard: användarnamnet)
 AutomationML file	AutomationML-fil
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Före en sammanslagning av en projektmapp eller ett delat projekt i git, efter git fetch eller efter en pull som stannade på klientfilen och avbröts: om den andra sidan också tog den här arbetskopians klientnummer (två kopior som tog det innan någon pushade) tar kopian ett nytt nummer och numrerar om sina opushade objekt (som sammanslagningsbasen med den angivna revisionen inte har: objekt som bara pushats till en annan gren numreras också om), med alla referenser till dem; checka in de ändrade filerna och slå sedan samman (git pull --no-rebase: en rebase spelar upp incheckningarna från före omnumreringen igen)
+Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Inbyggd arbetsyta: schematic, panel, wiring, mounting, review, preplanning, simulation eller lighting
 CSV content instead of a file	CSV-innehåll i stället för en fil
 CSV file	CSV-fil
 CSV or Excel file	CSV- eller Excel-fil
@@ -46,6 +49,7 @@ Connector export instead: erp, pdm, plm, ecad, mcad, procurement, wiring_machine
 Connects to Autodesk Vault (Vault Data API, Vault Professional 2025.2 or newer): signs in with a Vault account or uses an access token, and shows the connection	Ansluter till Autodesk Vault (Vault Data API, Vault Professional 2025.2 eller senare): loggar in med ett Vault-konto eller använder en åtkomsttoken och visar anslutningen
 Convert the archive with convert_project first	Konvertera arkivet med convert_project först
 Converts a project to the current file format, or to another way of storing it: project file, split project (a folder for version control) or archive	Konverterar ett projekt till det aktuella filformatet eller till en annan lagringsform: projektfil, delat projekt (en mapp för versionshantering) eller arkiv
+Copies a workspace of a workspace file under a new name	Kopierar en arbetsyta i en fil med arbetsytor under ett nytt namn
 Copies pages of another project file into this project with new ids, drawn in this project's standard: symbols, parts, plot frames, title blocks, report schemes and layers of the same name stay this project's; only those it lacks are copied. Pages of the panel layout and of buildings chosen by structure are skipped	Kopierar sidor från en annan projektfil till det här projektet med nya id:n, ritade enligt det här projektets standard: symboler, artiklar, plotramar, titelblock, rapportscheman och lager med samma namn förblir det här projektets; bara de som saknas kopieras. Sidor för skåplayout och byggnader som valts efter struktur hoppas över
 Copies projects into a folder, the whole project or a part of it (scope); without files the open project is copied	Kopierar projekt till en mapp, hela projektet eller en del av det (scope); utan files kopieras det öppna projektet
 Creates a new project (optionally the demo project) and saves it if a path is given	Skapar ett nytt projekt (valfritt demoprojektet) och sparar det om en sökväg anges
@@ -66,6 +70,9 @@ Deletes a part from the parts server	Tar bort en artikel från artikelservern
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Tar bort en av användarens mallar från mallmappen (en medföljande mall med samma namn kommer tillbaka)
 Deletes a user of the parts server (administrators only)	Tar bort en användare från artikelservern (endast administratörer)
 Descending order	Fallande ordning
+Description (default: the one the workspace has)	Beskrivning (standard: arbetsytans)
+Description of the copy (default: the one of the workspace)	Kopians beskrivning (standard: arbetsytans)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Discard unsaved changes of the open project	Ignorera osparade ändringar i det öppna projektet
 Downloads a file of a part from the parts server	Laddar ned en fil för en artikel från artikelservern
 Downloads a file version from the vault	Laddar ned en filversion från valvet
@@ -112,6 +119,7 @@ Gives a part of the project the light distribution of its manufacturer from an E
 Gives a user or group a role on a manufacturer (scope) of the parts server, with deny takes its rights away, with revoke removes grants (administrators only)	Ger en användare eller grupp en roll för en tillverkare (omfång) på artikelservern, tar med deny bort dess behörigheter, tar med revoke bort tilldelningar (endast administratörer)
 Gives the plot the year of weather of a weather file (EPW) for the daylight of the rooms over a year (calculate_daylight_year); gives the daylight of the plot as set_weather does	Ger tomten väderåret i en väderfil (EPW) för rummens dagsljus över ett år (calculate_daylight_year); ger tomtens dagsljus som set_weather gör
 Groups to generate, wildcards allowed (-X*, -W1); empty: all	Grupper att generera, jokertecken tillåtna (-X*, -W1); tomt: alla
+Hands a workspace of a workspace file to the editor of this computer, which opens it at its next start and keeps it as a saved workspace	Lämnar en arbetsyta i en fil med arbetsytor till redigeraren på den här datorn, som öppnar den vid nästa start och behåller den som sparad arbetsyta
 History entries kept per part (default: the setting of the server)	Historikposter som behålls per artikel (standard: serverns inställning)
 Id of a file (file_id of vault_browse) that gets a new version	ID för en fil (file_id från vault_browse) som får en ny version
 Id of the file version (version_id of vault_browse)	Filversionens ID (version_id från vault_browse)
@@ -144,6 +152,7 @@ Lists the macros of a macro library file with their item number, kind, variants 
 Lists the project templates (the bundled ones and those of the templates folder: --templates / OPENECRAFT_TEMPLATES) with their parameters, formulas and the pages a condition leaves out	Listar projektmallarna (de medföljande och de i mallmappen: --templates / OPENECRAFT_TEMPLATES) med deras parametrar, formler och de sidor som ett villkor utelämnar
 Lists the schemes of letter codes for device tags (IEC 81346-2 and those of plugins) and the one of the project; with scheme, chooses the one new devices get and the check compares the tags with	Listar scheman för bokstavskoder i apparatbeteckningar (IEC 81346-2 och insticksprogrammens) och projektets; med scheme väljs det som nya apparater får och som kontrollen jämför beteckningarna med
 Lists the users of the parts server (administrators only)	Listar användarna på artikelservern (endast administratörer)
+Lists the workspaces of a workspace file with their built-in workspace and description	Listar arbetsytorna i en fil med arbetsytor med deras inbyggda arbetsyta och beskrivning
 Loaded plugins (built-in and from the plugin folders of --plugins / OPENECRAFT_PLUGINS) with their commands, checks, reports and exports; enables or disables one for this session	Inlästa plugins (inbyggda och från plugin-mapparna i --plugins / OPENECRAFT_PLUGINS) med deras kommandon, kontroller, rapporter och exporter; aktiverar eller inaktiverar en för den här sessionen
 Local file to put into the vault	Lokal fil som ska läggas i valvet
 Local groups of the user, separated by commas	Användarens lokala grupper, åtskilda med kommatecken
@@ -163,6 +172,8 @@ Name of the importer (default: chosen by the extension)	Importörens namn (stand
 Name of the knowledge vault (default Vault)	Namn på kunskapsvalvet (standard Vault)
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Namn på schemat som väljs; none = symbolernas bokstäver, okontrollerat
 Name of the template (default: its template name, otherwise the project name)	Mallens namn (standard: dess mallnamn, annars projektnamnet)
+Name of the workspace	Arbetsytans namn
+Names of the workspaces, separated by commas (default: all)	Arbetsytornas namn, åtskilda med kommatecken (standard: alla)
 New accounts wait for the approval of an administrator (true) or sign in at once (false)	Nya konton väntar på godkännande av en administratör (true) eller loggar in direkt (false)
 New file name (save as)	Nytt filnamn (spara som)
 New pages for every value of the group column (default true)	Nya sidor för varje värde i grupperingskolumnen (standard true)
@@ -208,6 +219,7 @@ Parameters of the importer as name=value, separated by commas, e.g. fit=true	Imp
 Part number to add	Artikelnummer som ska läggas till
 Part number to remove	Artikelnummer som ska tas bort
 Part {} has no version {}	Artikel {} har ingen version {}
+Pass either steps or a script	Ange steps eller ett skript
 Pass files or a folder	Ange filer eller en mapp
 Password (needed for new users; empty keeps the current one)	Lösenord (krävs för nya användare; tomt behåller det nuvarande)
 Password of the Vault user	Vault-användarens lösenord
@@ -235,12 +247,14 @@ Reader, Manufacturer, Editor or Admin	Reader, Manufacturer, Editor eller Admin
 Reads a file of another system (CSV, JSON, a KiCad netlist or a FreeCAD document) with a connector and lists the changes; with apply they are taken over (conflicts only with overwrite)	Läser en fil från ett annat system (CSV, JSON, en KiCad-nätlista eller ett FreeCAD-dokument) med en anslutning och listar ändringarna; med apply överförs de (konflikter endast med overwrite)
 Reads the linked files of reference drawings again: their drawing is replaced, the placement and the layers switched stay	Läser referensritningarnas länkade filer igen: deras ritning ersätts, placeringen och de växlade lagren finns kvar
 Reads the project files and archives of a folder (and its subfolders) into the project database	Läser in projektfilerna och arkiven i en mapp (och dess undermappar) i projektdatabasen
+Reads translations from CSV into the system dictionary that all projects share: first column the source line, one column per language code, separated by semicolons or tabs	Läser översättningar från CSV till systemordlistan som alla projekt delar: första kolumnen källraden, en kolumn per språkkod, åtskilda med semikolon eller tabbar
 Reads translations from CSV: first column the source line, one column per language code	Läser översättningar från CSV: första kolumnen är källraden, en kolumn per språkkod
 Reference drawing: its id, or its name if no other has it (default: all)	Referensritning: dess id, eller dess namn om ingen annan har det (standard: alla)
 Remove history entries older than this many days; the newest entry of a part stays (default: the setting of the server)	Ta bort historikposter som är äldre än så många dagar; den senaste posten för en artikel finns kvar (standard: serverns inställning)
 Remove the grants of the user or group (only of this role and scope, if given)	Ta bort användarens eller gruppens tilldelningar (endast för den här rollen och det här omfånget, om de anges)
 Removes a file from a part on the parts server	Tar bort en fil från en artikel på artikelservern
 Removes a macro, or one of its further variants, from a macro library file	Tar bort ett makro, eller en av dess ytterligare varianter, från en makrobiblioteksfil
+Removes a workspace from a workspace file	Tar bort en arbetsyta från en fil med arbetsytor
 Removes the sign-in with Cloudflare Access saved for the parts server	Tar bort inloggningen med Cloudflare Access som sparats för artikelservern
 Replace a template of the same name	Ersätt en mall med samma namn
 Replace the file at path if it exists	Ersätt filen på path om den finns
@@ -257,6 +271,7 @@ Rights separated by commas: read, edit_parts, delete_parts, edit_catalogs, admin
 Role name	Rollnamn
 Role of requests without sign-in; none: sign-in needed for reading	Roll för begäranden utan inloggning; none: inloggning krävs för läsning
 Role: reader, manufacturer, editor, admin or a defined role	Roll: reader, manufacturer, editor, admin eller en definierad roll
+Saves a workspace in a workspace file (created if missing): a new one, or one of the file overwritten, in the arrangement of a built-in workspace as its template	Sparar en arbetsyta i en fil med arbetsytor (skapas om den saknas): en ny, eller en i filen som skrivs över, i en inbyggd arbetsytas uppställning som mall
 Saves items of a page (window macro) or the whole page (page macro) with the project data they use as a macro or a variant of one in a macro library file	Sparar objekt på en sida (fönstermakro) eller hela sidan (sidmakro) med de projektdata de använder som ett makro eller en variant av ett makro i en makrobiblioteksfil
 Saves the project as a template in the templates folder, with its parameters, formulas and page conditions; a template of the user with the name of a bundled one takes its place	Sparar projektet som en mall i mallmappen, med dess parametrar, formler och sidvillkor; en av användarens mallar med samma namn som en medföljande mall ersätter denna
 Saves the project to its file or to a new path	Sparar projektet i dess fil eller till en ny sökväg
@@ -273,6 +288,7 @@ Shows the changes of a part on the parts server, or the part as of one change	Vi
 Shows the favorites of the signed in user, optionally adding or removing a part	Visar den inloggade användarens favoriter och lägger valfritt till eller tar bort en artikel
 Shows the manifest of a project archive	Visar manifestet för ett projektarkiv
 Shows the roles, grants and directories of the parts server, optionally setting the role of anonymous requests (administrators only)	Visar artikelserverns roller, tilldelningar och katalogtjänster och anger valfritt rollen för anonyma begäranden (endast administratörer)
+Shows the system dictionary that all projects share: its file, number of entries and languages	Visar systemordlistan som alla projekt delar: dess fil, antal poster och språk
 Shows whether users may register themselves on the parts server (as readers), optionally opening or closing the registration (administrators only)	Visar om användare får registrera sig själva på artikelservern (som läsare) och öppnar eller stänger valfritt registreringen (endast administratörer)
 Sign in in the web browser: {}	Logga in i webbläsaren: {}
 Signs in to the parts server behind Cloudflare Access in the web browser (managed OAuth) and saves the sign-in for this Windows user; OpenECraft, the command line and MCP use it	Loggar in på artikelservern bakom Cloudflare Access i webbläsaren (hanterad OAuth) och sparar inloggningen för den här Windows-användaren; OpenECraft, kommandoraden och MCP använder den
@@ -281,6 +297,7 @@ Start from a project template (list_project_templates: the bundled ones such as 
 Start from a project template: a built-in one (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) or a project file	Börja från en projektmall: en inbyggd (Machine, Distribution board (IEC 61439), Empty (IEC 60204-1)) eller en projektfil
 Start from an example project (names: list_examples)	Utgå från ett exempelprojekt (namn: list_examples)
 Start from the demo project	Börja från demoprojektet
+Step {}: unknown command {}	Steg {}: okänt kommando {}
 Stores a file (datasheet, image, model, macro …) with a part on the parts server	Lagrar en fil (datablad, bild, modell, makro …) med en artikel på artikelservern
 Stores the project's own title blocks, report schemes and plot frames as the company's form library on the parts server (editors)	Sparar projektets egna namnrutor, rapportscheman och ritningsramar som företagets formulärbibliotek på artikelservern (redaktörer)
 Subproject file (.oec)	Delprojektfil (.oec)
@@ -331,6 +348,8 @@ What to write: oec (project file), oecp (split project in a folder of its own) o
 What to write: oec (project file), oecproj (project folder in a folder of its own), oecp (split project in a folder of its own) or oecz (archive); default: by the extension of the output	Vad som skrivs: oec (projektfil), oecproj (projektmapp i en egen mapp), oecp (delat projekt i en egen mapp) eller oecz (arkiv); standard: enligt utdatafilens filändelse
 Who creates the project (Created by)	Vem som skapar projektet (Skapad av)
 Works out the values of a project template for the given parameters (rated current, setting ranges, parts) without starting a project	Beräknar värdena i en projektmall för de angivna parametrarna (märkström, inställningsområden, artiklar) utan att starta ett projekt
+Workspace file (JSON, exported by the editor)	Fil med arbetsytor (JSON, exporterad av redigeraren)
+Workspace file to take the workspaces of	Fil med arbetsytor vars arbetsytor tas över
 Writes nothing: lists the files that are not in the canonical form and fails if there are any	Skriver ingenting: listar filerna som inte är i kanonisk form och misslyckas om det finns några
 Writes the check scheme of the project (checks switched off, message levels) to a file	Skriver projektets kontrollschema (avstängda kontroller, meddelandenivåer) till en fil
 Writes the embedded file of a document page	Skriver den inbäddade filen för en dokumentsida
@@ -339,12 +358,14 @@ Writes the project into an archive (.oecz: project, manifest, embedded files, op
 Writes the project's property definitions, function definitions and schemes as a library file	Skriver projektets egenskapsdefinitioner, funktionsdefinitioner och scheman som en biblioteksfil
 Writes the settings of the project (wire numbering, potentials, wire defaults and colours, marking, hose defaults, cross references, check scheme) to a file	Skriver projektets inställningar (ledningsnumrering, potentialer, standardvärden och färger för ledningar, märkning, standardvärden för slangar, korsreferenser, kontrollschema) till en fil
 Writes the structure management (aspects, identifiers, codes of the page aspects, page tree, work areas) as a template file	Skriver strukturhanteringen (aspekter, beteckningar, koder för sidaspekterna, sidträd, arbetsområden) som en mallfil
+Writes workspaces of a workspace file to another workspace file	Skriver arbetsytor i en fil med arbetsytor till en annan fil med arbetsytor
 csv (default) or eplan_xml	csv (standard) eller eplan_xml
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad or freecad	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad eller freecad
 erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad or exchange	erp, pdm, plm, ecad, mcad, procurement, wiring_machine, kicad, freecad eller exchange
 git {} failed: {}	git {} misslyckades: {}
 mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN	mcp --attach behöver redigerarens adress och token (AI-assistentens inställningar): --attach <url> --token <token> eller OPENECRAFT_EDITOR_URL och OPENECRAFT_EDITOR_TOKEN
 on page {}	på sida {}
+on_error is stop or continue, not {}	on_error är stop eller continue, inte {}
 openecraft-cli mcp --attach <url> --token <token>\n\nPasses the messages on to the MCP server of the running editor (address and token in its AI assistant settings, also OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN): the agent works on the project open in the editor.\n	openecraft-cli mcp --attach <url> --token <token>\n\nSkickar vidare meddelandena till MCP-servern i den körande redigeraren (adress och token i dess AI-assistents inställningar, även OPENECRAFT_EDITOR_URL och OPENECRAFT_EDITOR_TOKEN): agenten arbetar med projektet som är öppet i redigeraren.\n
 openecraft-cli version\n\nShows the version of the command line (also --version or -V)\n	openecraft-cli version\n\nVisar kommandoradens version (även --version eller -V)\n
 section {}	avsnitt {}
@@ -360,6 +381,7 @@ wire {} on page {}	ledning {} på sida {}
 {} is no file of a project folder or split project	{} är ingen fil i en projektmapp eller ett delat projekt
 {} is no project folder or split project	{} är ingen projektmapp och inget delat projekt
 {} is not a device of the circuit	{} är ingen apparat i kretsen
+{} of {} projects failed	{} av {} projekt misslyckades
 {} on page {}	{} på sida {}
 {} was written by an older version: open it with the editor or the command line and save it once, then check its files	{} skrevs av en äldre version: öppna det med editorn eller kommandoraden, spara det en gång och kontrollera sedan dess filer
 {} was written by an older version: open it with the editor or the command line and save it once, then run fmt	{} skrevs av en äldre version: öppna det med editorn eller kommandoraden och spara det en gång, kör sedan fmt
