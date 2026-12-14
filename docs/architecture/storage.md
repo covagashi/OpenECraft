@@ -907,3 +907,36 @@ MessagePack decodes only about 7 % faster, far from the twice as fast the plan a
 `rmp-serde` stays a dependency of the tests. Most of the decode is building the model (strings, maps, the store form),
 not the codec. The cache decodes about 3.5 times faster than the files convert, before counting the 68,765 reads it
 saves on disk.
+
+### Open from the files and from the cache (plan 3.27 PR 6)
+
+The speed benchmark (`cargo bench -p openecraft-analysis --bench speed`, `-- 5000`) writes the benchmark plant as a
+project folder in the temporary folder and opens it as the published builds do (`folder_budgets`). Measured on
+Windows 11 (release, 24 threads, NTFS, 2026-12-14), the median of 3 runs at 1,000 pages and one run at 5,000; Linux
+was not run:
+
+| Step | 1,000 pages | 5,000 pages |
+| --- | --- | --- |
+| Open from the files, the cache written at once (`open folder, cache written`) | 8.4 s | 117 s |
+| Open from the files, the write handed to the writer (`open folder from its files`) | 8.1 s | 127 s |
+| Open from the cache, with the index of normalising (`open folder from its cache`) | 188 ms | 966 ms |
+| Open from the cache, one page shown (200 lines on every page, `open from cache, page shown`) | 186 ms | 1,046 ms |
+| Save whole, the cache written (`save folder, cache written`) | 11.9 s | 266 s |
+| Open project from the files / from the cache | 39.2 / 39.3 MB | 202.0 / 202.1 MB |
+| Open project with 200 lines on every page from the files / from the cache, one page shown | 39.2 / 41.8 MB | 202.0 / 214.2 MB |
+
+- The cache opens 43 times faster than the files at 1,000 pages and 130 times at 5,000. Most of the open of the files is
+  reading them from NTFS (68,765 files at 5,000 pages): the same open took about 0.65 s at 1,000 pages on the memory
+  file system ("The open in phases"), 8 s here. The second row is what the editor waits for (its writer runs the write
+  beside the window); at 5,000 pages one run each, so the two open rows differ by noise.
+- The open from the cache at 1,000 pages in phases: read and check the cache 16 ms, list 28 ms, check the stamps 8 ms,
+  decode 18 ms, resolve 23 ms, the index of normalising taken 10 ms (normalising was 58 ms), the store 159 ms; the
+  session then normalises once more (40 ms, 96 ms at 5,000 pages). At 5,000 pages the store took 831 ms (list
+  168 ms, cache 115 ms, decode 97 ms, resolve 97 ms, index 56 ms).
+- Memory is what dropping the open project frees (a counting allocator in the benchmark), without the stamps the
+  process keeps for the folder's saves: about 40 KB a page, the same from the files and from the cache, as both give
+  the same model with the drawings on disk. Of the drawn copy, the open from the cache with one
+  page shown holds 2.6 MB (1,000 pages) and 12 MB (5,000 pages) more than the open of the files: one drawing loaded
+  and what the open from the cache keeps of the drawings on disk; not yet broken down.
+- The CI limits of these steps are the time above plus half, times 4 for the four cores of the Linux runners, rounded
+  up (`speed.rs`). Not measured yet: a folder on a share (SMB), and Linux.

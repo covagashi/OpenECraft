@@ -1,5 +1,5 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
-//! folder with the open cache, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
+//! folder from its files and from its open cache, with the memory of the open project, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
 //! `sample::bench_project` and fails when one is over its budget; before them an own edit on 500 pages
 //! (with `all` and `scaling` also on 2,000, which fails when its time grows with the project).
@@ -48,10 +48,13 @@ struct Budget {
 }
 
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
-const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [120_000.0, 1_200_000.0] };
-const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
-const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
-const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [180_000.0, 1_800_000.0] };
+// The project folder (plan 3.27 PR 6): the time on 24 threads under Windows plus half, times 4 for the four
+// cores of CI's runners, rounded up (`docs/architecture/storage.md`, "Open from the files and from the cache").
+const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [60_000.0, 750_000.0] };
+const FOLDER_FILES: Budget = Budget { name: "open folder from its files", target_ms: None, limit_ms: [50_000.0, 800_000.0] };
+const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [2_000.0, 8_000.0] };
+const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [2_000.0, 8_000.0] };
+const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [75_000.0, 1_600_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_INLINE: Budget = Budget { name: "edit frame, analysis inline", target_ms: None, limit_ms: [60_000.0, 400_000.0] };
@@ -227,6 +230,40 @@ fn open_and_show(manifest: &Path) -> Shown {
     Shown { ms, read_by_open, drawings_read: fs.read().1, loaded, on_disk, held }
 }
 
+/// One open of [`opened`].
+struct Opened {
+    ms: f64,
+    /// The bytes the open project held (freed when it is dropped).
+    held: isize,
+}
+
+/// Opens the folder `manifest` and reads its project: the time and the bytes the project holds.
+fn opened(manifest: &Path) -> Opened {
+    let at = Instant::now();
+    let store = ProjectFolderStore::open(manifest).expect("open");
+    let prj = store.load().expect("load").project;
+    let ms = at.elapsed().as_secs_f64() * 1000.0;
+    Opened { ms, held: freed_by(|| drop((prj, store))) }
+}
+
+/// [`opened`] from the files of the folder `manifest`, its open cache removed, with the cache
+/// write handed to a writer of the process and dropped, as the editor's open hands it to a
+/// job: what the open waits for.
+fn from_files(manifest: &Path) -> Opened {
+    let _ = std::fs::remove_dir_all(manifest.parent().expect("folder").join(cache::DIR));
+    let writer = cache::Writer::held();
+    cache::write_in_background(Some(writer.clone()));
+    let o = opened(manifest);
+    cache::write_in_background(None);
+    assert_eq!(writer.take_held().len(), 1, "an open of the files hands its cache write over");
+    o
+}
+
+/// The bytes the last open project held, in MB.
+fn mb(opens: &[Opened]) -> String {
+    opens.last().map_or("-".into(), |o| format!("{:.1} MB", o.held as f64 / 1e6))
+}
+
 /// A Draw that only counts what it is given.
 #[derive(Default)]
 struct Count(usize);
@@ -304,9 +341,11 @@ fn drawn_folder(dir: &Path, prj: &Project) -> PathBuf {
 }
 
 /// A project folder of `prj` opened and saved the way the published builds do (built with a build ID: with
-/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache,
-/// opened from the cache with one page shown (the drawings loaded and the memory of the open project
-/// printed), and saved whole, which writes it again. The files only, without the analysis.
+/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from its files
+/// with the write handed to a writer of the process (what the editor's open waits for), opened from the
+/// cache (the memory of the open project printed for both), opened from the cache with one page shown
+/// (the drawings loaded and the memory of the open project printed), and saved whole, which writes it
+/// again. The files only, without the analysis.
 fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool {
     let dir = std::env::temp_dir().join(format!("openecraft-speed-{}-{pages}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -320,7 +359,13 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
             open();
         }));
         assert!(cached(), "an open of the files writes the open cache");
-        ok &= report(pages, size, &FOLDER_HIT, median_ms(runs, open));
+        let files: Vec<Opened> = (0..runs).map(|_| from_files(&manifest)).collect();
+        assert!(!cached(), "the write of an open from the files is the writer's");
+        ok &= report(pages, size, &FOLDER_FILES, median(files.iter().map(|o| o.ms).collect()));
+        open();
+        let hits: Vec<Opened> = (0..runs).map(|_| opened(&manifest)).collect();
+        ok &= report(pages, size, &FOLDER_HIT, median(hits.iter().map(|o| o.ms).collect()));
+        println!("{pages:>5} pages    open project from its files {}, from its cache {}", mb(&files), mb(&hits));
         // Done-when 1, 3 and 5 together, on the project with `DRAWN_PER_PAGE` lines drawn on every
         // page (a graphics file each, whose drawn IDs and layers the cache keeps; the benchmark
         // project has none): from the cache, no page or graphics file is
@@ -329,16 +374,18 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
         let drawn_dir = dir.with_extension("drawn");
         let drawn = drawn_folder(&drawn_dir, prj);
         let shown: Vec<Shown> = (0..runs).map(|_| open_and_show(&drawn)).collect();
+        let drawn_files = [from_files(&drawn)];
         let _ = std::fs::remove_dir_all(&drawn_dir);
         ok &= report(pages, size, &FOLDER_SHOW, median(shown.iter().map(|s| s.ms).collect()));
         let last = shown.last().expect("a run");
         println!(
-            "{pages:>5} pages    read by the open: {} page, {} graphics files; drawings loaded {}, on disk {}; open project {:.1} MB",
+            "{pages:>5} pages    read by the open: {} page, {} graphics files; drawings loaded {}, on disk {}; open project {:.1} MB (from its files {})",
             last.read_by_open.0,
             last.read_by_open.1,
             last.loaded,
             last.on_disk,
-            last.held as f64 / 1e6
+            last.held as f64 / 1e6,
+            mb(&drawn_files)
         );
         for s in &shown {
             assert_eq!(s.read_by_open, (0, 0), "an open from the cache reads no page or graphics file");

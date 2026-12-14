@@ -565,7 +565,8 @@ on every machine.
 `crates/openecraft-analysis/benches/speed.rs` (no benchmark crate: the median of a few runs of a
 closure) measures opening (read the JSON, build the analysis; and a project folder of the
 project opened as the published builds open it, with the open cache: from its files, which
-writes the cache, from the cache, a copy with a line drawn on every page from the cache with one page shown, which asserts that the open
+writes the cache, from its files with the write handed to a writer, from the cache (printing the memory of the
+open project from the files and from the cache), a copy with a line drawn on every page from the cache with one page shown, which asserts that the open
 reads no page or graphics file and the page shown one, and prints the memory the open project holds (a
 global allocator that counts only while the project is dropped), and saved whole, which writes it
 again; the benchmark is

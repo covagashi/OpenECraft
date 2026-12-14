@@ -353,6 +353,25 @@ symbol table measured nothing and has no index (section 4).
 from the cache at 1,000 and 5,000 pages (limits measured plus half, lowered as work lands); a counting allocator in
 the bench reports the bytes of an open project; storage.md gets the results, also on a share. Done-when 1 and 5.
 
+As built (PR 6): PR 11 had built most of it (the drawn copy opened from its cache with one page shown, the counting
+allocator, the memory of that open); PR 6 adds the open of the files whose cache write is handed to a writer of the
+process (`Writer::held`, dropped: what the editor waits for, its writer running the write beside the window) and the
+memory of the open project from the files and from the cache, for the folder and for the drawn copy. Measured on
+Windows (release, 24 threads, NTFS, 2026-12-14; Linux not run), at 1,000 / 5,000 pages: open of the files 8.1 s /
+127 s, from the cache 188 ms / 966 ms (the index of normalising taken), with one page shown 186 ms / 1,046 ms, a save
+with its cache 11.9 s / 266 s; the open project 39 MB / 202 MB either way (storage.md, "Open from the files and from
+the cache"). The open from the cache meets the target of 1 s at 1,000 pages and about at 5,000. The limits of the
+folder steps were the guesses of PR 2 (30 s for the open from the cache at 1,000 pages); they are now the measurement
+plus half, times 4 for the four cores of CI's Linux runners against the 24 threads measured, rounded up: the open from
+the cache 2 s / 8 s (from 30 s / 300 s), with one page shown the same, the open of the files 50 s / 800 s (new), with
+the cache written 60 s / 750 s (from 120 s / 1,200 s), the save 75 s / 1,600 s (from 180 s / 1,800 s). Lowered again
+once CI's bench job has run them on Linux. Not done: the measurement on a share (SMB), left to a follow-up with
+question 4 (compression). By question 9 the memory budget is the measurement plus half, 59 MB / 303 MB of the open
+project; the benchmark prints the memory but does not enforce it.
+The 5,000-page run also showed the existing `open` step (the JSON and the analysis, not the folder) over its limit
+at 414 s against 400 s, and the analysis of the session at 749 s, on a computer short of memory; neither is a step of
+this item.
+
 **PR 7 (L, in parts). `PageGraphics` behind accessors.** The reader list in storage.md (every read and write of the
 five fields by crate and kind: drawing, editing, export, comparison, IDs, and the readers inside the analysis:
 `revision::compare` with `document`, `options::item_ids`); the accessors of section 6, `graphics_ready` included,
