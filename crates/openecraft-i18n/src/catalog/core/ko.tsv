@@ -448,6 +448,7 @@ Daylight: no window to the sky	주광: 하늘로 난 창문 없음
 Daylight: the room has no window to the sky, asked for {}	주광: 방에 하늘로 난 창문이 없으며 {}이(가) 요구됩니다
 Default {} ({})	기본값 {} ({})
 Definition	정의
+Definition points on no line	선 위에 없는 정의점
 Degree	도
 Delete projects	프로젝트 삭제
 Delivery date	납품일

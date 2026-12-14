@@ -46,6 +46,7 @@ pub fn builtin() -> Vec<Check> {
         reading("temperature_rise", tr_const!("Temperature-rise verification (IEC 61439-1)"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::climate::rise::problems(prj)),
         Check::declared("enclosure_models", tr_const!("Maker's enclosure models"), |prj| (prj.layout.enclosures.clone(), prj.parts.clone(), prj.pages.iter().map(|pg| pg.kind).collect::<Vec<_>>()), |(enclosures, parts, kinds)| check_enclosure_models(&Project { layout: openecraft_core::model::Layout { enclosures: enclosures.clone(), ..Default::default() }, parts: parts.clone(), pages: kinds.iter().map(|k| openecraft_core::model::Page { kind: *k, ..Default::default() }).collect(), ..Project::default() })).local(),
         entry("connection_definitions", tr_const!("Connection definitions"), |prj, an| openecraft_core::conndef::problems(prj, &an.open)),
+        reading("orphan_definition_point", tr_const!("Definition points on no line"), &[Area::Pages, Area::Rest], |prj, _| openecraft_core::conndef::orphans(prj)),
         entry("connection_symbols", tr_const!("Connection symbols"), |prj, an| openecraft_core::netlist::junctions::problems(prj, &an.open)),
         entry("cable_definitions", tr_const!("Cable definitions"), |prj, _| openecraft_core::cabledef::problems(prj)),
         entry("cable_sizing", tr_const!("Cable sizing"), |prj, an| openecraft_core::sizing::problems(prj, &an.netlist, &an.open, &an.connections)),

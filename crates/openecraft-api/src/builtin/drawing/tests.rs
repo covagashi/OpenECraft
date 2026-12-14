@@ -39,6 +39,7 @@ fn drawing_commands_make_only_typed_ops() {
     go(&mut prj, "send_to_back", json!({"page": pg, "ids": [sym]}));
     go(&mut prj, "add_cable_definition", json!({"page": pg, "points": [[50, 0], [50, 20]]}));
     go(&mut prj, "add_connection_definition", json!({"page": pg, "x": 70, "y": 10}));
+    go(&mut prj, "place_definition_point", json!({"page": pg, "line": wire, "t": 0.25}));
     go(&mut prj, "add_t_junction", json!({"page": pg, "x": 40, "y": 10, "direction": "down"}));
     go(&mut prj, "add_corner", json!({"page": pg, "x": 220, "y": 30}));
     go(&mut prj, "add_crossing", json!({"page": pg, "x": 240, "y": 40}));
@@ -577,6 +578,17 @@ fn routing_autoconnect_and_definitions() {
     let w = prj.pages[0].wires.iter().find(|w| w.id == wire).unwrap();
     assert_eq!((w.number.as_str(), w.color.as_str()), ("W5", "BU"));
     assert!(run(&mut s, "add_connection_definition", json!({ "page": "1", "x": 300, "y": 10 })).is_err());
+    // Placed by its line: bound to it at the share given.
+    let placed = run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": 0.5, "color": "RD" })).unwrap();
+    let prj = s.project().unwrap();
+    let c = prj.pages[0].conn_defs.iter().find(|c| Some(c.id) == placed["id"].as_u64()).unwrap();
+    let w = prj.pages[0].wires.iter().find(|w| w.id == wire).unwrap();
+    assert_eq!((c.line, c.t, c.pos), (wire, 0.5, w.a + (w.b - w.a) * 0.5));
+    assert_eq!(w.color, "RD");
+    for t in [-0.1, 1.5] {
+        assert!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": t })).unwrap_err().contains("0 to 1"));
+    }
+    assert_eq!(run(&mut s, "place_definition_point", json!({ "page": "1", "line": 999_999, "t": 0.5 })).unwrap_err(), "No wire with id 999999");
 
     let cable = run(&mut s, "add_cable_definition", json!({ "page": "1", "points": [[30, 60], [50, 60]] })).unwrap();
     assert_eq!(cable["cores"].as_array().unwrap().len(), 1);
@@ -1115,6 +1127,22 @@ fn update_sheet_wire_bend_and_straighten() {
         if offsets == json!([]) { assert!(result["bezier_offsets"].is_null()); }
         else { assert_eq!(result["bezier_offsets"],json!([[4.0,12.0],[-4.0,12.0]])); }
     }
+}
+
+/// On a bent wire the point goes to the curve's parameter, but its stored share has the
+/// one meaning of all points: the straight share from end `a`.
+#[test]
+fn a_point_placed_on_a_bent_wire_stores_the_share_of_its_place() {
+    let mut s = new_session();
+    let id = run(&mut s, "add_wire", json!({"page": "1", "points": [[40, 40], [80, 40]]})).unwrap()["ids"][0].as_u64().unwrap();
+    run(&mut s, "update_wire", json!({"page": "1", "id": id, "bezier_offsets": [[0, 20], [0, 20]]})).unwrap();
+    let placed = run(&mut s, "place_definition_point", json!({"page": "1", "line": id, "t": 0.5})).unwrap();
+    let pg = &s.project().unwrap().pages[0];
+    let c = pg.conn_defs.iter().find(|c| Some(c.id) == placed["id"].as_u64()).unwrap();
+    let w = pg.wires.iter().find(|w| w.id == id).unwrap();
+    assert_eq!(c.pos, w.point_at(0.5));
+    assert_eq!(c.line, id);
+    assert!((c.t - w.a.dist(c.pos) / w.a.dist(w.b)).abs() < 1e-6 && (c.t - 0.625).abs() < 1e-4, "{c:?}");
 }
 
 #[test]

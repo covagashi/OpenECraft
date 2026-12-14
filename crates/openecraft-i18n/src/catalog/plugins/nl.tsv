@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	ID van het element (uit mounting_list)
 Id of the path or reservation	Id van het pad of de reservering
 Id of the region	Id van het gebied
 Id of the text	ID van de tekst
+Id of the wire	ID van de draad
 Identifier or code of the same level to put it before; empty: at the end	Aanduiding of code van hetzelfde niveau waarvóór hij komt; leeg: aan het einde
 Identifier, e.g. A1 or CAB1	Aanduiding, bijv. A1 of CAB1
 Ids of interruption points	Id's van onderbrekingspunten
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Han
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Waarden van tijdelijke aanduidingen KEY=waarde; KEY2=waarde (mag {OPTION} gebruiken)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Plaatst een PLC-kaart (I/O-module) in een station: rack, slot, startadressen en apparaatbeschrijving; adresseert de punten ervan opnieuw
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Plaatst een brug waar vier draden samenkomen: de verbinding komt aan één zijde binnen en gaat naar de drie andere, eerst de tegenoverliggende, dan de linker / bovenste, dan de rechter / onderste
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Plaatst een verbindingsdefinitiepunt op een draad via zijn ID en het aandeel van zijn lengte vanaf het begin; de verbinding neemt het nummer, de kleur, de doorsnede en de verbindingsklasse ervan over
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Plaatst een verbindingsdefinitiepunt op een draad; de verbinding neemt het nummer, de kleur, de doorsnede en de verbindingsklasse ervan over
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Plaatst een hoek: daar komen twee draden in een rechte hoek samen, en aansluitpunten tegenover zijn armen worden ermee verbonden
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Plaatst een gericht T-stuk waar drie draden samenkomen: het benoemt het apparaat waar de twee draden van de verbinding beginnen (de bron) en de volgorde van hun doelen, in plaats van de schemavolgorde
@@ -1183,6 +1185,7 @@ Settings levels	Instellingenniveaus
 Settings of the project resolved through the program default, company, workstation, user and project levels	Instellingen van het project, bepaald via de niveaus programmastandaard, bedrijf, werkplek, gebruiker en project
 Share of the capacity kept free in percent	Deel van de capaciteit dat vrij blijft, in procent
 Share of the opening that frame and bars take, 0 to less than 1	Aandeel van de opening dat kozijn en roedes innemen, 0 tot minder dan 1
+Share of the wire's length from its start, 0 to 1	Aandeel van de draadlengte vanaf het begin, 0 tot 1
 Shield connected at: both, first, second or none	Afscherming aangesloten aan: both, first, second of none
 Shift downwards in mm	Verschuiving naar beneden in mm
 Shift to the right in mm	Verschuiving naar rechts in mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Het ref
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	De gebieden die een punt of een symbool bevatten, het binnenste eerst, en de structuur die daar geldt
 The rotation must be 0, 90, 180 or 270	De draaiing moet 0, 90, 180 of 270 zijn
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Het aandeel van het daglicht dat vuil op het glas van de ramen overlaat, boven 0 tot 1 (standaard 0,9)
+The share of the wire's length must be from 0 to 1	Het aandeel van de draadlengte moet tussen 0 en 1 liggen
 The standard to copy it from (default: the one it resolves from)	De norm waaruit gekopieerd wordt (standaard: die waaruit het wordt opgelost)
 The standard to copy it into	De norm waarin gekopieerd wordt
 The standard to remove it from	De norm waaruit het verwijderd wordt

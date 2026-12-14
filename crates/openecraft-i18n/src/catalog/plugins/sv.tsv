@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	Layoutobjektets ID (från mounting_lis
 Id of the path or reservation	ID för vägen eller reservationen
 Id of the region	Områdets id
 Id of the text	Textens ID
+Id of the wire	Ledningens ID
 Identifier or code of the same level to put it before; empty: at the end	Beteckning eller kod på samma nivå som den ska placeras före; tom: sist
 Identifier, e.g. A1 or CAB1	Beteckning, t.ex. A1 eller CAB1
 Ids of interruption points	ID:n för avbrottspunkter
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pla
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Platshållarvärden KEY=värde; KEY2=värde (får använda {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Placerar ett PLC-kort (I/O-modul) i en station: rack, kortplats, startadresser och enhetsbeskrivning; adresserar om dess punkter
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Placerar en brygga där fyra ledare möts: förbindelsen kommer in på en sida och går till de tre andra, den motsatta först, sedan vänster / övre, sedan höger / nedre
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Placerar en förbindelsedefinitionspunkt på en ledning efter dess ID och andelen av dess längd från början; förbindelsen får dess nummer, färg, tvärsnitt och förbindelseklass
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Placerar en förbindelsedefinitionspunkt på en ledning; förbindelsen får dess nummer, färg, tvärsnitt och förbindelseklass
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerar ett hörn: där möts två ledare i rät vinkel, och anslutningspunkter som är vända mot dess armar kopplas till det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerar ett riktat T-stycke där tre ledare möts: det anger den apparat som förbindelsens två ledare utgår från (källan) och ordningen på deras mål i stället för schemats ordning
@@ -1183,6 +1185,7 @@ Settings levels	Inställningsnivåer
 Settings of the project resolved through the program default, company, workstation, user and project levels	Projektets inställningar, bestämda via nivåerna programmets standard, företag, arbetsstation, användare och projekt
 Share of the capacity kept free in percent	Andel av kapaciteten som hålls ledig, i procent
 Share of the opening that frame and bars take, 0 to less than 1	Den andel av öppningen som karm och spröjs tar, 0 till mindre än 1
+Share of the wire's length from its start, 0 to 1	Andel av ledningens längd från början, 0 till 1
 Shield connected at: both, first, second or none	Skärm ansluten vid: both, first, second eller none
 Shift downwards in mm	Förskjutning nedåt i mm
 Shift to the right in mm	Förskjutning åt höger i mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Tomtens
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områdena som innehåller en punkt eller en symbol, det innersta först, och strukturen som gäller där
 The rotation must be 0, 90, 180 or 270	Rotationen måste vara 0, 90, 180 eller 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel av dagsljuset som smutsen lämnar på fönstrens glas, över 0 upp till 1 (standard 0,9)
+The share of the wire's length must be from 0 to 1	Andelen av ledningens längd måste vara mellan 0 och 1
 The standard to copy it from (default: the one it resolves from)	Standarden att kopiera från (standard: den den löses från)
 The standard to copy it into	Standarden att kopiera till
 The standard to remove it from	Standarden att ta bort det från

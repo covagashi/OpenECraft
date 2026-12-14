@@ -215,6 +215,27 @@ fn the_steps_of_each_fixture_are_reported() {
     assert_eq!(prj.devices["-M1"].values.keys().map(String::as_str).collect::<Vec<_>>(), ["device.technical"]);
 }
 
+/// A file of a build before 2.20 has definition points without `line` / `t`: they are
+/// bound by their place when it is read, a point on no wire stays unbound, and the
+/// file written again keeps `pos` beside the binding for such a build.
+#[test]
+fn definition_points_without_a_line_are_bound_on_open() {
+    let (prj, conv) = read_project(include_bytes!("fixtures/unbound-points.oec")).unwrap();
+    assert!(conv.steps.is_empty(), "{:?}", conv.steps);
+    let points = &prj.pages[0].conn_defs;
+    assert_eq!((points[0].line, points[0].t), (2, 0.25));
+    assert_eq!(points[1].line, 0);
+    let text = prj.to_json();
+    assert!(text.contains("\"line\": 2") && text.contains("\"pos\""), "{text}");
+    let (again, conv) = read_project(text.as_bytes()).unwrap();
+    assert!(conv.steps.is_empty() && again == prj);
+    // An older build drops the binding: the next open binds the point again.
+    let mut old: serde_json::Value = serde_json::from_str(&text).unwrap();
+    old["pages"][0]["conn_defs"][0].as_object_mut().unwrap().retain(|k, _| k != "line" && k != "t");
+    let (rebound, _) = read_project(old.to_string().as_bytes()).unwrap();
+    assert_eq!(rebound.pages[0].conn_defs, prj.pages[0].conn_defs);
+}
+
 /// The JSON of a project with a field no version knows at every level that keeps
 /// them: the project, a page, a placed symbol, a wire, a text, a device, a cable and
 /// a property definition.

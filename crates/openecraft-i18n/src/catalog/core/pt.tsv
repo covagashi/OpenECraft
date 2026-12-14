@@ -464,6 +464,7 @@ Daylight: no window to the sky	Luz do dia: nenhuma janela para o céu
 Daylight: the room has no window to the sky, asked for {}	Luz do dia: a sala não tem janela para o céu, exigido {}
 Default {} ({})	Padrão {} ({})
 Definition	Definição
+Definition points on no line	Pontos de definição fora de uma linha
 Degree	Grau
 Degree Celsius	Grau Celsius
 Degree Fahrenheit	Grau Fahrenheit

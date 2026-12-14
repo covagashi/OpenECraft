@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	ID dell'elemento del layout (da mounti
 Id of the path or reservation	ID del percorso o dello spazio riservato
 Id of the region	Id della regione
 Id of the text	ID del testo
+Id of the wire	ID del conduttore
 Identifier or code of the same level to put it before; empty: at the end	Identificatore o codice dello stesso livello prima del quale inserirlo; vuoto: alla fine
 Identifier, e.g. A1 or CAB1	Identificatore, ad es. A1 o CAB1
 Ids of interruption points	ID dei punti di interruzione
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pos
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valori dei segnaposto KEY=valore; KEY2=valore (può usare {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Inserisce una scheda PLC (modulo I/O) in una stazione: rack, slot, indirizzi iniziali e descrizione dispositivo; reindirizza i suoi punti
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Colloca un ponte dove si incontrano quattro conduttori: il collegamento entra da un lato e va agli altri tre, prima all'opposto, poi al sinistro / superiore, poi al destro / inferiore
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Posiziona un punto di definizione collegamento su un conduttore tramite il suo ID e la frazione della sua lunghezza dall'inizio; il collegamento ne assume numero, colore, sezione e classe di collegamento
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Posiziona un punto di definizione collegamento su un conduttore; il collegamento ne assume numero, colore, sezione e classe di collegamento
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Colloca un angolo: lì due conduttori si incontrano ad angolo retto e i punti di collegamento rivolti ai suoi bracci vi vengono cablati
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Colloca un pezzo a T direzionato dove si incontrano tre conduttori: indica il dispositivo da cui partono i due fili del collegamento (la sorgente) e l'ordine dei loro obiettivi, invece dell'ordine dello schema
@@ -1183,6 +1185,7 @@ Settings levels	Livelli di impostazioni
 Settings of the project resolved through the program default, company, workstation, user and project levels	Impostazioni del progetto risolte attraverso i livelli predefinito del programma, azienda, postazione di lavoro, utente e progetto
 Share of the capacity kept free in percent	Quota della capacità lasciata libera in percentuale
 Share of the opening that frame and bars take, 0 to less than 1	Quota dell'apertura occupata da telaio e montanti, da 0 a meno di 1
+Share of the wire's length from its start, 0 to 1	Frazione della lunghezza del conduttore dall'inizio, da 0 a 1
 Shield connected at: both, first, second or none	Schermo collegato a: both, first, second o none
 Shift downwards in mm	Spostamento verso il basso in mm
 Shift to the right in mm	Spostamento a destra in mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Il punt
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Le regioni che contengono un punto o un simbolo, la più interna per prima, e la struttura in vigore lì
 The rotation must be 0, 90, 180 or 270	La rotazione deve essere 0, 90, 180 o 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	La quota di luce diurna che la sporcizia lascia passare sul vetro delle finestre, superiore a 0 fino a 1 (predefinito 0,9)
+The share of the wire's length must be from 0 to 1	La frazione della lunghezza del conduttore deve essere tra 0 e 1
 The standard to copy it from (default: the one it resolves from)	La norma da cui copiarlo (predefinita: quella da cui viene risolto)
 The standard to copy it into	La norma in cui copiarlo
 The standard to remove it from	La norma da cui rimuoverlo

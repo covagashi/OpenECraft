@@ -464,6 +464,7 @@ Daylight: no window to the sky	Денне світло: немає вікна, �
 Daylight: the room has no window to the sky, asked for {}	Денне світло: приміщення не має вікна, що виходить на небо, потрібно {}
 Default {} ({})	Типово {} ({})
 Definition	Визначення
+Definition points on no line	Точки визначення поза лінією
 Degree	Градус
 Degree Celsius	Градус Цельсія
 Degree Fahrenheit	Градус Фаренгейта

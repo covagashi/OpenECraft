@@ -540,6 +540,17 @@ Jede Verbindung hat außerdem einen `key`, ihre beiden Anschlüsse sortiert, ges
 `<Symbol-ID>:<Anschluss>-<Symbol-ID>:<Anschluss>` (Anschlussindex ab 0): Das Tauschen der
 Enden behält ihn, das Umklemmen eines Endes ändert ihn. Das Objekt `connection:<key>`
 benennt die Verbindung; es hat noch keine Eigenschaften.
+Ein Verbindungsdefinitionspunkt (`ConnDef`) ist an seine Linie gebunden: `line` ist die ID
+seines Leiters und `t` der Anteil der Länge des Leiters ab seinem Ende `a` (0 bis 1);
+`pos` bleibt daneben für Versionen, die die Bindung nicht kennen, und ein Punkt ohne Linie
+wird beim Öffnen des Projekts über seine Lage gebunden. Verschieben, Strecken oder
+Neuverlegen des Leiters, sein Auftrennen durch ein eingefügtes Symbol und das
+Zusammenfassen mit einem Leiter in einer Flucht halten den Punkt auf seinem Stück der
+Linie; einen Punkt auf keiner Linie meldet die Prüfung `orphan_definition_point`.
+`targets`, `from`, `to` und `fixed` werden geschrieben, wirken aber noch nicht.
+`place_definition_point` setzt einen Punkt über `line` und `t` (abgelehnt außerhalb von 0
+bis 1 oder für einen Leiter, der nicht auf der Seite liegt); es nimmt die Werte von
+`add_connection_definition`.
 Wenn `route_traced` false ist, ist die Leiterliste der bisherige netzweite
 Geltungsbereich der Eigenschaften, kein nachgewiesener Pfad von Punkt zu Punkt. Seiten
 mit expliziten Verbindungsknoten halten leiterlokale Eckpunkte getrennt, bis ein

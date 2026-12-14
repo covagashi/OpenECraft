@@ -21,6 +21,7 @@ fn net_of<'a>(page: &Page, open: &'a Netlist, cd: &ConnDef) -> Option<&'a Net> {
 pub fn adopt(prj: &Project, open: &Netlist, page: usize, pos: P) -> ConnDef {
     let pg = &prj.pages[page];
     let mut cd = ConnDef { pos, ..Default::default() };
+    cd.bind(&pg.wires);
     if let Some(w) = wire_at(pg, pos) {
         cd.color = w.color.clone();
         cd.cross_section = w.cross_section.clone();
@@ -114,8 +115,8 @@ pub fn label(cd: &ConnDef) -> String {
     parts.join("  ")
 }
 
-/// Points beside wires, several points on one connection that contradict each
-/// other, and points whose values the wires do not have.
+/// Several points on one connection that contradict each other, and points whose
+/// values the wires do not have.
 pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
     let mut v = Vec::new();
     // (connection, page, point, wires with its number)
@@ -124,10 +125,8 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
     for (pi, pg) in prj.pages.iter().enumerate() {
         for cd in &pg.conn_defs {
             let target = Some((pi, cd.id));
-            let Some(w) = wire_at(pg, cd.pos) else {
-                v.push(crate::issue!(Severity::Warning, target, "Connection definition point on page {} is not on a wire", pg.name));
-                continue;
-            };
+            // A point on no wire is an orphan ([`orphans`]).
+            let Some(w) = wire_at(pg, cd.pos) else { continue };
             let Some(&n) = open.wire_net.get(&w.id) else { continue };
             let numbered = crate::wirenum::unit_of_wire(prj, open, w.id).map(|u| u.wires).unwrap_or_default();
             if let Some((_, opi, oid, other_wires)) = seen.iter().find(|s| s.0 == n) {
@@ -144,6 +143,19 @@ pub fn problems(prj: &Project, open: &Netlist) -> Vec<Issue> {
             if differs(prj, open, pi, cd, &open.nets[n]) {
                 v.push(crate::issue!(Severity::Info, target, "Connection definition point on page {} is not applied to its connection", pg.name));
             }
+        }
+    }
+    v
+}
+
+/// Points on no line: off their line with no wire under them to bind to, as when their
+/// wire was deleted (check `orphan_definition_point`). A pre-planned point (on no line,
+/// `from` / `to`) is none.
+pub fn orphans(prj: &Project) -> Vec<Issue> {
+    let mut v = Vec::new();
+    for (pi, pg) in prj.pages.iter().enumerate() {
+        for cd in pg.conn_defs.iter().filter(|c| c.from.is_none() && !c.on_line(&pg.wires) && wire_at(pg, c.pos).is_none()) {
+            v.push(crate::issue!(Severity::Warning, Some((pi, cd.id)), "Connection definition point on page {} is not on a wire", pg.name));
         }
     }
     v

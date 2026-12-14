@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	Layoutelementets id (fra mounting_list
 Id of the path or reservation	Id for vejen eller reservationen
 Id of the region	Områdets id
 Id of the text	Tekstens id
+Id of the wire	Ledningens ID
 Identifier or code of the same level to put it before; empty: at the end	Betegnelse eller kode på samme niveau, som den skal placeres før; tom: til sidst
 Identifier, e.g. A1 or CAB1	Betegnelse, f.eks. A1 eller CAB1
 Ids of interruption points	Id'er for afbrydelsespunkter
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pla
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Pladsholderværdier KEY=værdi; KEY2=værdi (kan bruge {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Placerer et PLC-kort (I/O-modul) i en station: rack, slot, startadresser og enhedsbeskrivelse; genadresserer dets punkter
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Placerer en bro, hvor fire ledere mødes: forbindelsen kommer ind på én side og går til de tre andre, den modsatte først, derefter venstre / øverste, derefter højre / nederste
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Placerer et forbindelsesdefinitionspunkt på en ledning efter dens ID og andelen af dens længde fra starten; forbindelsen overtager dets nummer, farve, tværsnit og forbindelsesklasse
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Placerer et forbindelsesdefinitionspunkt på en ledning; forbindelsen overtager dets nummer, farve, tværsnit og forbindelsesklasse
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Placerer et hjørne: der mødes to ledere i ret vinkel, og tilslutningspunkter over for dets arme forbindes med det
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Placerer et rettet T-stykke, hvor tre ledere mødes: det angiver den enhed, forbindelsens to ledere udgår fra (kilden), og rækkefølgen af deres mål i stedet for diagrammets rækkefølge
@@ -1183,6 +1185,7 @@ Settings levels	Indstillingsniveauer
 Settings of the project resolved through the program default, company, workstation, user and project levels	Projektets indstillinger, bestemt via niveauerne programmets standard, firma, arbejdsstation, bruger og projekt
 Share of the capacity kept free in percent	Andel af kapaciteten, der holdes fri, i procent
 Share of the opening that frame and bars take, 0 to less than 1	Andel af åbningen, som ramme og sprosser optager, 0 til mindre end 1
+Share of the wire's length from its start, 0 to 1	Andel af ledningens længde fra starten, 0 til 1
 Shield connected at: both, first, second or none	Skærm tilsluttet ved: both, first, second eller none
 Shift downwards in mm	Forskydning nedad i mm
 Shift to the right in mm	Forskydning mod højre i mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Grunden
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Områderne, der indeholder et punkt eller et symbol, det inderste først, og den struktur, der gælder der
 The rotation must be 0, 90, 180 or 270	Rotationen skal være 0, 90, 180 eller 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Den andel af dagslyset, som snavs efterlader på vinduernes glas, over 0 op til 1 (standard 0.9)
+The share of the wire's length must be from 0 to 1	Andelen af ledningens længde skal være mellem 0 og 1
 The standard to copy it from (default: the one it resolves from)	Standarden, der kopieres fra (standard: den, den findes fra)
 The standard to copy it into	Standarden, der kopieres til
 The standard to remove it from	Standarden, det fjernes fra

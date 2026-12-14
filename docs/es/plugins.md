@@ -544,6 +544,16 @@ Cada conexión tiene además una `key`, sus dos puntos de conexión ordenados, e
 `<id de símbolo>:<pin>-<id de símbolo>:<pin>` (índice del pin desde 0): intercambiar los
 extremos la conserva, reconectar un extremo la cambia. El objeto `connection:<key>` nombra
 la conexión; todavía no tiene propiedades.
+Un punto de definición de conexión (`ConnDef`) está ligado a su línea: `line` es el
+identificador de su hilo y `t` la fracción de la longitud del hilo desde su extremo `a`
+(de 0 a 1); `pos` se mantiene al lado para las versiones que no conocen este vínculo, y un
+punto sin línea se liga por su posición al abrir el proyecto. Mover, estirar o volver a
+trazar el hilo, cortarlo con un símbolo insertado y unirlo con un hilo alineado mantienen
+el punto en su tramo de la línea; un punto sin línea lo informa la comprobación
+`orphan_definition_point`. `targets`, `from`, `to` y `fixed` se escriben pero aún no
+actúan. `place_definition_point` coloca un punto por `line` y `t` (se rechaza fuera de 0 a
+1 o para un hilo que no está en la página); toma los valores de
+`add_connection_definition`.
 Cuando `route_traced` es falso, la lista de hilos es el ámbito de propiedades existente de
 toda la red, no un camino demostrado de punto a punto. Las páginas con nodos de conexión
 explícitos mantienen separados los vértices locales de cada hilo hasta que un extremo, un

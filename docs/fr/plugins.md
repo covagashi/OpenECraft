@@ -543,6 +543,16 @@ natif et identifiant de fil). Chaque liaison a aussi une `key`, ses deux points 
 connexion triés, écrite `<id de symbole>:<broche>-<id de symbole>:<broche>` (indice de
 broche à partir de 0) : échanger les extrémités la conserve, reconnecter une extrémité la
 change. L'objet `connection:<key>` désigne la liaison ; il n'a pas encore de propriétés.
+Un point de définition de liaison (`ConnDef`) est lié à sa ligne : `line` est
+l'identifiant de son fil et `t` la part de la longueur du fil depuis son extrémité `a` (de
+0 à 1) ; `pos` reste à côté pour les versions qui ne connaissent pas ce lien, et un point
+sans ligne est lié par sa position à l'ouverture du projet. Déplacer, étirer ou recâbler
+le fil, le couper par un symbole inséré et le joindre à un fil aligné gardent le point sur
+son morceau de ligne ; un point sur aucune ligne est signalé par la vérification
+`orphan_definition_point`. `targets`, `from`, `to` et `fixed` sont écrits mais n'agissent
+pas encore. `place_definition_point` place un point par `line` et `t` (refusé hors de 0 à
+1 ou pour un fil qui n'est pas sur la page) ; il prend les valeurs de
+`add_connection_definition`.
 Lorsque `route_traced` vaut false, la liste des fils est la
 portée de propriétés existante à l'échelle du réseau, non un chemin démontré de point à
 point. Les pages à jonctions explicites gardent séparés les sommets propres à chaque fil

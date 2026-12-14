@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	ID prvku rozváděče (z mounting_list
 Id of the path or reservation	ID trasy nebo rezervace
 Id of the region	Id oblasti
 Id of the text	ID textu
+Id of the wire	ID vodiče
 Identifier or code of the same level to put it before; empty: at the end	Identifikátor nebo kód téže úrovně, před který ho umístit; prázdné: na konec
 Identifier, e.g. A1 or CAB1	Identifikátor, např. A1 nebo CAB1
 Ids of interruption points	ID bodů přerušení
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Um�
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Hodnoty zástupných symbolů KEY=hodnota; KEY2=hodnota (může používat {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Zasune kartu PLC (modul V/V) do stanice: nosný rám, slot, počáteční adresy a popis zařízení; přeadresuje její body
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Umístí most, kde se stýkají čtyři vodiče: spojení přichází z jedné strany a jde ke třem ostatním, nejprve k protilehlé, pak k levé / horní, pak k pravé / dolní
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Umístí bod definice spojení na vodič podle jeho ID a podílu jeho délky od začátku; spojení převezme jeho číslo, barvu, průřez a třídu spojení
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Umístí bod definice spojení na vodič; spojení převezme jeho číslo, barvu, průřez a třídu spojení
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Umístí roh: stýkají se tam dva vodiče v pravém úhlu a připojovací body naproti jeho ramenům se k němu připojí
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Umístí směrovaný T-kus, kde se stýkají tři vodiče: určuje přístroj, od něhož vycházejí dva vodiče spojení (zdroj), a pořadí jejich cílů namísto pořadí ve schématu
@@ -1183,6 +1185,7 @@ Settings levels	Úrovně nastavení
 Settings of the project resolved through the program default, company, workstation, user and project levels	Nastavení projektu určená úrovněmi výchozí hodnota programu, firma, pracovní stanice, uživatel a projekt
 Share of the capacity kept free in percent	Podíl kapacity ponechaný volný v procentech
 Share of the opening that frame and bars take, 0 to less than 1	Podíl otvoru, který zabírají rám a příčky, 0 až méně než 1
+Share of the wire's length from its start, 0 to 1	Podíl délky vodiče od začátku, 0 až 1
 Shield connected at: both, first, second or none	Stínění připojeno na: both, first, second nebo none
 Shift downwards in mm	Posun dolů v mm
 Shift to the right in mm	Posun doprava v mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Vztažn
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Oblasti, které obsahují bod nebo symbol, nejvnitřnější první, a struktura, která tam platí
 The rotation must be 0, 90, 180 or 270	Otočení musí být 0, 90, 180 nebo 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Podíl denního světla, který znečištění ponechá na skle oken, nad 0 až po 1 (výchozí 0,9)
+The share of the wire's length must be from 0 to 1	Podíl délky vodiče musí být od 0 do 1
 The standard to copy it from (default: the one it resolves from)	Norma, ze které kopírovat (výchozí: ta, ze které se řeší)
 The standard to copy it into	Norma, do které kopírovat
 The standard to remove it from	Norma, ze které odebrat

@@ -464,6 +464,7 @@ Daylight: no window to the sky	Päivänvalo: ei ikkunaa taivaalle
 Daylight: the room has no window to the sky, asked for {}	Päivänvalo: tilassa ei ole ikkunaa taivaalle, vaadittu {}
 Default {} ({})	Oletus {} ({})
 Definition	Määritelmä
+Definition points on no line	Määrityspisteet ilman johtoa
 Degree	Aste
 Degree Celsius	Celsiusaste
 Degree Fahrenheit	Fahrenheitaste

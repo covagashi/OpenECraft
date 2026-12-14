@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	Az elrendezési elem azonosítója (a 
 Id of the path or reservation	Az út vagy foglalás azonosítója
 Id of the region	A tartomány azonosítója
 Id of the text	A szöveg azonosítója
+Id of the wire	A vezeték azonosítója
 Identifier or code of the same level to put it before; empty: at the end	Az ugyanazon a szinten lévő azonosító vagy kód, amely elé kerül; üres: a végére
 Identifier, e.g. A1 or CAB1	Azonosító, pl. A1 vagy CAB1
 Ids of interruption points	Megszakítási pontok azonosítói
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Ké
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Helyőrzőértékek KEY=érték; KEY2=érték ({OPTION} használható)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	PLC-kártyát (I/O-modult) helyez egy állomásba: modultartó, slot, kezdőcímek és eszközleírás; újracímzi a pontjait
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Hidat helyez el, ahol négy vezeték találkozik: a kapcsolat egy oldalon érkezik, és a három másikhoz megy, először a szemköztihez, majd a balhoz / felsőhöz, majd a jobbhoz / alsóhoz
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Összeköttetés-definíciós pontot helyez el egy vezetéken annak azonosítója és a kezdetétől mért hosszaránya alapján; az összeköttetés átveszi a számát, színét, keresztmetszetét és összeköttetési osztályát
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Összeköttetés-definíciós pontot helyez el egy vezetéken; az összeköttetés átveszi a számát, színét, keresztmetszetét és összeköttetési osztályát
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Sarkot helyez el: ott két vezeték derékszögben találkozik, és a karjaival szemközti csatlakozási pontok hozzá vezetékeződnek
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Irányított T-elemet helyez el, ahol három vezeték találkozik: megadja, melyik készülékből indul a kapcsolat két vezetéke (a forrás), és a céljaik sorrendjét a kapcsolási rajz sorrendje helyett
@@ -1183,6 +1185,7 @@ Settings levels	Beállítási szintek
 Settings of the project resolved through the program default, company, workstation, user and project levels	A projekt beállításai a program alapértéke, vállalat, munkaállomás, felhasználó és projekt szinteken át
 Share of the capacity kept free in percent	A kapacitás szabadon tartott része százalékban
 Share of the opening that frame and bars take, 0 to less than 1	A nyílásból a keret és a bordák által elfoglalt hányad, 0-tól 1 alattig
+Share of the wire's length from its start, 0 to 1	A vezeték hosszának aránya a kezdetétől, 0 és 1 között
 Shield connected at: both, first, second or none	Árnyékolás bekötve: both, first, second vagy none
 Shift downwards in mm	Eltolás lefelé mm-ben
 Shift to the right in mm	Eltolás jobbra mm-ben
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	A telek
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Egy pontot vagy szimbólumot tartalmazó tartományok, a legbelső elöl, és az ott érvényes struktúra
 The rotation must be 0, 90, 180 or 270	Az elforgatás csak 0, 90, 180 vagy 270 lehet
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A nappali fény hányada, amelyet a szennyeződés az ablakok üvegén meghagy, 0 fölött 1-ig (alapérték 0,9)
+The share of the wire's length must be from 0 to 1	A vezeték hosszarányának 0 és 1 között kell lennie
 The standard to copy it from (default: the one it resolves from)	A szabvány, ahonnan másol (alapértelmezés: amelyből feloldódik)
 The standard to copy it into	A szabvány, ahová másol
 The standard to remove it from	A szabvány, ahonnan eltávolítja

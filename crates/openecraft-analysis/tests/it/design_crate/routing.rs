@@ -548,10 +548,26 @@ fn rotating_keeps_attached_wires_square() {
     assert_eq!(connections(&prj), nets);
 }
 
+/// A definition point at `pos`, bound to the wire there.
 fn point(prj: &mut Project, pos: P) -> u64 {
     let id = prj.new_id();
-    prj.pages[0].conn_defs.push(ConnDef { id, pos, number: "42".into(), ..Default::default() });
+    let mut c = ConnDef { id, pos, number: "42".into(), ..Default::default() };
+    c.bind(&prj.pages[0].wires);
+    prj.pages[0].conn_defs.push(c);
     id
+}
+
+/// The point `id` is bound to the wire under it, at its share of the wire's length.
+fn assert_bound(prj: &Project, id: u64) {
+    let c = prj.pages[0].conn_defs.iter().find(|c| c.id == id).unwrap();
+    let w = the_wire(prj, wire_under(prj, id).expect("on a wire"));
+    assert_eq!(c.line, w.id, "{c:?}");
+    assert!((c.t - w.a.dist(c.pos) / w.a.dist(w.b)).abs() < 1e-4, "{c:?} on {w:?}");
+}
+
+fn line_of(prj: &Project, id: u64) -> (u64, f32) {
+    let c = prj.pages[0].conn_defs.iter().find(|c| c.id == id).unwrap();
+    (c.line, c.t)
 }
 
 fn point_pos(prj: &Project, id: u64) -> P {
@@ -568,6 +584,7 @@ fn a_connection_point_stays_on_its_sliding_wire() {
     let cd = point(&mut prj, p(160.0, 50.0));
     move_selection(&mut prj, 0, &sel, p(-80.0, 8.0));
     assert_eq!(wire_under(&prj, cd), Some(drops[0]), "{:?}", point_pos(&prj, cd));
+    assert_bound(&prj, cd);
 }
 
 #[test]
@@ -591,6 +608,7 @@ fn a_connection_point_stays_on_its_connection_with_a_jog() {
     let on = wire_under(&prj, cd).expect("on a wire");
     let net = openecraft_core::netlist::Netlist::build(&prj, false);
     assert_eq!(net.wire_net[&on], net.wire_net[&id]);
+    assert_bound(&prj, cd);
 }
 
 #[test]
@@ -602,14 +620,18 @@ fn a_connection_point_stays_on_a_wire_that_gets_shorter() {
     let cd = point(&mut prj, p(40.0, 100.0));
     move_selection(&mut prj, 0, &BTreeSet::from([moved]), p(0.0, -40.0));
     assert_eq!(wire_under(&prj, cd), Some(id), "{:?}", point_pos(&prj, cd));
+    assert_bound(&prj, cd);
 }
 
 #[test]
 fn a_connection_point_on_a_stretched_wire_stays_where_it_is() {
     let Stack { mut prj, sel, .. } = stack();
     let cd = point(&mut prj, p(160.0, 50.0));
+    let line = line_of(&prj, cd).0;
     move_selection(&mut prj, 0, &sel, p(0.0, 40.0));
     assert_eq!(point_pos(&prj, cd), p(160.0, 50.0));
+    assert_eq!(line_of(&prj, cd).0, line, "the stretched wire stays its line");
+    assert_bound(&prj, cd);
 }
 
 #[test]
@@ -619,6 +641,47 @@ fn a_connection_point_goes_along_with_a_moved_wire() {
     let cd = point(&mut prj, p(80.0, 40.0));
     move_selection(&mut prj, 0, &BTreeSet::from([id]), p(0.0, 24.0));
     assert_eq!(point_pos(&prj, cd), p(80.0, 64.0));
+    assert_eq!(line_of(&prj, cd), (id, 0.5), "line and share stay");
+}
+
+/// A wire stretched by an edit that does not rebind its points (a symbol scaled or
+/// replaced) leaves the stored share behind: the next move takes the share from the wire.
+#[test]
+fn a_connection_point_on_a_wire_stretched_before_keeps_its_place_on_a_move() {
+    let mut prj = Project::default();
+    let id = wire(&mut prj, p(0.0, 40.0), p(100.0, 40.0));
+    let cd = point(&mut prj, p(50.0, 40.0));
+    prj.pages[0].wires.iter_mut().find(|w| w.id == id).unwrap().b = p(200.0, 40.0);
+    assert_eq!(line_of(&prj, cd), (id, 0.5), "the share is stale");
+    move_selection(&mut prj, 0, &BTreeSet::from([id]), p(0.0, 24.0));
+    assert_eq!(point_pos(&prj, cd), p(50.0, 64.0));
+    assert_eq!(line_of(&prj, cd), (id, 0.25));
+}
+
+/// A point is held on its line, not on the wire found at its place: here a wire lying
+/// over the point's line.
+#[test]
+fn a_connection_point_follows_its_line_not_a_wire_over_it() {
+    let mut prj = Project::default();
+    let id = wire(&mut prj, p(40.0, 40.0), p(120.0, 40.0));
+    let cd = point(&mut prj, p(80.0, 40.0));
+    let over = prj.new_id();
+    prj.pages[0].wires.insert(0, Wire { id: over, a: p(60.0, 40.0), b: p(100.0, 40.0), ..Default::default() });
+    assert_eq!(wire_under(&prj, cd), Some(over));
+    move_selection(&mut prj, 0, &BTreeSet::from([id]), p(0.0, 24.0));
+    assert_eq!(point_pos(&prj, cd), p(80.0, 64.0));
+    assert_eq!(line_of(&prj, cd), (id, 0.5));
+}
+
+/// A selected point moved onto another wire is bound to it.
+#[test]
+fn a_connection_point_moved_onto_another_wire_takes_it_as_its_line() {
+    let mut prj = Project::default();
+    wire(&mut prj, p(40.0, 40.0), p(120.0, 40.0));
+    let other = wire(&mut prj, p(40.0, 80.0), p(120.0, 80.0));
+    let cd = point(&mut prj, p(80.0, 40.0));
+    move_selection(&mut prj, 0, &BTreeSet::from([cd]), p(20.0, 40.0));
+    assert_eq!(line_of(&prj, cd), (other, 0.75));
 }
 
 #[test]
@@ -994,6 +1057,7 @@ fn moving_keeps_the_corners_of_a_connection_unless_rerouting_is_on() {
     assert_eq!(connections(&prj), nets);
     assert_eq!(wires[0].labels.len(), 1, "the label comes along");
     assert_eq!(wire_under(&prj, cd), Some(wires[0].id), "the point stays on the connection");
+    assert_bound(&prj, cd);
 }
 
 #[test]
@@ -1256,6 +1320,40 @@ fn a_symbol_put_onto_a_wire_is_inserted_into_it() {
     let lamp = sym(&mut prj, "lamp", p(40.0, 140.0));
     assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([lamp])), 1);
     assert_eq!(the_wire(&prj, lower).number, "W7");
+}
+
+/// Points on a wire cut by an inserted symbol: one before the cut stays on the kept
+/// piece, one after it goes to the new piece, both with the share of their piece; one
+/// under the symbol keeps its line and is reported.
+#[test]
+fn points_stay_on_their_piece_of_a_wire_split_by_a_symbol() {
+    let mut prj = Project::default();
+    sym(&mut prj, "no", p(40.0, 20.0));
+    sym(&mut prj, "lamp", p(40.0, 100.0));
+    let run = wire(&mut prj, p(40.0, 24.0), p(40.0, 96.0));
+    let (before, after, under) = (point(&mut prj, p(40.0, 32.0)), point(&mut prj, p(40.0, 88.0)), point(&mut prj, p(40.0, 60.0)));
+    let sensor = sym(&mut prj, "prox", p(40.0, 60.0));
+    assert_eq!(insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 1);
+    let added = prj.pages[0].wires.iter().find(|w| w.id != run).unwrap().id;
+    assert_eq!(line_of(&prj, before).0, run);
+    assert_eq!(line_of(&prj, after).0, added);
+    assert_bound(&prj, before);
+    assert_bound(&prj, after);
+    assert_eq!(line_of(&prj, under).0, run);
+    let orphans = conndef::orphans(&prj);
+    assert_eq!(orphans.iter().map(|i| i.target).collect::<Vec<_>>(), [Some((0, under))]);
+}
+
+/// Joined wires: the points of both go to the wire they form, at their share of it.
+#[test]
+fn points_of_joined_wires_go_to_the_joined_wire() {
+    let mut prj = Project::default();
+    let first = wire(&mut prj, p(0.0, 40.0), p(40.0, 40.0));
+    let second = wire(&mut prj, p(40.0, 40.0), p(80.0, 40.0));
+    let (a, b) = (point(&mut prj, p(20.0, 40.0)), point(&mut prj, p(60.0, 40.0)));
+    assert_eq!((line_of(&prj, a), line_of(&prj, b)), ((first, 0.5), (second, 0.5)));
+    assert_eq!(merge_collinear(&Symbols::default(), &mut prj.pages[0]), 1);
+    assert_eq!((line_of(&prj, a), line_of(&prj, b)), ((first, 0.25), (first, 0.75)));
 }
 
 #[test]

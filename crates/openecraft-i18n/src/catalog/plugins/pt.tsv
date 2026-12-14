@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	ID do item do painel (de mounting_list
 Id of the path or reservation	ID do caminho ou da reserva
 Id of the region	Id da região
 Id of the text	ID do texto
+Id of the wire	ID do fio
 Identifier or code of the same level to put it before; empty: at the end	Identificador ou código do mesmo nível antes do qual colocá-lo; vazio: no final
 Identifier, e.g. A1 or CAB1	Identificador, por exemplo, A1 ou CAB1
 Ids of interruption points	IDs dos pontos de interrupção
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Pos
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Valores de espaços reservados KEY=valor; KEY2=valor (pode usar {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Insere um cartão de CLP (módulo de E/S) em uma estação: rack, slot, endereços iniciais e descrição de dispositivo; reendereça seus pontos
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Coloca uma ponte onde quatro fios se encontram: a conexão entra por um lado e vai para os outros três, primeiro para o oposto, depois para o esquerdo / superior, depois para o direito / inferior
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Posiciona um ponto de definição de conexão em um fio pelo seu ID e pela fração do seu comprimento a partir do início; a conexão recebe seu número, cor, seção transversal e classe de conexão
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Posiciona um ponto de definição de conexão em um fio; a conexão recebe seu número, cor, seção transversal e classe de conexão
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Coloca um canto: ali dois fios se encontram em ângulo reto, e os pontos de conexão voltados para os seus braços são ligados a ele
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Coloca uma peça em T direcionada onde três fios se encontram: indica o dispositivo de onde partem os dois fios da conexão (a origem) e a ordem dos seus destinos, em vez da ordem do esquema
@@ -1183,6 +1185,7 @@ Settings levels	Níveis de configuração
 Settings of the project resolved through the program default, company, workstation, user and project levels	Configurações do projeto resolvidas pelos níveis padrão do programa, empresa, estação de trabalho, usuário e projeto
 Share of the capacity kept free in percent	Parcela da capacidade mantida livre em porcentagem
 Share of the opening that frame and bars take, 0 to less than 1	Parcela da abertura que caixilho e barras ocupam, 0 a menos de 1
+Share of the wire's length from its start, 0 to 1	Fração do comprimento do fio a partir do início, de 0 a 1
 Shield connected at: both, first, second or none	Blindagem conectada em: both, first, second ou none
 Shift downwards in mm	Deslocamento para baixo em mm
 Shift to the right in mm	Deslocamento para a direita em mm
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	O ponto
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	As regiões que contêm um ponto ou um símbolo, a mais interna primeiro, e a estrutura vigente ali
 The rotation must be 0, 90, 180 or 270	A rotação deve ser 0, 90, 180 ou 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	A parcela da luz do dia que a sujeira deixa passar no vidro das janelas, acima de 0 até 1 (padrão 0,9)
+The share of the wire's length must be from 0 to 1	A fração do comprimento do fio deve estar entre 0 e 1
 The standard to copy it from (default: the one it resolves from)	A norma de onde copiar (padrão: aquela de onde é resolvido)
 The standard to copy it into	A norma para onde copiar
 The standard to remove it from	A norma de onde removê-lo

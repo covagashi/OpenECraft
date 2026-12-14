@@ -490,6 +490,7 @@ Id of the panel item (from mounting_list)	패널 항목의 ID(mounting_list에�
 Id of the path or reservation	경로 또는 예약의 ID
 Id of the region	영역의 id
 Id of the text	텍스트의 ID
+Id of the wire	전선 ID
 Identifier or code of the same level to put it before; empty: at the end	그 앞에 둘 같은 레벨의 식별자 또는 코드, 비어 있음: 끝에
 Identifier, e.g. A1 or CAB1	식별자(예: A1 또는 CAB1)
 Ids of interruption points	중단점 ID
@@ -947,6 +948,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	수
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	자리 표시자 값 KEY=값; KEY2=값({OPTION} 사용 가능)
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	스테이션에 PLC 카드(I/O 모듈)를 장착합니다: 랙, 슬롯, 시작 주소 및 장치 설명. 해당 점의 주소를 다시 지정합니다
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	네 연결선이 만나는 지점에 브리지를 배치합니다. 연결은 한쪽에서 들어와 다른 세 쪽으로, 먼저 반대쪽, 다음 왼쪽 / 위쪽, 다음 오른쪽 / 아래쪽으로 갑니다
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	전선 ID와 시작점부터의 길이 비율로 전선에 연결 정의점을 배치합니다. 연결이 해당 번호, 색상, 단면적 및 연결 클래스를 받습니다
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	전선에 연결 정의점을 배치합니다. 연결이 해당 번호, 색상, 단면적 및 연결 클래스를 받습니다
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	모서리를 배치합니다. 그곳에서 두 연결선이 직각으로 만나고, 그 가지를 마주하는 접속점이 여기에 배선됩니다
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	세 연결선이 만나는 지점에 방향 T분기점을 배치합니다. 회로도 순서 대신 연결의 두 전선이 출발하는 장치(원점)와 대상의 순서를 지정합니다
@@ -1173,6 +1175,7 @@ Settings levels	설정 수준
 Settings of the project resolved through the program default, company, workstation, user and project levels	프로그램 기본값, 회사, 워크스테이션, 사용자, 프로젝트 수준을 거쳐 정해지는 프로젝트 설정
 Share of the capacity kept free in percent	비워 두는 용량 비율(%)
 Share of the opening that frame and bars take, 0 to less than 1	프레임과 창살이 차지하는 개구부의 비율, 0 이상 1 미만
+Share of the wire's length from its start, 0 to 1	시작점부터의 전선 길이 비율, 0에서 1
 Shield connected at: both, first, second or none	차폐 연결 위치: both, first, second 또는 none
 Shift downwards in mm	아래쪽 이동 (mm)
 Shift to the right in mm	오른쪽 이동 (mm)
@@ -1366,6 +1369,7 @@ The reference point of the plot has no latitude and longitude: give both	부지�
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	점이나 기호를 포함하는 영역(가장 안쪽부터)과 그곳에서 유효한 구조
 The rotation must be 0, 90, 180 or 270	회전은 0, 90, 180 또는 270이어야 합니다
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	창문 유리에 오염이 남기는 주광의 비율, 0 초과 1 이하 (기본값 0.9)
+The share of the wire's length must be from 0 to 1	전선 길이 비율은 0에서 1 사이여야 합니다
 The standard to copy it from (default: the one it resolves from)	복사할 원본 표준 (기본값: 찾아지는 표준)
 The standard to copy it into	복사할 대상 표준
 The standard to remove it from	제거할 표준

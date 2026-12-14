@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	Asennusosan ID (komennosta mounting_li
 Id of the path or reservation	Polun tai varauksen tunniste
 Id of the region	Alueen tunnus
 Id of the text	Tekstin ID
+Id of the wire	Johdon tunnus
 Identifier or code of the same level to put it before; empty: at the end	Saman tason tunnus tai koodi, jonka eteen se sijoitetaan; tyhjä: loppuun
 Identifier, e.g. A1 or CAB1	Tunnus, esim. A1 tai CAB1
 Ids of interruption points	Katkospisteiden tunnisteet
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Sij
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Paikkamerkkien arvot KEY=arvo; KEY2=arvo (voi käyttää {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Sijoittaa PLC-kortin (I/O-moduuli) asemaan: teline, korttipaikka, aloitusosoitteet ja laitekuvaus; osoittaa sen pisteet uudelleen
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Sijoittaa sillan kohtaan, jossa neljä johdinta kohtaa: liitos tulee yhdeltä sivulta ja jatkuu kolmelle muulle, ensin vastakkaiselle, sitten vasemmalle / ylemmälle, sitten oikealle / alemmalle
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Sijoittaa yhteyden määrityspisteen johdolle sen tunnuksen ja alusta mitatun pituusosuuden mukaan; yhteys saa sen numeron, värin, poikkipinta-alan ja yhteysluokan
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Sijoittaa yhteyden määrityspisteen johdolle; yhteys saa sen numeron, värin, poikkipinta-alan ja yhteysluokan
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Sijoittaa kulman: siinä kaksi johdinta kohtaa suorassa kulmassa, ja sen haaroja vastapäätä olevat liitäntäpisteet johdotetaan siihen
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Sijoittaa suunnatun T-haaran kohtaan, jossa kolme johdinta kohtaa: se määrää laitteen, josta liitoksen kaksi johdinta lähtevät (lähde), ja kohteiden järjestyksen kaavion järjestyksen sijaan
@@ -1183,6 +1185,7 @@ Settings levels	Asetustasot
 Settings of the project resolved through the program default, company, workstation, user and project levels	Projektin asetukset, jotka määräytyvät tasoista ohjelman oletus, yritys, työasema, käyttäjä ja projekti
 Share of the capacity kept free in percent	Vapaaksi jätettävä kapasiteetin osuus prosentteina
 Share of the opening that frame and bars take, 0 to less than 1	Karmin ja ristikkojen viemän aukon osuus, 0 – alle 1
+Share of the wire's length from its start, 0 to 1	Osuus johdon pituudesta alusta, 0:sta 1:een
 Shield connected at: both, first, second or none	Suojavaippa kytketty: both, first, second tai none
 Shift downwards in mm	Siirto alas (mm)
 Shift to the right in mm	Siirto oikealle (mm)
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Tontin 
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Alueet, jotka sisältävät pisteen tai symbolin, sisin ensin, ja siellä voimassa oleva rakenne
 The rotation must be 0, 90, 180 or 270	Kierron on oltava 0, 90, 180 tai 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Osuus päivänvalosta, jonka lika jättää ikkunoiden lasille, yli 0 – 1 (oletus 0,9)
+The share of the wire's length must be from 0 to 1	Johdon pituusosuuden on oltava 0:n ja 1:n välillä
 The standard to copy it from (default: the one it resolves from)	Standardi, josta kopioidaan (oletus: se, josta se löytyy)
 The standard to copy it into	Standardi, johon kopioidaan
 The standard to remove it from	Standardi, josta se poistetaan

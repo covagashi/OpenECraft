@@ -493,6 +493,7 @@ Id of the panel item (from mounting_list)	Ідентифікатор елеме�
 Id of the path or reservation	Ідентифікатор траси або резервування
 Id of the region	Id області
 Id of the text	Ідентифікатор тексту
+Id of the wire	ID проводу
 Identifier or code of the same level to put it before; empty: at the end	Позначення або код того самого рівня, перед яким його поставити; порожньо: у кінець
 Identifier, e.g. A1 or CAB1	Позначення, напр. A1 або CAB1
 Ids of interruption points	ID точок розриву
@@ -956,6 +957,7 @@ Placed by hand: Y offset of its first contact from the insertion point in mm	Р�
 Placeholder values KEY=value; KEY2=value (may use {OPTION})	Значення заповнювачів KEY=значення; KEY2=значення (можна використовувати {OPTION})
 Places a PLC card (I/O module) in a station: rack, slot, start addresses and device description; readdresses its points	Встановлює плату ПЛК (модуль вводу/виводу) у станцію: монтажний каркас, слот, початкові адреси та опис пристрою; переадресовує її точки
 Places a bridge where four wires meet: the connection comes in at one side and goes to the three others, the opposite side first, then the left / upper, then the right / lower	Ставить міст, де сходяться чотири проводи: з'єднання надходить з одного боку і йде до трьох інших, спочатку до протилежного, потім до лівого / верхнього, потім до правого / нижнього
+Places a connection definition point on a wire by its id and the share of its length from its start; the connection takes its number, colour, cross-section and connection class	Розміщує точку визначення з’єднання на проводі за його ID і часткою його довжини від початку; з’єднання бере її номер, колір, переріз і клас з’єднання
 Places a connection definition point on a wire; the connection takes its number, colour, cross-section and connection class	Розміщує точку визначення з’єднання на проводі; з’єднання бере її номер, колір, переріз і клас з’єднання
 Places a corner: two wires meet there at a right angle, and connection points facing its arms are wired to it	Ставить кут: там сходяться два проводи під прямим кутом, і точки підключення навпроти його плечей з'єднуються з ним
 Places a directed T-junction where three wires meet: it names the device the two wires of the connection start from (the source) and the order of their targets, instead of the schematic order	Ставить спрямований Т-подібний вузол, де сходяться три проводи: він задає пристрій, від якого йдуть два проводи з'єднання (джерело), і порядок їхніх цілей замість порядку на схемі
@@ -1183,6 +1185,7 @@ Settings levels	Рівні налаштувань
 Settings of the project resolved through the program default, company, workstation, user and project levels	Налаштування проєкту, що визначаються рівнями: типове значення програми, компанія, робоче місце, користувач і проєкт
 Share of the capacity kept free in percent	Частка місткості, що залишається вільною, у відсотках
 Share of the opening that frame and bars take, 0 to less than 1	Частка отвору, яку займають рама та перехрестя, від 0 до менше 1
+Share of the wire's length from its start, 0 to 1	Частка довжини проводу від початку, від 0 до 1
 Shield connected at: both, first, second or none	Екран підключено на: both, first, second або none
 Shift downwards in mm	Зсув донизу у мм
 Shift to the right in mm	Зсув праворуч у мм
@@ -1381,6 +1384,7 @@ The reference point of the plot has no latitude and longitude: give both	Опо�
 The regions that contain a point or a symbol, innermost first, and the structure in effect there	Області, що містять точку або символ, спочатку найвнутрішніша, і структура, що там діє
 The rotation must be 0, 90, 180 or 270	Поворот має бути 0, 90, 180 або 270
 The share of the daylight that dirt leaves on the glass of the windows, above 0 up to 1 (default 0.9)	Частка денного світла, яку забруднення залишає на склі вікон, понад 0 до 1 (типово 0,9)
+The share of the wire's length must be from 0 to 1	Частка довжини проводу має бути від 0 до 1
 The standard to copy it from (default: the one it resolves from)	Стандарт, з якого копіювати (типово: той, з якого він знаходиться)
 The standard to copy it into	Стандарт, до якого копіювати
 The standard to remove it from	Стандарт, з якого вилучити

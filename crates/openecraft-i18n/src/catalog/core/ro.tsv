@@ -464,6 +464,7 @@ Daylight: no window to the sky	Lumină naturală: nicio fereastră către cer
 Daylight: the room has no window to the sky, asked for {}	Lumină naturală: încăperea nu are nicio fereastră către cer, cerut {}
 Default {} ({})	Implicit {} ({})
 Definition	Definiție
+Definition points on no line	Puncte de definire în afara unei linii
 Degree	Grad
 Degree Celsius	Grad Celsius
 Degree Fahrenheit	Grad Fahrenheit

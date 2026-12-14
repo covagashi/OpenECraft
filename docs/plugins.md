@@ -521,6 +521,15 @@ Each connection also has a `key`, its two connection points sorted, written
 `<symbol id>:<pin>-<symbol id>:<pin>` (pin index from 0): exchanging the ends keeps it,
 reconnecting an end changes it. The object `connection:<key>` names the connection; it has
 no properties yet.
+A connection definition point (`ConnDef`) is bound to its line: `line` is the ID of its
+wire and `t` the share of the wire's length from its end `a` (0 to 1); `pos` stays beside
+them for builds that do not know the binding, and a point without a line is bound by its
+place when the project is opened. Moving, stretching or rerouting the wire, splitting it
+by an inserted symbol and joining it with a wire in line keep the point on its piece of
+the line; a point on no line is reported by the check `orphan_definition_point`.
+`targets`, `from`, `to` and `fixed` are written but do not act yet.
+`place_definition_point` places a point by `line` and `t` (refused outside 0 to 1 or for a
+wire not on the page); it takes the values of `add_connection_definition`.
 When `route_traced` is false, the wire list is the existing net-wide property scope,
 not a demonstrated point-to-point path. Explicit-junction pages keep wire-local
 vertices separate until a valid endpoint, junction or directional pin contact joins

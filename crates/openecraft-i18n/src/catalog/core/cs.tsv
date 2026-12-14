@@ -464,6 +464,7 @@ Daylight: no window to the sky	Denní světlo: žádné okno k obloze
 Daylight: the room has no window to the sky, asked for {}	Denní světlo: místnost nemá okno k obloze, požadováno {}
 Default {} ({})	Výchozí {} ({})
 Definition	Definice
+Definition points on no line	Body definice mimo vedení
 Degree	Stupeň
 Degree Celsius	Stupeň Celsia
 Degree Fahrenheit	Stupeň Fahrenheita

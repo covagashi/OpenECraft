@@ -50,8 +50,34 @@ fn problems_beside_wire_and_contradicting() {
     assert_eq!(apply_all(&mut prj), 2);
     let open = Netlist::build(&prj, false);
     let issues = problems(&prj, &open);
-    assert!(issues.iter().any(|i| i.target == Some((0, 1)) && i.severity == Severity::Warning));
+    assert!(!issues.iter().any(|i| i.target == Some((0, 1))), "a point beside the wires is an orphan only");
     assert!(issues.iter().any(|i| i.target == Some((0, 3)) && i.severity == Severity::Warning));
+    let orphans = orphans(&prj);
+    assert_eq!(orphans.iter().map(|i| (i.target, i.severity)).collect::<Vec<_>>(), [(Some((0, 1)), Severity::Warning)]);
+}
+
+#[test]
+fn adopt_binds_the_point_to_its_line() {
+    let prj = project();
+    let open = Netlist::build(&prj, false);
+    let cd = adopt(&prj, &open, 0, p(60.0, 50.0));
+    assert_eq!((cd.line, cd.t), (11, 0.75));
+}
+
+#[test]
+fn a_point_whose_line_is_deleted_is_an_orphan_and_keeps_its_line() {
+    let mut prj = project();
+    prj.pages[0].conn_defs.push(ConnDef { id: 1, pos: p(120.0, 20.0), ..Default::default() });
+    prj.normalize();
+    assert_eq!((prj.pages[0].conn_defs[0].line, prj.pages[0].conn_defs[0].t), (12, 0.5));
+    assert!(orphans(&prj).is_empty());
+    prj.pages[0].wires.retain(|w| w.id != 12);
+    prj.normalize();
+    assert_eq!(prj.pages[0].conn_defs[0].line, 12, "nothing there to bind to");
+    assert_eq!(orphans(&prj).len(), 1);
+    // A point of a pre-planned connection is on no line on purpose.
+    prj.pages[0].conn_defs[0].from = Some(crate::model::connection::ConnectionKey::new((1, 0), (2, 0)));
+    assert!(orphans(&prj).is_empty());
 }
 
 #[test]

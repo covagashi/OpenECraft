@@ -161,9 +161,11 @@ ordonnés.
 Un point de définition de liaison sur un fil fixe
 le numéro, la couleur et la section de toute la liaison et le conducteur de son fil ; une
 ligne de définition de câble tracée à travers des fils en fait des conducteurs d'un câble
-(nouveau câble à conducteurs numérotés, ou un câble choisi). La vérification signale les
-points à côté des fils, les points contradictoires ou non appliqués, et les lignes de
-câbles inconnus.
+(nouveau câble à conducteurs numérotés, ou un câble choisi). Un point reste sur son
+morceau de fil quand le fil est déplacé, étiré, retracé, coupé par un symbole inséré ou
+joint à un fil aligné. La vérification signale les points contradictoires ou non
+appliqués et les lignes de câbles inconnus ; la vérification *Points de définition sur
+aucun fil* (`orphan_definition_point`) signale les points à côté des fils.
 
 ## Symboles de liaison : pièces en T, coins, croisements et ponts
 

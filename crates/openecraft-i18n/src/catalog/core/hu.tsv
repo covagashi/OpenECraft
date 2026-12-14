@@ -464,6 +464,7 @@ Daylight: no window to the sky	Nappali fény: nincs égre néző ablak
 Daylight: the room has no window to the sky, asked for {}	Nappali fény: a helyiségnek nincs égre néző ablaka, előírt: {}
 Default {} ({})	Alapértelmezés {} ({})
 Definition	Definíció
+Definition points on no line	Vezetéken kívüli definíciós pontok
 Degree	Fok
 Degree Celsius	Celsius-fok
 Degree Fahrenheit	Fahrenheit-fok

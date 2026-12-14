@@ -1442,6 +1442,18 @@ impl Page {
         self.kind.is_drawing() && !self.locked
     }
 
+    /// Binds the definition points that are not on their line (written by an older build,
+    /// moved by an edit that does not bind, or their wire is gone) by their place
+    /// ([`ConnDef::bind`]); a point on its line stays as it is.
+    pub fn bind_points(&mut self) {
+        let wires: BTreeMap<u64, &Wire> = self.wires.iter().map(|w| (w.id, w)).collect();
+        let on_line = |c: &ConnDef| wires.get(&c.line).is_some_and(|w| w.distance_to(c.pos) < ON_WIRE);
+        let loose: Vec<usize> = (0..self.conn_defs.len()).filter(|&i| self.conn_defs[i].from.is_none() && !on_line(&self.conn_defs[i])).collect();
+        for i in loose {
+            self.conn_defs[i].bind(&self.wires);
+        }
+    }
+
     /// The grid sizes in mm a page can keep, the editor offers and `set_page --grid` takes: EPLAN's
     /// sizes. On 8 and 16 mm some of the 4 mm connection points sit between grid points; the snap
     /// lines catch them.
@@ -3110,13 +3122,42 @@ pub struct ImageItem {
     pub angle: f32,
 }
 
-/// Connection definition point on a wire.
+/// The connections a definition point applies to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum PointTargets {
+    /// The connection of its line.
+    #[default]
+    This,
+    /// Every connection of the bundle its line belongs to (not acted on yet).
+    Bundle,
+}
+
+/// Connection definition point on a wire. It is bound to its line (`line`, `t`); `pos`
+/// is kept beside them, so that a build that does not know the binding draws the point
+/// and the next open binds it again by its place ([`Page::bind_points`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
 #[serde(default)]
 pub struct ConnDef {
     pub id: u64,
     #[serde(skip_serializing_if = "stored_default")]
     pub pos: P,
+    /// The wire it sits on, 0 when it is on none (or names a pre-planned connection, `from` / `to`).
+    #[serde(skip_serializing_if = "is_zero")]
+    pub line: u64,
+    /// Where on `line`: the share of its length from its end `a`, 0 to 1.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub t: f32,
+    #[serde(skip_serializing_if = "is_zero")]
+    pub targets: PointTargets,
+    /// The connection of a point on no line (pre-planned).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub from: Option<connection::ConnectionKey>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub to: Option<connection::ConnectionKey>,
+    /// The number is set by hand: automatic numbering keeps it.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub fixed: bool,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub number: String,
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -3430,7 +3471,26 @@ impl ConnDef {
         self.cable = tag.into();
         self.cable_ref = Default::default();
     }
+
+    /// Binds the point to the wire of `wires` under its place: its own line while it lies
+    /// on it, else the first wire there. A point on no wire keeps its line (an orphan); a
+    /// wire of no length holds none.
+    pub fn bind(&mut self, wires: &[Wire]) {
+        let on = |w: &&Wire| !w.a.same(w.b) && w.distance_to(self.pos) < ON_WIRE;
+        if let Some(w) = wires.iter().filter(on).find(|w| w.id == self.line).or_else(|| wires.iter().find(on)) {
+            self.line = w.id;
+            self.t = (w.a.dist(self.pos) / w.a.dist(w.b).max(1e-4)).clamp(0.0, 1.0);
+        }
+    }
+
+    /// Whether it lies on its line.
+    pub fn on_line(&self, wires: &[Wire]) -> bool {
+        self.line != 0 && wires.iter().any(|w| w.id == self.line && w.distance_to(self.pos) < ON_WIRE)
+    }
 }
+
+/// How near to a wire a definition point lies on it, in millimetres.
+pub const ON_WIRE: f32 = 0.01;
 
 impl CableDef {
     /// Sets the cable tag (see [`Wire::set_cable`]).
@@ -3601,6 +3661,7 @@ impl Project {
         // Make sure each symbol has a designation for each pin.
         let symbols = self.symbol_table();
         for pg in &mut self.pages {
+            pg.bind_points();
             for s in &mut pg.symbols {
                 if let Some(def) = symbols.get(&s.sym) {
                     while s.pins.len() < def.pins.len() {

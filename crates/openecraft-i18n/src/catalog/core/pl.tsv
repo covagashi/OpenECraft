@@ -471,6 +471,7 @@ Daylight: no window to the sky	Światło dzienne: brak okna skierowanego na nieb
 Daylight: the room has no window to the sky, asked for {}	Światło dzienne: pomieszczenie nie ma okna skierowanego na niebo, wymagane {}
 Default {} ({})	Domyślnie {} ({})
 Definition	Definicja
+Definition points on no line	Punkty definicji poza linią
 Degree	Stopień
 Degree Celsius	Stopień Celsjusza
 Degree Fahrenheit	Stopień Fahrenheita

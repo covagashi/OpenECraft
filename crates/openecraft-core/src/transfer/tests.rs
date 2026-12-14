@@ -770,6 +770,21 @@ fn duplicated_pages_drop_the_fixed_wire_numbers_the_project_uses() {
     assert_eq!((pg.wires[0].number.as_str(), pg.wires[0].number_fixed, pg.conn_defs[0].number.as_str()), ("W7", true, "W7"));
 }
 
+/// A definition point of a duplicated page is bound to the copy of its line.
+#[test]
+fn duplicated_definition_points_are_bound_to_the_copies_of_their_lines() {
+    let (mut prj, _) = across_pages();
+    let mut c = ConnDef { id: prj.new_id(), pos: p(60.0, 40.0), ..Default::default() };
+    c.bind(&prj.pages[0].wires);
+    let line = c.line;
+    assert_ne!(line, 0);
+    prj.pages[0].conn_defs.push(c);
+    duplicate_pages(&mut prj, &[0], None).unwrap();
+    let i = prj.pages[0].wires.iter().position(|w| w.id == line).unwrap();
+    assert_ne!(prj.pages[1].wires[i].id, line);
+    assert_eq!(prj.pages[1].conn_defs[0].line, prj.pages[1].wires[i].id);
+}
+
 #[test]
 fn connection_classes_the_target_lacks_come_with_their_wires() {
     use crate::potentials::ConnectionClass;

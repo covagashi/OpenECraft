@@ -464,6 +464,7 @@ Daylight: no window to the sky	Gün ışığı: gökyüzüne bakan pencere yok
 Daylight: the room has no window to the sky, asked for {}	Gün ışığı: odanın gökyüzüne bakan penceresi yok, istenen {}
 Default {} ({})	Varsayılan {} ({})
 Definition	Tanım
+Definition points on no line	Hiçbir hat üzerinde olmayan tanım noktaları
 Degree	Derece
 Degree Celsius	Santigrat derece
 Degree Fahrenheit	Fahrenheit derece

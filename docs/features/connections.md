@@ -140,8 +140,11 @@ including counts, free cores, conflicts and ordered wire/core candidates.
 A connection definition point on a wire sets
 number, colour and cross-section of the whole connection and the core of its wire; a
 cable definition line drawn across wires makes them cores of a cable (new cable with
-numbered cores, or a chosen one). The check reports points beside wires, contradicting
-or not applied points, and lines of unknown cables.
+numbered cores, or a chosen one). A point stays on its piece of the wire when the wire
+is moved, stretched, rerouted, split by an inserted symbol or joined with a wire in line.
+The check reports contradicting or not applied points and lines of unknown cables; the
+check *Definition points on no line* (`orphan_definition_point`) reports points beside
+wires.
 
 ## Connection symbols: T-junctions, corners, crossings and bridges
 

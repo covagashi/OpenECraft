@@ -1263,6 +1263,9 @@ fn paste_drawing_items(prj: &mut Project, page_i: usize, clip: &Clip, d: P, cabl
         x.number.clear();
         if let Some(tag)=cable_tags.get(&x.cable) {x.set_cable(tag.clone());}
         else {x.set_cable("");x.core.clear();}
+        // Bound to its pasted line, or else to the wire it lands on.
+        x.line = new_ids.iter().find(|(o, _)| *o == x.line).map_or(0, |(_, n)| *n);
+        x.bind(&prj.pages[page_i].wires);
         new_ids.push((old, x.id));
         prj.pages[page_i].conn_defs.push(x);
     }

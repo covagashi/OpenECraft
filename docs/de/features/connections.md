@@ -168,8 +168,12 @@ Leitungs-/Ader-Kandidaten.
 Ein Verbindungsdefinitionspunkt auf einer Leitung legt
 Nummer, Farbe und Querschnitt der ganzen Verbindung und die Ader seiner Leitung fest; eine
 Kabeldefinitionslinie, die über Leitungen gezeichnet wird, macht sie zu Adern eines Kabels
-(neues Kabel mit nummerierten Adern oder ein gewähltes). Die Prüfung meldet Punkte neben
-Leitungen, widersprüchliche oder nicht angewendete Punkte und Linien unbekannter Kabel.
+(neues Kabel mit nummerierten Adern oder ein gewähltes). Ein Punkt bleibt auf seinem Stück
+der Leitung, wenn die Leitung verschoben, gestreckt, neu geführt, durch ein eingefügtes
+Symbol geteilt oder mit einer Leitung in einer Flucht verbunden wird. Die Prüfung meldet
+widersprüchliche oder nicht angewendete Punkte und Linien unbekannter Kabel; die Prüfung
+*Definitionspunkte auf keiner Verbindung* (`orphan_definition_point`) meldet Punkte neben
+Leitungen.
 
 ## Verbindungssymbole: T-Stücke, Ecken, Kreuzungen und Brücken
 

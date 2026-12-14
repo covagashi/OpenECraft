@@ -464,6 +464,7 @@ Daylight: no window to the sky	Дневной свет: нет окна на н�
 Daylight: the room has no window to the sky, asked for {}	Дневной свет: у помещения нет окна на небо, требуется {}
 Default {} ({})	По умолчанию {} ({})
 Definition	Определение
+Definition points on no line	Точки определения вне линии
 Degree	Градус
 Degree Celsius	Градус Цельсия
 Degree Fahrenheit	Градус Фаренгейта

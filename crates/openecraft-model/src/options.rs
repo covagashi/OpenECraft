@@ -93,7 +93,14 @@ pub fn item_ids_with(pg: &Page, g: page_graphics::PageGraphics<'_>) -> Vec<u64> 
 /// project, an inserted subproject).
 pub fn item_ids_mut(pg: &mut Page, mut f: impl FnMut(&mut u64)) {
     pg.symbols.iter_mut().for_each(|x| f(&mut x.id));
-    pg.wires.iter_mut().for_each(|x| f(&mut x.id));
+    let mut wires = std::collections::HashMap::new();
+    pg.wires.iter_mut().for_each(|x| {
+        let old = x.id;
+        f(&mut x.id);
+        wires.entry(old).or_insert(x.id);
+    });
+    // Definition points stay bound to their lines.
+    pg.conn_defs.iter_mut().for_each(|c| c.line = wires.get(&c.line).copied().unwrap_or(c.line));
     pg.texts.iter_mut().for_each(|x| f(&mut x.id));
     pg.graphics_mut().shapes_mut().iter_mut().for_each(|x| f(&mut x.id));
     pg.graphics_mut().dimensions_mut().iter_mut().for_each(|x| f(&mut x.id));
