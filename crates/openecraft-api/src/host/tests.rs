@@ -379,13 +379,13 @@ mod engine_path {
             Info { id: "ext".into(), name: Text::Owned("Ext".into()), version: "1".into(), description: Text::Owned(String::new()) },
             std::sync::Arc::new(move |req: &Value| {
                 Ok(match req["method"].as_str().unwrap() {
-                    "describe" => json!({ "commands": [{ "name": "set_wire_number", "params": [{ "name": "wire", "kind": "str" }, { "name": "number", "kind": "str" }] }] }),
+                    "describe" => json!({ "commands": [{ "name": "set_wire_number", "params": [{ "name": "wires", "kind": "str" }, { "name": "number", "kind": "str" }] }] }),
                     _ => {
                         *log.lock().unwrap() = req["project"].clone();
                         let mut prj = req["project"].clone();
-                        let wire: u64 = req["params"]["wire"].as_str().unwrap().parse().unwrap();
+                        let wires: Vec<u64> = req["params"]["wires"].as_str().unwrap().split(',').map(|id| id.parse().unwrap()).collect();
                         for w in prj["pages"].as_array_mut().unwrap().iter_mut().flat_map(|pg| pg["wires"].as_array_mut().unwrap().iter_mut()) {
-                            if w["id"] == json!(wire) && req["params"]["number"] != json!("") {
+                            if w["id"].as_u64().is_some_and(|id| wires.contains(&id)) && req["params"]["number"] != json!("") {
                                 w["number"] = req["params"]["number"].clone();
                             }
                         }
@@ -407,7 +407,7 @@ mod engine_path {
 
         // Unchanged: every wire of the connection shows its number, nothing changes.
         let before = prj.clone();
-        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wire": held.to_string(), "number": "" })).unwrap();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": held.to_string(), "number": "" })).unwrap();
         let sent = seen.lock().unwrap().clone();
         for &(pi, id) in &unit.wires {
             let w = sent["pages"][pi]["wires"].as_array().unwrap().iter().find(|w| w["id"] == json!(id)).unwrap();
@@ -417,8 +417,17 @@ mod engine_path {
         assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()), "the mirror stays out of the project");
 
         // Changed on the wire that holds the point: the point takes it, no second one.
-        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wire": held.to_string(), "number": "X9" })).unwrap();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": held.to_string(), "number": "X9" })).unwrap();
         assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("X9", 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
+
+        // Changed on a wire without the point, then on every wire: the connection takes it, still one point.
+        let other = unit.wires.iter().find(|w| w.1 != held).unwrap().1;
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": other.to_string(), "number": "Y8" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("Y8", 1));
+        let all: Vec<String> = unit.wires.iter().map(|w| w.1.to_string()).collect();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": all.join(","), "number": "Z7" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("Z7", 1));
         assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
     }
 }

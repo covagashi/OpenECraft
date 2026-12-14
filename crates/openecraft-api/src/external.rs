@@ -414,20 +414,23 @@ fn wires_mut(page: &mut Value) -> impl Iterator<Item = &mut Value> {
 /// The project a command answered with: the hidden ids of the structure identifiers come
 /// from the project that was sent, by aspect and identifier, and it goes on as the
 /// working copy that was sent (`openecraft_core::working_copy`). A wire number the plugin
-/// left as it got it ([`project_value`]) is dropped; one it changed moves onto the points
-/// of its wire on [`Project::normalize`].
+/// changed ([`project_value`]) becomes the number of the wire's connection (of several
+/// wires of one connection, the last); an empty one takes none away.
 fn answered_project(sent: &Project, mut answer: Value) -> Result<Project, String> {
     let numbers = wire_numbers(sent);
+    let mut changed = Vec::new();
     for page in pages_mut(&mut answer) {
         let pid = page["id"].as_u64().unwrap_or_default();
         for w in wires_mut(page) {
-            let got = numbers.get(&(pid, w["id"].as_u64().unwrap_or_default())).map_or(("", false), |(n, f)| (n.as_str(), *f));
+            let id = w["id"].as_u64().unwrap_or_default();
+            let got = numbers.get(&(pid, id)).map_or(("", false), |(n, f)| (n.as_str(), *f));
             let given = (w["number"].as_str().unwrap_or_default(), w["number_fixed"].as_bool().unwrap_or_default());
-            if given == got {
-                if let Some(w) = w.as_object_mut() {
-                    w.remove("number");
-                    w.remove("number_fixed");
-                }
+            if !given.0.is_empty() && given != got {
+                changed.push((pid, id, given.0.to_string(), given.1));
+            }
+            if let Some(w) = w.as_object_mut() {
+                w.remove("number");
+                w.remove("number_fixed");
             }
         }
     }
@@ -436,6 +439,14 @@ fn answered_project(sent: &Project, mut answer: Value) -> Result<Project, String
     prj.fix_next_id();
     prj.go_on_as(&sent.working_copy());
     prj.normalize();
+    if !changed.is_empty() {
+        let open = openecraft_core::netlist::Netlist::build(&prj, false);
+        for (pid, id, number, fixed) in changed {
+            let Some(pi) = prj.pages.iter().position(|pg| pg.id == pid) else { continue };
+            let wires = openecraft_core::wirenum::unit_of_wire(&prj, &open, id).map_or_else(|| vec![(pi, id)], |u| u.wires);
+            openecraft_core::conndef::set_number(&mut prj, &wires, &number, fixed);
+        }
+    }
     Ok(prj)
 }
 
