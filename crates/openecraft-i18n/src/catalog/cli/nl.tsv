@@ -70,9 +70,9 @@ Deletes a part from the parts server	Verwijdert een artikel van de artikelserver
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Verwijdert een sjabloon van de gebruiker uit de sjablonenmap (een meegeleverde met dezelfde naam komt terug)
 Deletes a user of the parts server (administrators only)	Verwijdert een gebruiker van de artikelserver (alleen beheerders)
 Descending order	Aflopende volgorde
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
 Description (default: the one the workspace has)	Beschrijving (standaard: die van de werkruimte)
 Description of the copy (default: the one of the workspace)	Beschrijving van de kopie (standaard: die van de werkruimte)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
 Discard unsaved changes of the open project	Niet-opgeslagen wijzigingen van het geopende project negeren
 Downloads a file of a part from the parts server	Downloadt een bestand van een artikel van de artikelserver
 Downloads a file version from the vault	Downloadt een bestandsversie uit de vault

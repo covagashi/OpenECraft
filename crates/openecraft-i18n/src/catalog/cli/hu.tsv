@@ -70,9 +70,9 @@ Deletes a part from the parts server	Töröl egy alkatrészt az alkatrészszerve
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Törli a felhasználó egyik sablonját a sablonmappából (a mellékelt azonos nevű sablon visszatér)
 Deletes a user of the parts server (administrators only)	Az alkatrészszerver egy felhasználóját törli (csak rendszergazdák)
 Descending order	Csökkenő sorrend
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Szótárfájl a rendszerszótáré helyett (OPENECRAFT_DICTIONARY vagy dictionary.csv az adatmappában)
 Description (default: the one the workspace has)	Leírás (alapértelmezés: a munkaterületé)
 Description of the copy (default: the one of the workspace)	A másolat leírása (alapértelmezés: a munkaterületé)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Szótárfájl a rendszerszótáré helyett (OPENECRAFT_DICTIONARY vagy dictionary.csv az adatmappában)
 Discard unsaved changes of the open project	A megnyitott projekt nem mentett változtatásainak elvetése
 Downloads a file of a part from the parts server	Letölti egy alkatrész fájlját az alkatrészszerverről
 Downloads a file version from the vault	Letölt egy fájlverziót a vaultból
