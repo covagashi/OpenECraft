@@ -1,0 +1,1 @@
+- **Interruption point references:** every page named in the cross reference of a multiple interruption point is now a link of its own, so a double click (or Ctrl+click) on each reference leads to that page instead of always to the first one.

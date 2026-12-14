@@ -289,10 +289,10 @@ fn the_drawn_cross_reference_follows_the_text_of_the_project_and_of_the_point() 
     prj.pages[1].symbols.push(SymbolInst { id: 50, sym: "term".into(), pos: p(100.0, 104.0), tag: "-X3".into(), label: "7".into(), ..Default::default() });
     let def = prj.symbol("intr").unwrap();
     let xref = |prj: &Project| interruption_xref(prj, &Index::build(prj), 0, &def, &prj.pages[0].symbols[0]).unwrap();
-    let (reference, ink, page) = xref(&prj);
-    assert_eq!((ink, page), (Ink::CrossRef, Some(1)));
+    let (reference, ink, targets) = xref(&prj);
+    assert_eq!((ink, targets), (Ink::CrossRef, vec![(reference.clone(), 1)]));
     prj.xref.interruption_text = "{device}:{pin} {ref}".into();
     assert_eq!(xref(&prj).0, format!("-X3:7 {reference}"));
     prj.pages[0].symbols[0].values.insert(crate::references::TEXT_PROPERTY.into(), "{label}".into());
-    assert_eq!(xref(&prj), ("L1_OUT".to_string(), Ink::CrossRef, Some(1)));
+    assert_eq!(xref(&prj), ("L1_OUT".to_string(), Ink::CrossRef, vec![("L1_OUT".to_string(), 1)]));
 }

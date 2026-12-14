@@ -1376,8 +1376,10 @@ impl Editor {
             let links = render::symbol_links(prj, idx, page_i, &def, s);
             let (i, &(_, to)) = links.iter().enumerate().find(|(_, (r, _))| r.expand(tol).contains(q))?;
             if def.func == Func::Interruption {
+                // The n-th reference is the n-th counterpart, also when two of them
+                // are on the same page.
                 let others = idx.interruption_targets(prj, &s.interruption_key(), s.id);
-                return others.iter().find(|l| l.page == to).or(others.first()).copied();
+                return others.get(i).filter(|l| l.page == to).or_else(|| others.iter().find(|l| l.page == to)).or(others.first()).copied();
             }
             // A coil and its contacts (and the other functions of a device) refer to each
             // other: the n-th reference to a page is the n-th function of the device there.

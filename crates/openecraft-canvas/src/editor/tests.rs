@@ -1680,6 +1680,28 @@ fn ctrl_click_on_a_cross_reference_leads_to_the_counterpart() {
 }
 
 #[test]
+fn every_reference_of_a_multiple_interruption_point_leads_to_its_own_page() {
+    let mut prj = Project::default();
+    for name in ["2", "3"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    for (page, id) in [(0, 7), (1, 8), (2, 9)] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: "intr".into(), pos: p(100.0, 100.0), label: "L1_OUT".into(), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let idx = Index::build(&prj);
+    let s = prj.pages[0].symbols[0].clone();
+    let links = render::symbol_links(&prj, &idx, 0, &prj.symbol(&s.sym).unwrap(), &s);
+    assert_eq!(links.iter().map(|l| l.1).collect::<Vec<_>>(), vec![1, 2], "one link per counterpart: {links:?}");
+    let targets: Vec<_> = links.iter().map(|(r, _)| ed.link_at(&prj, &idx, 0, r.center())).collect();
+    assert_eq!(targets, vec![Some((1, 8)), Some((2, 9))], "each reference leads to its own counterpart");
+}
+
+#[test]
 fn the_cross_references_of_a_coil_and_its_contacts_lead_to_each_other() {
     let mut prj = Project::default();
     let id = prj.new_id();

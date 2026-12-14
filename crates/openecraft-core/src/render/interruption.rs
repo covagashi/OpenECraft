@@ -136,20 +136,24 @@ pub fn side_places(def: &SymbolDef, s: &SymbolInst, side: TextSide) -> (TextPlac
     }
 }
 
-/// The cross reference of an interruption point: its text, ink and the page of its
-/// first counterpart (None for a point without name, or whose reference property
-/// field shows the references).
-pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Option<(String, Ink, Option<usize>)> {
+/// The counterparts a cross reference names: the text of each and its page.
+pub type XrefTargets = Vec<(String, usize)>;
+
+/// The cross reference of an interruption point: its text, ink and one entry per
+/// counterpart, the text that names it and its page (None for a point without name,
+/// or whose reference property field shows the references).
+pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Option<(String, Ink, XrefTargets)> {
     let key = s.interruption_key();
     if references::has_field(def, s) || !idx.interruptions.contains_key(&key) || references::display(prj, s) == references::Display::Never {
         return None;
     }
     let others: Vec<Loc> = idx.interruption_targets(prj, &key, s.id);
     if others.is_empty() {
-        return Some(("?".to_string(), Ink::Error, None));
+        return Some(("?".to_string(), Ink::Error, Vec::new()));
     }
-    let txt = others.iter().map(|l| references::interruption_text(prj, idx, page_i, s, l)).collect::<Vec<_>>().join(" ");
-    Some((txt, Ink::CrossRef, others.first().map(|l| l.page)))
+    let targets: Vec<(String, usize)> = others.iter().map(|l| (references::interruption_text(prj, idx, page_i, s, l), l.page)).collect();
+    let txt = targets.iter().map(|t| t.0.as_str()).collect::<Vec<_>>().join(" ");
+    Some((txt, Ink::CrossRef, targets))
 }
 
 /// The name, drawn with the symbol graphics.
@@ -174,18 +178,40 @@ fn put_text(d: &mut dyn Draw, pos: P, text: &str, size: f32, place: TextPlace, i
     }
 }
 
-/// The cross reference, drawn with the annotations.
+/// The cross reference, drawn with the annotations. Every counterpart gets the link
+/// of the part of the text that names it, so a multiple reference leads to all of
+/// its pages, not only to the first.
 pub(super) fn draw_xref(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) {
-    let Some((txt, ink, target)) = interruption_xref(prj, idx, page_i, def, s) else { return };
+    let Some((txt, ink, targets)) = interruption_xref(prj, idx, page_i, def, s) else { return };
     let (_, xref) = interruption_places(def, s);
     let q = s.pos + xref.offset;
     put_text(d, q, &txt, SMALL_SIZE, xref, ink);
-    if let Some(page) = target {
-        if xref.angle == 0.0 {
-            link_text(d, q, &txt, SMALL_SIZE, xref.anchor, page);
-        } else {
-            let area = place_area(q, &txt, SMALL_SIZE, xref);
-            d.link(area.min, area.max, page);
+    match targets.as_slice() {
+        [] => {}
+        [(_, page)] => {
+            if xref.angle == 0.0 {
+                link_text(d, q, &txt, SMALL_SIZE, xref.anchor, *page);
+            } else {
+                let area = place_area(q, &txt, SMALL_SIZE, xref);
+                d.link(area.min, area.max, *page);
+            }
+        }
+        targets => {
+            let space = name_width(" ", SMALL_SIZE);
+            let widths: Vec<f32> = targets.iter().map(|t| name_width(&t.0, SMALL_SIZE)).collect();
+            let total: f32 = widths.iter().sum::<f32>() + space * (targets.len() - 1) as f32;
+            let mut x = match xref.anchor {
+                Anchor::Left => q.x,
+                Anchor::Center => q.x - total / 2.0,
+                Anchor::Right => q.x - total,
+            };
+            for (i, ((_, page), w)) in targets.iter().zip(&widths).enumerate() {
+                let end = x + w + if i + 1 < targets.len() { space } else { 0.0 };
+                let area = R::from_points(p(x, q.y - SMALL_SIZE * 0.7), p(end, q.y + SMALL_SIZE * 0.7));
+                let area = turned_area(q, area, xref.angle);
+                d.link(area.min, area.max, *page);
+                x = end;
+            }
         }
     }
 }
@@ -218,11 +244,15 @@ fn text_area(q: P, text: &str, size: f32, anchor: Anchor) -> R {
 
 /// The area of a text at its place: that of the unturned text, turned about its anchor.
 fn place_area(q: P, text: &str, size: f32, place: TextPlace) -> R {
-    let r = text_area(q, text, size, place.anchor);
-    if place.angle == 0.0 {
+    turned_area(q, text_area(q, text, size, place.anchor), place.angle)
+}
+
+/// An area of the unturned text, turned about the anchor `q` by `angle`.
+fn turned_area(q: P, r: R, angle: f32) -> R {
+    if angle == 0.0 {
         return r;
     }
-    let turn = |c: P| q + crate::text::rotate(c - q, place.angle);
+    let turn = |c: P| q + crate::text::rotate(c - q, angle);
     let mut area = R::from_points(turn(r.min), turn(r.max));
     area.extend(turn(p(r.max.x, r.min.y)));
     area.extend(turn(p(r.min.x, r.max.y)));
