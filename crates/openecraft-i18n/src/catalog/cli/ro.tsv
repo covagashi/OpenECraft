@@ -70,9 +70,9 @@ Deletes a part from the parts server	Șterge un articol de pe serverul de artico
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Șterge un șablon al utilizatorului din folderul de șabloane (unul integrat cu același nume revine)
 Deletes a user of the parts server (administrators only)	Șterge un utilizator al serverului de articole (numai administratori)
 Descending order	Ordine descrescătoare
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Fișier de dicționar în locul celui al dicționarului de sistem (OPENECRAFT_DICTIONARY sau dictionary.csv în folderul de date)
 Description (default: the one the workspace has)	Descriere (implicit: cea a spațiului de lucru)
 Description of the copy (default: the one of the workspace)	Descrierea copiei (implicit: cea a spațiului de lucru)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Fișier de dicționar în locul celui al dicționarului de sistem (OPENECRAFT_DICTIONARY sau dictionary.csv în folderul de date)
 Discard unsaved changes of the open project	Renunță la modificările nesalvate ale proiectului deschis
 Downloads a file of a part from the parts server	Descarcă un fișier al unui articol de pe serverul de articole
 Downloads a file version from the vault	Descarcă o versiune de fișier din vault

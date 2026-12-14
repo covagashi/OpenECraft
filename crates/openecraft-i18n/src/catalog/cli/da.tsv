@@ -70,9 +70,9 @@ Deletes a part from the parts server	Sletter en artikel fra artikelserveren
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Sletter en af brugerens skabeloner fra skabelonmappen (en medfølgende skabelon med samme navn kommer tilbage)
 Deletes a user of the parts server (administrators only)	Sletter en bruger af artikelserveren (kun administratorer)
 Descending order	Faldende rækkefølge
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordbogsfil i stedet for systemordbogens (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Description (default: the one the workspace has)	Beskrivelse (standard: arbejdsområdets)
 Description of the copy (default: the one of the workspace)	Kopiens beskrivelse (standard: arbejdsområdets)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordbogsfil i stedet for systemordbogens (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Discard unsaved changes of the open project	Kassér ikke-gemte ændringer i det åbne projekt
 Downloads a file of a part from the parts server	Downloader en fil for en artikel fra artikelserveren
 Downloads a file version from the vault	Downloader en filversion fra vaulten

@@ -70,9 +70,9 @@ Deletes a part from the parts server	Usuwa artykuł z serwera artykułów
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Usuwa szablon użytkownika z folderu szablonów (dołączony szablon o tej samej nazwie wraca)
 Deletes a user of the parts server (administrators only)	Usuwa użytkownika serwera artykułów (tylko administratorzy)
 Descending order	Kolejność malejąca
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Plik słownika zamiast pliku słownika systemowego (OPENECRAFT_DICTIONARY lub dictionary.csv w folderze danych)
 Description (default: the one the workspace has)	Opis (domyślnie: opis obszaru roboczego)
 Description of the copy (default: the one of the workspace)	Opis kopii (domyślnie: opis obszaru roboczego)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Plik słownika zamiast pliku słownika systemowego (OPENECRAFT_DICTIONARY lub dictionary.csv w folderze danych)
 Discard unsaved changes of the open project	Odrzuć niezapisane zmiany otwartego projektu
 Downloads a file of a part from the parts server	Pobiera plik artykułu z serwera artykułów
 Downloads a file version from the vault	Pobiera wersję pliku z magazynu Vault
