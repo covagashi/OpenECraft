@@ -3331,8 +3331,8 @@ Workspaces imported: {}	Aree di lavoro importate: {}
 Wrap width (mm)	Larghezza di a capo (mm)
 Write the file for the other system; later imports detect conflicts against this export	Scrivi il file per l'altro sistema; le importazioni successive rilevano i conflitti rispetto a questa esportazione
 Writes the program into the project; a running simulation starts at rest with it	Scrive il programma nel progetto; una simulazione in corso riparte a riposo con esso
-Writing the cache of the project folder	Scrittura della cache della cartella del progetto
 Writes the saved workspaces to a file for another computer	Scrive le aree di lavoro salvate in un file per un altro computer
+Writing the cache of the project folder	Scrittura della cache della cartella del progetto
 Writing…	Scrittura…
 X {}  Y {} mm · {}	X {}  Y {} mm · {}
 YYYY-MM-DD	AAAA-MM-GG
