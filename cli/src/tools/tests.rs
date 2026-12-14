@@ -62,9 +62,9 @@ fn schema_lists_types_and_required_parameters() {
 fn call_checks_the_parameters() {
     let mut s = session();
     let tool = find("open_project").unwrap();
-    assert_eq!(call(&mut s, tool, &args(json!({}))).unwrap_err(), "Missing parameter: path");
-    assert_eq!(call(&mut s, tool, &args(json!({ "path": 3 }))).unwrap_err(), "Parameter path has the wrong type");
-    assert_eq!(call(&mut s, tool, &args(json!({ "path": "a", "x": 1 }))).unwrap_err(), "Unknown parameter: x");
+    assert_eq!(call(&mut s, tool, &args(json!({}))).unwrap_err(), "Missing parameter: path (string)");
+    assert_eq!(call(&mut s, tool, &args(json!({ "path": 3 }))).unwrap_err(), "Parameter path must be string (got number)");
+    assert_eq!(call(&mut s, tool, &args(json!({ "path": "a", "x": 1 }))).unwrap_err(), "Unknown parameter: x (known: path, discard, upgrade)");
     let list_pages = lookup(&s, "list_pages").unwrap();
     assert!(matches!(list_pages, Entry::Plugin(_)), "project operations are plugin commands");
     let err = call(&mut s, list_pages, &Map::new()).unwrap_err();

@@ -274,8 +274,9 @@ fn call(host: &mut dyn Host, offer: &Offer, params: &Map<String, Value>, via_met
             None => error_result(openecraft_api::ErrorKind::NotFound, &format!("unknown tool: {name}")),
         });
     }
-    // Directly, only the listed tools; through `call_tool`, every tool the offer reaches.
-    if !(if via_meta { offer.reaches(name) } else { offer.offers(name) }) {
+    // A restricted offer (`OPENECRAFT_MCP_TOOLS`) is a hard boundary even for
+    // tools of another server; an unrestricted listing still explains those first.
+    if !offer.reaches(name) {
         return Err((
             -32602,
             openecraft_api::coded(
@@ -289,6 +290,10 @@ fn call(host: &mut dyn Host, offer: &Offer, params: &Map<String, Value>, via_met
         if host::elsewhere(host.elsewhere(), name).is_some() {
             return Ok(failed(host::missing(&*host, name)));
         }
+        return Err((-32602, openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}"))));
+    }
+    // Directly, only the listed tools; through `call_tool`, every tool the offer reaches.
+    if !via_meta && !offer.offers(name) {
         return Err((-32602, openecraft_api::coded(openecraft_api::ErrorKind::NotFound, format!("unknown tool: {name}"))));
     }
     // Tool errors are results the agent can react to, not protocol errors.

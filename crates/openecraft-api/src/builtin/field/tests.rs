@@ -22,7 +22,7 @@ fn network_places_and_plan() {
     assert!(run(&mut s, "field_add_node", json!({ "name": "J1", "x": 1, "y": 1 })).unwrap_err().contains("exists"));
     assert!(run(&mut s, "field_add_segment", json!({ "a": "J1", "b": "X" })).unwrap_err().contains("Unknown node"));
     assert!(run(&mut s, "field_add_segment", json!({ "a": "J1", "b": "J1" })).unwrap_err().contains("two different"));
-    assert!(run(&mut s, "field_add_segment", json!({ "a": "J1", "b": "CAB", "kind": "rope" })).unwrap_err().contains("Unknown segment kind"));
+    assert!(run(&mut s, "field_add_segment", json!({ "a": "J1", "b": "CAB", "kind": "rope" })).unwrap_err().contains("must be one of"));
     let p = run(&mut s, "field_plan", json!({})).unwrap();
     let c = &p["cables"][0];
     assert_eq!((c["cable"].as_str(), c["routed"].as_bool()), (Some("-W1"), Some(true)));
@@ -70,7 +70,7 @@ fn bonding_outlines_and_accessories() {
     assert!(run(&mut s, "field_add_outline", json!({ "name": "+M1", "points": [[18, -2], [22, -2]] })).unwrap_err().contains("3 points"));
     run(&mut s, "field_add_outline", json!({ "name": "+M1", "points": [[18, -2], [22, -2], [22, 2]], "conductive": true })).unwrap();
     assert!(run(&mut s, "field_add_bond", json!({ "a": "MET", "b": "+M9" })).unwrap_err().contains("Unknown bonding point"));
-    assert!(run(&mut s, "field_add_bond", json!({ "a": "MET", "b": "+M1", "kind": "loose" })).unwrap_err().contains("Unknown bonding kind"));
+    assert!(run(&mut s, "field_add_bond", json!({ "a": "MET", "b": "+M1", "kind": "loose" })).unwrap_err().contains("must be one of"));
     let b = run(&mut s, "field_add_bond", json!({ "a": "MET", "b": "+CAB1", "cross_section": "16", "length": 5, "part": "H07V-K 16" })).unwrap();
     assert_eq!(b["kind"], "Main");
     run(&mut s, "field_add_bond", json!({ "a": "+CAB1", "b": "+M1", "kind": "supplementary", "cross_section": "1.5" })).unwrap();
@@ -80,7 +80,7 @@ fn bonding_outlines_and_accessories() {
     let problems: Vec<&str> = p["problems"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
     assert!(problems.iter().any(|m| m.contains("1.5 mm²")));
     assert!(problems.iter().any(|m| m.contains("T1")));
-    assert!(run(&mut s, "field_add_accessory", json!({ "cable": "-W1", "kind": "rivet" })).unwrap_err().contains("Unknown accessory kind"));
+    assert!(run(&mut s, "field_add_accessory", json!({ "cable": "-W1", "kind": "rivet" })).unwrap_err().contains("must be one of"));
     assert!(run(&mut s, "field_add_accessory", json!({ "cable": "-W5", "kind": "gland" })).unwrap_err().contains("Unknown cable"));
     let acc = run(&mut s, "field_add_accessory", json!({ "cable": "-W1", "kind": "emc_gland", "part": "EMC-M25", "count": 2 })).unwrap();
     assert_eq!(acc["count"], 2);

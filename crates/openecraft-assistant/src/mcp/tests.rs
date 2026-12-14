@@ -173,6 +173,22 @@ fn a_restricted_offer_is_a_boundary_for_the_meta_tools() {
     assert_eq!(names, &[json!("list_pages")], "{found}");
     let found = call(&mut host, "find_tools", json!({ "query": "routing" }));
     assert_eq!(found["result"]["structuredContent"]["total"], 0, "{found}");
+    // A restricted offer also refuses headless-only tools rather than explaining them.
+    let headless = call(&mut host, "vault_open", json!({}));
+    assert_eq!(headless["error"]["code"], -32602, "{headless}");
+    // An unrestricted listing still explains why a tool of another server is not here.
+    struct EditorLike<'a>(ProjectHost<'a>);
+    impl Host for EditorLike<'_> {
+        fn tools(&self) -> Vec<host::ToolInfo> { self.0.tools() }
+        fn elsewhere(&self) -> &'static [(&'static str, &'static str)] { host::HEADLESS_ONLY }
+        fn effect(&self, name: &str, args: &Map<String, Value>) -> Option<openecraft_api::Effect> { self.0.effect(name, args) }
+        fn call(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> { self.0.call(name, args) }
+    }
+    let mut editor = EditorLike(ProjectHost::new(&plugins, &mut prj));
+    let listing = Offer::core();
+    let explained = handle(&mut editor, &listing, &request(1, "tools/call", json!({ "name": "vault_open" }))).unwrap();
+    assert_eq!(explained["result"]["isError"], true, "{explained}");
+    assert!(explained["result"]["content"][0]["text"].as_str().unwrap().contains("headless MCP server"), "{explained}");
 }
 
 #[test]
