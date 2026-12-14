@@ -3764,13 +3764,21 @@ impl Project {
     }
 
     /// [`Project::migrate_wire_numbers`] of one page; `ids` holds the ID of the point of
-    /// each wire (page ID, wire ID) placed before.
+    /// each wire (page ID, wire ID) placed before. A wire whose line holds a point placed
+    /// for its number already (a number an external plugin answered on the wire) gives
+    /// that point its number instead.
     #[allow(deprecated)]
     fn migrate_page_numbers(&mut self, pg: &mut Page, ids: &mut std::collections::HashMap<(u64, u64), u64>) {
         for w in pg.wires.iter_mut().filter(|w| w.has_legacy_number()) {
             if !w.number.is_empty() {
-                let id = *ids.entry((pg.id, w.id)).or_insert_with(|| self.new_id());
-                pg.conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line: w.id, t: 0.5, hidden: true, fixed: w.number_fixed, number: std::mem::take(&mut w.number), ..Default::default() });
+                let number = std::mem::take(&mut w.number);
+                match pg.conn_defs.iter_mut().filter(|c| c.hidden && c.line == w.id).min_by_key(|c| c.id) {
+                    Some(c) => (c.number, c.fixed) = (number, w.number_fixed),
+                    None => {
+                        let id = *ids.entry((pg.id, w.id)).or_insert_with(|| self.new_id());
+                        pg.conn_defs.push(ConnDef { id, pos: w.point_at(0.5), line: w.id, t: 0.5, hidden: true, fixed: w.number_fixed, number, ..Default::default() });
+                    }
+                }
             }
             w.number_fixed = false;
         }

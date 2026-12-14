@@ -286,6 +286,8 @@ Editor und im MCP-Server.
 
 Die Strukturkennzeichen stehen in `project.structures` in der Textform (`entries` je Aspekt, wie in einer Strukturvorlage), ohne die versteckten IDs ihrer Ebenen. Der Host überträgt die IDs auf das Projekt, mit dem ein Befehl antwortet, nach Aspekt und Kennzeichen; ein Projekt mit `segments`-Zeilen funktioniert ebenfalls. Ein Eintrag kann einen `sort_key` haben, den manuellen Platz des Kennzeichens unter denen seiner Ebene (`move_structure`): optional, Base-62-Zeichen (`0-9A-Za-z`), die nicht auf `0` enden, verglichen in einfacher Byte-Reihenfolge (`"10"` kommt vor `"2"`); Kennzeichen mit Schlüssel kommen vor denen ohne, die nach Text folgen, und eine Ebene mit einem Schlüssel, der diese Regeln verletzt, erhält bei ihrer nächsten Verschiebung neue Schlüssel. Ein Plugin, das die Schlüssel weglässt, behält die Reihenfolge des Hosts. `API_VERSION` bleibt gleich.
 
+Die Nummer einer Verbindung steht an ihren Verbindungsdefinitionspunkten, `conn_defs[].number` (und `fixed`), der Quelle. Für früher geschriebene Plugins setzt der Host sie im gesendeten Projekt auch an jede Leitung der Verbindung, `wires[].number` (und `number_fixed: true`, wo sie von Hand gesetzt ist): ein Spiegel, der nicht mit dem Projekt gespeichert wird. Eine Leitungsnummer, die ein Befehl so zurückgibt, wie er sie bekam, ändert nichts; eine geänderte wird die Nummer des für die Nummer gesetzten Punkts auf dieser Leitung (oder eines neuen). `API_VERSION` bleibt gleich.
+
 Jede Seite von `project` hat eine Art `kind`: `"Schematic"`, `"Cover"`, `"Overview"`,
 `"Graphic"` oder `"Document"`, und eine Seite, die etwas vom Projekt zeigt, dazu, was sie
 zeigt: `{"Report": "terminal_diagram"}` (eine Auswertung mit ihrem Namen in

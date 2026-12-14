@@ -366,6 +366,61 @@ mod engine_path {
         h.undo(&mut prj);
         assert_eq!(prj, before);
     }
+
+    /// Plugins written before plan 2.20 read and write the number of a connection on its
+    /// wires: they get it there, a change wins over the point that holds it, and an answer
+    /// that leaves it as it was changes nothing.
+    #[test]
+    fn an_external_plugin_reads_and_writes_connection_numbers_on_its_wires() {
+        use openecraft_core::{conndef, netlist::Netlist, wirenum};
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Value::Null));
+        let log = seen.clone();
+        let ext = External::new(
+            Info { id: "ext".into(), name: Text::Owned("Ext".into()), version: "1".into(), description: Text::Owned(String::new()) },
+            std::sync::Arc::new(move |req: &Value| {
+                Ok(match req["method"].as_str().unwrap() {
+                    "describe" => json!({ "commands": [{ "name": "set_wire_number", "params": [{ "name": "wire", "kind": "str" }, { "name": "number", "kind": "str" }] }] }),
+                    _ => {
+                        *log.lock().unwrap() = req["project"].clone();
+                        let mut prj = req["project"].clone();
+                        let wire: u64 = req["params"]["wire"].as_str().unwrap().parse().unwrap();
+                        for w in prj["pages"].as_array_mut().unwrap().iter_mut().flat_map(|pg| pg["wires"].as_array_mut().unwrap().iter_mut()) {
+                            if w["id"] == json!(wire) && req["params"]["number"] != json!("") {
+                                w["number"] = req["params"]["number"].clone();
+                            }
+                        }
+                        json!({ "result": "ok", "project": prj })
+                    }
+                })
+            }),
+        );
+        let mut p = Plugins::default();
+        p.add(&ext, Origin::External("ext".into())).unwrap();
+        let mut prj = demo_project();
+        let mut h = History::new(&prj);
+        let open = Netlist::build(&prj, false);
+        let unit = open.nets.iter().flat_map(|n| wirenum::units_of(&prj, n)).find(|u| u.wires.len() > 1 && !wirenum::number_of(&prj, u).is_empty()).unwrap().into_owned();
+        let number = wirenum::number_of(&prj, &unit);
+        let points = |prj: &Project| conndef::definition_points_of(&conndef::Index::new(prj, 0..prj.pages.len()), &unit.wires).len();
+        assert_eq!(points(&prj), 1);
+        let held = prj.pages.iter().flat_map(|pg| &pg.conn_defs).find(|c| c.hidden && unit.wires.iter().any(|w| w.1 == c.line)).unwrap().line;
+
+        // Unchanged: every wire of the connection shows its number, nothing changes.
+        let before = prj.clone();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wire": held.to_string(), "number": "" })).unwrap();
+        let sent = seen.lock().unwrap().clone();
+        for &(pi, id) in &unit.wires {
+            let w = sent["pages"][pi]["wires"].as_array().unwrap().iter().find(|w| w["id"] == json!(id)).unwrap();
+            assert_eq!(w["number"], json!(number));
+        }
+        assert_eq!((&prj, points(&prj)), (&before, 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()), "the mirror stays out of the project");
+
+        // Changed on the wire that holds the point: the point takes it, no second one.
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wire": held.to_string(), "number": "X9" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("X9", 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
+    }
 }
 
 /// The checks of the demo project and of the examples give what their functions give, in the
