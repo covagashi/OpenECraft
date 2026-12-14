@@ -2159,9 +2159,9 @@ The last page cannot be deleted	Последний лист нельзя уда�
 The letter code scheme needs a name	Системе буквенных кодов нужно имя
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	Уровни многоуровневых клемм: клеммы с одинаковым номером размещены по уровням в их порядке
 The library holds {} macros; name one	Макросов в библиотеке: {}; укажите один из них
-The lock {} was left by a program that stopped and was taken over	Блокировка {}, оставленная остановленной программой, была перехвачена
 The light transmittance of a glass is above 0 and at most 1	Коэффициент пропускания света стекла больше 0 и не более 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Освещение этажа офиса: опенспейс, коридор и переговорная с их назначениями, светодиодные панели со своим светораспределением и даунлайты как поля, которые область освещения расставляет под освещённость каждого назначения; карта люксов уровня, отчёт о помещениях с тем, что они требуют и достигают, светильники на плане установки.
+The lock {} was left by a program that stopped and was taken over	Блокировка {}, оставленная остановленной программой, была перехвачена
 The loop does not end within a cycle	Оператор цикла не завершается за один цикл ПЛК
 The luminaire can hang 0 to {} mm below the ceiling	Светильник может висеть на расстоянии от 0 до {} mm ниже потолка
 The macro box has no items left	В рамке макроса не осталось элементов

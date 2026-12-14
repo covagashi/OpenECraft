@@ -864,7 +864,6 @@ Only schematic, overview and graphics pages keep a grid size	Шаг сетки �
 Only shows the package, no job is recorded	Только показывает пакет, задание не создаётся
 Only shows what would change	Только показывает, что изменится
 Only the area around the items, in the middle	Только область вокруг элементов, по центру
-Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only the items whose number starts with these segments, e.g. 1.10	Только элементы, номер которых начинается с этих сегментов, например, 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Только листы этого узла структуры, например =A1, +L1 или =A1+L1
 Only the pages of this work area (list_structure)	Только листы этой рабочей области (list_structure)

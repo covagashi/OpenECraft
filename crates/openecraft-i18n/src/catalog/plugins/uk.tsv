@@ -864,7 +864,6 @@ Only schematic, overview and graphics pages keep a grid size	Крок сітки
 Only shows the package, no job is recorded	Лише показує пакет, завдання не реєструється
 Only shows what would change	Лише показує, що буде змінено
 Only the area around the items, in the middle	Лише область навколо елементів, посередині
-Only the items of this kind, e.g. part, symbol or title_block	Лише елементи цього виду, наприклад part, symbol або title_block
 Only the items whose number starts with these segments, e.g. 1.10	Лише елементи, номер яких починається з цих сегментів, напр. 1.10
 Only the pages of this structure node, e.g. =A1, +L1 or =A1+L1	Лише сторінки цього вузла структури, наприклад =A1, +L1 або =A1+L1
 Only the pages of this work area (list_structure)	Лише сторінки цієї робочої області (list_structure)
