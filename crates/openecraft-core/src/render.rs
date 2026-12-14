@@ -116,9 +116,6 @@ pub struct Opts {
     /// Leave out the cross references: those of tag blocks and fields, of interruption
     /// points and the contact images.
     pub hide_cross_references: bool,
-    /// Leave out the drawing of the page (pictures, shapes, dimensions): a page on disk loads
-    /// none (what a check draws, plan 3.25: no check reads the graphics).
-    pub hide_drawing: bool,
 }
 
 /// Draws a complete page including frame and title block.
