@@ -242,3 +242,6 @@ Total size L, as on the roadmap. PRs 1 to 3 meet the done-when; PRs 4 and 5 meet
 7. Is the check `connection_definitions` split into `orphan_definition_point` and `conflicting_definition_points`
    (names visible to plugins and scripts), or kept as an alias beside them?
 8. Should the 2.20 row list 2.43 as a soft dependency ("key fully stable after 2.43"), or is the interim key enough?
+9. Two parallel wires between the same two pins give two connections with the same key (traced pairs are not
+   deduplicated, found in PR 1). Does the key carry an occurrence number, or is a parallel connection one connection
+   with two wires?
