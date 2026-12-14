@@ -299,9 +299,31 @@ fn a_net_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
 }
 
+/// The guard of the shipped definitions, which run instead of their report functions: each is named
+/// as its report, runs on the demo and every example (a format that does not parse would leave the
+/// report empty), has rows on some project and declares its reads in the built-in reports.
 #[test]
-fn the_plc_assignment_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&shipped(ReportKind::PlcAssignment).unwrap(), ReportKind::PlcAssignment) > 0, "some project has a PLC channel");
+fn every_shipped_definition_runs_on_every_project_and_declares_its_reads() {
+    let projects: Vec<(Project, Analysis)> = std::iter::once(demo_project()).chain(EXAMPLES.iter().map(|e| (e.build)())).map(|p| {
+        let an = Analysis::build(&p);
+        (p, an)
+    }).collect();
+    let builtin = crate::reports::builtin();
+    let mut shipped_kinds = 0;
+    for k in ReportKind::ALL {
+        let Some(def) = shipped(k) else { continue };
+        shipped_kinds += 1;
+        assert_eq!(def.name, k.name());
+        let mut rows = 0;
+        for (prj, an) in &projects {
+            rows += run(prj, an, &def).unwrap_or_else(|e| panic!("{}: {e}", k.name())).rows.len();
+        }
+        assert!(rows > 0, "{}: some project has rows", k.name());
+        let r = builtin.iter().find(|r| r.name == k.name()).unwrap();
+        assert!(r.reads.is_some() && r.key.is_some(), "{}", k.name());
+        assert_eq!(r.areas, areas(&def), "{}", k.name());
+    }
+    assert!(shipped_kinds >= 3);
 }
 
 #[test]
@@ -375,11 +397,6 @@ fn the_total_of_a_hose_definition_is_the_total_of_the_hose_list() {
 }
 
 #[test]
-fn the_tubing_list_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&shipped(ReportKind::TubingList).unwrap(), ReportKind::TubingList) > 0, "some project has tubing");
-}
-
-#[test]
 fn a_tubing_length_on_a_rounding_tie_shows_as_its_function_shows_it() {
     let mut prj = EXAMPLES.iter().map(|e| (e.build)()).find(|p| !openecraft_core::fluid::hoses(p, &Analysis::build(p).open).is_empty()).expect("an example with hoses");
     prj.fluid.allowance = 0.0;
@@ -390,7 +407,11 @@ fn a_tubing_length_on_a_rounding_tie_shows_as_its_function_shows_it() {
     let an = Analysis::build(&prj);
     let def = shipped(ReportKind::TubingList).unwrap();
     let new = run(&prj, &an, &def).unwrap();
-    assert_eq!(new.rows, table(&prj, &an, ReportKind::TubingList).rows);
+    let mut shown: Vec<String> = new.rows.iter().map(|r| r[5].clone()).collect();
+    let mut function: Vec<String> = openecraft_core::fluid::tubing(&prj, &openecraft_core::fluid::hoses(&prj, &an.open)).iter().map(|m| openecraft_core::fluid::length_text(m.length)).collect();
+    shown.sort();
+    function.sort();
+    assert_eq!(shown, function);
     let rounded = run(&prj, &an, &ReportDef { columns: vec![col("Total length (m)", "default(format(length, \"0.00\"), \"–\")", 0.8)], ..def }).unwrap();
     assert!(new.rows.iter().zip(&rounded.rows).any(|(a, b)| a[5] != b[0]), "some row is on a tie, which the format rounds the other way: {:?}", new.rows);
 }
@@ -419,11 +440,6 @@ fn a_hose_root_runs_alone_as_with_its_analysis_and_refuses_unknown_names() {
     assert!(pieces.num().unwrap() >= 1.0, "{pieces:?}");
     let on_device = run_alone(&prj, &ReportDef { root: ReportRoot::Device, columns: vec![col("Hose", "hose.number", 1.0)], ..def }).unwrap();
     assert!(!on_device.rows.is_empty() && on_device.rows.iter().all(|r| !r[0].is_empty()), "every row an error message");
-}
-
-#[test]
-fn the_pct_loop_list_runs_from_a_definition_equal_to_its_function() {
-    assert!(assert_same(&shipped(ReportKind::PctLoops).unwrap(), ReportKind::PctLoops) > 0, "some project has a PCT loop");
 }
 
 #[test]

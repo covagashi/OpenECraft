@@ -20,7 +20,6 @@ report cable_overview 39.8
 check clamp_wires 35.4
 report connection_list 34.4
 check short_circuit 30.3
-report plc_assignment 30.0
 check busbar_ratings 30.0
 check assembly_ratings 30.0
 report installation_circuits 13.3
@@ -35,7 +34,6 @@ report short_circuit 7.8
 check installation 5.5
 report load_calculation 5.3
 report power_supply_budget 4.8
-report pct_loops 3.3
 report plug_diagram 2.7
 check emc 2.4
 report pin_connections 2.4
@@ -48,7 +46,6 @@ report hose_configuration 0.0
 report hose_list 0.0
 report fluid_netlist 0.0
 check connection_symbols 0.0
-report tubing_list 0.0
 check rule_sets 0.0
 report verification 0.0
 check connection_definitions 0.0

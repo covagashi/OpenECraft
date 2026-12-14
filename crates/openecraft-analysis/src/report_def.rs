@@ -50,6 +50,19 @@ fn key(def: &ReportDef, step: Option<&StepReads>) -> u64 {
     h.finish()
 }
 
+/// The reads, areas and key ([`Report::key`]) of a definition and its declared code step (`None`: no step).
+pub(crate) fn declared(def: &ReportDef, step: Option<StepReads>) -> (Arc<ReadsFn>, Vec<Area>, u64) {
+    let key = key(def, step.as_ref());
+    let mut areas = areas(def);
+    areas.extend(step.iter().flat_map(|s| s.areas.iter().copied()).filter(|a| !areas.contains(a)).collect::<Vec<_>>());
+    let def = def.clone();
+    let reads: Arc<ReadsFn> = match step {
+        Some(s) => Arc::new(move |rd: &Reader| (s.run)(rd, run_in(rd, &def)?)),
+        None => Arc::new(move |rd: &Reader| run_in(rd, &def)),
+    };
+    (reads, areas, key)
+}
+
 /// The report definitions of a project as reports named by them, for
 /// [`openecraft_core::ext::Registry::report_source`]; `steps` are the code steps they may
 /// name; one that names a step none of them is is left out, as a report not available.
@@ -67,16 +80,7 @@ pub fn reports(prj: &Project, steps: &ReportSteps) -> Vec<Report> {
             let (name, steps) = (d.name.clone(), steps.clone());
             let title = if d.title.is_empty() { d.name.clone() } else { d.title.clone() };
             let step = steps.get(&d.code).and_then(|s| s.reads.clone());
-            let declared = (d.code.is_empty() || step.is_some()).then(|| {
-                let (def, key) = (d.clone(), key(d, step.as_ref()));
-                let mut areas = areas(d);
-                areas.extend(step.iter().flat_map(|s| s.areas.iter().copied()).filter(|a| !areas.contains(a)).collect::<Vec<_>>());
-                let reads: Arc<ReadsFn> = match step {
-                    Some(s) => Arc::new(move |rd: &Reader| (s.run)(rd, run_in(rd, &def)?)),
-                    None => Arc::new(move |rd: &Reader| run_in(rd, &def)),
-                };
-                (reads, areas, key)
-            });
+            let declared = (d.code.is_empty() || step.is_some()).then(|| declared(d, step));
             Report {
                 name: d.name.clone(),
                 title: Text::Owned(title),
