@@ -2081,9 +2081,9 @@ The last page cannot be deleted	无法删除最后一页
 The letter code scheme needs a name	字母代码方案需要名称
 The levels of multi-level terminals: terminals with the same number were put on levels in their order	多层端子的层：编号相同的端子已按顺序放到各层
 The library holds {} macros; name one	库中有 {} 个宏；请指定一个
-The lock {} was left by a program that stopped and was taken over	锁 {} 由已停止的程序留下，已被接管
 The light transmittance of a glass is above 0 and at most 1	玻璃的透光率大于 0 且至多为 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	办公楼层的照明：含其用途的开放式办公室、走廊和会议室，带有自身配光的 LED 面板，以及按各用途所要求照度由“照明”区域排布的筒灯阵列；楼层的勒克斯分布图、含房间要求值和达到值的房间报告，以及安装平面图上的灯具。
+The lock {} was left by a program that stopped and was taken over	锁 {} 由已停止的程序留下，已被接管
 The loop does not end within a cycle	循环未在一个周期内结束
 The luminaire can hang 0 to {} mm below the ceiling	灯具可悬吊在天花板下方 0 到 {} mm
 The macro box has no items left	宏边框中已没有元素
