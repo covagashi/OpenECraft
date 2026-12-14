@@ -70,9 +70,9 @@ Deletes a part from the parts server	Удаляет изделие с серве
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Удаляет пользовательский шаблон из папки шаблонов (поставляемый шаблон с тем же именем возвращается)
 Deletes a user of the parts server (administrators only)	Удаляет пользователя сервера изделий (только администраторы)
 Descending order	По убыванию
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словаря вместо файла системного словаря (OPENECRAFT_DICTIONARY или dictionary.csv в папке данных)
 Description (default: the one the workspace has)	Описание (по умолчанию: описание рабочего пространства)
 Description of the copy (default: the one of the workspace)	Описание копии (по умолчанию: описание рабочего пространства)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Файл словаря вместо файла системного словаря (OPENECRAFT_DICTIONARY или dictionary.csv в папке данных)
 Discard unsaved changes of the open project	Отменить несохранённые изменения открытого проекта
 Downloads a file of a part from the parts server	Скачивает файл изделия с сервера изделий
 Downloads a file version from the vault	Скачивает версию файла из хранилища
