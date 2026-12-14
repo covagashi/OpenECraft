@@ -326,6 +326,7 @@ Connection point {} lies on another one.	连接点 {} 与另一个连接点重�
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	第 {} 页上的连接符号将其连接接成了环路：连接的符号给出的导线多于其设备所需
 Connection symbols	连接符号
 Connection type	连接类型
+Connection {}	连接 {}
 Connection {} has contradicting connection definition points	连接 {} 有相互矛盾的连接定义点
 Connections of the conductors	导体的连接
 Connector pin-outs and flat cables	连接器引脚分配和扁平电缆

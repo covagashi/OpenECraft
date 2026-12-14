@@ -70,9 +70,9 @@ Deletes a part from the parts server	Poistaa osan osapalvelimelta
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Poistaa käyttäjän mallin mallikansiosta (samanniminen mukana tuleva malli palaa käyttöön)
 Deletes a user of the parts server (administrators only)	Poistaa osapalvelimen käyttäjän (vain järjestelmänvalvojat)
 Descending order	Laskeva järjestys
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sanastotiedosto järjestelmäsanaston tiedoston sijaan (OPENECRAFT_DICTIONARY tai dictionary.csv datakansiossa)
 Description (default: the one the workspace has)	Kuvaus (oletus: työtilan kuvaus)
 Description of the copy (default: the one of the workspace)	Kopion kuvaus (oletus: työtilan kuvaus)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sanastotiedosto järjestelmäsanaston tiedoston sijaan (OPENECRAFT_DICTIONARY tai dictionary.csv datakansiossa)
 Discard unsaved changes of the open project	Hylkää avoimen projektin tallentamattomat muutokset
 Downloads a file of a part from the parts server	Lataa osan tiedoston osapalvelimelta
 Downloads a file version from the vault	Lataa tiedostoversion Vaultista

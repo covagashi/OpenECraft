@@ -446,6 +446,7 @@ Connection scope	Verbindungsbereich	Portée de connexion	Ámbito de conexión
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Verbindungssymbol auf Seite {} verdrahtet seine Verbindung in einer Schleife: die Symbole der Verbindung geben ihr mehr Drähte, als ihre Geräte brauchen	Le symbole de liaison en page {} câble sa liaison en boucle : les symboles de la liaison lui donnent plus de fils que ses appareils n'en ont besoin	El símbolo de conexión en la página {} cablea su conexión en bucle: los símbolos de la conexión le dan más hilos de los que necesitan sus dispositivos
 Connection symbols	Verbindungssymbole	Symboles de liaison	Símbolos de conexión
 Connection type	Anschlussart	Type de raccordement	Tipo de conexión
+Connection {}	Verbindung {}	Liaison {}	Conexión {}
 Connection {} has contradicting connection definition points	Verbindung {} hat widersprüchliche Verbindungsdefinitionspunkte	La liaison {} a des points de définition contradictoires	La conexión {} tiene puntos de definición contradictorios
 Connections of the conductors	Verbindungen der Leiter	Connexions des conducteurs	Conexiones de los conductores
 Connector pin-outs and flat cables	Steckerbelegungen und Flachbandkabel	Brochages des connecteurs et câbles plats	Asignación de pines de conectores y cables planos

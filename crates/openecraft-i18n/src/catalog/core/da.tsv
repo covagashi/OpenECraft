@@ -344,6 +344,7 @@ Connection point {} lies on another one.	Tilslutningspunkt {} ligger oven på et
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Forbindelsessymbolet på side {} forbinder sin forbindelse i en løkke: forbindelsens symboler giver den flere ledere, end dens enheder behøver
 Connection symbols	Forbindelsessymboler
 Connection type	Tilslutningstype
+Connection {}	Forbindelse {}
 Connection {} has contradicting connection definition points	Forbindelsen {} har modstridende forbindelsesdefinitionspunkter
 Connections of the conductors	Ledernes forbindelser
 Connector pin-outs and flat cables	Stikforbindelsers benforbindelse og fladkabler

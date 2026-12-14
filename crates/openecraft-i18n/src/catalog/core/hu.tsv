@@ -344,6 +344,7 @@ Connection point {} lies on another one.	A(z) {} csatlakozási pont egy másikon
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	A(z) {}. lapon lévő kapcsolati szimbólum hurokban vezetékezi a kapcsolatát: a kapcsolat szimbólumai több vezetéket adnak neki, mint amennyire a készülékeinek szüksége van
 Connection symbols	Kapcsolati szimbólumok
 Connection type	Csatlakozás típusa
+Connection {}	{} összeköttetés
 Connection {} has contradicting connection definition points	A(z) {} összeköttetésnek ellentmondó összeköttetés-definíciós pontjai vannak
 Connections of the conductors	A vezetők csatlakozásai
 Connector pin-outs and flat cables	Csatlakozók lábkiosztása és szalagkábelek

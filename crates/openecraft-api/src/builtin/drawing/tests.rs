@@ -372,6 +372,8 @@ fn native_wiring_connections_expose_stable_pin_identities() {
     let connections = run(&mut s,"list_connections",json!({})).unwrap();
     let connection=&connections[0];
     assert_eq!(connection["route_traced"],true);
+    let (lo,hi)=if a["id"].as_u64()<b["id"].as_u64() {((&a,1),(&b,0))} else {((&b,0),(&a,1))};
+    assert_eq!(connection["key"],format!("{}:{}-{}:{}",lo.0["id"],lo.1,hi.0["id"],hi.1),"the sorted pair of the connection points");
     let project=s.project().unwrap();
     let wires:Vec<_>=project.pages[0].wires.iter().map(|w|json!({"page":project.pages[0].id,"id":w.id})).collect();
     assert_eq!(connection["wires"],json!(wires));

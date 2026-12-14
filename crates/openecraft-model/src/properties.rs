@@ -1077,6 +1077,9 @@ pub enum Object {
     Cable(String),
     /// Part number.
     Part(String),
+    /// A point-to-point connection, a lookup key like `Function`: its properties come
+    /// from the analysis, so it has none here yet.
+    Connection(crate::model::connection::ConnectionKey),
 }
 
 impl Object {
@@ -1094,6 +1097,7 @@ impl Object {
             },
             Object::Cable(tag) => tr_fmt!("Cable {}", tag),
             Object::Part(number) => tr_fmt!("Part {}", number),
+            Object::Connection(key) => tr_fmt!("Connection {}", key),
         }
     }
 
@@ -1106,6 +1110,9 @@ impl Object {
             Object::Function(id) => find_symbol(prj, *id).is_some(),
             Object::Cable(tag) => prj.cable(tag).is_some(),
             Object::Part(number) => prj.parts.iter().any(|p| p.number == *number),
+            // Both connection points are placed; whether they are connected is the analysis's
+            // to say (`Analysis::connection`).
+            Object::Connection(key) => key.ends().iter().all(|&(id, pin)| find_symbol(prj, id).is_some_and(|(_, s)| prj.symbol(&s.sym).is_some_and(|d| pin < d.pins.len()))),
         }
     }
 
@@ -1125,11 +1132,13 @@ impl Object {
             }
             Object::Cable(_) => vec![ObjectClass::Cable],
             Object::Part(_) => vec![ObjectClass::Part],
+            Object::Connection(_) => Vec::new(),
         }
     }
 
     /// Parses `project`, `page:<name>`, `device:<tag>`, `function:<symbol id>`,
-    /// `cable:<tag>`, `part:<number>` (command line).
+    /// `cable:<tag>`, `part:<number>`, `connection:<symbol id>:<pin>-<symbol id>:<pin>`
+    /// (command line).
     pub fn parse(prj: &Project, text: &str) -> Result<Object, String> {
         let (kind, arg) = text.split_once(':').map(|(k, a)| (k.trim(), a.trim())).unwrap_or((text.trim(), ""));
         let obj = match kind {
@@ -1139,6 +1148,7 @@ impl Object {
             "function" | "symbol" => Object::Function(arg.parse().map_err(|_| tr_fmt!("Not a symbol id: {}", arg))?),
             "cable" => Object::Cable(arg.into()),
             "part" => Object::Part(arg.into()),
+            "connection" => Object::Connection(arg.parse().map_err(|()| tr_fmt!("No such object: {}", text))?),
             _ => return Err(tr_fmt!("Unknown object: {}", text)),
         };
         if !obj.exists(prj) {
@@ -1196,7 +1206,7 @@ fn values<'a>(prj: &'a Project, obj: &Object) -> Option<&'a Values> {
         Object::Device(tag) => prj.devices.get(tag).map(|d| &d.values),
         Object::Function(id) => find_symbol(prj, *id).map(|(_, s)| &s.values),
         Object::Cable(tag) => prj.cable(tag).map(|c| &c.values),
-        Object::Part(_) => None,
+        Object::Part(_) | Object::Connection(_) => None,
     }
 }
 
@@ -1207,7 +1217,7 @@ fn values_mut<'a>(prj: &'a mut Project, obj: &Object) -> Option<&'a mut Values> 
         Object::Device(tag) => Some(&mut prj.devices.entry(tag.clone()).or_default().values),
         Object::Function(id) => find_symbol_mut(prj, *id).map(|s| &mut s.values),
         Object::Cable(tag) => prj.cables.iter_mut().find(|c| c.tag == *tag).map(|c| &mut c.values),
-        Object::Part(_) => None,
+        Object::Part(_) | Object::Connection(_) => None,
     }
 }
 
@@ -1224,7 +1234,7 @@ pub fn object_id(prj: &Project, obj: &Object) -> Option<rows::ObjectId> {
         Object::Page(id) | Object::Function(id) => Some(*id),
         Object::Device(tag) => prj.device_id(tag),
         Object::Cable(tag) => prj.cable(tag).map(|c| c.id),
-        Object::Part(_) => None,
+        Object::Part(_) | Object::Connection(_) => None,
     }
 }
 
@@ -1919,7 +1929,7 @@ pub fn computed(prj: &Project, obj: &Object, key: &str) -> Option<String> {
                 _ => return None,
             })
         }
-        Object::Part(_) => None,
+        Object::Part(_) | Object::Connection(_) => None,
     }
 }
 
@@ -2012,7 +2022,7 @@ fn set_field(prj: &mut Project, obj: &Object, key: &str, v: &str) -> Result<(), 
                 _ => return Err(missing()),
             }
         }
-        Object::Part(_) => return Err(missing()),
+        Object::Part(_) | Object::Connection(_) => return Err(missing()),
     }
     Ok(())
 }

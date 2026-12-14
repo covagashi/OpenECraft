@@ -344,6 +344,7 @@ Connection point {} lies on another one.	Точка підключення {} л
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Символ з'єднання на сторінці {} з'єднує своє з'єднання в петлю: символи з'єднання дають йому більше проводів, ніж потрібно його пристроям
 Connection symbols	Символи з'єднань
 Connection type	Тип підключення
+Connection {}	З’єднання {}
 Connection {} has contradicting connection definition points	З’єднання {} має суперечливі точки визначення з’єднання
 Connections of the conductors	З'єднання провідників
 Connector pin-outs and flat cables	Розпіновки роз'ємів і плоскі кабелі

@@ -298,3 +298,64 @@ fn bench_evict_removed_pages() {
     println!("1500 pages: netlist {:?}, index {:?}", q.entries(), idx.entries());
     assert_eq!(q.entries(), fresh_entries(&prj));
 }
+
+fn keys(prj: &Project) -> Vec<ConnectionKey> {
+    let mut keys: Vec<ConnectionKey> = legacy(prj).2.iter().map(|c| c.key).collect();
+    keys.sort();
+    keys
+}
+
+/// A connection of one wire on one page between two connection points of devices.
+fn single(prj: &Project) -> Connection {
+    legacy(prj).2.into_iter().find(|c| c.cable.is_empty() && c.a.page == c.b.page && c.wires.len() == 1).expect("a single wire in the demo")
+}
+
+#[test]
+fn a_connection_keeps_its_key_through_edits_that_leave_its_ends_alone() {
+    let prj = openecraft_core::sample::demo_project();
+    let before = keys(&prj);
+    let c = single(&prj);
+    assert_eq!(c.key, connection_key(&prj, c.b, c.a), "the key does not depend on the order of the ends");
+    assert_eq!(openecraft_core::analysis::Analysis::build(&prj).connection(&c.key), Some(&c));
+
+    let mut edited = prj.clone();
+    edited.info.description = "unrelated".into();
+    assert_eq!(keys(&edited), before, "an unrelated edit");
+
+    let mut reordered = prj.clone();
+    reordered.pages.reverse();
+    let moved = legacy(&reordered).2.into_iter().find(|x| x.key == c.key).expect("the connection after a page reorder");
+    assert_eq!(moved.wires.iter().map(|w| w.1).collect::<Vec<_>>(), c.wires.iter().map(|w| w.1).collect::<Vec<_>>());
+
+    let reloaded = Project::read_json(&prj.to_json()).unwrap();
+    assert_eq!(keys(&reloaded), before, "a save and reload");
+
+    let mut exchanged = prj.clone();
+    let (from, to) = (pin_designation(&prj, c.a), pin_designation(&prj, c.b));
+    ends::exchange(&mut exchanged, &from, &to).unwrap();
+    let swapped = legacy(&exchanged).2.into_iter().find(|x| x.key == c.key).expect("the connection after exchanging its ends");
+    assert_eq!((swapped.a, swapped.b), (c.b, c.a), "the ends are exchanged, the key stays");
+}
+
+#[test]
+fn reconnecting_an_end_gives_another_key() {
+    let mut prj = Project::default();
+    for (id, tag, x) in [(10, "-K1", 40.0), (11, "-K2", 120.0)] {
+        let def = openecraft_core::symbols::builtin("coil").unwrap();
+        let pins = def.pins.iter().map(|x| x.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(x, 100.0), tag: tag.into(), pins, ..Default::default() });
+    }
+    let at = |prj: &Project, sym: usize, pin: usize| {
+        let s = &prj.pages[0].symbols[sym];
+        prj.symbol(&s.sym).unwrap().pin_world(pin, s.pos, s.rot, s.mirror)
+    };
+    let (from, to) = (at(&prj, 0, 1), at(&prj, 1, 0));
+    prj.pages[0].wires.push(openecraft_core::model::Wire { id: 20, a: from, b: to, ..Default::default() });
+    let before = legacy(&prj).2;
+    assert_eq!(before.len(), 1);
+    assert_eq!(before[0].key, ConnectionKey::new((10, 1), (11, 0)));
+    prj.pages[0].wires[0].b = at(&prj, 1, 1);
+    let after = legacy(&prj).2;
+    assert_eq!(after.len(), 1);
+    assert_eq!(after[0].key, ConnectionKey::new((10, 1), (11, 1)), "the far end moved to the other connection point");
+}

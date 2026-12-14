@@ -16,6 +16,7 @@ pub use landing::landings;
 use crate::geom::P;
 use crate::device_boxes;
 use crate::model::{Page, PageKind, Project, SymbolInst};
+pub use crate::model::connection::ConnectionKey;
 use crate::symbols::{Func, SymbolDef};
 use std::collections::{HashMap, HashSet};
 use std::hash::Hash;
@@ -563,6 +564,9 @@ impl Netlist {
 /// A point-to-point connection between two device connection points.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Connection {
+    /// Identity: the two connection points, whichever end is the source
+    /// ([`connection_key`]).
+    pub key: ConnectionKey,
     /// Potential (from the netlist with bridged terminals).
     pub net: String,
     /// The source of the connection ([`ends`]).
@@ -653,6 +657,7 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
             let harness = crate::harness::of(prj, &pin_designation(prj, pair[0]), &pin_designation(prj, pair[1]));
             let [a, b] = ends::orient(prj, *pair, stated);
             out.push(Connection {
+                key: connection_key(prj, a, b),
                 net: potential.clone(),
                 a,
                 b,
@@ -669,6 +674,12 @@ pub fn connections(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Connectio
         }
     }
     out
+}
+
+/// The key of the connection between two connection points, the same in either order.
+pub fn connection_key(prj: &Project, from: PinRef, to: PinRef) -> ConnectionKey {
+    let end = |p: PinRef| (prj.pages[p.page].symbols[p.sym].id, p.pin);
+    ConnectionKey::new(end(from), end(to))
 }
 
 /// The cable wire of each connection `pairs` of a net whose wires belong to several

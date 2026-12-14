@@ -70,9 +70,9 @@ Deletes a part from the parts server	Tar bort en artikel från artikelservern
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Tar bort en av användarens mallar från mallmappen (en medföljande mall med samma namn kommer tillbaka)
 Deletes a user of the parts server (administrators only)	Tar bort en användare från artikelservern (endast administratörer)
 Descending order	Fallande ordning
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Description (default: the one the workspace has)	Beskrivning (standard: arbetsytans)
 Description of the copy (default: the one of the workspace)	Kopians beskrivning (standard: arbetsytans)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Discard unsaved changes of the open project	Ignorera osparade ändringar i det öppna projektet
 Downloads a file of a part from the parts server	Laddar ned en fil för en artikel från artikelservern
 Downloads a file version from the vault	Laddar ned en filversion från valvet

@@ -344,6 +344,7 @@ Connection point {} lies on another one.	O ponto de conexão {} está sobre outr
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	O símbolo de conexão na página {} cabla a sua conexão em laço: os símbolos da conexão dão-lhe mais fios do que os seus dispositivos precisam
 Connection symbols	Símbolos de conexão
 Connection type	Tipo de conexão
+Connection {}	Conexão {}
 Connection {} has contradicting connection definition points	A conexão {} tem pontos de definição de conexão contraditórios
 Connections of the conductors	Conexões dos condutores
 Connector pin-outs and flat cables	Pinagens de conectores e cabos planos

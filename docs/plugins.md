@@ -517,6 +517,10 @@ none; an unknown name is refused).
 
 The `physical_wire_routes` feature advertises contact-aware conductor tracing.
 `list_connections` includes `route_traced` and `wires` (native page ID and wire ID).
+Each connection also has a `key`, its two connection points sorted, written
+`<symbol id>:<pin>-<symbol id>:<pin>` (pin index from 0): exchanging the ends keeps it,
+reconnecting an end changes it. The object `connection:<key>` names the connection; it has
+no properties yet.
 When `route_traced` is false, the wire list is the existing net-wide property scope,
 not a demonstrated point-to-point path. Explicit-junction pages keep wire-local
 vertices separate until a valid endpoint, junction or directional pin contact joins

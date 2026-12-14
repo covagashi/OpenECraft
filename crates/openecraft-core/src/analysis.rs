@@ -191,6 +191,10 @@ impl Analysis {
         QueryDb::default().analyse(prj)
     }
 
+    /// The connection of a key ([`crate::netlist::connection_key`]), if the drawing has it.
+    pub fn connection(&self, key: &crate::netlist::ConnectionKey) -> Option<&Connection> {
+        self.connections.iter().find(|c| c.key == *key)
+    }
 }
 
 impl QueryDb {
