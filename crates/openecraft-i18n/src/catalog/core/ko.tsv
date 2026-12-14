@@ -319,7 +319,6 @@ Conductor class	도체 등급
 Conductors selected for current-carrying capacity and voltage drop	허용 전류와 전압 강하에 따라 도체 선정
 Conduit	전선관
 Connected	연결됨
-Connection definition point on page {} is not applied to its connection	페이지 {}의 연결 정의점이 해당 연결에 적용되지 않았습니다
 Connection definition point on page {} is not on a wire	페이지 {}의 연결 정의점이 전선 위에 있지 않습니다
 Connection definitions	연결 정의
 Connection list	연결 목록

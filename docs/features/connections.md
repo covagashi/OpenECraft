@@ -142,7 +142,9 @@ number, colour and cross-section of the whole connection and the core of its wir
 cable definition line drawn across wires makes them cores of a cable (new cable with
 numbered cores, or a chosen one). A point stays on its piece of the wire when the wire
 is moved, stretched, rerouted, split by an inserted symbol or joined with a wire in line.
-The check reports contradicting or not applied points and lines of unknown cables; the
+The number is read from the point, so it holds through these edits; a number typed for
+the connection is the point's too. The check reports contradicting points and lines of
+unknown cables; the
 check *Definition points on no line* (`orphan_definition_point`) reports points beside
 wires.
 

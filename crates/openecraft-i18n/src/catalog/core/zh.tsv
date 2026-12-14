@@ -315,7 +315,6 @@ Conductor class	导体等级
 Conductors selected for current-carrying capacity and voltage drop	导体按载流量和电压降选择
 Conduit	导管
 Connected	已连接
-Connection definition point on page {} is not applied to its connection	页 {} 上的连接定义点未应用到其连接
 Connection definition point on page {} is not on a wire	页 {} 上的连接定义点不在导线上
 Connection definitions	连接定义
 Connection list	连接列表

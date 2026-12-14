@@ -434,7 +434,6 @@ Conductor kind	Leiterart	Type de conducteur	Tipo de conductor
 Conductors selected for current-carrying capacity and voltage drop	Leiter nach Strombelastbarkeit und Spannungsfall ausgewählt	Conducteurs choisis selon le courant admissible et la chute de tension	Conductores elegidos según la intensidad admisible y la caída de tensión
 Conduit	Installationsrohr	Conduit	Tubo protector
 Connected	Belegt	Raccordées	Conectadas
-Connection definition point on page {} is not applied to its connection	Verbindungsdefinitionspunkt auf Seite {} ist nicht auf seine Verbindung angewendet	Le point de définition de liaison en page {} n'est pas appliqué à sa liaison	El punto de definición de conexión en la página {} no está aplicado a su conexión
 Connection definition point on page {} is not on a wire	Verbindungsdefinitionspunkt auf Seite {} liegt nicht auf einer Verbindung	Le point de définition de liaison en page {} n'est pas sur un fil	El punto de definición de conexión en la página {} no está sobre un cable
 Connection definitions	Verbindungsdefinitionen	Définitions de connexion	Definiciones de conexión
 Connection list	Verbindungsliste	Liste des liaisons	Lista de conexiones

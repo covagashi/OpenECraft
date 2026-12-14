@@ -333,7 +333,6 @@ Conductor class	İletken sınıfı
 Conductors selected for current-carrying capacity and voltage drop	İletkenler akım taşıma kapasitesi ve gerilim düşümüne göre seçilmiş
 Conduit	Tesisat borusu
 Connected	Bağlı
-Connection definition point on page {} is not applied to its connection	{} sayfasındaki bağlantı tanım noktası bağlantısına uygulanmamış
 Connection definition point on page {} is not on a wire	{} sayfasındaki bağlantı tanım noktası bir tel üzerinde değil
 Connection definitions	Bağlantı tanımları
 Connection list	Bağlantı listesi

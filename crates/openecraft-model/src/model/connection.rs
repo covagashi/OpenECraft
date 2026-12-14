@@ -139,10 +139,28 @@ pub fn values_of(points: &[&ConnDef]) -> Values {
     }
 }
 
-/// The value a connection shows: the one read from its wires, `wire`, while the
-/// writers still put the values of the points onto them.
-pub fn effective(_point: &Value, wire: String) -> Value {
+/// The value a connection shows: that of its definition point, else the one read from
+/// its wires, `wire` (decision 7 of plan 2.20).
+pub fn effective(point: &Value, wire: String) -> Value {
+    if !point.text.is_empty() {
+        return point.clone();
+    }
     Value { source: if wire.is_empty() { Source::None } else { Source::Wire }, text: wire }
+}
+
+/// Gives the points on `wires` that set a number the number `number` (empty: none), so
+/// that a number typed for the connection shows. Returns the number of points changed.
+pub fn set_number(prj: &mut Project, wires: &[(usize, u64)], number: &str) -> usize {
+    let mut n = 0;
+    for &(pi, line) in wires {
+        let pg = &mut prj.pages[pi];
+        let on: Vec<u64> = pg.conn_defs.iter().filter(|c| c.line == line && !c.number.is_empty() && c.number != number && c.on_line(&pg.wires)).map(|c| c.id).collect();
+        for c in pg.conn_defs.iter_mut().filter(|c| on.contains(&c.id)) {
+            c.number = number.to_string();
+            n += 1;
+        }
+    }
+    n
 }
 
 #[cfg(test)]

@@ -333,7 +333,6 @@ Conductor class	Класс проводника
 Conductors selected for current-carrying capacity and voltage drop	Проводники выбраны по допустимому току и падению напряжения
 Conduit	Электромонтажная труба
 Connected	Подключено
-Connection definition point on page {} is not applied to its connection	Точка определения соединения на листе {} не применена к своему соединению
 Connection definition point on page {} is not on a wire	Точка определения соединения на листе {} не лежит на проводе
 Connection definitions	Определения соединений
 Connection list	Список соединений

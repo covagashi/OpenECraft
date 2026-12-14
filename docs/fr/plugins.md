@@ -553,6 +553,10 @@ son morceau de ligne ; un point sur aucune ligne est signalé par la vérificati
 pas encore. `place_definition_point` place un point par `line` et `t` (refusé hors de 0 à
 1 ou pour un fil qui n'est pas sur la page) ; il prend les valeurs de
 `add_connection_definition`.
+Le numéro d'une liaison est lu sur ses points de définition (le plus petit ID d'abord)
+avant ses fils : placer ou modifier un point met ses autres valeurs sur les fils
+(`wires_changed` les compte) mais pas son numéro, et `update_wire number=` fixe aussi le
+numéro des points de la liaison du fil.
 Lorsque `route_traced` vaut false, la liste des fils est la
 portée de propriétés existante à l'échelle du réseau, non un chemin démontré de point à
 point. Les pages à jonctions explicites gardent séparés les sommets propres à chaque fil

@@ -554,6 +554,10 @@ el punto en su tramo de la línea; un punto sin línea lo informa la comprobaci�
 actúan. `place_definition_point` coloca un punto por `line` y `t` (se rechaza fuera de 0 a
 1 o para un hilo que no está en la página); toma los valores de
 `add_connection_definition`.
+El número de una conexión se lee de sus puntos de definición (el ID más bajo primero)
+antes que de sus hilos: colocar o cambiar un punto pone sus otros valores en los hilos
+(`wires_changed` los cuenta) pero no su número, y `update_wire number=` fija también el
+número de los puntos de la conexión del hilo.
 Cuando `route_traced` es falso, la lista de hilos es el ámbito de propiedades existente de
 toda la red, no un camino demostrado de punto a punto. Las páginas con nodos de conexión
 explícitos mantienen separados los vértices locales de cada hilo hasta que un extremo, un

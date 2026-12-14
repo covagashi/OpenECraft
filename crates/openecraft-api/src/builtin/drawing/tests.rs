@@ -576,7 +576,13 @@ fn routing_autoconnect_and_definitions() {
     assert!(cd["wires_changed"].as_u64().unwrap() >= 1);
     let prj = s.project().unwrap();
     let w = prj.pages[0].wires.iter().find(|w| w.id == wire).unwrap();
-    assert_eq!((w.number.as_str(), w.color.as_str()), ("W5", "BU"));
+    assert_eq!((w.number.as_str(), w.color.as_str()), ("", "BU"), "the number stays on the point");
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    assert_eq!(openecraft_core::wirenum::number_of(prj, &open.nets[open.wire_net[&wire]]), "W5");
+    // A number typed for the wire is the point's too.
+    run(&mut s, "update_wire", json!({ "page": "1", "id": wire, "number": "W6" })).unwrap();
+    let prj = s.project().unwrap();
+    assert_eq!(openecraft_core::wirenum::number_of(prj, &open.nets[open.wire_net[&wire]]), "W6");
     assert!(run(&mut s, "add_connection_definition", json!({ "page": "1", "x": 300, "y": 10 })).is_err());
     // Placed by its line: bound to it at the share given.
     let placed = run(&mut s, "place_definition_point", json!({ "page": "1", "line": wire, "t": 0.5, "color": "RD" })).unwrap();

@@ -530,6 +530,10 @@ the line; a point on no line is reported by the check `orphan_definition_point`.
 `targets`, `from`, `to` and `fixed` are written but do not act yet.
 `place_definition_point` places a point by `line` and `t` (refused outside 0 to 1 or for a
 wire not on the page); it takes the values of `add_connection_definition`.
+The number of a connection is read from its definition points (the lowest ID first) before
+its wires: placing or changing a point puts its other values onto the wires
+(`wires_changed` counts them) but not its number, and `update_wire number=` sets the number
+of the points of the wire's connection too.
 When `route_traced` is false, the wire list is the existing net-wide property scope,
 not a demonstrated point-to-point path. Explicit-junction pages keep wire-local
 vertices separate until a valid endpoint, junction or directional pin contact joins

@@ -170,8 +170,10 @@ Nummer, Farbe und Querschnitt der ganzen Verbindung und die Ader seiner Leitung 
 Kabeldefinitionslinie, die über Leitungen gezeichnet wird, macht sie zu Adern eines Kabels
 (neues Kabel mit nummerierten Adern oder ein gewähltes). Ein Punkt bleibt auf seinem Stück
 der Leitung, wenn die Leitung verschoben, gestreckt, neu geführt, durch ein eingefügtes
-Symbol geteilt oder mit einer Leitung in einer Flucht verbunden wird. Die Prüfung meldet
-widersprüchliche oder nicht angewendete Punkte und Linien unbekannter Kabel; die Prüfung
+Symbol geteilt oder mit einer Leitung in einer Flucht verbunden wird. Die Nummer wird vom
+Punkt gelesen und bleibt so bei diesen Änderungen erhalten; eine für die Verbindung
+eingegebene Nummer erhält auch der Punkt. Die Prüfung meldet widersprüchliche Punkte und
+Linien unbekannter Kabel; die Prüfung
 *Definitionspunkte auf keiner Verbindung* (`orphan_definition_point`) meldet Punkte neben
 Leitungen.
 

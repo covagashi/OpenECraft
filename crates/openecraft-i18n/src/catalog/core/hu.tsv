@@ -333,7 +333,6 @@ Conductor class	Vezetőosztály
 Conductors selected for current-carrying capacity and voltage drop	Vezetők a terhelhetőség és a feszültségesés alapján kiválasztva
 Conduit	Védőcső
 Connected	Foglalt
-Connection definition point on page {} is not applied to its connection	A(z) {}. oldalon lévő összeköttetés-definíciós pont nincs alkalmazva az összeköttetésére
 Connection definition point on page {} is not on a wire	A(z) {}. oldalon lévő összeköttetés-definíciós pont nincs vezetéken
 Connection definitions	Összeköttetés-definíciók
 Connection list	Összeköttetéslista

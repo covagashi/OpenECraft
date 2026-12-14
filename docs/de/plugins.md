@@ -551,6 +551,10 @@ Linie; einen Punkt auf keiner Linie meldet die Prüfung `orphan_definition_point
 `place_definition_point` setzt einen Punkt über `line` und `t` (abgelehnt außerhalb von 0
 bis 1 oder für einen Leiter, der nicht auf der Seite liegt); es nimmt die Werte von
 `add_connection_definition`.
+Die Nummer einer Verbindung wird vor ihren Leitern von ihren Definitionspunkten gelesen
+(die kleinste ID zuerst): Setzen oder Ändern eines Punkts schreibt seine übrigen Werte auf
+die Leiter (`wires_changed` zählt sie), nicht aber seine Nummer, und `update_wire number=`
+setzt auch die Nummer der Punkte der Verbindung des Leiters.
 Wenn `route_traced` false ist, ist die Leiterliste der bisherige netzweite
 Geltungsbereich der Eigenschaften, kein nachgewiesener Pfad von Punkt zu Punkt. Seiten
 mit expliziten Verbindungsknoten halten leiterlokale Eckpunkte getrennt, bis ein

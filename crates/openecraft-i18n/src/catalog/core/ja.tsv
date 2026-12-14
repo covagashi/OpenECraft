@@ -319,7 +319,6 @@ Conductor class	導体クラス
 Conductors selected for current-carrying capacity and voltage drop	許容電流と電圧降下に基づいて導体を選定
 Conduit	電線管
 Connected	接続済み
-Connection definition point on page {} is not applied to its connection	ページ {} の接続定義ポイントが接続に適用されていません
 Connection definition point on page {} is not on a wire	ページ {} の接続定義ポイントが電線上にありません
 Connection definitions	接続定義
 Connection list	接続リスト

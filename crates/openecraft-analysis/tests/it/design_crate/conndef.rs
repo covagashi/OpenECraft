@@ -1,6 +1,9 @@
 use openecraft_core::conndef::{self, Index};
+use openecraft_core::geom::{p, P};
 use openecraft_core::model::*;
-use openecraft_core::netlist::{connections, Netlist};
+use openecraft_core::netlist::{connections, Connection, NetQueries, Netlist};
+use openecraft_core::routing;
+use std::collections::BTreeSet;
 use openecraft_core::sample::{demo_project, EXAMPLES};
 use openecraft_core::wirenum;
 
@@ -46,4 +49,128 @@ fn reading_the_points_equals_reading_the_wires_in_every_sample() {
         }
     }
     assert!(placed > 100, "{placed} points");
+}
+
+fn sym(prj: &mut Project, key: &str, pos: P) -> u64 {
+    let id = prj.new_id();
+    prj.pages[0].symbols.push(SymbolInst { id, sym: key.into(), pos, ..Default::default() });
+    id
+}
+
+fn pins(prj: &Project, id: u64) -> Vec<P> {
+    let s = prj.pages[0].symbols.iter().find(|s| s.id == id).unwrap();
+    let def = prj.symbol(&s.sym).unwrap();
+    (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect()
+}
+
+fn wire(prj: &mut Project, a: P, b: P) -> u64 {
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a, b, ..Default::default() });
+    id
+}
+
+/// A point with `number` only, bound to the wire under `pos`.
+fn point(prj: &mut Project, pos: P, number: &str) -> u64 {
+    let id = prj.new_id();
+    let mut c = ConnDef { id, pos, number: number.into(), ..Default::default() };
+    c.bind(&prj.pages[0].wires);
+    assert_ne!(c.line, 0, "no wire at {pos:?}");
+    prj.pages[0].conn_defs.push(c);
+    id
+}
+
+fn the_point(prj: &Project, id: u64) -> &ConnDef {
+    prj.pages[0].conn_defs.iter().find(|c| c.id == id).unwrap()
+}
+
+/// The connections through the incremental queries and through a full build, equal; the
+/// connection that carries the point `id` has `number`, read from the point alone.
+fn read(prj: &Project, q: &mut NetQueries, id: u64, number: &str, step: &str) -> Vec<Connection> {
+    let c = the_point(prj, id);
+    assert!(c.on_line(&prj.pages[0].wires), "{step}: {c:?}");
+    let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let full = connections(prj, &nl, &open);
+    q.sync(prj);
+    let (qnl, qopen) = q.netlists(prj);
+    assert_eq!(*q.connections(prj, &qnl, &qopen), full, "{step}: incremental and full build");
+    let carrying: Vec<&Connection> = full.iter().filter(|x| x.wires.contains(&(0, c.line))).collect();
+    assert!(!carrying.is_empty(), "{step}: no connection on line {}", c.line);
+    assert!(carrying.iter().all(|x| x.number == number), "{step}: {carrying:?}");
+    assert!(prj.pages[0].wires.iter().all(|w| w.number.is_empty()), "{step}: a number on a wire");
+    full
+}
+
+/// The done-when test of plan 2.20: a number set on a definition point holds through
+/// edits to the line, with no `conndef::apply` between them.
+#[test]
+fn a_number_on_a_point_survives_edits_to_the_line() {
+    let mut prj = Project::default();
+    let top = sym(&mut prj, "no", p(40.0, 20.0));
+    let lamp = sym(&mut prj, "lamp", p(40.0, 100.0));
+    let (a, b) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+    let line = wire(&mut prj, a, b);
+    let id = point(&mut prj, p(40.0, 40.0), "W7");
+    let mut q = NetQueries::default();
+    let first = read(&prj, &mut q, id, "W7", "placed");
+    assert_eq!(first.len(), 1);
+
+    routing::move_selection(&mut prj, 0, &BTreeSet::from([top, lamp, line]), p(40.0, 0.0));
+    read(&prj, &mut q, id, "W7", "moved");
+    routing::move_selection(&mut prj, 0, &BTreeSet::from([lamp]), p(0.0, 40.0));
+    read(&prj, &mut q, id, "W7", "stretched");
+    prj.wire_settings.reroute = true;
+    routing::move_selection(&mut prj, 0, &BTreeSet::from([lamp]), p(40.0, 0.0));
+    assert!(prj.pages[0].wires.len() > 1, "a course with corners: {:?}", prj.pages[0].wires);
+    read(&prj, &mut q, id, "W7", "rerouted");
+    routing::move_selection(&mut prj, 0, &BTreeSet::from([lamp]), p(-40.0, 0.0));
+    prj.wire_settings.reroute = false;
+    assert_eq!(prj.pages[0].wires.len(), 1, "straight again: {:?}", prj.pages[0].wires);
+    read(&prj, &mut q, id, "W7", "rerouted back");
+
+    // A symbol put onto the line below the point splits it: the other piece is a new
+    // connection without a number.
+    let (from, to) = (pins(&prj, top)[1], pins(&prj, lamp)[0]);
+    let at = p(from.x, (the_point(&prj, id).pos.y + to.y) / 2.0);
+    let sensor = sym(&mut prj, "prox", at);
+    assert_eq!(routing::insert_into_wires(&mut prj, 0, &BTreeSet::from([sensor])), 1);
+    let split = read(&prj, &mut q, id, "W7", "split");
+    assert_eq!(split.len(), 2);
+    let line = the_point(&prj, id).line;
+    assert!(split.iter().filter(|c| !c.wires.contains(&(0, line))).all(|c| c.number.is_empty()), "{split:?}");
+
+    // Deleted again, the gap closed and the pieces joined in line.
+    let gap = pins(&prj, sensor);
+    prj.pages[0].symbols.retain(|s| s.id != sensor);
+    wire(&mut prj, gap[0], gap[1]);
+    assert_eq!(routing::merge_collinear(&prj.symbol_table(), &mut prj.pages[0]), 2);
+    let joined = read(&prj, &mut q, id, "W7", "joined");
+    assert_eq!(joined.len(), 1);
+
+    // The far end reconnected to another lamp: another connection, the same number.
+    let other = sym(&mut prj, "lamp", p(120.0, 140.0));
+    let (end, to) = (pins(&prj, lamp)[0], pins(&prj, other)[0]);
+    let w = prj.pages[0].wires.iter().find(|w| w.a.same(end) || w.b.same(end)).unwrap();
+    let (w, is_a) = (w.id, w.a.same(end));
+    assert!(routing::move_wire_end(&mut prj, 0, w, is_a, to));
+    let moved = read(&prj, &mut q, id, "W7", "reconnected");
+    assert_eq!(moved.len(), 1);
+    assert_ne!(moved[0].key, joined[0].key, "another connection");
+}
+
+/// Decision 6 of plan 2.20: on an untraced net of three connection points the point
+/// numbers every connection of the net.
+#[test]
+fn a_point_numbers_every_connection_of_an_untraced_net() {
+    let mut prj = Project::default();
+    let devices: Vec<u64> = [40.0, 80.0, 120.0].into_iter().map(|x| sym(&mut prj, "no", p(x, 20.0))).collect();
+    wire(&mut prj, p(40.0, 60.0), p(120.0, 60.0));
+    for d in &devices {
+        let q = pins(&prj, *d)[1];
+        wire(&mut prj, q, p(q.x, 60.0));
+    }
+    point(&mut prj, p(80.0, 40.0), "W3");
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    let conns = connections(&prj, &nl, &open);
+    assert_eq!(conns.len(), 2, "{conns:?}");
+    assert!(conns.iter().all(|c| !c.route_traced && c.number == "W3"), "{conns:?}");
 }
