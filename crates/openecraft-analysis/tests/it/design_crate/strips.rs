@@ -1170,3 +1170,15 @@ fn a_terminal_strip_weighs_each_terminal_and_its_end_pieces() {
     prj.strips.entry("-X1".into()).or_default().spares = 2;
     assert!((heavier(&prj, "GEN.TB-2.5") - 5.0).abs() < 1e-3);
 }
+
+#[test]
+fn terminals_on_a_page_that_is_not_analysed_leave_the_strip() {
+    let mut prj = demo_project();
+    let first = terminals(&prj, "-X1")[0].clone();
+    prj.page_types.push(openecraft_core::model::page_types::PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    for p in prj.pages.iter_mut().filter(|p| p.kind == PageKind::Schematic) {
+        p.type_key = "draft".into();
+    }
+    assert!(terminals(&prj, "-X1").is_empty());
+    assert_eq!(terminal_at(&prj, first.page, first.sym), Some(first), "its level can still be set");
+}

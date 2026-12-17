@@ -464,3 +464,14 @@ fn the_plc_exporters_declare_their_characters_and_return_the_changes() {
     let svg = openecraft_core::exporters::builtin().into_iter().find(|e| e.name == "svg").unwrap();
     assert!(svg.accepts.is_none());
 }
+
+#[test]
+fn points_on_a_page_that_is_not_analysed_are_left_out() {
+    let mut prj = demo_project();
+    assert!(!points(&prj, &nl(&prj)).is_empty());
+    prj.page_types.push(openecraft_core::model::page_types::PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    for p in prj.pages.iter_mut().filter(|p| p.kind == PageKind::Schematic) {
+        p.type_key = "draft".into();
+    }
+    assert!(points(&prj, &nl(&prj)).is_empty());
+}

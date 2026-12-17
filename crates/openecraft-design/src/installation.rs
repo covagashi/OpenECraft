@@ -806,7 +806,7 @@ fn behind(prj: &Project, nl: &Netlist, c: &electrical::Circuit) -> (Vec<String>,
         }
         nets.insert(n);
         for pr in &net.pins {
-            let Some(pg) = prj.pages.get(pr.page).filter(|pg| pg.kind == PageKind::Schematic) else { continue };
+            let Some(pg) = prj.pages.get(pr.page).filter(|pg| prj.analysed(pg)) else { continue };
             let Some(s) = pg.symbols.get(pr.sym) else { continue };
             if s.tag.is_empty() || s.tag == c.device {
                 continue;
@@ -845,7 +845,7 @@ fn device_kind(prj: &Project, tag: &str) -> Option<(Kind, Option<String>)> {
     let kinds: Vec<Kind> = prj
         .pages
         .iter()
-        .filter(|pg| pg.kind == PageKind::Schematic)
+        .filter(|pg| prj.analysed(pg))
         .flat_map(|pg| pg.symbols.iter())
         .filter(|s| s.tag == tag)
         .filter_map(|s| match (s.sym.as_str(), crate::parts::kind_of_symbol(&s.sym)) {
@@ -1305,6 +1305,10 @@ pub struct Options {
 /// from (empty: not stored, a page drawn before).
 #[derive(Clone, Debug)]
 pub struct Drawn {
+    /// The hidden id of its symbol, which further placements name; 0 for a new device.
+    pub id: u64,
+    /// The function the symbol is a further placement of; 0 for a function.
+    pub function: u64,
     pub tag: String,
     pub sym: String,
     pub pins: Vec<String>,
@@ -1559,7 +1563,7 @@ pub fn into_schematic(prj: &mut Project, breaker: &str, item: u64, opts: &Option
         }
     }
     prj.cables.push(c);
-    drawn.push(Drawn { tag: tag.clone(), sym: def.key.to_string(), pins, text: String::new(), kind, cable, from, travel });
+    drawn.push(Drawn { id: 0, function: 0, tag: tag.clone(), sym: def.key.to_string(), pins, text: String::new(), kind, cable, from, travel });
     draw(prj, page, &drawn, breaker, &ls);
     // The cables carry the protective device's rated current and the highest rated
     // current of the devices of the circuit (those whose size was given keep it).
@@ -1668,7 +1672,7 @@ pub fn drawn_on(prj: &Project, page: usize) -> Vec<Drawn> {
     let pg = &prj.pages[page];
     let mut out: Vec<(f32, Drawn)> = Vec::new();
     for s in &pg.symbols {
-        let Some(def) = prj.symbol(&s.sym).filter(|d| d.func.has_tag() && !s.tag.is_empty()) else { continue };
+        let Some(def) = prj.symbol(&s.sym).filter(|d| s.func(d).has_tag() && !s.tag.is_empty()) else { continue };
         let at: Vec<P> = (0..def.pins.len()).map(|i| def.pin_world(i, s.pos, s.rot, s.mirror)).collect();
         // Its cable: the one ending at it, else the first at its connection points (the
         // lights behind a switch hang on one of them with their own cables).
@@ -1676,7 +1680,7 @@ pub fn drawn_on(prj: &Project, page: usize) -> Vec<Drawn> {
         let cable = own.or_else(|| at.iter().find_map(|q| pg.wires.iter().find(|w| !w.cable.is_empty() && (w.a.same(*q) || w.b.same(*q)))).map(|w| w.cable.clone())).unwrap_or_default();
         let from = prj.cables.iter().find(|c| !cable.is_empty() && c.tag == cable).and_then(|c| c.values.get("cable.source")).cloned().unwrap_or_default();
         let travel = travel_of(&s.sym, part_of_device(prj, &s.tag));
-        out.push((s.pos.x, Drawn { tag: s.tag.clone(), sym: s.sym.clone(), pins: s.pins.clone(), text: s.function_text.clone(), kind: drawn_kind(&s.sym), cable, from, travel }));
+        out.push((s.pos.x, Drawn { id: s.id, function: s.function, tag: s.tag.clone(), sym: s.sym.clone(), pins: s.pins.clone(), text: s.function_text.clone(), kind: drawn_kind(&s.sym), cable, from, travel }));
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     out.into_iter().map(|d| d.1).collect()
@@ -1955,7 +1959,7 @@ fn draw(prj: &mut Project, page: usize, drawn: &[Drawn], breaker: &str, labels: 
             Some(_) => upright(&def, p(x, row), n),
             None => pins_of(&def, dev.kind, p(x, row), n),
         };
-        let mut s = new_symbol(prj, &def, pos, &dev.tag, &dev.text);
+        let mut s = redrawn(prj, &def, pos, dev);
         s.rot = rot;
         s.pins = dev.pins.clone();
         let sym = prj.pages[page].symbols.len();
@@ -1992,7 +1996,7 @@ fn draw(prj: &mut Project, page: usize, drawn: &[Drawn], breaker: &str, labels: 
         for d in lights {
             let Some(ld) = prj.symbol(&d.sym) else { continue };
             let (lpos, lrot, lat, _) = pins_of(&ld, d.kind, p(x, low), n);
-            let mut s = new_symbol(prj, &ld, lpos, &d.tag, &d.text);
+            let mut s = redrawn(prj, &ld, lpos, d);
             s.rot = lrot;
             s.pins = d.pins.clone();
             prj.pages[page].symbols.push(s);
@@ -2127,6 +2131,17 @@ impl Lines {
             }
         }
     }
+}
+
+/// The symbol of `d` at its new place: one drawn before keeps its id and its link, so that further
+/// placements still find it.
+fn redrawn(prj: &mut Project, def: &crate::symbols::SymbolDef, pos: P, d: &Drawn) -> SymbolInst {
+    let mut s = new_symbol(prj, def, pos, &d.tag, &d.text);
+    if d.id != 0 {
+        s.id = d.id;
+    }
+    s.function = d.function;
+    s
 }
 
 fn new_symbol(prj: &mut Project, def: &crate::symbols::SymbolDef, pos: P, tag: &str, text: &str) -> SymbolInst {

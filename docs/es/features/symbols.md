@@ -63,6 +63,10 @@ dibujan en el editor de símbolos (líneas, rectángulos, círculos, textos, cam
 identificador / etiqueta, puntos de conexión en la rejilla de 4 mm, función como función
 principal, contacto, borne, punto de PLC), o se copian de un símbolo integrado; se
 guardan en el proyecto y se intercambian como archivos de biblioteca.
+**Editar símbolo** en el menú contextual de un símbolo colocado o, para el seleccionado,
+en *Datos maestros › Símbolos* abre el editor de
+símbolos en su definición; un cambio en él vale para cada colocación del símbolo en el
+proyecto.
 **Desde imagen…** hace un símbolo de una imagen (PNG, JPEG) o de un dibujo SVG, con el
 nombre del archivo: una imagen se convierte en una imagen de 40 mm de ancho según su
 relación de aspecto, un dibujo SVG en sus líneas, formas y textos; la esquina superior

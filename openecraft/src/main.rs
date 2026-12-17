@@ -14,7 +14,7 @@ mod glyphs;
 
 use openecraft_canvas::{editor, handles, jobs, panel_ui};
 use openecraft_session::session;
-use openecraft_panes::{io, mounting_ui, wiring_ui, parts_ui, insert_center, plugin_commands, frame_stats, recent, stored, vault, assistant, updater, autosave, shutdown};
+use openecraft_panes::{io, mounting_ui, wiring_ui, parts_ui, insert_center, plugin_commands, frame_stats, recent, stored, vault, assistant, updater, autosave, browser_projects, shutdown};
 use openecraft_remote::{remote, startup, server_save};
 use openecraft_shell::{commands, dock, gestures, monitors, page_views, pane_windows, projects, ribbon, shortcuts, style, workspaces};
 

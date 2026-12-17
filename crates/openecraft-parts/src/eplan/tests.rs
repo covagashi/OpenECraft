@@ -297,6 +297,82 @@ fn clearance_holes_of_large_screws_stay_holes() {
 }
 
 #[test]
+fn the_properties_of_a_project_export_record_give_a_part() {
+    let props = BTreeMap::from([
+        ("P22001".to_string(), "ACME.RELAY-1".to_string()),
+        ("P22002".to_string(), "RELAY".to_string()),
+        ("P22003".to_string(), "REL-1-24DC".to_string()),
+        ("P22004".to_string(), "en_US@Relay 24 V DC;de_DE@Relais 24 V DC;".to_string()),
+        ("P22007".to_string(), "ACME".to_string()),
+        ("P22012".to_string(), "80".to_string()),
+        ("P22013".to_string(), "16".to_string()),
+        ("P22014".to_string(), "70".to_string()),
+        ("P22145".to_string(), "$(MD_MACROS)\\ACME\\relay.ema".to_string()),
+    ]);
+    let part = from_project_properties(&props, &[]).unwrap();
+    assert_eq!((part.number.as_str(), part.type_number.as_str(), part.order_number.as_str()), ("ACME.RELAY-1", "RELAY", "REL-1-24DC"));
+    assert_eq!((part.manufacturer.as_str(), part.description.as_str()), ("ACME", "Relay 24 V DC"));
+    assert_eq!((part.width, part.height, part.depth), (16.0, 80.0, 70.0));
+    assert_eq!(part.eplan_macro, "$(MD_MACROS)\\ACME\\relay.ema");
+    assert!(part.functions.is_empty());
+    // A record without a part number gives no part.
+    let mut no_number = props;
+    no_number.remove("P22001");
+    assert!(from_project_properties(&no_number, &[]).is_none());
+}
+
+#[test]
+fn the_function_templates_of_an_export_record_become_functiontemplate_elements() {
+    let record = xml::parse(r#"<O117 A1="117/901"><P11 P22001="ACME.RELAY-1"/><S99x5 A3="0"/><S99x5 A1381="200" A1382="1" A1383="1"><P11 P20030="X1" P21000_1="1" P21000_2="2" P21007_1="A1"/></S99x5></O117>"#).unwrap();
+    let templates = function_templates_from_export(&record);
+    // Every S99x5 becomes one element, in the order of the record; the first is the
+    // main function of the part and names no connection point.
+    assert_eq!(templates.len(), 2);
+    assert_eq!(templates[0].attributes, vec![]);
+    let t = &templates[1];
+    assert_eq!(t.name, "functiontemplate");
+    assert_eq!(t.attribute("functiondefcategory"), Some("200"));
+    assert_eq!(t.attribute("functiondefgroup"), Some("1"));
+    assert_eq!(t.attribute("functiondefid"), Some("1"));
+    assert_eq!(t.attribute("terminalNr"), Some("X1"));
+    assert_eq!(t.attribute("connectionDesignation"), Some("1\n2"));
+    assert_eq!(t.attribute("connectiondescription"), Some("A1"));
+    // A record without S99x5 children gives none.
+    assert!(function_templates_from_export(&xml::parse("<O117/>").unwrap()).is_empty());
+}
+
+#[test]
+fn an_export_record_and_the_parts_xml_give_the_same_function_templates() {
+    let props = BTreeMap::from([
+        ("P22001".to_string(), "ACME.RELAY-1".to_string()),
+        ("P22007".to_string(), "ACME".to_string()),
+    ]);
+    let from_xml = from_eplan_xml(r#"<r><part P_ARTICLE_PARTNR="ACME.RELAY-1"><variant><functiontemplate connectionDesignation="1&#10;2" connectiondescription="A1&#10;A2" functiondefcategory="200" functiondefgroup="1" functiondefid="1" terminalNr="X1"/><functiontemplate functiondefcategory="1303" functiondefgroup="1" functiondefid="1" pos="1"/></variant></part></r>"#).unwrap().remove(0);
+    let record = xml::parse(r#"<O117><P11 P22001="ACME.RELAY-1" P22007="ACME"/><S99x5 A1381="1303" A1382="1" A1383="1"/><S99x5 A1381="200" A1382="1" A1383="1"><P11 P20030="X1" P21000_1="1" P21000_2="2" P21007_2="A2" P21007_1="A1"/></S99x5></O117>"#).unwrap();
+    let from_export = from_project_properties(&props, &function_templates_from_export(&record)).unwrap();
+    // Both readers give the same templates: the main function (no connection point)
+    // is left out on both sides.
+    assert_eq!(from_export.functions, from_xml.functions);
+    assert_eq!(from_export.functions.len(), 1);
+    let f = &from_export.functions[0];
+    assert_eq!((f.kind, f.pins.as_str(), f.description.as_str()), (FnKind::Generic, "X1.1 X1.2", "A1\nA2"));
+    // Every connection point carries the plug, not only the first.
+    assert_eq!(f.pin_list(), ["X1.1", "X1.2"]);
+}
+
+#[test]
+fn every_field_of_a_project_export_record_is_read() {
+    let asked = std::cell::RefCell::new(std::collections::BTreeSet::new());
+    let get = |name: &str| -> Option<&'static str> {
+        asked.borrow_mut().insert(name.to_string());
+        (name == "P_ARTICLE_PARTNR").then_some("ACME.RELAY-1")
+    };
+    assert!(part_from(&get, Vec::new()).is_some());
+    let unread: Vec<&str> = PROJECT_FIELDS.iter().map(|(name, _)| *name).filter(|name| !asked.borrow().contains(*name)).collect();
+    assert!(unread.is_empty(), "{unread:?}");
+}
+
+#[test]
 fn eplan_numbers_that_are_not_finite_are_read_as_zero() {
     assert_eq!(num(Some("45,5")), 45.5);
     assert_eq!([num(Some("NaN")), num(Some("inf")), num(Some("-infinity")), num(None)], [0.0; 4]);

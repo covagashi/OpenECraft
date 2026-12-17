@@ -482,3 +482,12 @@
 482	function.interruption_direction
 483	function.xref_display
 484	device.xref_display
+485	project.reopen_dialogs
+486	project.identity
+487	project.undo_steps
+488	project.recent_projects
+489	device.main_function
+490	device.shown_function_text
+491	device.main_reference
+492	device.aux_functions
+493	project.active_representation_types

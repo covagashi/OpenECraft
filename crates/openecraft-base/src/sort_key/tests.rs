@@ -72,3 +72,29 @@ fn only_keys_of_the_digits_without_a_trailing_zero_are_valid() {
     }
     assert!(spread(100).iter().all(|k| valid(k)));
 }
+
+#[test]
+fn a_move_keys_the_list_once_then_changes_only_the_moved_key() {
+    let mut keys = vec![String::new(); 4];
+    place(&mut keys, 3, Some(0));
+    assert!(keys.iter().all(|k| valid(k)));
+    assert!(keys[3] < keys[0] && keys[0] < keys[1] && keys[1] < keys[2], "{keys:?}");
+    // In the order shown now, the first goes to the end.
+    keys.sort();
+    let before = keys.clone();
+    place(&mut keys, 0, None);
+    assert_eq!(keys[1..], before[1..], "only the moved key changed");
+    assert!(keys[0] > keys[3]);
+    // An item added since gets a key after the others; a foreign key is keyed anew.
+    let mut keys = vec!["V".to_string(), "k".into(), String::new()];
+    place(&mut keys, 1, Some(0));
+    assert_eq!(keys[0], "V");
+    assert!(keys[1] < keys[0] && keys[0] < keys[2], "{keys:?}");
+    let mut keys = vec!["?".to_string(), "V".into()];
+    place(&mut keys, 0, None);
+    assert!(keys[1] < keys[0] && keys.iter().all(|k| valid(k)), "{keys:?}");
+    // Before itself: nothing.
+    let mut keys = vec![String::new(); 2];
+    place(&mut keys, 1, Some(1));
+    assert!(keys.iter().all(String::is_empty));
+}

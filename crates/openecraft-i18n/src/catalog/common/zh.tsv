@@ -42,6 +42,7 @@ At rest	初始状态
 Automatic	自动
 Automation	自动化
 Aux	辅助
+Average	平均
 Average illuminance	平均照度
 Below	下方
 Bill of materials	物料清单
@@ -117,6 +118,7 @@ Connecting…	正在连接…
 Connection class	连接类别
 Connection class {} already exists	连接类别 {} 已存在
 Connection point	连接点
+Connection point {}	连接点 {}
 Connection points	连接点
 Connections	连接
 Connector	连接器
@@ -180,6 +182,7 @@ Diode	二极管
 Direction	方向
 Discard	放弃
 Discard changes	放弃更改
+Discard the unsaved changes of {}?	要放弃 {} 未保存的更改吗？
 Disconnector, main switch	隔离开关、主开关
 Display	显示
 Document	文档
@@ -332,6 +335,7 @@ Length	长度
 Letter-code class	字母代码类别
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	字母 A 到 Z，其他可接受的代码写在 | 之后（QA|FC）；留空：符号的字母
 Level	液位
+Library items	库条目
 Lifecycle	生命周期
 Light	浅色
 Light distribution	配光
@@ -370,6 +374,7 @@ Maintenance factor	维护系数
 Manufacturer	制造商
 Manufacturers	制造商
 Manufacturing	制造
+Markers	标记
 Marking	标记
 Match case	区分大小写
 Material	材料
@@ -492,7 +497,9 @@ OK	OK
 Off	关
 On	开
 Only rows containing this text	仅包含此文本的行
+Only the items of this kind, e.g. part, symbol or title_block	仅此类型的条目，例如 part、symbol 或 title_block
 Only web and e-mail addresses (http, https, mailto) are links	只有网址和电子邮件地址（http、https、mailto）可作为链接
+Open the dialogs again that were open at exit in the reopened project	在重新打开的项目中重新打开退出时打开的对话框
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft 不提供任何担保。其计算和检查用于辅助设计；必须由具备资质的人员对照适用的标准和法规核实结果。
 Operating pressure	工作压力
@@ -515,6 +522,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC 地址 {} 用于多个卡件：{}
 PLC address {} used {} times on card {}	PLC 地址 {0} 在卡件 {2} 上使用了 {1} 次
 PLC card	PLC 卡件
+PLC channels	PLC 通道
 PV array	光伏阵列
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	包装数量
@@ -799,6 +807,7 @@ Texts	文本
 The PLC plugin is switched off	PLC 插件已关闭
 The change could not be made an undo step and was not made	无法将此更改记录为撤销步骤，因此未执行
 The doors shown closed (otherwise they are left out and the inside shows)	显示关闭的门（否则省略门，可看到内部）
+The first {} of {} rows	前 {} 行，共 {} 行
 The freestanding PV array {} stands outside the plot boundary	地面光伏阵列 {} 位于场地边界之外
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	眩光按假定座位评定：在网格上，坐姿，沿房间两轴方向看
 The glare rating UGR {} is above its limit of {}	眩光评级 UGR {} 超出其限值 {}
@@ -853,6 +862,7 @@ Unknown face: {}	未知面：{}
 Unknown field: {}	未知字段：{}
 Unknown format: {}	未知格式：{}
 Unknown function definition: {}	未知功能定义：{}
+Unknown kind of library item: {} (kinds: {})	未知的库条目类型: {}（类型: {}）
 Unknown language: {}	未知语言：{}
 Unknown macro box	未知宏边框
 Unknown node: {}	未知节点：{}
@@ -924,6 +934,7 @@ page {}	页 {}
 pcs	件
 portrait	纵向
 rejected	已拒绝
+removed	已移除
 right	向右
 spare	备用
 strip {} mm, {}	剥线 {} mm，{}
@@ -941,6 +952,7 @@ yes	是
 {} exists already: pass overwrite to replace it	{} 已存在：传入 overwrite 以替换
 {} is not a PNG or JPEG image	{} 不是 PNG 或 JPEG 图像
 {} is not defined	{} 未定义
+{} is used by: {}	{} 已被以下项使用：{}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx，均匀度 {}
 {} mm	{} mm

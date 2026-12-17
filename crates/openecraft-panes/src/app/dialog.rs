@@ -142,3 +142,60 @@ impl Dialogs {
         }
     }
 }
+
+/// A dialog open when the editor ended, opened again at the start with the setting
+/// `project.reopen_dialogs` on (roadmap F01.1). Kept by its key ([`Kept::key`]), so that a
+/// store of a later version with dialogs this one does not know still reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kept {
+    /// Settings, on its node.
+    Settings(super::settings_ui::Node),
+    ProjectProperties,
+    /// The properties of the section with this id.
+    SectionProperties(u64),
+    DeviceNumbering,
+    RenumberPages,
+    ProjectMaintenance,
+}
+
+impl Kept {
+    /// The name the dialog is kept by: its id source, a value after a colon.
+    pub fn key(self) -> String {
+        match self {
+            Kept::Settings(node) => format!("settings:{}", node.key()),
+            Kept::ProjectProperties => "project_properties".into(),
+            Kept::SectionProperties(id) => format!("section_properties:{id}"),
+            Kept::DeviceNumbering => "device_numbering".into(),
+            Kept::RenumberPages => "renumber_pages".into(),
+            Kept::ProjectMaintenance => "project_maintenance".into(),
+        }
+    }
+
+    /// The dialog kept as `key`; `None` for one this version does not know.
+    pub fn parse(key: &str) -> Option<Kept> {
+        let (name, value) = key.split_once(':').map_or((key, None), |(n, v)| (n, Some(v)));
+        Some(match (name, value) {
+            ("settings", Some(node)) => Kept::Settings(super::settings_ui::Node::from_key(node)?),
+            ("project_properties", None) => Kept::ProjectProperties,
+            ("section_properties", Some(id)) => Kept::SectionProperties(id.parse().ok()?),
+            ("device_numbering", None) => Kept::DeviceNumbering,
+            ("renumber_pages", None) => Kept::RenumberPages,
+            ("project_maintenance", None) => Kept::ProjectMaintenance,
+            _ => return None,
+        })
+    }
+
+    /// The dialogs of the stored `keys` this version knows, each once, in their order.
+    pub fn restored(keys: &[String]) -> Vec<Kept> {
+        let mut out = Vec::new();
+        for k in keys.iter().filter_map(|k| Kept::parse(k)) {
+            if !out.contains(&k) {
+                out.push(k);
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests;

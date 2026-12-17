@@ -1215,20 +1215,18 @@ pub fn treatment(cross_section: &str, kind: Termination, code: FerruleCode) -> O
     })
 }
 
-/// The device of a connection point designation (`-K1:13` → `-K1`).
-fn device_of(at: &str) -> &str {
-    at.rsplit_once(':').map(|(d, _)| d).unwrap_or(at)
-}
-
 /// The termination chosen for the end `at` of the wire from `at` to `to`: for that
-/// wire, for every wire at `at`, or for every wire at its device.
+/// wire, for every wire at `at`, at the terminal of a point such as `-X1:3:a`, or at its device.
 pub fn termination_of(prj: &Project, at: &str, to: &str) -> Option<Termination> {
     let chosen = &prj.layout.terminations;
     chosen
         .iter()
         .find(|t| t.at == at && !t.to.is_empty() && t.to == to)
         .or_else(|| chosen.iter().find(|t| t.at == at && t.to.is_empty()))
-        .or_else(|| chosen.iter().find(|t| t.at == device_of(at) && t.to.is_empty()))
+        .or_else(|| {
+            let mut wider = std::iter::successors(at.rsplit_once(':'), |(d, _)| d.rsplit_once(':')).map(|(d, _)| d);
+            wider.find_map(|d| chosen.iter().find(|t| t.at == d && t.to.is_empty()))
+        })
         .map(|t| t.kind)
 }
 

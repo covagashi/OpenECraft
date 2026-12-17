@@ -359,7 +359,7 @@ struct Item {
 /// round for a device fed at its even designations (`turned`).
 fn sides_of(prj: &Project, nl: &Netlist, turned: &std::collections::BTreeSet<u64>, tag: &str) -> (std::collections::BTreeSet<usize>, std::collections::BTreeSet<usize>) {
     let (mut line, mut load) = (std::collections::BTreeSet::new(), std::collections::BTreeSet::new());
-    for s in prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
+    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
         for pin in 0..s.pins.len() {
             let Some(&n) = nl.pin_net.get(&(s.id, pin)) else { continue };
             match openecraft_core::sizing::on_line_side(s, pin, turned) {
@@ -417,8 +417,8 @@ fn fed_text(prj: &Project, nl: &Netlist, circuit: Option<&openecraft_core::insta
     for &n in &item.load {
         let Some(net) = nl.nets.get(n) else { continue };
         for pr in &net.pins {
-            let Some(s) = prj.pages.get(pr.page).filter(|pg| pg.kind == PageKind::Schematic).and_then(|pg| pg.symbols.get(pr.sym)) else { continue };
-            let terminal = prj.symbol(&s.sym).is_some_and(|d| matches!(d.func, openecraft_core::symbols::Func::Terminal | openecraft_core::symbols::Func::Potential | openecraft_core::symbols::Func::Interruption));
+            let Some(s) = prj.pages.get(pr.page).filter(|pg| prj.analysed(pg)).and_then(|pg| pg.symbols.get(pr.sym)) else { continue };
+            let terminal = prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), openecraft_core::symbols::Func::Terminal | openecraft_core::symbols::Func::Potential | openecraft_core::symbols::Func::Interruption));
             if s.tag.is_empty() || s.tag == item.tag || terminal || boards.iter().any(|b| b.tag == s.tag) {
                 continue;
             }
@@ -525,7 +525,7 @@ pub(super) fn board_overview(prj: &Project, an: &openecraft_core::analysis::Anal
     let mut items: Vec<Item> = Vec::new();
     // Switches count only in a board of the other devices (not those of the rooms).
     let mut switches: Vec<Item> = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in &pg.symbols {
             if s.tag.is_empty() || items.iter().chain(&switches).any(|i| i.tag == s.tag) || listed(prj, &s.tag) == Some(false) {
                 continue;
@@ -565,7 +565,7 @@ pub(super) fn board_overview(prj: &Project, an: &openecraft_core::analysis::Anal
     let order = tree_order(&items);
     let phases_of = |tag: &str| -> String {
         let mut v: Vec<&String> = Vec::new();
-        for s in prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
+        for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
             for pin in 0..s.pins.len() {
                 if let Some(ph) = nl.pin_net.get(&(s.id, pin)).and_then(|n| mains.get(n)) {
                     if !v.contains(&ph) {

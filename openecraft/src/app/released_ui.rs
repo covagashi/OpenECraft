@@ -31,8 +31,7 @@ impl App {
             });
         });
         if start {
-            let date = openecraft_ui::io::today();
-            match start_revision(&mut self.session, &prompt, &date) {
+            match self.start_revision(&prompt) {
                 Ok(()) => return,
                 Err(error) => prompt.error = Some(error),
             }
@@ -40,6 +39,12 @@ impl App {
         if open && !cancel {
             self.released = Some(prompt);
         }
+    }
+
+    /// Starts the next revision of `prompt` with its change, signed by the user of the editor ([`App::user_name`]).
+    pub(super) fn start_revision(&mut self, prompt: &Prompt) -> Result<(), String> {
+        let (date, author) = (self.today(), self.user_name());
+        start_revision(&mut self.session, prompt, &date, &author)
     }
 }
 

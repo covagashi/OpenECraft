@@ -1,6 +1,9 @@
 //! Platform specific file handling: native file dialogs on desktop, file picker and
 //! downloads in the browser. Generic over the application's kinds of files.
 
+use openecraft_base::fsys::mirror::{self, MirrorFs};
+use openecraft_base::fsys::FileSystem as _;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 /// Runs work off the desktop UI thread, including on single-core machines.
@@ -976,7 +979,8 @@ pub type Stored = (String, Option<Vec<u8>>);
 
 #[derive(Default)]
 struct StoreQueue {
-    pending: Vec<(String, Vec<u8>)>,
+    /// Values to write, each with the key whose last write must have succeeded first.
+    pending: Vec<(String, Vec<u8>, Option<String>)>,
     writing: bool,
     /// Result of the last write (it fails e.g. without IndexedDB in a private window).
     last_ok: Option<bool>,
@@ -1037,9 +1041,20 @@ impl Store {
 
     /// Writes `value` under `key` (in the background in the browser).
     pub fn store(&self, key: &str, value: Vec<u8>) {
+        self.queue_write(key, value, None);
+    }
+
+    /// Writes `value` under `key` once the value before it of `after` is written; not at
+    /// all when that write failed (the quota): a mark that names a copy is never left
+    /// beside an older copy.
+    pub fn store_after(&self, key: &str, value: Vec<u8>, after: &str) {
+        self.queue_write(key, value, Some(after.to_string()));
+    }
+
+    fn queue_write(&self, key: &str, value: Vec<u8>, after: Option<String>) {
         let Ok(mut q) = self.queue.lock() else { return };
-        q.pending.retain(|(k, _)| k != key);
-        q.pending.push((key.to_string(), value));
+        q.pending.retain(|(k, _, _)| k != key);
+        q.pending.push((key.to_string(), value, after));
         if q.writing {
             return;
         }
@@ -1066,13 +1081,19 @@ impl Store {
         self.queue.lock().is_ok_and(|q| !q.writing && q.pending.is_empty() && q.stored.iter().any(|k| k == key))
     }
 
+    /// The next value to write; one whose `after` failed is dropped.
     fn next_pending(&self) -> Option<(String, Vec<u8>)> {
         let mut q = self.queue.lock().ok()?;
-        if q.pending.is_empty() {
-            q.writing = false;
-            return None;
+        loop {
+            if q.pending.is_empty() {
+                q.writing = false;
+                return None;
+            }
+            let (key, value, after) = q.pending.remove(0);
+            if after.is_none_or(|after| q.stored.contains(&after)) {
+                return Some((key, value));
+            }
         }
-        Some(q.pending.remove(0))
     }
 
     fn written(&self, key: &str, ok: bool) {
@@ -1782,6 +1803,328 @@ pub fn data_folder(name: &str) -> Option<String> {
     {
         let _ = name;
         None
+    }
+}
+
+/// What came back from an [`OpfsWorker`], shared with the handler of its messages.
+#[derive(Default)]
+struct Opfs {
+    answers: Vec<mirror::Answer>,
+    /// The locks asked for, by the path of the folder as [`mirror::wire`] spells it.
+    locks: std::collections::HashMap<String, FolderLock>,
+    /// Why the worker stopped (it could not start, or failed): it makes nothing any more.
+    stopped: Option<String>,
+}
+
+/// The lock of a folder as the worker answered last.
+#[derive(Default)]
+struct FolderLock {
+    /// Locks and unlocks the worker has not answered yet.
+    asked: u32,
+    held: bool,
+}
+
+/// A load for the worker: the mirror, the folder as [`mirror::wire`] spells it and the
+/// last change handed out, as of which the worker reads it ([`MirrorFs::handed`]).
+#[derive(Debug, PartialEq, Eq)]
+struct LoadRequest {
+    mirror: u64,
+    path: String,
+    handed: u64,
+}
+
+impl Opfs {
+    /// A lock or unlock of the folder `path` is on its way to the worker, which answers each.
+    fn ask(&mut self, path: String) {
+        self.locks.entry(path).or_default().asked += 1;
+    }
+
+    /// The worker answered a lock or unlock of `path`.
+    #[cfg_attr(not(any(test, target_arch = "wasm32")), allow(dead_code))]
+    fn locked(&mut self, path: String, held: bool) {
+        let lock = self.locks.entry(path).or_default();
+        lock.asked = lock.asked.saturating_sub(1);
+        lock.held = held;
+    }
+
+    /// Whether the worker holds the folder `path`; none while an answer is missing: one
+    /// before it may be about a lock given back since.
+    fn held(&self, path: &str) -> Option<bool> {
+        self.locks.get(path).filter(|l| l.asked == 0).map(|l| l.held)
+    }
+
+    /// The changes of `mirror` since the last call, encoded for the worker; none without
+    /// changes. A batch that cannot go to the worker fails the mirror at the first change
+    /// not confirmed (a barrier handed out before is not passed), which then refuses every
+    /// later one (the editor turns read-only).
+    fn batch(&self, mirror: &MirrorFs) -> Option<Vec<u8>> {
+        let batch = mirror.take();
+        if batch.changes.is_empty() {
+            return None;
+        }
+        let why = match (&self.stopped, batch.encode()) {
+            (None, Ok(data)) => return Some(data),
+            (Some(why), _) => why.clone(),
+            (None, Err(e)) => e.to_string(),
+        };
+        mirror.fail(batch.mirror, (mirror.confirmed() + 1).min(batch.first), &why);
+        None
+    }
+
+    /// The load of `folder` for `mirror`. The worker makes batches and loads in the order
+    /// they are sent, so it reads the folder after every change handed out before: the
+    /// snapshot is as of [`MirrorFs::handed`], also after a load gave the mirror a new id.
+    /// Refused once the worker stopped, failing the mirror: the changes handed out may
+    /// never have reached it, and a snapshot without them would drop them unnoticed.
+    fn load(&self, mirror: &MirrorFs, folder: &Path) -> std::io::Result<LoadRequest> {
+        if let Some(why) = &self.stopped {
+            mirror.fail(mirror.id(), mirror.confirmed() + 1, why);
+            return Err(std::io::Error::other(why.clone()));
+        }
+        Ok(LoadRequest { mirror: mirror.id(), path: mirror::wire(folder)?, handed: mirror.handed() })
+    }
+
+    /// Passes the answers that arrived to `mirror` ([`MirrorFs::answer`]) and returns the
+    /// loads answered. After the worker stopped, the changes handed out and not confirmed
+    /// fail the mirror.
+    fn deliver(&mut self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
+        let loads = self.answers.drain(..).filter_map(|a| mirror.answer(a)).collect();
+        if let Some(why) = &self.stopped {
+            mirror.fail(mirror.id(), mirror.confirmed() + 1, why);
+        }
+        loads
+    }
+}
+
+/// The address of `opfs.js` of the build `build` (`OPENECRAFT_BUILD_ID`): the build in the
+/// query, so that no cache in between hands the page the worker of another build (`opfs.js` is
+/// not content-hashed; a worker before the record of its write times would leave the times of
+/// the open cache's stamps unmoved, plan 3.30). A build without an ID keeps no open cache.
+fn opfs_script(build: Option<&str>) -> String {
+    match build.map(str::trim).filter(|id| !id.is_empty()) {
+        Some(id) => {
+            let id: String = id.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+            format!("opfs.js?build={id}")
+        }
+        None => "opfs.js".to_string(),
+    }
+}
+
+/// The worker of the browser's private file system (`opfs.js` beside the page; roadmap
+/// 3.30, `docs/roadmap/plans/3-30-opfs.md`): it makes the changes of a [`MirrorFs`] on the
+/// disk of the page's origin, reads a folder back for [`MirrorFs::load`] and holds the
+/// Web Lock of a project folder, so that two tabs never write one folder. The page hands
+/// it the changes after every frame that logged some ([`OpfsWorker::send`]) and passes its
+/// answers on with [`OpfsWorker::poll`]. One load at a time per mirror: a load gives the
+/// mirror a new id, and the answer of a second load asked for before it is ignored. None
+/// on the desktop, which writes its files itself.
+pub struct OpfsWorker {
+    state: Arc<Mutex<Opfs>>,
+    #[cfg(target_arch = "wasm32")]
+    web: opfs_worker::Handle,
+}
+
+impl OpfsWorker {
+    /// Starts `opfs.js` beside the page; a repaint follows each answer.
+    pub fn start(ctx: &egui::Context) -> Option<OpfsWorker> {
+        OpfsWorker::start_at(ctx, &opfs_script(option_env!("OPENECRAFT_BUILD_ID")))
+    }
+
+    /// Starts the worker of the script at `url`.
+    pub fn start_at(ctx: &egui::Context, url: &str) -> Option<OpfsWorker> {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let _ = (ctx, url);
+            None
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let state = Arc::default();
+            let web = opfs_worker::start(ctx, url, Arc::clone(&state))?;
+            Some(OpfsWorker { state, web })
+        }
+    }
+
+    /// Hands the changes `mirror` logged since the last call to the worker.
+    pub fn send(&self, mirror: &MirrorFs) {
+        let Some(data) = self.state.lock().ok().and_then(|s| s.batch(mirror)) else { return };
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = data;
+        #[cfg(target_arch = "wasm32")]
+        if let Err(e) = self.web.batch(&data) {
+            self.stop(&format!("{e:?}"));
+        }
+    }
+
+    /// Passes the answers of the worker to `mirror`; the folders loaded since the last
+    /// call, each with whether the mirror took it.
+    pub fn poll(&self, mirror: &MirrorFs) -> Vec<(PathBuf, std::io::Result<()>)> {
+        self.state.lock().map(|mut s| s.deliver(mirror)).unwrap_or_default()
+    }
+
+    /// Asks for the folder `folder` (made if missing) as the disk holds it, for `mirror`:
+    /// [`OpfsWorker::poll`] answers it once the changes sent before are made.
+    pub fn load(&self, mirror: &MirrorFs, folder: &Path) -> std::io::Result<()> {
+        let request = self.state.lock().unwrap_or_else(|e| e.into_inner()).load(mirror, folder)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        let _ = request;
+        #[cfg(target_arch = "wasm32")]
+        self.web.load(&request).map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+        Ok(())
+    }
+
+    /// Asks for the lock of the folder `folder`, which the worker holds until
+    /// [`OpfsWorker::unlock`] or the page closes; [`OpfsWorker::held`] answers.
+    pub fn lock(&self, folder: &Path) -> std::io::Result<()> {
+        let path = mirror::wire(folder)?;
+        #[cfg(target_arch = "wasm32")]
+        self.web.lock(&path, true).map_err(|e| std::io::Error::other(format!("{e:?}")))?;
+        self.state.lock().unwrap_or_else(|e| e.into_inner()).ask(path);
+        Ok(())
+    }
+
+    /// Gives the lock of `folder` back, for another tab; a folder locked twice is held until
+    /// the second unlock.
+    pub fn unlock(&self, folder: &Path) {
+        let Ok(path) = mirror::wire(folder) else { return };
+        #[cfg(target_arch = "wasm32")]
+        if self.web.lock(&path, false).is_err() {
+            return;
+        }
+        self.state.lock().unwrap_or_else(|e| e.into_inner()).ask(path);
+    }
+
+    /// Whether the page has the lock of `folder` (false: another tab holds it, the folder
+    /// is opened read-only, or it was given back); none until the worker answered every
+    /// [`OpfsWorker::lock`] and [`OpfsWorker::unlock`] of it.
+    pub fn held(&self, folder: &Path) -> Option<bool> {
+        let path = mirror::wire(folder).ok()?;
+        self.state.lock().ok()?.held(&path)
+    }
+
+    /// Why the worker stopped: it makes no change any more.
+    pub fn stopped(&self) -> Option<String> {
+        self.state.lock().map_or(Some(String::new()), |s| s.stopped.clone())
+    }
+
+    #[cfg(target_arch = "wasm32")]
+    fn stop(&self, why: &str) {
+        if let Ok(mut s) = self.state.lock() {
+            s.stopped.get_or_insert_with(|| why.to_string());
+        }
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+mod opfs_worker {
+    use super::{mirror, LoadRequest, Opfs};
+    use std::sync::{Arc, Mutex};
+    use wasm_bindgen::{closure::Closure, JsCast, JsValue};
+
+    pub struct Handle {
+        worker: web_sys::Worker,
+        _message: Closure<dyn FnMut(web_sys::MessageEvent)>,
+        _error: Closure<dyn FnMut(web_sys::Event)>,
+    }
+
+    fn set(target: &js_sys::Object, key: &str, value: &JsValue) -> Result<(), JsValue> {
+        js_sys::Reflect::set(target, &JsValue::from_str(key), value).map(|_| ())
+    }
+
+    /// An answer of `opfs.js` (its header names them).
+    fn answer(data: &JsValue, state: &mut Opfs) {
+        let get = |key: &str| js_sys::Reflect::get(data, &JsValue::from_str(key)).unwrap_or(JsValue::UNDEFINED);
+        let big = |key: &str| u64::try_from(get(key)).ok();
+        if let Some(path) = get("lock").as_string() {
+            state.locked(path, get("held").is_truthy());
+            return;
+        }
+        if let Some(why) = get("error").as_string().filter(|_| get("mirror").is_undefined()) {
+            state.stopped.get_or_insert(why);
+            return;
+        }
+        let Some(mirror) = big("mirror") else { return };
+        let answer = if let Some(path) = get("load").as_string() {
+            match get("snapshot").dyn_into::<js_sys::ArrayBuffer>() {
+                Ok(buffer) => mirror::Answer::Loaded { mirror, path: path.into(), as_of: big("as_of").unwrap_or(0), snapshot: js_sys::Uint8Array::new(&buffer).to_vec() },
+                Err(_) => mirror::Answer::NotLoaded { mirror, path: path.into(), message: get("error").as_string().unwrap_or_default() },
+            }
+        } else if let Some(number) = big("failed") {
+            mirror::Answer::Failed { mirror, number, message: get("message").as_string().unwrap_or_default() }
+        } else if let Some(last) = big("done") {
+            mirror::Answer::Done { mirror, last }
+        } else {
+            return;
+        };
+        state.answers.push(answer);
+    }
+
+    pub fn start(ctx: &egui::Context, url: &str, state: Arc<Mutex<Opfs>>) -> Option<Handle> {
+        let worker = web_sys::Worker::new(url).ok()?;
+        let message = {
+            let (ctx, state) = (ctx.clone(), Arc::clone(&state));
+            Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
+                if let Ok(mut s) = state.lock() {
+                    answer(&event.data(), &mut s);
+                }
+                ctx.request_repaint();
+            })
+        };
+        let error = {
+            let ctx = ctx.clone();
+            Closure::<dyn FnMut(web_sys::Event)>::new(move |_: web_sys::Event| {
+                if let Ok(mut s) = state.lock() {
+                    s.stopped.get_or_insert_with(|| "the worker of the private file system stopped".to_string());
+                }
+                ctx.request_repaint();
+            })
+        };
+        worker.set_onmessage(Some(message.as_ref().unchecked_ref()));
+        worker.set_onerror(Some(error.as_ref().unchecked_ref()));
+        Some(Handle { worker, _message: message, _error: error })
+    }
+
+    impl Handle {
+        /// Sends an encoded batch; its buffer is transferred, not copied.
+        pub fn batch(&self, data: &[u8]) -> Result<(), JsValue> {
+            let buffer = js_sys::Uint8Array::from(data).buffer();
+            let message = js_sys::Object::new();
+            set(&message, "batch", &buffer)?;
+            self.worker.post_message_with_transfer(&message, &js_sys::Array::of1(&buffer))
+        }
+
+        /// Asks for a snapshot with the times of its files (`timed`, version 3); a worker
+        /// before them sends version 1, which the page reads too. `opfs.js` is not
+        /// content-hashed, so a page and its worker can come from different builds: a
+        /// page of an earlier build does not ask and gets version 1 as well.
+        pub fn load(&self, request: &LoadRequest) -> Result<(), JsValue> {
+            let message = js_sys::Object::new();
+            set(&message, "mirror", &JsValue::from(request.mirror))?;
+            set(&message, "timed", &JsValue::TRUE)?;
+            set(&message, "load", &JsValue::from_str(&request.path))?;
+            set(&message, "handed", &JsValue::from(request.handed))?;
+            self.worker.post_message(&message)
+        }
+
+        /// Asks for the lock of the folder `path` (`take`) or gives it back.
+        pub fn lock(&self, path: &str, take: bool) -> Result<(), JsValue> {
+            let message = js_sys::Object::new();
+            set(&message, if take { "lock" } else { "unlock" }, &JsValue::from_str(path))?;
+            self.worker.post_message(&message)
+        }
+    }
+
+    impl Drop for Handle {
+        fn drop(&mut self) {
+            // The worker makes the batches sent before and then ends with its locks; its
+            // answers find no handler.
+            self.worker.set_onmessage(None);
+            self.worker.set_onerror(None);
+            let message = js_sys::Object::new();
+            if set(&message, "end", &JsValue::TRUE).and_then(|()| self.worker.post_message(&message)).is_err() {
+                self.worker.terminate();
+            }
+        }
     }
 }
 

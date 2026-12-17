@@ -492,8 +492,9 @@ pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
 }
 
 /// The definition of a placed symbol: the one assigned to it, otherwise the
-/// symbol's built-in one.
+/// symbol's built-in one; of a further placement that of its function.
 pub fn of_symbol<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a FunctionDef> {
+    let s = prj.function_of(s);
     if !s.function_def.is_empty() {
         if let Some(d) = get(prj, &s.function_def) {
             return Some(d);
@@ -507,7 +508,9 @@ pub fn of_symbol<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a FunctionDef
 /// A symbol of no known kind (a user symbol, a copy of a built-in one) can take every
 /// definition of a device function, a contact symbol every contact: the one picked
 /// says what it does, in the simulation too.
+/// A further placement takes those of its function, which holds the definition.
 pub fn fitting<'a>(prj: &'a Project, s: &SymbolInst) -> Vec<&'a FunctionDef> {
+    let s = prj.function_of(s);
     let own = default_for_symbol(prj, &s.sym);
     let func = if own.key == "fn.generic" { prj.symbol(&s.sym).map(|def| def.func) } else { None };
     let open = |d: &FunctionDef| match func {
@@ -601,7 +604,8 @@ pub fn remove(prj: &mut Project, key: &str) -> usize {
 
 /// Assigns a definition to a placed symbol: pin designations and placement scheme
 /// are taken over when the definition has them. The symbol's built-in definition
-/// is stored as "none".
+/// is stored as "none". At a further placement the definition goes to its function and the
+/// placement scheme to the placement.
 pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String> {
     let symbols = prj.symbol_table();
     let d = get(prj, key).ok_or_else(|| tr_fmt!("Unknown function definition: {}", key))?.clone();
@@ -611,13 +615,15 @@ pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String
         .enumerate()
         .find_map(|(pi, pg)| pg.symbols.iter().position(|s| s.id == symbol_id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", symbol_id))?;
-    let s = &prj.pages[pi].symbols[si];
-    let builtin_own = default_for_symbol(prj, &s.sym).key == d.key;
+    let function = prj.editable_function(symbol_id)?;
+    let (fp, fi) = prj.function_place(&prj.pages[pi].symbols[si]).and_then(|(page, f)| prj.pages[page].symbols.iter().position(|o| o.id == f.id).map(|i| (page, i))).unwrap_or((pi, si));
+    let builtin_own = default_for_symbol(prj, &prj.pages[fp].symbols[fi].sym).key == d.key;
     let scheme = (!d.scheme.is_empty()).then(|| crate::props::scheme(prj, &d.scheme).cloned()).flatten();
+    prj.pages[fp].symbols[fi].function_def = if builtin_own { String::new() } else { d.key.clone() };
     let s = &mut prj.pages[pi].symbols[si];
-    s.function_def = if builtin_own { String::new() } else { d.key.clone() };
     let pins = d.pin_list();
-    if !pins.is_empty() {
+    // The connection points of a further placement are those of its own symbol.
+    if !pins.is_empty() && function == symbol_id {
         for (i, p) in pins.into_iter().enumerate().take(s.pins.len()) {
             s.pins[i] = p;
         }
@@ -631,7 +637,7 @@ pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String
 /// Number of placed symbols per definition key.
 pub fn usage(prj: &Project) -> std::collections::BTreeMap<String, usize> {
     let mut out = std::collections::BTreeMap::new();
-    for s in prj.pages.iter().flat_map(|pg| pg.symbols.iter()) {
+    for s in prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement()) {
         if let Some(d) = of_symbol(prj, s) {
             *out.entry(d.key.clone()).or_insert(0) += 1;
         }

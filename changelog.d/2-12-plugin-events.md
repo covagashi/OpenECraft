@@ -1,0 +1,1 @@
+- **Events for plugins:** a plugin can be told after every change of the project, from the editor, the command line and MCP alike, one event for a step, a batch or an undo, with the ids of what changed (`Registry::on_change`, `events` in the answer to `describe`, the request `event`).

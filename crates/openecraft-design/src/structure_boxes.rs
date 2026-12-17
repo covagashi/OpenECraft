@@ -18,7 +18,7 @@ use openecraft_i18n::tr_fmt;
 use crate::geom::{p, P, R};
 use crate::issue::{Issue, Severity};
 use crate::model::region::{self, Fault, Region};
-use crate::model::{Page, Project};
+use crate::model::{Page, Project, SymbolInst};
 use crate::structure::{self, Aspect, Dt, Giver, Here, StructureBox};
 use crate::symbols::Func;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -48,7 +48,7 @@ pub fn follow(prj: &mut Project, before: &Project) -> Vec<String> {
     if boxed.is_empty() && !prj.pages.iter().any(structure::has_givers) {
         return Vec::new();
     }
-    let mut moved: Vec<(String, String, String)> = Vec::new();
+    let mut moved: Vec<(&SymbolInst, String, String)> = Vec::new();
     for page in &prj.pages {
         let old = match boxed.get(&page.id) {
             Some(old) => *old,
@@ -62,11 +62,11 @@ pub fn follow(prj: &mut Project, before: &Project) -> Vec<String> {
             continue;
         }
         let was: HashMap<u64, _> = old.symbols.iter().map(|s| (s.id, s)).collect();
-        for s in &page.symbols {
+        for s in page.symbols.iter().filter(|s| !s.is_placement()) {
             let Some(o) = was.get(&s.id).filter(|o| !s.tag.is_empty() && o.tag == s.tag) else { continue };
             let to = moved_tag(old, o.pos, page, s.pos, &s.tag);
             if to != s.tag {
-                moved.push((s.sym.clone(), s.tag.clone(), to));
+                moved.push((s, s.tag.clone(), to));
             }
         }
     }
@@ -76,8 +76,8 @@ pub fn follow(prj: &mut Project, before: &Project) -> Vec<String> {
     // Only main functions decide the structure of their device.
     let symbols = prj.symbol_table();
     let mut wanted: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for (sym, from, to) in moved {
-        if matches!(symbols.get(&sym).map(|d| d.func), Some(Func::Main { .. })) {
+    for (s, from, to) in moved {
+        if matches!(symbols.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. })) {
             wanted.entry(from).or_default().insert(to);
         }
     }

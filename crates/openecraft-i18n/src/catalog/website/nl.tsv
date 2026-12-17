@@ -423,7 +423,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	Ook de exports draaien in uw browser. Er wordt niets geüpload.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	De eerste voorbeelden zijn een lampschakeling, een relais met zelfhouding en een ster-driehoekstarter voor een motor; latere voegen een PLC, elektropneumatiek, structuuraanduidingen, revisies, schakelkasten, ruimtes en gebouwen toe.
 The first {} of {} parts	De eerste {} van {} artikelen
-The first {} of {} rows	De eerste {} van {} rijen
 The full editor as a web application. Nothing to install, your projects stay on your computer.	De volledige editor als webapplicatie. Niets te installeren, uw projecten blijven op uw computer.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	De elementen worden apparaten met aanduidingen in hun ruimtes, en een gegenereerde eenlijnige pagina toont elke stroomkring met zijn beveiligingsapparaat en kabel.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	De letter N staat voor afdekkende objecten, en ruimten zoals kamers hebben een eigen classificatie.

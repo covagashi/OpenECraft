@@ -6,7 +6,9 @@ pub(crate) use openecraft_panes::app::backstage::*;
 impl App {
     pub(super) fn backstage_ui(&mut self, ui: &mut egui::Ui, page: Page) {
         let ctx = ui.ctx().clone();
-        egui::Panel::left("backstage_nav").exact_size(250.0).show(ui, |ui| {
+        // The rail of File in the tone of the tab bars, the page beside it in the content's.
+        let rail = egui::Frame::side_top_panel(ui.style()).fill(crate::style::tones(ui.visuals()).header).inner_margin(egui::Margin::symmetric(10, 4));
+        egui::Panel::left("backstage_nav").exact_size(250.0).frame(rail).show_separator_line(false).show(ui, |ui| {
             ui.add_space(6.0);
             let back = ui.add_enabled_ui(!self.closed, |ui| icons::text_button(ui, Icon::ChevronLeft, tr("Back"))).inner;
             if back.on_hover_text(tr("Back to the project (Esc)")).on_disabled_hover_text(tr("No project is open: open or create one")).clicked() {
@@ -40,11 +42,11 @@ impl App {
                 }
             }
         });
-        egui::CentralPanel::default().show(ui, |ui| {
+        egui::CentralPanel::default().frame(egui::Frame::central_panel(ui.style()).inner_margin(egui::Margin::symmetric(24, 8))).show(ui, |ui| {
             egui::ScrollArea::vertical().id_salt("backstage_page").auto_shrink([false, false]).show(ui, |ui| {
-                ui.add_space(8.0);
-                ui.heading(tr(page.title()));
-                ui.add_space(8.0);
+                ui.add_space(12.0);
+                ui.label(RichText::new(tr(page.title())).size(30.0));
+                ui.add_space(12.0);
                 match page {
                     Page::Start => self.start_page(ui),
                     Page::New => self.backstage_new(ui),
@@ -164,7 +166,7 @@ impl App {
             tr("Save to project server").to_string()
         } else if let Some(o) = check_in {
             tr_fmt!("Check in {} to Vault", o.name)
-        } else if FileIo::can_save_in_place() {
+        } else if FileIo::can_save_in_place() || self.kept_in_browser() {
             tr("Save").to_string()
         } else {
             tr("Download project").to_string()
@@ -198,7 +200,7 @@ impl App {
             return;
         }
         let (mut open, mut forget, mut pin) = (None, None, None);
-        for r in &self.recent {
+        for r in crate::recent::shown(&self.recent) {
             ui.horizontal(|ui| {
                 let (icon, tip) = if r.pinned { (Icon::StarFilled, tr("Unpin from the top of the list")) } else { (Icon::Star, tr("Pin to the top of the list")) };
                 if icons::button(ui, icon, tip).clicked() {
@@ -229,6 +231,63 @@ impl App {
         }
     }
 
+    /// The project folders kept on the browser's private file system (none on the desktop),
+    /// copied in last first, each with the day it was copied: a click opens one again.
+    fn browser_list(&mut self, ui: &mut egui::Ui) {
+        let Some(browser) = &self.browser else { return };
+        ui.label(RichText::new(tr("Projects in the browser")).strong());
+        let (kept, opening) = (browser.kept(), browser.opening());
+        if kept.is_empty() {
+            ui.weak(tr("Project folders you open in the browser are kept here."));
+        }
+        let mut open = None;
+        for k in &kept {
+            let in_use = browser.in_use(std::path::Path::new(&k.manifest));
+            ui.horizontal(|ui| {
+                if ui.add_enabled(!opening, egui::Link::new(&k.name)).on_hover_text(&k.manifest).clicked() {
+                    open = Some(k.manifest.clone());
+                }
+                // Not the one open here.
+                ui.add_enabled_ui(!in_use, |ui| {
+                    if icons::button(ui, Icon::Delete, tr("Remove from the browser")).clicked() {
+                        self.browser_remove = Some(k.clone());
+                    }
+                });
+                ui.weak(openecraft_core::engine::journal::utc_time(k.kept).get(..10).unwrap_or_default());
+            });
+        }
+        if let Some(manifest) = open {
+            // Unsaved changes of the open project are asked about first.
+            self.request_replace(&ui.ctx().clone(), Replace::Browser(manifest));
+        }
+        self.browser_remove_window(&ui.ctx().clone());
+        ui.add_space(8.0);
+    }
+
+    /// Asks before a project kept in the browser is removed with the changes made there.
+    fn browser_remove_window(&mut self, ctx: &egui::Context) {
+        let Some(kept) = self.browser_remove.clone() else { return };
+        let mut answer = None;
+        egui::Modal::new(egui::Id::unique("confirm_remove_from_browser")).show(ctx, |ui| {
+            ui.set_width(380.0);
+            ui.label(tr_fmt!("Remove {} from the browser? The copy kept there is deleted with the changes made to it; this cannot be undone.", kept.name));
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button(tr("Remove")).clicked() {
+                    answer = Some(true);
+                }
+                if ui.button(tr("Cancel")).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    answer = Some(false);
+                }
+            });
+        });
+        let Some(remove) = answer else { return };
+        self.browser_remove = None;
+        if let (true, Some(Err(e))) = (remove, self.browser.as_mut().map(|b| b.remove(&kept))) {
+            self.notify_error(ctx, tr_fmt!("{} could not be removed from the browser: {}", kept.name, e));
+        }
+    }
+
     fn backstage_new(&mut self, ui: &mut egui::Ui) {
         ui.label(RichText::new(tr("New project from template")).strong());
         self.backstage_templates(ui);
@@ -243,6 +302,7 @@ impl App {
     fn backstage_open(&mut self, ui: &mut egui::Ui) {
         self.recent_list(ui);
         ui.add_space(8.0);
+        self.browser_list(ui);
         if let Some(sh) = &self.remote.shared {
             ui.label(tr_fmt!("{} (project server, revision {})", sh.name, sh.revision));
         }

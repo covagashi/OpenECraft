@@ -1,0 +1,1 @@
+- **Deleting symbols with coloured wires:** deleting a symbol (such as a potential arrow) no longer crashes the editor when the page is redrawn with wire colours before the analysis has caught up with the edit.

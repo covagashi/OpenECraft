@@ -192,7 +192,11 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   is opened on the server again), the project list of the server or a chosen file or
   server project. Under *Reopen last project*, *Show the page that was open last in the
   reopened project* opens the page shown when the editor ended (a local file, a folder or
-  a server project; desktop only). The choice is also the setting
+  a server project; desktop only). *Open the dialogs again
+  that were open at exit in the reopened project* (`project.reopen_dialogs`) opens the
+  dialogs again that were open when the editor ended: *Settings* on the node shown,
+  *Project properties*, *Section properties*, *Device numbering*, *Renumber pages* and
+  *Project maintenance*. The choice is also the setting
   `project.reopen_last_project`: the user's value counts first, then the choice made
   here, then the workstation and the company, which count only while the user never
   chose here (any click on a choice counts; settings of earlier versions count a choice

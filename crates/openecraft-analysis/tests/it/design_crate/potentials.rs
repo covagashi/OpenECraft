@@ -567,3 +567,29 @@ fn wires_are_exported_in_the_colour_of_a_code_of_the_project() {
     assert!(out.contains("#78bef0"), "light blue N wires");
     assert!(!out.contains("#1e5ad2"), "not the blue of IEC 60757");
 }
+
+/// A potential arrow, the breaker -Q1 with a red wire at its connection point 5 and perhaps an
+/// interruption point: the wire colours after the arrow was deleted, with the netlists from before.
+fn colour_after_a_deletion(interruption: bool) -> Option<String> {
+    let mut prj = Project::new_default();
+    sym(&mut prj, "pot_pe", 40.0, 40.0, "", "PE");
+    sym(&mut prj, "cb3", 80.0, 80.0, "-Q1", "");
+    if interruption {
+        sym(&mut prj, "intr", 80.0, 40.0, "", "X");
+    }
+    let pin = prj.symbol("cb3").unwrap().pin_world(4, p(80.0, 80.0), 0, false);
+    let w = wire(&mut prj, pin.x, pin.y, pin.x, pin.y + 20.0);
+    wire_mut(&mut prj, w).color = "RD".into();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    assert!(open.nets.iter().any(|n| n.pins.iter().any(|r| (r.sym, r.pin) == (1, 4))));
+    prj.pages[0].symbols.remove(0);
+    wire_colors(&prj, &nl, &open).get(&w).cloned()
+}
+
+#[test]
+fn wire_colours_skip_pins_of_symbols_removed_since_the_netlist_was_built() {
+    // The reference to the fifth connection point of -Q1 names the interruption point with its only one.
+    assert_eq!(colour_after_a_deletion(true).as_deref(), Some("RD"));
+    // … or no symbol at all.
+    assert_eq!(colour_after_a_deletion(false).as_deref(), Some("RD"));
+}

@@ -105,9 +105,11 @@ fn connections_change_all_their_wires() {
     assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 9, "H07V-K", &ViewUnits::new()).unwrap());
     let net = &open.nets[open.wire_net[&r.key.parse::<u64>().unwrap()]];
     for w in crate::wirenum::wires_of(&prj, net) {
-        assert_eq!((w.color.as_str(), w.number.as_str(), w.number_fixed), ("OG", "W77", true));
-        assert_eq!(w.wire_type, "H07V-K");
+        assert_eq!((w.color.as_str(), w.wire_type.as_str()), ("OG", "H07V-K"));
     }
+    let points = crate::conndef::Index::all(&prj);
+    assert_eq!(crate::wirenum::number_in(&prj, &points, net), "W77", "on a definition point");
+    assert!(crate::wirenum::fixed_in(&prj, &points, net));
     assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 6, "-W99", &ViewUnits::new()).unwrap_err().contains("Unknown cable"));
     let restored: Project = serde_json::from_str(&serde_json::to_string(&prj).unwrap()).unwrap();
     let row = table(&restored, TableKind::Connections).into_iter().find(|row| row.key == r.key).unwrap();
@@ -115,6 +117,54 @@ fn connections_change_all_their_wires() {
     let (nl, open) = nets(&restored);
     let connections = crate::netlist::connections(&restored, &nl, &open);
     assert!(connections.iter().any(|c| c.wire_type == "H07V-K"));
+}
+
+#[test]
+fn a_table_edit_writes_to_the_points_of_the_connection() {
+    let mut prj = demo_project();
+    let rows = table(&prj, TableKind::Connections);
+    let r = rows.iter().find(|r| r.cells[0].starts_with("-K1:14") || r.cells[1].contains("-K1:14")).unwrap().clone();
+    let (_, open) = nets(&prj);
+    let net = open.nets[open.wire_net[&r.key.parse::<u64>().unwrap()]].clone();
+    let on = |prj: &Project| -> Vec<ConnDef> { net.wires.iter().flat_map(|&(pi, line)| prj.pages[pi].conn_defs.iter().filter(move |c| c.line == line).cloned()).collect() };
+    for &(pi, line) in &net.wires {
+        prj.pages[pi].conn_defs.retain(|c| c.line != line);
+    }
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 3, "W78", &ViewUnits::new()).unwrap());
+    let placed = on(&prj);
+    assert_eq!(placed.len(), 1, "a point placed for the number");
+    let point = placed.iter().find(|c| c.number == "W78").unwrap();
+    assert!(point.hidden && point.fixed && prj.pages.iter().flat_map(|pg| &pg.wires).any(|w| w.id == point.line && point.lies_on(w)));
+    // A point placed by hand that gives the colour gives the new one, beside the wires.
+    let (pi, line) = net.wires[0];
+    let w = prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap().clone();
+    let mut cd = ConnDef { id: prj.new_id(), pos: w.point_at(0.5), color: "BU".into(), ..Default::default() };
+    cd.bind(&prj.pages[pi].wires);
+    prj.pages[pi].conn_defs.push(cd);
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 4, "OG", &ViewUnits::new()).unwrap());
+    assert!(on(&prj).iter().any(|c| !c.hidden && c.color == "OG"));
+    assert!(crate::wirenum::wires_of(&prj, &net).iter().all(|w| w.color == "OG"));
+    // So does one that gives the cable and core, and applying the points keeps the edit.
+    let id = prj.new_id();
+    prj.cables.push(Cable { id, tag: "-W99".into(), cores: "1 2 3".into(), ..Default::default() });
+    let tags: Vec<String> = [&prj.cables[0], &prj.cables[prj.cables.len() - 1]].map(|c| c.tag.clone()).to_vec();
+    let point = on(&prj).into_iter().find(|c| !c.hidden).unwrap().id;
+    let cd = prj.pages[pi].conn_defs.iter_mut().find(|c| c.id == point).unwrap();
+    (cd.cable, cd.core) = (tags[0].clone(), "1".into());
+    // One that gives only a colour takes the cable too: applying it keeps the edit.
+    let mut colour_only = ConnDef { id: prj.new_id(), pos: w.point_at(0.25), color: "OG".into(), ..Default::default() };
+    colour_only.bind(&prj.pages[pi].wires);
+    prj.pages[pi].conn_defs.push(colour_only);
+    // A point whose line is gone does not belong to the connection any more.
+    let stale = ConnDef { id: prj.new_id(), pos: w.point_at(0.5) + crate::geom::p(0.0, 997.0), line, color: "BU".into(), ..Default::default() };
+    prj.pages[pi].conn_defs.push(stale.clone());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 6, &tags[1], &ViewUnits::new()).unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 7, "2", &ViewUnits::new()).unwrap());
+    assert!(set_cell(&mut prj, &open, TableKind::Connections, &r.key, 4, "GN", &ViewUnits::new()).unwrap());
+    crate::conndef::apply_all(&mut prj);
+    let w = prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap();
+    assert_eq!((w.cable.as_str(), w.core.as_str(), w.color.as_str()), (tags[1].as_str(), "2", "GN"));
+    assert_eq!(prj.pages[pi].conn_defs.iter().find(|c| c.id == stale.id), Some(&stale), "the stale point is left alone");
 }
 
 #[test]

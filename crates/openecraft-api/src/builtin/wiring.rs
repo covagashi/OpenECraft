@@ -571,7 +571,7 @@ fn set_termination(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         let wire_ends = &an.ends;
         production::choose_termination(prj, wire_ends, &at, &to, kind);
         // The wire ends it applies to now.
-        let on = |end: &str, other: &str| (end == at || end.rsplit_once(':').is_some_and(|(d, _)| d == at)) && (to.is_empty() || other == to);
+        let on = |end: &str, other: &str| (end == at || end.strip_prefix(at.as_str()).is_some_and(|rest| rest.starts_with(':'))) && (to.is_empty() || other == to);
         let ends: Vec<Value> = an
             .wiring
             .iter()

@@ -65,9 +65,19 @@ impl ModelOptions {
     }
 }
 
-/// Ids of a page's items (not the page itself).
+/// Ids of a page's items (not the page itself); the drawn ones of a page on disk without
+/// loading it ([`Page::drawn_ids`]).
 pub fn item_ids(pg: &Page) -> Vec<u64> {
-    item_ids_with(pg, pg.graphics())
+    let mut ids: Vec<u64> = pg.symbols.iter().map(|x| x.id).collect();
+    ids.extend(pg.wires.iter().map(|x| x.id));
+    ids.extend(pg.texts.iter().map(|x| x.id));
+    ids.extend(pg.drawn_ids());
+    ids.extend(pg.conn_defs.iter().map(|x| x.id));
+    ids.extend(pg.cable_defs.iter().map(|x| x.id));
+    ids.extend(pg.junctions.iter().map(|x| x.id));
+    ids.extend(pg.structure_boxes.iter().map(|x| x.id));
+    ids.extend(pg.regions.iter().map(|x| x.id));
+    ids
 }
 
 /// Ids of a page's items, the drawn ones read from `g`, the graphics of `pg` (of
@@ -93,12 +103,35 @@ pub fn item_ids_with(pg: &Page, g: page_graphics::PageGraphics<'_>) -> Vec<u64> 
 /// project, an inserted subproject).
 pub fn item_ids_mut(pg: &mut Page, mut f: impl FnMut(&mut u64)) {
     pg.symbols.iter_mut().for_each(|x| f(&mut x.id));
-    pg.wires.iter_mut().for_each(|x| f(&mut x.id));
+    let mut wires = std::collections::HashMap::new();
+    pg.wires.iter_mut().for_each(|x| {
+        let old = x.id;
+        f(&mut x.id);
+        wires.entry(old).or_insert(x.id);
+    });
+    // Definition points stay bound to their lines.
+    pg.conn_defs.iter_mut().for_each(|c| c.line = wires.get(&c.line).copied().unwrap_or(c.line));
     pg.texts.iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().shapes_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().dimensions_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().images_mut().iter_mut().for_each(|x| f(&mut x.id));
-    pg.graphics_mut().ref_drawings_mut().iter_mut().for_each(|x| f(&mut x.id));
+    // The drawn ids are read first (`Page::drawn_ids`, in this order): the drawing is taken for
+    // the edit only when one of them changes, so that a page on disk is not loaded for nothing.
+    let drawn = pg.drawn_ids();
+    let mut changed = drawn.clone();
+    changed.iter_mut().for_each(&mut f);
+    if changed != drawn {
+        pg.graphics_mut();
+        // A file another program changed since the open holds other ids than its summary:
+        // they are given to `f` as they are.
+        let same = pg.drawn_ids() == drawn;
+        let mut ids = changed.into_iter().filter(|_| same);
+        let mut next = |id: &mut u64| match ids.next() {
+            Some(new) => *id = new,
+            None => f(id),
+        };
+        pg.graphics_mut().shapes_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().dimensions_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().images_mut().iter_mut().for_each(|x| next(&mut x.id));
+        pg.graphics_mut().ref_drawings_mut().iter_mut().for_each(|x| next(&mut x.id));
+    }
     pg.conn_defs.iter_mut().for_each(|x| f(&mut x.id));
     pg.cable_defs.iter_mut().for_each(|x| f(&mut x.id));
     pg.junctions.iter_mut().for_each(|x| f(&mut x.id));
@@ -199,7 +232,7 @@ pub fn unassign(prj: &mut Project, ids: &[u64]) -> usize {
                 n += 1;
             }
         }
-        let (out, keep): (Vec<Parked>, Vec<Parked>) = std::mem::take(&mut o.parked).into_iter().partition(|p| ids.contains(&p.item.id()));
+        let (out, keep): (Vec<Parked>, Vec<Parked>) = std::mem::take(&mut o.parked).into_iter().partition(|p| ids.contains(&p.item.id()) || numbered_line(p).is_some_and(|line| ids.contains(&line)));
         o.parked = keep;
         back.extend(out);
     }
@@ -218,7 +251,7 @@ pub fn set_active(prj: &mut Project, name: &str, active: bool) -> Result<usize, 
         let o = option_mut(prj, name)?;
         o.active = true;
         let parked = std::mem::take(&mut o.parked);
-        let n = parked.len();
+        let n = moved(&parked);
         put_back(prj, parked);
         Ok(n)
     } else {
@@ -229,7 +262,7 @@ pub fn set_active(prj: &mut Project, name: &str, active: bool) -> Result<usize, 
         let parked = take(prj, &members);
         let o = option_mut(prj, name)?;
         o.active = false;
-        let n = parked.len();
+        let n = moved(&parked);
         o.parked = parked;
         Ok(n)
     }
@@ -325,6 +358,19 @@ fn park_inactive(prj: &mut Project) {
     }
 }
 
+/// The wire of a parked point placed for its number, which is parked and put back with it.
+fn numbered_line(p: &Parked) -> Option<u64> {
+    match &p.item {
+        Item::ConnDef(c) if c.hidden => Some(c.line),
+        _ => None,
+    }
+}
+
+/// How many objects `parked` holds, without the points placed for numbers.
+fn moved(parked: &[Parked]) -> usize {
+    parked.iter().filter(|p| numbered_line(p).is_none()).count()
+}
+
 /// Takes the objects out of the pages (whole pages with their content).
 fn take(prj: &mut Project, ids: &BTreeSet<u64>) -> Vec<Parked> {
     let mut out = Vec::new();
@@ -344,9 +390,9 @@ fn take(prj: &mut Project, ids: &BTreeSet<u64>) -> Vec<Parked> {
     for pg in &mut prj.pages {
         let page = pg.id;
         macro_rules! take_list {
-            ($list:ident, $variant:ident, $wrap:expr) => {
+            ($list:expr, $variant:ident, $wrap:expr) => {
                 let mut i = 0;
-                pg.$list.retain(|x| {
+                $list.retain(|x| {
                     let keep = !ids.contains(&x.id);
                     if !keep {
                         out.push(Parked { page, index: i, item: Item::$variant($wrap(x.clone())), order: Vec::new() });
@@ -356,15 +402,28 @@ fn take(prj: &mut Project, ids: &BTreeSet<u64>) -> Vec<Parked> {
                 });
             };
         }
-        take_list!(symbols, Symbol, Box::new);
-        take_list!(wires, Wire, Box::new);
-        take_list!(texts, Text, std::convert::identity);
-        take_list!(shapes, Shape, std::convert::identity);
-        take_list!(dimensions, Dimension, std::convert::identity);
-        take_list!(images, Image, std::convert::identity);
-        take_list!(conn_defs, ConnDef, std::convert::identity);
-        take_list!(cable_defs, CableDef, std::convert::identity);
-        take_list!(junctions, Junction, std::convert::identity);
+        take_list!(pg.symbols, Symbol, Box::new);
+        take_list!(pg.wires, Wire, Box::new);
+        take_list!(pg.texts, Text, std::convert::identity);
+        // The drawn lists only of a page whose drawing holds one of the ids: a page on disk
+        // is not loaded for nothing.
+        if pg.drawn_ids().iter().any(|id| ids.contains(id)) {
+            take_list!(pg.graphics_mut().shapes_mut(), Shape, std::convert::identity);
+            take_list!(pg.graphics_mut().dimensions_mut(), Dimension, std::convert::identity);
+            take_list!(pg.graphics_mut().images_mut(), Image, std::convert::identity);
+        }
+        // The points placed for the numbers of the wires taken go with them.
+        let mut i = 0;
+        pg.conn_defs.retain(|c| {
+            let keep = !ids.contains(&c.id) && !(c.hidden && ids.contains(&c.line));
+            if !keep {
+                out.push(Parked { page, index: i, item: Item::ConnDef(c.clone()), order: Vec::new() });
+            }
+            i += 1;
+            keep
+        });
+        take_list!(pg.cable_defs, CableDef, std::convert::identity);
+        take_list!(pg.junctions, Junction, std::convert::identity);
     }
     out
 }
@@ -390,9 +449,9 @@ fn put_back(prj: &mut Project, parked: Vec<Parked>) {
             Item::Symbol(x) => put(&mut pg.symbols, p.index, *x),
             Item::Wire(x) => put(&mut pg.wires, p.index, *x),
             Item::Text(x) => put(&mut pg.texts, p.index, x),
-            Item::Shape(x) => put(&mut pg.shapes, p.index, x),
-            Item::Dimension(x) => put(&mut pg.dimensions, p.index, x),
-            Item::Image(x) => put(&mut pg.images, p.index, x),
+            Item::Shape(x) => put(pg.graphics_mut().shapes_mut(), p.index, x),
+            Item::Dimension(x) => put(pg.graphics_mut().dimensions_mut(), p.index, x),
+            Item::Image(x) => put(pg.graphics_mut().images_mut(), p.index, x),
             Item::ConnDef(x) => put(&mut pg.conn_defs, p.index, x),
             Item::CableDef(x) => put(&mut pg.cable_defs, p.index, x),
             Item::Junction(x) => put(&mut pg.junctions, p.index, x),

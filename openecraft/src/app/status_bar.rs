@@ -278,6 +278,9 @@ impl App {
         let mut text = format!("{}{}", origin.label(), if self.session.dirty() { " *" } else { "" });
         if let Some(state) = state {
             text = format!("{text} – {}", state.label());
+        } else if self.session.awaiting_disk() {
+            // Written, not yet confirmed by the browser's file system.
+            text = format!("{text} – {}", tr("Saving…"));
         }
         let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false)).on_hover_text(tip);
         if let Some(icon) = icon {

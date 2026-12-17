@@ -2,12 +2,12 @@ use super::*;
 
 fn shape(prj: &mut Project, kind: ShapeKind, a: P, b: P) -> u64 {
     let id = prj.new_id();
-    prj.pages[0].shapes.push(Shape { id, kind, a, b, ..Default::default() });
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id, kind, a, b, ..Default::default() });
     id
 }
 
 fn shape_of(prj: &Project, id: u64) -> &Shape {
-    prj.pages[0].shapes.iter().find(|s| s.id == id).unwrap()
+    prj.pages[0].graphics().shapes().iter().find(|s| s.id == id).unwrap()
 }
 
 /// Drags grip `grip` of item `id` on the first page to `to`.
@@ -58,15 +58,15 @@ fn lines_polygons_and_dimensions_move_their_points() {
     pull(&mut prj, line, Grip::Point(1), p(10.0, 10.0)).unwrap();
     assert_eq!(shape_of(&prj, line).b, p(10.0, 10.0));
     let poly = shape(&mut prj, ShapeKind::Polygon, p(0.0, 0.0), p(0.0, 0.0));
-    prj.pages[0].shapes.last_mut().unwrap().pts = vec![p(0.0, 0.0), p(10.0, 0.0), p(5.0, 8.0)];
+    prj.pages[0].graphics_mut().shapes_mut().last_mut().unwrap().pts = vec![p(0.0, 0.0), p(10.0, 0.0), p(5.0, 8.0)];
     assert_eq!(grips(&prj, 0, poly).len(), 3);
     pull(&mut prj, poly, Grip::Point(2), p(5.0, 20.0)).unwrap();
     assert_eq!(shape_of(&prj, poly).pts[2], p(5.0, 20.0));
     assert!(grab(&prj, 0, poly, Grip::Point(3)).is_none());
     let id = prj.new_id();
-    prj.pages[0].dimensions.push(Dimension { id, a: p(0.0, 50.0), b: p(20.0, 50.0), ..Default::default() });
+    prj.pages[0].graphics_mut().dimensions_mut().push(Dimension { id, a: p(0.0, 50.0), b: p(20.0, 50.0), ..Default::default() });
     pull(&mut prj, id, Grip::Point(0), p(-10.0, 50.0)).unwrap();
-    assert_eq!(prj.pages[0].dimensions[0].a, p(-10.0, 50.0));
+    assert_eq!(prj.pages[0].graphics().dimensions()[0].a, p(-10.0, 50.0));
 }
 
 #[test]
@@ -80,7 +80,7 @@ fn circles_change_their_radius_and_arcs_their_ends() {
     assert!((shape_of(&prj, c).a.dist(shape_of(&prj, c).b) - 25.0).abs() < 0.01);
     // A quarter arc from the right to the top of its centre.
     let arc = shape(&mut prj, ShapeKind::Arc, p(0.0, 0.0), p(10.0, 0.0));
-    prj.pages[0].shapes.last_mut().unwrap().sweep = 90.0;
+    prj.pages[0].graphics_mut().shapes_mut().last_mut().unwrap().sweep = 90.0;
     let end = grips(&prj, 0, arc)[1].1;
     assert!(close(end, p(0.0, -10.0)));
     // Its end goes to the left: half a circle.
@@ -97,7 +97,7 @@ fn circles_change_their_radius_and_arcs_their_ends() {
 fn a_sector_has_the_grips_of_an_arc() {
     let mut prj = Project::default();
     let id = shape(&mut prj, ShapeKind::Arc, p(0.0, 0.0), p(10.0, 0.0));
-    let s = prj.pages[0].shapes.last_mut().unwrap();
+    let s = prj.pages[0].graphics_mut().shapes_mut().last_mut().unwrap();
     (s.sweep, s.pie) = (90.0, true);
     assert_eq!(grips(&prj, 0, id).len(), 2);
     assert!(close(grips(&prj, 0, id)[1].1, p(0.0, -10.0)));
@@ -113,16 +113,16 @@ fn a_sector_has_the_grips_of_an_arc() {
 fn images_keep_their_aspect_ratio_and_have_corner_grips_only() {
     let mut prj = Project::default();
     let id = prj.new_id();
-    prj.pages[0].images.push(ImageItem { id, a: p(10.0, 10.0), b: p(50.0, 30.0), px: [400, 200], ..Default::default() });
+    prj.pages[0].graphics_mut().images_mut().push(ImageItem { id, a: p(10.0, 10.0), b: p(50.0, 30.0), px: [400, 200], ..Default::default() });
     assert_eq!(grips(&prj, 0, id).len(), 4);
     assert!(grab(&prj, 0, id, Grip::Frame(1, 0)).is_none());
     // The bottom right corner pulled to the right: twice as wide, twice as high.
     pull(&mut prj, id, Grip::Frame(1, 1), p(90.0, 20.0)).unwrap();
-    let i = &prj.pages[0].images[0];
+    let i = &prj.pages[0].graphics().images()[0];
     assert_eq!((i.a, i.b), (p(10.0, 10.0), p(90.0, 50.0)));
     // The top left corner pulled up: the bottom right corner stays.
     pull(&mut prj, id, Grip::Frame(-1, -1), p(70.0, 0.0)).unwrap();
-    let i = &prj.pages[0].images[0];
+    let i = &prj.pages[0].graphics().images()[0];
     assert_eq!((i.a, i.b), (p(-10.0, 0.0), p(90.0, 50.0)));
 }
 
@@ -169,7 +169,7 @@ fn rectangles_turn_about_their_middle() {
 fn turned_rectangles_are_resized_along_their_sides() {
     let mut prj = Project::default();
     let id = shape(&mut prj, ShapeKind::Rect, p(0.0, 0.0), p(20.0, 10.0));
-    prj.pages[0].shapes[0].angle = 90.0;
+    prj.pages[0].graphics_mut().shapes_mut()[0].angle = 90.0;
     let g = grips(&prj, 0, id);
     let right = g.iter().find(|(g, _)| *g == Grip::Frame(1, 0)).unwrap().1;
     let left = g.iter().find(|(g, _)| *g == Grip::Frame(-1, 0)).unwrap().1;
@@ -199,17 +199,17 @@ fn lines_texts_and_images_turn() {
     assert_eq!(prj.pages[0].texts[0].angle, 10.0);
     // An image turned by a quarter: its corners, what it covers and where it is hit.
     let id = prj.new_id();
-    prj.pages[0].images.push(ImageItem { id, a: p(0.0, 0.0), b: p(40.0, 20.0), px: [400, 200], ..Default::default() });
+    prj.pages[0].graphics_mut().images_mut().push(ImageItem { id, a: p(0.0, 0.0), b: p(40.0, 20.0), px: [400, 200], ..Default::default() });
     let t = start_turn(&prj.pages[0], id).unwrap();
     turn(&mut prj.pages[0], &t, 90.0);
-    let img = &prj.pages[0].images[0];
+    let img = &prj.pages[0].graphics().images()[0];
     assert!(close(graphics::image_corners(img)[0], p(10.0, 30.0)));
     let r = graphics::image_bounds(img);
     assert!(close(r.min, p(10.0, -10.0)) && close(r.max, p(30.0, 30.0)));
     assert!(graphics::image_hit(img, p(20.0, -8.0)) && !graphics::image_hit(img, p(2.0, 10.0)));
     // Its corner grips keep the aspect ratio along its turned sides.
     pull(&mut prj, id, Grip::Frame(1, 1), p(30.0, -30.0)).unwrap();
-    let img = &prj.pages[0].images[0];
+    let img = &prj.pages[0].graphics().images()[0];
     assert!(close(img.b - img.a, p(60.0, 30.0)), "{:?}", img.b - img.a);
     assert!(close(graphics::image_corners(img)[0], p(10.0, 30.0)));
 }
@@ -218,10 +218,10 @@ fn lines_texts_and_images_turn() {
 fn a_quarter_turn_keeps_the_size_of_images() {
     let mut prj = Project::default();
     let id = prj.new_id();
-    prj.pages[0].images.push(ImageItem { id, a: p(0.0, 0.0), b: p(40.0, 20.0), px: [400, 200], ..Default::default() });
+    prj.pages[0].graphics_mut().images_mut().push(ImageItem { id, a: p(0.0, 0.0), b: p(40.0, 20.0), px: [400, 200], ..Default::default() });
     let symbols = prj.symbol_table();
     crate::ops::rotate(&symbols, &mut prj.pages[0], &std::collections::BTreeSet::from([id]));
-    let img = &prj.pages[0].images[0];
+    let img = &prj.pages[0].graphics().images()[0];
     assert!(close(img.b - img.a, p(40.0, 20.0)));
     assert_eq!(img.angle, 270.0);
     // Clockwise on the page: it stands upright.
@@ -234,7 +234,7 @@ fn turned_frames_change_their_size_in_grid_steps() {
     let mut prj = Project::default();
     // A size off the grid comes onto it.
     let id = shape(&mut prj, ShapeKind::Rect, p(0.0, 0.0), p(20.3, 12.9));
-    prj.pages[0].shapes[0].angle = 30.0;
+    prj.pages[0].graphics_mut().shapes_mut()[0].angle = 30.0;
     let g = grab(&prj, 0, id, Grip::Frame(1, 1)).unwrap();
     drag_on_grid(&mut prj, 0, &g, p(31.3, 9.7), 4.0).unwrap();
     let s = shape_of(&prj, id);
@@ -245,4 +245,47 @@ fn turned_frames_change_their_size_in_grid_steps() {
     let g = grab(&prj, 0, r, Grip::Frame(1, 1)).unwrap();
     drag_on_grid(&mut prj, 0, &g, p(30.9, 17.1), 4.0).unwrap();
     assert_eq!(shape_of(&prj, r).b, p(32.0, 16.0));
+}
+
+#[test]
+fn a_region_has_a_grip_at_each_corner_and_keeps_a_valid_outline() {
+    use crate::model::region::Region;
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].regions.push(Region { id, polygon: vec![p(0.0, 0.0), p(40.0, 0.0), p(40.0, 30.0), p(0.0, 30.0)], ..Default::default() });
+    let g = grips(&prj, 0, id);
+    assert_eq!(g.len(), 4);
+    assert!(g.contains(&(Grip::Point(2), p(40.0, 30.0))));
+    let corners = |prj: &Project| prj.pages[0].regions[0].polygon.clone();
+    // A corner dragged out: the outline follows.
+    pull(&mut prj, id, Grip::Point(2), p(60.0, 50.0)).unwrap();
+    assert_eq!(corners(&prj)[2], p(60.0, 50.0));
+    // Dragged across the opposite edge the outline would cross itself: it stays as it was.
+    let g = grab(&prj, 0, id, Grip::Point(1)).unwrap();
+    drag(&mut prj, 0, &g, p(30.0, 10.0)).unwrap();
+    assert_eq!(corners(&prj)[1], p(30.0, 10.0));
+    drag(&mut prj, 0, &g, p(30.0, 60.0)).unwrap();
+    assert_eq!(corners(&prj)[1], p(30.0, 10.0), "a crossing outline is refused, the last valid one stays");
+}
+
+#[test]
+fn a_spline_has_a_grip_at_every_point_it_runs_through() {
+    let mut prj = Project::default();
+    let id = shape(&mut prj, ShapeKind::Polyline, p(0.0, 0.0), p(0.0, 0.0));
+    let s = prj.pages[0].graphics_mut().shapes_mut().last_mut().unwrap();
+    (s.pts, s.spline) = (vec![p(0.0, 0.0), p(10.0, 5.0), p(20.0, 0.0)], true);
+    let at: Vec<P> = grips(&prj, 0, id).into_iter().map(|(_, q)| q).collect();
+    assert_eq!(at, vec![p(0.0, 0.0), p(10.0, 5.0), p(20.0, 0.0)]);
+    pull(&mut prj, id, Grip::Point(1), p(10.0, -5.0)).unwrap();
+    assert_eq!(shape_of(&prj, id).pts[1], p(10.0, -5.0));
+    assert!(shape_of(&prj, id).spline, "still a spline");
+    let (curve, _) = crate::graphics::outline(shape_of(&prj, id));
+    assert!(curve.iter().any(|q| close(*q, p(10.0, -5.0))), "the curve follows the grip");
+}
+
+#[test]
+fn a_shape_of_a_later_version_has_no_grips() {
+    let mut prj = Project::default();
+    let id = shape(&mut prj, ShapeKind::named("Hatch"), p(0.0, 0.0), p(10.0, 0.0));
+    assert!(grips(&prj, 0, id).is_empty());
 }

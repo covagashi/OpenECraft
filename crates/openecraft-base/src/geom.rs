@@ -221,5 +221,97 @@ pub fn on_segment_interior(q: P, a: P, b: P) -> bool {
     dist_to_segment(q, a, b) < 0.01
 }
 
+/// A cubic Bézier piece: start, first and second control point, end.
+pub type Cubic = [P; 4];
+
+/// The smooth curve through `pts` (a spline) as cubic Bézier pieces, one from each point
+/// to the next: a centripetal Catmull-Rom curve (α = 0.5), which passes through every
+/// point, has no loops or cusps inside a piece and moves only near a point that moves.
+/// `closed` adds the piece from the last point back to the first and makes the curve
+/// smooth there too; an open curve leaves its ends towards its neighbouring point (the
+/// end points mirrored). Fewer than two points give no piece.
+pub fn catmull_rom(pts: &[P], closed: bool) -> Vec<Cubic> {
+    let n = pts.len();
+    if n < 2 {
+        return Vec::new();
+    }
+    let at = |i: isize| -> P {
+        if closed {
+            pts[i.rem_euclid(n as isize) as usize]
+        } else if i < 0 {
+            pts[0] * 2.0 - pts[1]
+        } else if i >= n as isize {
+            pts[n - 1] * 2.0 - pts[n - 2]
+        } else {
+            pts[i as usize]
+        }
+    };
+    let pieces = if closed { n } else { n - 1 } as isize;
+    (0..pieces).map(|i| centripetal(at(i - 1), at(i), at(i + 1), at(i + 2))).collect()
+}
+
+/// The Bézier piece from `p1` to `p2` of the centripetal Catmull-Rom curve through
+/// `p0` … `p3`.
+fn centripetal(p0: P, p1: P, p2: P, p3: P) -> Cubic {
+    // The square roots of the distances: the knot steps of α = 0.5.
+    let d = |a: P, b: P| a.dist(b).sqrt();
+    let d2 = d(p1, p2);
+    if d2 < 1e-4 {
+        return [p1, p1, p2, p2];
+    }
+    let d1 = match d(p0, p1) {
+        v if v < 1e-4 => d2,
+        v => v,
+    };
+    let d3 = match d(p2, p3) {
+        v if v < 1e-4 => d2,
+        v => v,
+    };
+    let b1 = (p2 * (d1 * d1) - p0 * (d2 * d2) + p1 * (2.0 * d1 * d1 + 3.0 * d1 * d2 + d2 * d2)) * (1.0 / (3.0 * d1 * (d1 + d2)));
+    let b2 = (p1 * (d3 * d3) - p3 * (d2 * d2) + p2 * (2.0 * d3 * d3 + 3.0 * d3 * d2 + d2 * d2)) * (1.0 / (3.0 * d3 * (d3 + d2)));
+    [p1, b1, b2, p2]
+}
+
+/// The point at `t` (0 … 1) of a Bézier piece.
+pub fn cubic_at(c: &Cubic, t: f32) -> P {
+    let u = 1.0 - t;
+    c[0] * (u * u * u) + c[1] * (3.0 * u * u * t) + c[2] * (3.0 * u * t * t) + c[3] * (t * t * t)
+}
+
+/// Points along Bézier pieces that follow one another: the start of the first, then
+/// points about every half millimetre (8 to 64 per piece) up to the end of each piece.
+/// Pieces of no length add nothing.
+pub fn cubic_points(pieces: &[Cubic]) -> Vec<P> {
+    flatten(pieces, |_, len| (len / 0.5).ceil().clamp(8.0, 64.0) as usize)
+}
+
+/// [`cubic_points`] with as few points as keep the line between them within `tol` mm of
+/// the curve (at most 64 per piece): for a view, whose scale says how exact is enough.
+pub fn cubic_points_within(pieces: &[Cubic], tol: f32) -> Vec<P> {
+    flatten(pieces, |c, _| {
+        // The chord over a step h leaves the curve by at most h² / 8 of its second derivative,
+        // which is at most six times the larger second difference of the control points.
+        let bend = (c[0] - c[1] * 2.0 + c[2]).len().max((c[1] - c[2] * 2.0 + c[3]).len());
+        (0.75 * bend / tol.max(1e-6)).sqrt().ceil().clamp(1.0, 64.0) as usize
+    })
+}
+
+/// The points of the pieces, `steps` of each (from the piece and the length of its control line).
+fn flatten(pieces: &[Cubic], steps: impl Fn(&Cubic, f32) -> usize) -> Vec<P> {
+    let mut v = Vec::new();
+    for c in pieces {
+        if v.is_empty() {
+            v.push(c[0]);
+        }
+        let len = c[0].dist(c[1]) + c[1].dist(c[2]) + c[2].dist(c[3]);
+        if len < 1e-6 {
+            continue;
+        }
+        let steps = steps(c, len);
+        v.extend((1..=steps).map(|i| cubic_at(c, i as f32 / steps as f32)));
+    }
+    v
+}
+
 #[cfg(test)]
 mod tests;

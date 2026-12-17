@@ -60,6 +60,15 @@ dans le calque de revue (*Révision › Importer des commentaires PDF…*, comma
 `import_pdf_comments`) ; les rectangles et les lignes deviennent aussi des annotations
 redline, les commentaires déjà importés sont ignorés.
 
+Le nom des commentaires, réponses, annotations, approbations et nouvelles révisions, qui
+est aussi le nom comparé aux approbateurs, est un nom que le serveur de projets connaît
+(l'utilisateur du projet partagé ouvert, même si la connexion a expiré,
+l'appelant qu'un serveur derrière Cloudflare Access nomme, l'utilisateur connecté, un
+nom d'utilisateur saisi pour le serveur) ; sans lui, le nom de *Paramètres › Général*
+(aussi le créateur d'un nouveau projet), sinon le nom du compte de cet ordinateur ou le
+créateur du projet. Un nom défini là change le nom avec lequel les approbations sont
+vérifiées.
+
 ## Demandes de modification
 
 Des demandes venant de l'intérieur ou de l'extérieur du projet (numéro, titre,

@@ -335,7 +335,7 @@ fn every_kind_of_open_edit_is_one_step_with_exact_undo_and_redo() {
     let after = WireFields { hide_labels: true, explicit_junctions: Some(true), core_offset: Some(openecraft_core::geom::p(1.0, 1.0)), labels: vec![WireLabel::default()], ..wf.clone() };
     one_open(&mut session, Open::Wire { page, wire: wires[0], before: Box::new(wf), after: Box::new(after) });
     one_open(&mut session, Open::WireNumber { wires: vec![(page, wires[0])], number: "77".into() });
-    assert!(find_wire(&session, page, wires[0]).number_fixed);
+    assert!(session.prj.pages[page.index].conn_defs.iter().any(|c| c.line == wires[0] && c.number == "77" && c.fixes_number()), "on a point placed for it");
     one_open(&mut session, Open::ConnectionHarness { a: "-K1:1".into(), b: "-X1:1".into(), tag: "-WH1".into() });
     let sf = SymbolFields::of(find_symbol(&session, spage, sid));
     one_open(&mut session, Open::Symbol { page: spage, symbol: sid, before: Box::new(sf.clone()), after: Box::new(SymbolFields { function_text: "Contactor".into(), pin_label: Some(PinLabel { offset: openecraft_core::geom::p(1.0, 2.0), anchor: openecraft_core::symbols::Anchor::Left }), ..sf }) });
@@ -481,8 +481,8 @@ fn pages_are_addressed_by_position_so_a_repeated_page_id_edits_the_page_that_was
     let at = session.prj.pages.iter().position(|pg| pg.wires.len() > 1).unwrap();
     let wire = session.prj.pages[at].wires[1].id;
     one_open(&mut session, Open::WireNumber { wires: vec![(PageRef { index: at, id: 0 }, wire)], number: "88".into() });
-    assert!(session.prj.pages[at].wires[1].number_fixed);
-    assert!(session.prj.pages.iter().enumerate().all(|(i, pg)| i == at || pg.wires.iter().all(|w| !w.number_fixed)));
+    assert!(session.prj.pages[at].conn_defs.iter().any(|c| c.line == wire && c.number == "88" && c.fixes_number()));
+    assert!(session.prj.pages.iter().enumerate().all(|(i, pg)| i == at || pg.conn_defs.iter().all(|c| c.number != "88")));
 }
 
 #[test]
@@ -516,4 +516,62 @@ fn an_edit_of_several_wires_changes_only_the_field_edited() {
     let classes: Vec<&str> = two.iter().map(|&w| find_wire(&session, page, w).class.as_str()).collect();
     assert_eq!(classes, ["Safety", "Analog"], "each wire keeps its class");
     assert!(two.iter().all(|&w| find_wire(&session, page, w).color == "RD"));
+}
+
+#[test]
+fn fields_of_a_further_placement_are_shown_and_written_at_its_function() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let at = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    let function = prj.pages[at].symbols.iter().find(|s| s.tag == "-K1").unwrap().id;
+    let (page_id, id) = (prj.new_id(), prj.new_id());
+    let mut overview = Page::new(page_id, "77", "Overview", PageKind::Schematic);
+    overview.symbols.push(SymbolInst { id, sym: "sl_contactor".into(), tag: "-K1".into(), function, ..Default::default() });
+    prj.pages.push(overview);
+    let mut session = Session::new(prj, None);
+    let page = PageRef { index: session.prj.pages.len() - 1, id: page_id };
+    let of = |session: &Session, page: PageRef, id: u64| SymbolFields::shown(&session.prj, find_symbol(session, page, id));
+    let before = of(&session, page, id);
+    let after = SymbolFields { function_text: "Fan".into(), pin_label: Some(PinLabel { offset: openecraft_core::geom::p(1.0, 2.0), anchor: openecraft_core::symbols::Anchor::Left }), ..before.clone() };
+    one_open(&mut session, Open::Symbol { page, symbol: id, before: Box::new(before), after: Box::new(after) });
+    let home = PageRef { index: at, id: session.prj.pages[at].id };
+    assert_eq!((find_symbol(&session, home, function).function_text.as_str(), find_symbol(&session, home, function).pin_label), ("Fan", None));
+    assert!(find_symbol(&session, page, id).function_text.is_empty() && find_symbol(&session, page, id).pin_label.is_some());
+    one_open(&mut session, Open::FunctionText { page, symbols: vec![id], text: "Pump".into() });
+    assert_eq!(of(&session, page, id).function_text, "Pump");
+}
+
+#[test]
+fn the_number_typed_at_a_placement_of_a_terminal_goes_to_the_terminal() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let (at, terminal) = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.symbols.iter().find(|s| s.tag == "-X1" && s.label == "1").map(|s| (i, s.id))).unwrap();
+    let (page_id, id) = (prj.new_id(), prj.new_id());
+    let mut overview = Page::new(page_id, "77", "Overview", PageKind::Schematic);
+    overview.symbols.push(SymbolInst { id, sym: "term".into(), tag: "-X1".into(), function: terminal, ..Default::default() });
+    prj.pages.push(overview);
+    let mut session = Session::new(prj, None);
+    let page = PageRef { index: session.prj.pages.len() - 1, id: page_id };
+    let home = PageRef { index: at, id: session.prj.pages[at].id };
+    for (key, label, level) in [("93", "93", None), ("94@2", "94", Some(2))] {
+        one_open(&mut session, Open::TerminalKey { page, symbol: id, tag: "-X1".into(), key: key.into() });
+        let t = find_symbol(&session, home, terminal);
+        assert_eq!((t.label.as_str(), t.own_level()), (label, level));
+        assert!(find_symbol(&session, page, id).label.is_empty());
+    }
+}
+
+#[test]
+fn texts_go_to_the_symbol_of_the_page_where_an_id_is_there_twice() {
+    let mut prj = openecraft_core::sample::demo_project();
+    let (at, mut twin) = prj.pages.iter().enumerate().find_map(|(i, pg)| pg.symbols.iter().find(|s| s.tag == "-K1").map(|s| (i, s.clone()))).unwrap();
+    let id = twin.id;
+    twin.set_tag("-K77");
+    let page_id = prj.new_id();
+    let mut second = Page::new(page_id, "77", "Copy", PageKind::Schematic);
+    second.symbols.push(twin);
+    prj.pages.push(second);
+    let text = prj.pages[at].symbols.iter().find(|s| s.id == id).unwrap().function_text.clone();
+    let page = PageRef { index: prj.pages.len() - 1, id: page_id };
+    Open::FunctionText { page, symbols: vec![id], text: "Twin".into() }.write(&mut prj).unwrap();
+    assert_eq!(prj.pages[page.index].symbols[0].function_text, "Twin");
+    assert_eq!(prj.pages[at].symbols.iter().find(|s| s.id == id).unwrap().function_text, text);
 }

@@ -52,6 +52,14 @@ text boxes, highlights, shapes, replies) are imported into the review layer
 (*Review › Import PDF comments…*, command `import_pdf_comments`); rectangles and
 lines also become redline markup, comments imported before are skipped.
 
+The name on comments, replies, markups, approvals and new revisions, which is also the
+name checked against the approvers, is a name the project server knows (the user of the
+open shared project, also while the sign-in has expired, the caller a
+server behind Cloudflare Access names, the signed-in user, a user name typed for the
+server); without one it is the name of *Settings › General* (also the creator of a new
+project), else the account name of this computer or the project's creator. Setting a
+name there changes the name approvals are checked with.
+
 ## Change requests
 
 Requests from inside or outside the project (number, title,

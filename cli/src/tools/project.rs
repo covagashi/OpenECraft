@@ -136,6 +136,10 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         Project::new_with_id()
     };
+    // A template opened to be edited keeps its own creator: no one signs it.
+    if !(a.str("template").is_some() && a.flag("edit")) {
+        openecraft_api::sign_new_project(&mut prj);
+    }
     if let Some(name) = a.str("name") {
         prj.info.name = name.into();
     }

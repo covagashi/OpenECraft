@@ -6,7 +6,7 @@ use crate::builtin::testing::*;
 fn the_single_line_commands_make_typed_steps_that_undo() {
     let mut s = new_session();
     let id = s.project().unwrap().pages.iter().map(|pg| pg.id).max().unwrap() + 1000;
-    s.project_mut().unwrap().pages.push(openecraft_core::model::Page { id, name: "SL".into(), kind: openecraft_core::model::PageKind::Overview, ..Default::default() });
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(id, "SL", "", openecraft_core::model::PageKind::Overview));
     run(&mut s, "place_symbol", json!({ "page": "SL", "symbol": "sl_cb", "x": 40, "y": 40, "tag": "-Q1" })).unwrap();
     run(&mut s, "place_symbol", json!({ "page": "SL", "symbol": "sl_motor", "x": 40, "y": 64, "tag": "-M1" })).unwrap();
     run(&mut s, "add_wire", json!({ "page": "SL", "points": [[40, 48], [40, 56]] })).unwrap();

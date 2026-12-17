@@ -218,13 +218,32 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   technischen, kaufmännischen und Montagedaten, bietet die Kataloge an, denen der
   Benutzer Artikel hinzufügen darf, und ersetzt nie einen vorhandenen Artikel
   (`PUT /parts/{number}` mit `If-None-Match: *` antwortet `409`).
+- Vorschläge auf der Webseite: jeder angemeldete Benutzer schlägt neue Artikel mit
+  *Neuen Artikel vorschlagen* über der Liste vor und verlangt die Entfernung eines
+  Artikels mit *Entfernen anfragen* am Artikel oder im Vorschlagsformular (`#submit`,
+  `#remove=<Nummer>`). Ein neuer Artikel nennt die Lizenz oder Quelle seiner Daten, die
+  beim Artikel bleibt und auf seiner Seite steht, mit der Bestätigung, dass die Daten darunter
+  weitergegeben werden dürfen. Der Server führt seine Prüfungen beim Einreichen und noch einmal
+  vor der Freigabe aus: Beschreibung, Hersteller und Lizenz sind ausgefüllt, Maße, Gewicht und
+  Preis sind plausibel, Spannung, Strom und Leistung nennen ihre Einheit, der Hersteller ist
+  geschrieben wie bei den anderen Artikeln, das Datenblatt ist eine Webadresse. Eine Entfernung braucht den Artikel
+  und einen Grund. Ein Administrator gibt die Vorschläge in *Verwaltung › Vorschläge*,
+  wo alle Daten eines vorgeschlagenen Artikels stehen, frei oder lehnt sie ab: Die Freigabe fügt den Artikel als den Benutzer hinzu, der ihn
+  vorgeschlagen hat (sein Verlauf nennt diesen Benutzer), die Freigabe einer
+  Entfernungsanfrage entfernt den Artikel mit seinen älteren Versionen und Dateien: Der Server
+  behält, wer ihn wann und warum entfernt hat, und beantwortet seinen Verlauf mit `410`. Wie
+  Beiträge von Inhalten geregelt sind, steht in der Entscheidung
+  [0.10 der Roadmap](../roadmap/decisions.md#d-0-10). Der Server speichert, wer einen Artikel
+  vorgeschlagen oder seine Entfernung verlangt hat. (`POST /submissions`,
+  `GET /submissions`, `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`.)
 - Verwaltung auf der Webseite (*Verwaltung*, Administratoren und Benutzern gezeigt, die
   Kataloge oder Artikel ändern dürfen; Anmeldung mit einem Benutzer oder, auf einem
   neuen Server, mit dem Administratortoken): eine Übersicht des Servers (Speicher,
   Revision, Benutzer je Rolle, Zugriffseinstellungen, die Rechte des Aufrufers);
   *Benutzer* – lokale Benutzer anlegen, ändern und löschen (Rolle, Hersteller, Gruppen,
   neues Passwort), ihre letzte Anmeldung und offenen Sitzungen sehen und sie überall
-  abmelden; *Zugriffsrechte* – die Rolle von Anfragen ohne Anmeldung, definierte Rollen
+  abmelden; *Vorschläge* – die Vorschläge neuer Artikel und die Anfragen zur Entfernung
+  von Benutzern, die ein Administrator freigibt oder ablehnt; *Zugriffsrechte* – die Rolle von Anfragen ohne Anmeldung, definierte Rollen
   mit ihren Rechten und die Zuweisungen an Benutzer und Gruppen je Hersteller oder
   Katalog; *Gruppen* – Benutzergruppen mit ihren Mitgliedern; *Verzeichnisdienste* – die
   Active-Directory- und LDAP-Verbindungen mit einem Test der Verbindung und einer
@@ -255,7 +274,9 @@ ghcr.io/nilres/openecraft-parts-server` (siehe [Installation](installation.md)).
   `POST /register`, `GET|PUT /registration`, `POST /users/{name}/approval`,
   `POST /logout`, `GET|PUT /favorites`, `GET /users` (mit ihren offenen Sitzungen und
   der letzten Anmeldung), `PUT|DELETE /users/{name}`, `DELETE /users/{name}/sessions`
-  (überall abmelden), `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
+  (überall abmelden), `GET|POST /submissions` (Vorschläge neuer Artikel und
+  Entfernungsanfragen; `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`),
+  `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
   `PUT|DELETE /groups/{name}`, `GET /directories`, `PUT|DELETE /directories/{id}`,
   `POST /directories/{id}/test`, `GET /dashboard`, `GET|PUT /dashboard/settings`.
 - Im Editor: *Stammdaten › Data Portal* – den Server durchsuchen, die Details mit der
@@ -331,7 +352,7 @@ Der Datenschutzhinweis sagt in der Sprache der Seite, was die Seite und der Serv
 keine Cookies, kein Tracking, nichts von anderen Servern geladen; die Sprache, die
 Einstellungen der Seite und der Schlüssel der Sitzung im Speicher des Browsers; die
 Konten (Name, Rolle, Gruppen, das Passwort als Hash); die für kurze Zeit gemerkten
-fehlgeschlagenen Anmeldungen; wer einen Artikel wann geändert hat (sein Verlauf) und die Favoriten eines Benutzers. Was nur der Betreiber weiß (wer den
+fehlgeschlagenen Anmeldungen; wer einen Artikel wann geändert hat (sein Verlauf), wer einen Artikel vorgeschlagen oder seine Entfernung verlangt hat und die Favoriten eines Benutzers. Was nur der Betreiber weiß (wer den
 Server hostet, was ein Reverse-Proxy protokolliert und wie lange, an wen man sich
 wendet, wie es Artikel 13 DSGVO verlangt), wird in `privacy` gesetzt und darunter
 gezeigt. Halten Sie die Texte wahr: Eine Änderung, die etwas anderes speichert oder

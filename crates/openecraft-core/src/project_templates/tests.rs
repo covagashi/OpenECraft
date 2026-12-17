@@ -202,7 +202,7 @@ fn templates_are_kept_in_a_folder() {
     assert_eq!(found[0].1.template, t.template, "parameters and formulas kept");
     assert!(errors[0].contains("broken.oec"), "{errors:?}");
     // A template of a newer format is not offered.
-    let newer = t.to_json().replacen(&format!("\"format\": {},", crate::model::FORMAT), &format!("\"format\": {},", crate::model::NEWEST_FORMAT + 1), 1);
+    let newer = t.to_json().replacen(&format!("\"format\": {},", t.file_format()), &format!("\"format\": {},", crate::model::NEWEST_FORMAT + 1), 1);
     std::fs::write(dir.join("newer.oec"), newer).unwrap();
     let (found, errors) = read_folder(&dir);
     assert_eq!(found.len(), 1);

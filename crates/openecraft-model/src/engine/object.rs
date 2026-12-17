@@ -22,8 +22,10 @@ pub struct Place {
     pub index: usize,
 }
 
+// Each kind with the paths of its list on a page, to read and to write: the drawn ones through
+// the accessors of `Page` (`page_graphics`).
 macro_rules! page_objects {
-    ($($V:ident($T:ty) => $f:ident),* $(,)?) => {
+    ($($V:ident($T:ty) => ($($get:tt)+) ($($put:tt)+)),* $(,)?) => {
         /// An object with its data, as `Create` brings it and `Delete` takes it away.
         // Boxed, so that an op stays small whatever it carries.
         #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -56,20 +58,20 @@ macro_rules! page_objects {
                 return Some((Place { parent: PROJECT, index: i }, Object::Page(Box::new(p.pages[i].clone()))));
             }
             for pg in &p.pages {
-                $(if let Some(i) = pg.$f.iter().position(|x| x.id == id) {
-                    return Some((Place { parent: pg.id, index: i }, Object::$V(Box::new(pg.$f[i].clone()))));
-                })*
+                $(if !drawn(ObjectKind::$V) || pg.may_hold_drawn(id) { if let Some(i) = pg.$($get)+.iter().position(|x| x.id == id) {
+                    return Some((Place { parent: pg.id, index: i }, Object::$V(Box::new(pg.$($get)+[i].clone()))));
+                }})*
             }
             None
         }
 
         /// How many objects (pages included) hold the id.
         pub fn id_count(p: &Project, id: u64) -> usize {
-            p.pages.iter().map(|pg| usize::from(pg.id == id) $(+ pg.$f.iter().filter(|x| x.id == id).count())*).sum()
+            p.pages.iter().map(|pg| usize::from(pg.id == id) $(+ if drawn(ObjectKind::$V) && !pg.may_hold_drawn(id) { 0 } else { pg.$($get)+.iter().filter(|x| x.id == id).count() })*).sum()
         }
 
         fn exists(p: &Project, id: u64) -> bool {
-            p.pages.iter().any(|pg| pg.id == id $(|| pg.$f.iter().any(|x| x.id == id))*)
+            p.pages.iter().any(|pg| pg.id == id $(|| ((!drawn(ObjectKind::$V) || pg.may_hold_drawn(id)) && pg.$($get)+.iter().any(|x| x.id == id)))*)
         }
 
         fn page_mut(p: &mut Project, id: u64) -> Result<&mut Page, EngineError> {
@@ -88,17 +90,18 @@ macro_rules! page_objects {
                         return Err(bad());
                     }
                     // The objects inside the page need new ids too.
-                    if let Some(id) = [$(x.$f.iter().map(|y| y.id).collect::<Vec<_>>()),*].concat().into_iter().find(|&id| exists(p, id)) {
+                    if let Some(id) = [$(x.$($get)+.iter().map(|y| y.id).collect::<Vec<_>>()),*].concat().into_iter().find(|&id| exists(p, id)) {
                         return Err(EngineError::Invalid(format!("object {id} exists already")));
                     }
                     p.pages.insert(at.index, (**x).clone());
                 }
                 $(Object::$V(x) => {
                     let pg = page_mut(p, at.parent)?;
-                    if at.index > pg.$f.len() {
+                    readable(pg, ObjectKind::$V)?;
+                    if at.index > pg.$($get)+.len() {
                         return Err(bad());
                     }
-                    pg.$f.insert(at.index, (**x).clone());
+                    pg.$($put)+.insert(at.index, (**x).clone());
                 })*
             }
             Ok(())
@@ -116,10 +119,11 @@ macro_rules! page_objects {
                 }
                 $(Object::$V(x) => {
                     let pg = page_mut(p, at.parent)?;
-                    if pg.$f.get(at.index) != Some(&**x) {
+                    readable(pg, ObjectKind::$V)?;
+                    if pg.$($get)+.get(at.index) != Some(&**x) {
                         return Err(stale());
                     }
-                    pg.$f.remove(at.index);
+                    pg.$($put)+.remove(at.index);
                 })*
             }
             Ok(())
@@ -142,7 +146,8 @@ macro_rules! page_objects {
 
         /// Gives `to` the objects of `from` (all that page_ops looks at).
         pub fn copy_objects(from: &Page, to: &mut Page) {
-            $(to.$f.clone_from(&from.$f);)*
+            $(to.$($put)+.clear();
+            to.$($put)+.extend_from_slice(&from.$($get)+);)*
         }
 
         /// The ops that turn the objects of page `before` into those of `after` (the fields of
@@ -152,7 +157,11 @@ macro_rules! page_objects {
             let parent = before.id;
             let mut out = Vec::new();
             let mut changed = Vec::new();
-            $(diff_list(parent, &before.$f, &after.$f, |x| x.id, |x| Object::$V(Box::new(x.clone())), &mut out, &mut changed)?;)*
+            // The drawn lists of two pages with the drawing of the same file on disk are equal: not loaded.
+            let same_drawing = before.same_drawing_on_disk(after);
+            $(if !(drawn(ObjectKind::$V) && same_drawing) {
+                diff_list(parent, &before.$($get)+[..], &after.$($get)+[..], |x| x.id, |x| Object::$V(Box::new(x.clone())), &mut out, &mut changed)?;
+            })*
             for (a, b) in changed {
                 out.extend(changed_ops(parent, a, b));
             }
@@ -227,19 +236,19 @@ fn changed_ops(page: u64, a: Object, b: Object) -> Vec<TypedOp> {
 }
 
 page_objects!(
-    Symbol(SymbolInst) => symbols,
-    Wire(Wire) => wires,
-    Text(TextItem) => texts,
-    Shape(Shape) => shapes,
-    Dimension(Dimension) => dimensions,
-    Image(ImageItem) => images,
-    RefDrawing(RefDrawing) => ref_drawings,
-    ConnDef(ConnDef) => conn_defs,
-    CableDef(CableDef) => cable_defs,
-    Junction(Junction) => junctions,
-    StructureBox(structure::StructureBox) => structure_boxes,
-    MacroBox(macro_box::MacroBox) => macro_boxes,
-    Region(region::Region) => regions,
+    Symbol(SymbolInst) => (symbols) (symbols),
+    Wire(Wire) => (wires) (wires),
+    Text(TextItem) => (texts) (texts),
+    Shape(Shape) => (graphics().shapes()) (graphics_mut().shapes_mut()),
+    Dimension(Dimension) => (graphics().dimensions()) (graphics_mut().dimensions_mut()),
+    Image(ImageItem) => (graphics().images()) (graphics_mut().images_mut()),
+    RefDrawing(RefDrawing) => (graphics().ref_drawings()) (graphics_mut().ref_drawings_mut()),
+    ConnDef(ConnDef) => (conn_defs) (conn_defs),
+    CableDef(CableDef) => (cable_defs) (cable_defs),
+    Junction(Junction) => (junctions) (junctions),
+    StructureBox(structure::StructureBox) => (structure_boxes) (structure_boxes),
+    MacroBox(macro_box::MacroBox) => (macro_boxes) (macro_boxes),
+    Region(region::Region) => (regions) (regions),
 );
 
 /// A known field of a kind of object. Until the property paths of roadmap 2.6 exist, this
@@ -263,6 +272,10 @@ pub enum PropRef {
     PageGrid,
     PagePlan,
     PageModel,
+    /// The page type (roadmap 2.38); added after the fields above, so older logs read the same.
+    PageType,
+    /// The one face a mounting layout page shows; added after `PageType` for the same reason.
+    PageMountingFace,
     SymbolTag,
     SymbolLabel,
     SymbolFunctionText,
@@ -290,7 +303,7 @@ pub enum Value {
 
 impl PropRef {
     /// The fields of a page.
-    pub const PAGE: [PropRef; 16] = [
+    pub const PAGE: [PropRef; 18] = [
         PropRef::PageName,
         PropRef::PageDescription,
         PropRef::PageSection,
@@ -307,6 +320,8 @@ impl PropRef {
         PropRef::PageGrid,
         PropRef::PagePlan,
         PropRef::PageModel,
+        PropRef::PageType,
+        PropRef::PageMountingFace,
     ];
 
     fn kind(self) -> ObjectKind {
@@ -332,6 +347,8 @@ impl PropRef {
             PropRef::PageGrid => Value::Num(pg.grid),
             PropRef::PagePlan => Value::Plan(Box::new(pg.plan.clone())),
             PropRef::PageModel => Value::Model(Box::new(pg.model.clone())),
+            PropRef::PageType => Value::Text(pg.type_key.clone()),
+            PropRef::PageMountingFace => Value::Text(pg.mounting_face.map(|f| f.key().to_string()).unwrap_or_default()),
             _ => unreachable!("{self:?} is no page field"),
         }
     }
@@ -372,6 +389,9 @@ impl PropRef {
             (PropRef::PageGrid, Value::Num(x)) => pg.grid = *x,
             (PropRef::PagePlan, Value::Plan(x)) => pg.plan = (**x).clone(),
             (PropRef::PageModel, Value::Model(x)) => pg.model = (**x).clone(),
+            (PropRef::PageType, Value::Text(t)) => pg.type_key = t.clone(),
+            (PropRef::PageMountingFace, Value::Text(t)) if t.is_empty() => pg.mounting_face = None,
+            (PropRef::PageMountingFace, Value::Text(t)) => pg.mounting_face = Some(crate::model::panel::Face::from_key(t).filter(|f| crate::model::panel::Face::ALL.contains(f)).ok_or_else(wrong)?),
             _ => return Err(wrong()),
         }
         Ok(())
@@ -630,16 +650,31 @@ impl TypedOp {
     }
 }
 
+/// The kinds drawn on a page (`page_graphics`): a search by id skips a page on disk whose
+/// drawing does not hold the id ([`Page::may_hold_drawn`]) instead of loading it.
+fn drawn(kind: ObjectKind) -> bool {
+    matches!(kind, ObjectKind::Shape | ObjectKind::Dimension | ObjectKind::Image | ObjectKind::RefDrawing)
+}
+
+/// Refuses a change of an object drawn on a page whose graphics file cannot be read: the file is
+/// never written, the change would be lost.
+fn readable(pg: &Page, kind: ObjectKind) -> Result<(), EngineError> {
+    if drawn(kind) {
+        pg.graphics_checked().map_err(EngineError::Invalid)?;
+    }
+    Ok(())
+}
+
 fn count(pg: &Page, kind: ObjectKind) -> usize {
     match kind {
         ObjectKind::Page => 0,
         ObjectKind::Symbol => pg.symbols.len(),
         ObjectKind::Wire => pg.wires.len(),
         ObjectKind::Text => pg.texts.len(),
-        ObjectKind::Shape => pg.shapes.len(),
-        ObjectKind::Dimension => pg.dimensions.len(),
-        ObjectKind::Image => pg.images.len(),
-        ObjectKind::RefDrawing => pg.ref_drawings.len(),
+        ObjectKind::Shape => pg.drawn_counts()[0],
+        ObjectKind::Dimension => pg.drawn_counts()[1],
+        ObjectKind::Image => pg.drawn_counts()[2],
+        ObjectKind::RefDrawing => pg.drawn_counts()[3],
         ObjectKind::ConnDef => pg.conn_defs.len(),
         ObjectKind::CableDef => pg.cable_defs.len(),
         ObjectKind::Junction => pg.junctions.len(),

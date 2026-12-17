@@ -331,6 +331,33 @@ fn open_wire_ends_is_kept_by_an_unrelated_edit_and_runs_again_after_an_edit_of_a
 }
 
 #[test]
+fn a_page_of_a_type_that_is_not_analysed_leaves_the_checks_and_comes_back() {
+    use openecraft_core::model::page_types::PageType;
+    let check = declared("open_wire_ends");
+    let mut prj = example("conveyor");
+    let page = prj.pages.iter().position(|p| p.kind == openecraft_core::model::PageKind::Schematic).expect("a schematic");
+    let id = prj.new_id();
+    let (a, b) = (openecraft_core::geom::P { x: 200.0, y: 271.0 }, openecraft_core::geom::P { x: 208.0, y: 271.0 });
+    prj.pages[page].wires.push(openecraft_core::model::Wire { id, a, b, ..Default::default() });
+    let mut cache = QueryDb::default();
+    let open = ask(&mut cache, &check, &prj);
+    let on_page = |issues: &[openecraft_core::issue::Issue]| issues.iter().filter(|i| i.target.is_some_and(|(pi, _)| pi == page)).count();
+    assert!(on_page(&open) > 0, "{open:?}");
+    // A draft type, not analysed: the page leaves the check.
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    prj.pages[page].type_key = "draft".into();
+    let draft = ask(&mut cache, &check, &prj);
+    assert_eq!(on_page(&draft), 0, "{draft:?}");
+    assert_eq!(draft, (check.run)(&prj, &cache.analyse(&prj)).unwrap());
+    // Only the flag of the type changes: the check runs again and the page is back.
+    let ran = cache.checks_mut().recomputed();
+    prj.page_types[0].analysed = true;
+    let back = ask(&mut cache, &check, &prj);
+    assert_eq!(cache.checks_mut().recomputed(), ran + 1);
+    assert_eq!(back, open);
+}
+
+#[test]
 fn readability_reads_the_layers_the_pages_are_printed_with() {
     use openecraft_core::geom::P;
     use openecraft_core::model::{graphics::Layer, TextItem, Wire};

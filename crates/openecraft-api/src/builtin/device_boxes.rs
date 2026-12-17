@@ -163,7 +163,7 @@ fn find(prj: &Project, page: usize, id: u64) -> Option<&SymbolInst> {
 
 fn point_json(prj: &Project, page: usize, s: &SymbolInst) -> Value {
     let symbols = prj.symbol_table();
-    let mut v = symbol_json(&symbols, s);
+    let mut v = symbol_json(prj, &symbols, s);
     v["designation"] = json!(s.pins.first().cloned().unwrap_or_default());
     v["direction"] = json!(direction_name(s.rot));
     v["box"] = json!(boxes::box_of(prj, &prj.pages[page], s));

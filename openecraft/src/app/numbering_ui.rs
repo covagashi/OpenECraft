@@ -11,6 +11,14 @@ impl App {
         self.page_numbering_window(ctx);
     }
 
+    /// Opens the device numbering: the run starts from the format new devices get their tags by.
+    pub(super) fn open_device_numbering(&mut self) {
+        if self.session.prj.device_tags.by_format {
+            self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
+        }
+        self.numbering_ui.show_devices = true;
+    }
+
     fn device_numbering_window(&mut self, ctx: &egui::Context) {
         if !self.numbering_ui.show_devices {
             return;

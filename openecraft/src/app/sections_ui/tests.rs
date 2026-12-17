@@ -170,3 +170,68 @@ fn undoing_a_new_section_from_the_ribbon_keeps_the_current_page_inside_the_proje
     app.run(&ctx, Cmd::Redo);
     assert_eq!(app.session.prj.pages.len(), pages + 1);
 }
+
+#[test]
+fn a_section_dragged_in_the_page_list_moves_once_the_panes_are_drawn() {
+    // Issue 1036: the drop changed the order of the pages while the panes were drawn, and the page after
+    // the list was drawn with the net list of the order before: the editor crashed.
+    let mut prj = openecraft_core::sample::demo_project();
+    // Wires drawn in their colour look their potential up in the net list of the whole project.
+    prj.wire_colors = true;
+    let (a, b) = (sections::add(&mut prj, 0, "Infeed and supply"), sections::add(&mut prj, 0, "Motors and controls"));
+    let ids: Vec<u64> = prj.pages.iter().map(|p| p.id).collect();
+    for page in &ids {
+        let at = prj.pages.iter().position(|p| p.id == *page).unwrap();
+        sections::move_page(&mut prj, at, a).unwrap();
+    }
+    // As many empty pages after them: they take the places of the pages with symbols.
+    for _ in &ids {
+        openecraft_core::ops::add_page_in(&mut prj, PageKind::Schematic, b);
+    }
+    let ctx = egui::Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.replace_project(prj, None);
+    app.session.wait_opened(&app.plugins);
+    app.session.page = app.session.prj.pages.iter().position(|p| p.wires.len() > 10).expect("a page with wires");
+    app.show_pane(Pane::Navigator(LeftTab::Pages));
+    let mut time = 0.0;
+    let mut next = |app: &mut App, events: Vec<egui::Event>| {
+        time += 0.1;
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1400., 900.))), events, time: Some(time), ..Default::default() };
+        ctx.run_ui(input, |ui| eframe::App::ui(app, ui, &mut eframe::Frame::_new_kittest())).drop_without_applying_deltas();
+    };
+    for _ in 0..4 {
+        next(&mut app, vec![]);
+    }
+    let button = |pos, pressed| egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE };
+    // The headers of the two sections: where a drag takes them up.
+    let mut headers = std::collections::HashMap::new();
+    for y in (180..800).step_by(3) {
+        let at = egui::pos2(60.0, y as f32);
+        next(&mut app, vec![egui::Event::PointerMoved(at)]);
+        next(&mut app, vec![button(at, true)]);
+        next(&mut app, vec![egui::Event::PointerMoved(at + egui::vec2(8.0, 0.0))]);
+        if let Some(page_dnd::Dragged::Section(id)) = egui::DragAndDrop::payload::<page_dnd::Dragged>(&ctx).map(|d| *d) {
+            headers.entry(id).or_insert(at);
+        }
+        // Released where it was taken up: nothing moves.
+        next(&mut app, vec![egui::Event::PointerMoved(at), button(at, false)]);
+        next(&mut app, vec![]);
+        if headers.len() == 2 {
+            break;
+        }
+    }
+    // A press a little above a row takes it too: 5 points on is within the upper part of the header, the place before it.
+    let inside = egui::vec2(0.0, 5.0);
+    let (from, to) = (headers[&b] + inside, headers[&a] + inside);
+    assert_eq!(sections::children(&app.session.prj, 0), [a, b]);
+    let shown = app.session.prj.pages[app.session.page].id;
+    next(&mut app, vec![egui::Event::PointerMoved(from)]);
+    next(&mut app, vec![button(from, true)]);
+    next(&mut app, vec![egui::Event::PointerMoved(from.lerp(to, 0.5))]);
+    next(&mut app, vec![egui::Event::PointerMoved(to)]);
+    next(&mut app, vec![button(to, false)]);
+    next(&mut app, vec![]);
+    assert_eq!(sections::children(&app.session.prj, 0), [b, a], "the section moved");
+    assert_eq!(app.session.prj.pages[app.session.page].id, shown, "the same page is shown");
+}

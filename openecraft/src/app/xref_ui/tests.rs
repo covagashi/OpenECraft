@@ -40,6 +40,7 @@ fn typing_and_clicking_are_one_step_when_the_gesture_ends() {
         let mut x = session.prj.xref.clone();
         x.prefix = prefix.into();
         x.row = true;
+        x.row_separator = Some(String::new());
         x.interruptions = InterruptionMode::Star;
         open_xref(&mut session, x).unwrap();
     }
@@ -47,7 +48,7 @@ fn typing_and_clicking_are_one_step_when_the_gesture_ends() {
     session.commit(true);
     assert_eq!(session.history.rev, rev + 1, "one undo step");
     let after = project(&session);
-    assert_eq!((session.prj.xref.prefix.as_str(), session.prj.xref.row, session.prj.xref.interruptions), ("=/", true, InterruptionMode::Star));
+    assert_eq!((session.prj.xref.prefix.as_str(), session.prj.xref.row, session.prj.xref.row_separator.as_deref(), session.prj.xref.interruptions), ("=/", true, Some(""), InterruptionMode::Star));
     session.undo();
     assert_eq!(project(&session), before);
     session.redo();

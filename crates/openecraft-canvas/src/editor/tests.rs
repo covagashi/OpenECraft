@@ -484,9 +484,9 @@ fn dimension_tool_takes_three_clicks() {
     ed.set_tool(Tool::Dimension(DimKind::Horizontal));
     click(&mut ed, &ctx, &mut prj, 0, p(40.0, 40.0));
     click(&mut ed, &ctx, &mut prj, 0, p(80.0, 48.0));
-    assert!(prj.pages[0].dimensions.is_empty());
+    assert!(prj.pages[0].graphics().dimensions().is_empty());
     click(&mut ed, &ctx, &mut prj, 0, p(60.0, 28.0));
-    let d = &prj.pages[0].dimensions[0];
+    let d = &prj.pages[0].graphics().dimensions()[0];
     assert_eq!((d.a, d.b), (p(40.0, 40.0), p(80.0, 48.0)));
     assert!((d.offset - 12.0).abs() < 1e-4);
     assert_eq!(openecraft_core::graphics::dim_text(d), "40");
@@ -559,7 +559,7 @@ fn polygon_ends_with_enter() {
     }
     let enter = Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() };
     frame(&mut ed, &ctx, &mut prj, 0, vec![enter]);
-    let s = &prj.pages[0].shapes[0];
+    let s = &prj.pages[0].graphics().shapes()[0];
     assert_eq!((s.kind, s.pts.len()), (ShapeKind::Polygon, 3));
 }
 
@@ -573,7 +573,7 @@ fn the_sector_tool_draws_a_pie_from_its_centre_start_and_end() {
     for q in [p(60.0, 60.0), p(80.0, 60.0), p(60.0, 40.0)] {
         click(&mut ed, &ctx, &mut prj, 0, q);
     }
-    let s = &prj.pages[0].shapes[0];
+    let s = &prj.pages[0].graphics().shapes()[0];
     assert_eq!((s.kind, s.pie, s.a, s.b), (ShapeKind::Arc, true, p(60.0, 60.0), p(80.0, 60.0)));
     assert!((s.sweep - 90.0).abs() < 0.01, "{}", s.sweep);
 }
@@ -1035,6 +1035,7 @@ fn typed_points_place_connection_definitions() {
     frame(&mut ed, &ctx, &mut prj, 0, vec![]);
     assert_eq!(prj.pages[0].conn_defs.len(), 1);
     assert_eq!(prj.pages[0].conn_defs[0].pos, p(100.0, 60.0));
+    assert_eq!((prj.pages[0].conn_defs[0].line, prj.pages[0].conn_defs[0].t), (5, 0.375), "bound to the wire clicked");
     assert_eq!(ed.tool, Tool::ConnDef, "the tool stays for the next point");
 }
 
@@ -1082,7 +1083,7 @@ fn new_items_never_go_onto_a_hidden_or_locked_layer() {
     ed.set_tool(Tool::Line);
     click(&mut ed, &ctx, &mut prj, 0, p(40.0, 40.0));
     click(&mut ed, &ctx, &mut prj, 0, p(80.0, 40.0));
-    assert_eq!(prj.pages[0].shapes[0].layer, "");
+    assert_eq!(prj.pages[0].graphics().shapes()[0].layer, "");
 }
 
 #[test]
@@ -1680,6 +1681,35 @@ fn ctrl_click_on_a_cross_reference_leads_to_the_counterpart() {
 }
 
 #[test]
+fn every_reference_of_a_multiple_interruption_point_leads_to_its_own_page() {
+    let mut prj = Project::default();
+    for name in ["2", "3", "4", "5"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    // Two of the counterparts are on the same page.
+    for (page, id, y) in [(0, 7, 100.0), (1, 8, 100.0), (2, 9, 100.0), (2, 10, 160.0), (3, 11, 100.0)] {
+        prj.pages[page].symbols.push(SymbolInst { id, sym: "intr".into(), pos: p(100.0, y), label: "L1_OUT".into(), ..Default::default() });
+    }
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let idx = Index::build(&prj);
+    let s = prj.pages[0].symbols[0].clone();
+    let links = render::symbol_links(&prj, &idx, 0, &prj.symbol(&s.sym).unwrap(), &s);
+    assert_eq!(links.iter().map(|l| l.1).collect::<Vec<_>>(), vec![1, 2, 2, 3], "one link per counterpart: {links:?}");
+    let targets: Vec<_> = links.iter().map(|(r, _)| ed.link_at(&prj, &idx, 0, r.center())).collect();
+    assert_eq!(targets, vec![Some((1, 8)), Some((2, 9)), Some((2, 10)), Some((3, 11))], "each reference leads to its own counterpart");
+    // Also at its very edges, within the tolerance of its neighbours.
+    for ((r, _), target) in links.iter().zip(&targets) {
+        for x in [r.min.x + 0.05, r.max.x - 0.05] {
+            assert_eq!(&ed.link_at(&prj, &idx, 0, p(x, r.center().y)), target);
+        }
+    }
+}
+
+#[test]
 fn the_cross_references_of_a_coil_and_its_contacts_lead_to_each_other() {
     let mut prj = Project::default();
     let id = prj.new_id();
@@ -1705,6 +1735,32 @@ fn the_cross_references_of_a_coil_and_its_contacts_lead_to_each_other() {
     frame(&mut ed, &ctx, &mut prj, 1, vec![]);
     let contact = links(&prj, 1, 9);
     assert_eq!(ed.link_at(&prj, &idx, 1, contact[0].0.center()), Some((0, 7)));
+}
+
+#[test]
+fn a_cross_reference_of_a_function_drawn_more_than_once_leads_to_the_symbol_it_names() {
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages.push(Page::new(id, "2", "", PageKind::Overview));
+    let symbol = |id: u64, sym: &str, tag: &str, x: f32, function: u64| SymbolInst { id, sym: sym.into(), pos: p(x, 100.0), tag: tag.into(), function, ..Default::default() };
+    prj.pages[0].symbols.extend([coil(7, p(60.0, 100.0), "-K1"), symbol(8, "no", "-K1", 140.0, 0), symbol(9, "no", "-K1", 220.0, 0)]);
+    prj.pages[1].symbols.extend([symbol(17, "coil", "-K1", 60.0, 7), symbol(19, "no", "-K1", 100.0, 9), symbol(18, "no", "-K1", 140.0, 8)]);
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let idx = Index::build(&prj);
+    let targets = |ed: &Editor, page: usize, id: u64| -> Vec<_> {
+        let s = prj.pages[page].symbols.iter().find(|s| s.id == id).unwrap();
+        let links = render::symbol_links(&prj, &idx, page, &prj.symbol(&s.sym).unwrap(), s);
+        links.iter().map(|(r, _)| ed.link_at(&prj, &idx, page, r.center())).collect()
+    };
+    assert_eq!(targets(&ed, 0, 7), [Some((1, 17)), Some((0, 8)), Some((0, 9))], "the tag block, then the contact image");
+    assert_eq!(targets(&ed, 0, 8), [Some((0, 7)), Some((1, 18))]);
+    assert_eq!(targets(&ed, 0, 9), [Some((0, 7)), Some((1, 19))]);
+    let mut shown = prj.clone();
+    frame(&mut ed, &ctx, &mut shown, 1, vec![]);
+    assert_eq!(targets(&ed, 1, 19), [Some((0, 9))], "not the coil");
 }
 
 /// A building with one room of 4 × 3 m, a socket outlet on a wall of it and the
@@ -2092,6 +2148,30 @@ fn ctrl_x_and_ctrl_v_move_a_coil_whose_contacts_stay() {
     assert_eq!(prj.devices["-K1"].parts, parts);
 }
 
+/// A main function cut beside an auxiliary one of its device comes back as the main function of the same device, though
+/// the edit of the cut made the other one the main function meanwhile.
+#[test]
+fn ctrl_x_and_ctrl_v_move_a_main_function_beside_an_auxiliary_one() {
+    let ctx = egui::Context::default();
+    let mut prj = Project::default();
+    let coil = |id: u64, x: f32, auxiliary: bool| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), pos: p(x, 100.0), auxiliary, ..Default::default() };
+    prj.pages[0].symbols.extend([coil(500, 100.0, false), coil(501, 200.0, true)]);
+    prj.devices.insert("-K1".into(), DeviceData { parts: vec![PartRef { number: "X.1".into(), count: 1, total: false }], ..Default::default() });
+    prj.fix_next_id();
+    let before = prj.clone();
+    let mut ed = Editor { selection: BTreeSet::from([500]), ..Default::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Cut]);
+    openecraft_core::placements::changes(&prj, &before).apply(&mut prj, &before);
+    assert!(!prj.pages[0].symbols[0].auxiliary);
+    let text = ed.clip_text.clone();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text.clone())]);
+    let roles = |prj: &Project| prj.pages[0].symbols.iter().map(|s| (s.tag.clone(), s.auxiliary)).collect::<Vec<_>>();
+    assert_eq!(roles(&prj), [("-K1".to_string(), true), ("-K1".to_string(), false)]);
+    // Pasted again it is a copy.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::Paste(text)]);
+    assert_eq!(roles(&prj)[2], ("-K2".to_string(), false));
+}
+
 /// Review of #429: a symbol being placed snaps from its connection points (they land on
 /// the grid and on the snap lines of wire ends); object snaps do not move its origin.
 #[test]
@@ -2295,13 +2375,13 @@ fn a_picked_base_point_belongs_to_its_page_and_no_tool_sees_the_click() {
     assert!(!ed.coords.picking_base);
     // The line tool did not take the click as its start point.
     click(&mut ed, &ctx, &mut prj, 0, p(80.0, 40.0));
-    assert!(prj.pages[0].shapes.is_empty());
+    assert!(prj.pages[0].graphics().shapes().is_empty());
     // A typed base point is one too, measured from the base point shown before.
     ed.coords.picking_base = true;
     ed.typed = ed.coords.parse(first, "10 0", None);
     frame(&mut ed, &ctx, &mut prj, 0, vec![]);
     assert_eq!(ed.coords.base_on(first), Some(p(50.0, 40.0)));
-    assert!(prj.pages[0].shapes.is_empty());
+    assert!(prj.pages[0].graphics().shapes().is_empty());
     // Select tool: the click is no click for the application (simulation, review).
     ed.set_tool(Tool::Select);
     ed.coords.picking_base = true;
@@ -2326,7 +2406,7 @@ fn enter_on_the_empty_coordinate_field_ends_the_polyline() {
     ed.coords.finish = true;
     frame(&mut ed, &ctx, &mut prj, 0, vec![]);
     assert!(!ed.coords.finish);
-    assert_eq!(prj.pages[0].shapes.len(), 1);
+    assert_eq!(prj.pages[0].graphics().shapes().len(), 1);
 }
 
 #[test]
@@ -2456,4 +2536,462 @@ fn leaving_the_page_ends_the_wire_begun_and_the_selection() {
     ed.leave_page();
     assert!(!ed.busy() && ed.selection.is_empty());
     assert_eq!(ed.tool, Tool::Wire, "the tool stays chosen");
+}
+
+#[test]
+fn the_region_tool_draws_an_outline_of_any_shape_and_selects_it() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Region);
+    assert!(ed.hint().contains("region"), "{}", ed.hint());
+    // An L of six corners; clicking the first corner again closes the outline without a seventh.
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 80.0), p(80.0, 80.0), p(80.0, 120.0), p(40.0, 120.0), p(40.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    let r = &prj.pages[0].regions[0];
+    assert_eq!(r.polygon.len(), 6);
+    assert_eq!(ed.selection, BTreeSet::from([r.id]));
+    assert!(out.open_properties);
+    // Two corners are no region: nothing is added and the reason is told.
+    for q in [p(200.0, 40.0), p(240.0, 40.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].regions.len(), 1);
+    assert_eq!(out.message, Some(openecraft_core::model::region::Fault::TooFewCorners.message()));
+}
+
+#[test]
+fn a_region_is_picked_at_its_outline_and_reshaped_by_its_corners() {
+    use openecraft_core::model::region::Region;
+    let mut prj = Project::default();
+    prj.pages[0].regions.push(Region { id: 8, polygon: vec![p(40.0, 40.0), p(120.0, 40.0), p(120.0, 100.0), p(40.0, 100.0)], ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    // Inside, away from the outline, a click picks nothing; on the outline the region.
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 70.0));
+    assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+    click(&mut ed, &ctx, &mut prj, 0, p(80.0, 40.0));
+    assert_eq!(ed.selection, BTreeSet::from([8]));
+    // Its corner grip moves that corner only.
+    drag(&mut ed, &ctx, &mut prj, 0, p(120.0, 100.0), p(140.0, 120.0));
+    assert_eq!(prj.pages[0].regions[0].polygon, vec![p(40.0, 40.0), p(120.0, 40.0), p(140.0, 120.0), p(40.0, 100.0)]);
+}
+
+/// Regions review: the region drawn last stayed selected while the next one was drawn, and
+/// Backspace there deleted it.
+#[test]
+fn keys_pressed_while_a_region_is_drawn_leave_the_one_before_alone() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Region);
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 120.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(ed.selection.len(), 1);
+    click(&mut ed, &ctx, &mut prj, 0, p(200.0, 40.0));
+    assert!(ed.selection.is_empty(), "{:?}", ed.selection);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Backspace)]);
+    assert_eq!(prj.pages[0].regions.len(), 1);
+}
+
+/// Regions review: an outline whose closing edge crosses it was dropped with all its corners.
+#[test]
+fn a_refused_region_keeps_its_corners_to_be_continued() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Region);
+    // The edge back from the last corner to the first crosses the one at x = 120.
+    for q in [p(40.0, 40.0), p(120.0, 40.0), p(120.0, 120.0), p(200.0, 140.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert!(prj.pages[0].regions.is_empty());
+    assert_eq!(out.message, Some(openecraft_core::model::region::Fault::Crosses.message()));
+    // Led around below it the outline is a region.
+    for q in [p(200.0, 160.0), p(40.0, 160.0)] {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].regions[0].polygon.len(), 6);
+    assert!(!ed.busy());
+}
+
+#[test]
+fn the_status_line_names_the_region_under_the_pointer() {
+    use openecraft_core::model::region::Region;
+    let mut prj = Project::default();
+    prj.pages[0].regions.push(Region { id: 8, name: "Field".into(), polygon: vec![p(40.0, 40.0), p(120.0, 40.0), p(120.0, 100.0), p(40.0, 100.0)], ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let at = ed.w2s(SCREEN, p(80.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+    assert!(ed.status.ends_with("Region Field"), "{}", ed.status);
+}
+
+#[test]
+fn the_status_line_names_a_further_placement_with_the_number_of_its_terminal() {
+    use openecraft_core::model::SymbolInst;
+    let mut prj = Project::default();
+    let symbol = |id: u64, x: f32| SymbolInst { id, sym: "term".into(), tag: "-X1".into(), pos: p(x, 60.0), ..Default::default() };
+    prj.pages[0].symbols = vec![SymbolInst { label: "47".into(), ..symbol(8, 60.0) }, SymbolInst { function: 8, ..symbol(9, 120.0) }];
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    for x in [60.0, 120.0] {
+        let at = ed.w2s(SCREEN, p(x, 60.0));
+        frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+        frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(at)]);
+        assert!(ed.status.contains("-X1") && ed.status.ends_with(" 47"), "{}", ed.status);
+    }
+}
+
+#[test]
+fn leaving_the_page_hides_the_keyboard_cursor_so_the_next_toggle_shows_it() {
+    let mut ed = Editor::default();
+    ed.key_cursor.toggle();
+    ed.key_cursor.at = Some((1, p(10., 10.)));
+    ed.leave_page();
+    assert!(!ed.key_cursor.active(), "the command is not drawn as on over the next page");
+    assert_eq!(ed.key_cursor.on(1), None, "coming back does not bring the old point");
+    ed.key_cursor.toggle();
+    assert!(ed.key_cursor.active(), "one toggle shows it on the next page");
+}
+
+fn shift_key(key: Key) -> Event {
+    Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::SHIFT }
+}
+
+/// The keyboard cursor of page 0 put at `q`.
+fn cursor_at(ed: &mut Editor, prj: &Project, q: P) {
+    ed.key_cursor.at = Some((prj.pages[0].id, q));
+}
+
+#[test]
+fn arrows_without_a_selection_show_and_move_the_keyboard_cursor_by_the_increment() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let page = prj.pages[0].id;
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::ArrowRight)]);
+    let first = ed.key_cursor.on(page).expect("the first arrow shows the cursor");
+    assert_eq!(first, first.snap(ed.grid), "on the steps of the grid");
+    assert_eq!(ed.hover, Some(first), "the status bar follows the cursor");
+    ed.coords.increment = Some(1.0);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::ArrowRight)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::ArrowDown)]);
+    assert_eq!(ed.key_cursor.on(page), Some(first + p(1.0, 1.0)));
+    assert!(prj.pages[0].symbols.is_empty() && prj.pages[0].wires.is_empty());
+}
+
+#[test]
+fn arrows_move_the_selection_until_the_keyboard_cursor_is_shown() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(coil(7, p(100.0, 100.0), "-K1"));
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.selection = BTreeSet::from([7]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::ArrowLeft)]);
+    assert_eq!(prj.pages[0].symbols[0].pos, p(96.0, 100.0), "the selection moves");
+    assert!(ed.key_cursor.at.is_none());
+    cursor_at(&mut ed, &prj, p(40.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::ArrowLeft)]);
+    assert_eq!(prj.pages[0].symbols[0].pos, p(96.0, 100.0), "the cursor takes the arrows");
+    assert_eq!(ed.key_cursor.on(prj.pages[0].id), Some(p(36.0, 40.0)));
+}
+
+#[test]
+fn shift_and_an_arrow_jump_to_the_next_point() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(coil(7, p(100.0, 100.0), "-K1"));
+    prj.pages[0].wires.push(Wire { id: 8, a: p(40.0, 60.0), b: p(40.0, 160.0), ..Default::default() });
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let page = prj.pages[0].id;
+    cursor_at(&mut ed, &prj, p(20.0, 100.0));
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![shift_key(Key::ArrowRight)], Modifiers::SHIFT);
+    assert_eq!(ed.key_cursor.on(page), Some(p(100.0, 100.0)), "the insertion point of the coil");
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![shift_key(Key::ArrowLeft)], Modifiers::SHIFT);
+    let left = ed.key_cursor.on(page).unwrap();
+    assert!(left.x == 40.0 && (left.y == 60.0 || left.y == 160.0), "a wire end: {left:?}");
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![shift_key(Key::ArrowLeft)], Modifiers::SHIFT);
+    assert_eq!(ed.key_cursor.on(page), Some(left), "nothing further left: it stays");
+}
+
+#[test]
+fn enter_at_the_keyboard_cursor_draws_a_polygon_from_the_keyboard_alone() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Polygon);
+    cursor_at(&mut ed, &prj, p(40.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    for k in [Key::ArrowRight, Key::ArrowDown] {
+        for _ in 0..5 {
+            frame(&mut ed, &ctx, &mut prj, 0, vec![key(k)]);
+        }
+        frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    }
+    assert!(prj.pages[0].graphics().shapes().is_empty(), "still drawn");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    let s = &prj.pages[0].graphics().shapes()[0];
+    assert_eq!((s.kind, s.pts.clone()), (ShapeKind::Polygon, vec![p(40.0, 40.0), p(60.0, 40.0), p(60.0, 60.0)]), "Enter again on the last point ends it");
+}
+
+#[test]
+fn enter_at_the_keyboard_cursor_places_a_symbol_and_selects() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("coil"));
+    cursor_at(&mut ed, &prj, p(80.0, 80.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+    assert_eq!(prj.pages[0].symbols[0].pos, p(80.0, 80.0));
+    let id = prj.pages[0].symbols[0].id;
+    ed.set_tool(Tool::Select);
+    ed.selection.clear();
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    assert_eq!(ed.selection, BTreeSet::from([id]), "Enter selects what is at the cursor");
+}
+
+#[test]
+fn moving_the_mouse_gives_the_page_back_to_the_pointer() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(pos2(500.0, 400.0))]);
+    cursor_at(&mut ed, &prj, p(40.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![]);
+    assert!(ed.key_cursor.at.is_some(), "a pointer that stays leaves the cursor");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(pos2(520.0, 410.0))]);
+    assert!(ed.key_cursor.at.is_none());
+    assert_eq!(ed.hover, Some(ed.s2w(SCREEN, pos2(520.0, 410.0))));
+}
+
+#[test]
+fn keys_of_the_keyboard_cursor_stay_with_a_text_field() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    let (idx, an) = (Index::build(&prj), Analysis::build(&prj));
+    let mut text = String::new();
+    for events in [vec![], vec![key(Key::ArrowRight), shift_key(Key::ArrowRight), key(Key::Enter)]] {
+        let input = RawInput { screen_rect: Some(SCREEN), events, ..Default::default() };
+        let _ = ctx.run_ui(input, |ui| {
+            let r = ui.text_edit_singleline(&mut text);
+            r.request_focus();
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
+        });
+    }
+    assert!(ed.key_cursor.at.is_none() && ed.typed.is_none());
+}
+
+/// Review of #848: a field drawn before the page gives up the keys in the frame of its Enter.
+#[test]
+fn enter_that_ends_a_field_drawn_before_the_page_does_not_click_at_the_cursor() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Place("coil"));
+    cursor_at(&mut ed, &prj, p(80.0, 80.0));
+    let (idx, an) = (Index::build(&prj), Analysis::build(&prj));
+    let mut text = String::new();
+    let mut typing = Vec::new();
+    for (n, events) in [vec![], vec![], vec![key(Key::Enter)], vec![]].into_iter().enumerate() {
+        let input = RawInput { screen_rect: Some(SCREEN), events, ..Default::default() };
+        let _ = ctx.run_ui(input, |ui| {
+            let r = ui.text_edit_singleline(&mut text);
+            if n == 0 {
+                r.request_focus();
+            }
+            typing.push(ui.ctx().egui_wants_keyboard_input());
+            ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
+        });
+    }
+    assert!(typing[0] && !typing[typing.len() - 1], "the field had the keys and gave them up: {typing:?}");
+    assert!(prj.pages[0].symbols.is_empty() && ed.typed.is_none());
+    // The next Enter is for the page.
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(prj.pages[0].symbols.len(), 1);
+}
+
+#[test]
+fn a_jump_key_pressed_while_dragging_does_not_take_the_items_along() {
+    let mut prj = Project::default();
+    prj.pages[0].symbols.push(coil(7, p(100.0, 100.0), "-K1"));
+    prj.pages[0].symbols.push(coil(8, p(200.0, 100.0), "-K2"));
+    prj.fix_next_id();
+    let ctx = egui::Context::default();
+    let mut ed = Editor { autoconnect: false, ..Default::default() };
+    ready(&mut ed, &ctx, &mut prj);
+    let (a, b) = (ed.w2s(SCREEN, p(100.0, 100.0)), ed.w2s(SCREEN, p(120.0, 100.0)));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(a)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![button(a, true)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(b)]);
+    frame(&mut ed, &ctx, &mut prj, 0, vec![Event::PointerMoved(b)]);
+    let dragged = prj.pages[0].symbols[0].pos;
+    assert_ne!(dragged, p(100.0, 100.0));
+    frame_with(&mut ed, &ctx, &mut prj, 0, vec![shift_key(Key::ArrowRight)], Modifiers::SHIFT);
+    assert!(ed.key_cursor.at.is_none());
+    assert_eq!(prj.pages[0].symbols[0].pos, dragged);
+}
+
+#[test]
+fn the_shape_of_the_mouse_pointer_stays_outside_the_page() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor { full_crosshair: true, ..Default::default() };
+    ready(&mut ed, &ctx, &mut prj);
+    cursor_at(&mut ed, &prj, p(80.0, 80.0));
+    let (idx, an) = (Index::build(&prj), Analysis::build(&prj));
+    let input = RawInput { screen_rect: Some(SCREEN), ..Default::default() };
+    let mut out = ctx.run_ui(input, |ui| {
+        ed.ui(ui, &mut openecraft_core::engine::CopyOnWrite::direct(&mut prj), 0, &idx, &an);
+    });
+    out.textures_delta.clear();
+    assert!(ed.key_cursor.at.is_some());
+    assert_eq!(out.platform_output.cursor_icon, egui::CursorIcon::Default, "not hidden over the panes");
+}
+
+#[test]
+fn enter_on_the_last_point_sets_the_base_point_while_it_is_picked() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Wire);
+    cursor_at(&mut ed, &prj, p(40.0, 40.0));
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert!(ed.wire_start.is_some());
+    ed.coords.picking_base = true;
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(ed.coords.base_on(prj.pages[0].id), Some(p(40.0, 40.0)));
+    assert!(ed.wire_start.is_some() && !ed.coords.picking_base, "the wire goes on");
+    frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert!(ed.wire_start.is_none(), "Enter on its last point ends it");
+}
+
+#[test]
+fn enter_with_the_select_tool_is_a_click_for_the_application() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor { read_only: true, ..Default::default() };
+    ready(&mut ed, &ctx, &mut prj);
+    cursor_at(&mut ed, &prj, p(80.0, 80.0));
+    let out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    assert_eq!(out.clicked, Some(p(80.0, 80.0)), "it operates a device of the simulation");
+}
+
+#[test]
+fn enter_at_the_keyboard_cursor_draws_and_ends_a_region() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Region);
+    let mut out = CanvasOutput::default();
+    for q in [p(40.0, 40.0), p(80.0, 40.0), p(80.0, 80.0), p(80.0, 80.0)] {
+        cursor_at(&mut ed, &prj, q);
+        out = frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    }
+    assert_eq!(prj.pages[0].regions[0].polygon, vec![p(40.0, 40.0), p(80.0, 40.0), p(80.0, 80.0)]);
+    assert!(out.open_properties);
+}
+
+#[test]
+fn the_spline_tool_draws_a_curve_through_the_clicked_points() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Spline);
+    let pts = [p(40.0, 40.0), p(60.0, 60.0), p(80.0, 40.0), p(100.0, 60.0)];
+    for q in pts {
+        click(&mut ed, &ctx, &mut prj, 0, q);
+    }
+    assert!(prj.pages[0].graphics().shapes().is_empty(), "open ended until it is finished");
+    let enter = Event::Key { key: Key::Enter, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::default() };
+    frame(&mut ed, &ctx, &mut prj, 0, vec![enter]);
+    let s = &prj.pages[0].graphics().shapes()[0];
+    assert_eq!((s.kind, s.spline, s.pts.as_slice()), (ShapeKind::Polyline, true, pts.as_slice()));
+    assert_eq!(ed.tool, Tool::Spline, "the tool stays for the next spline");
+}
+
+/// Review of #849: with the keyboard cursor (#848) Enter on the last point ended every other
+/// drawing but the spline.
+#[test]
+fn enter_at_the_keyboard_cursor_draws_and_ends_a_spline() {
+    let mut prj = Project::default();
+    let ctx = egui::Context::default();
+    let mut ed = Editor::default();
+    ready(&mut ed, &ctx, &mut prj);
+    ed.set_tool(Tool::Spline);
+    for q in [p(40.0, 40.0), p(80.0, 40.0), p(80.0, 80.0), p(80.0, 80.0)] {
+        cursor_at(&mut ed, &prj, q);
+        frame(&mut ed, &ctx, &mut prj, 0, vec![key(Key::Enter)]);
+    }
+    let s = &prj.pages[0].graphics().shapes()[0];
+    assert_eq!((s.kind, s.spline, s.pts.clone()), (ShapeKind::Polyline, true, vec![p(40.0, 40.0), p(80.0, 40.0), p(80.0, 80.0)]));
+    assert!(!ed.busy());
+}
+
+/// Review of #849: a filled spline was cut into triangles from a point every half
+/// millimetre, at any zoom and in every frame.
+#[test]
+fn a_filled_spline_takes_the_points_its_zoom_needs() {
+    // A star of 20 points, so that the area is not convex.
+    let star: Vec<P> = (0..20)
+        .map(|i| {
+            let (r, t) = (if i % 2 == 0 { 40.0 } else { 30.0 }, i as f32 * std::f32::consts::TAU / 20.0);
+            p(60.0 + r * t.cos(), 60.0 + r * t.sin())
+        })
+        .collect();
+    let pieces = openecraft_core::geom::catmull_rom(&star, true);
+    let vertices = |zoom: f32| {
+        let ctx = egui::Context::default();
+        let mut n = 0usize;
+        let input = RawInput { screen_rect: Some(SCREEN), ..Default::default() };
+        ctx.run_ui(input, |ui| {
+            let pal = Palette::new(false);
+            let painter = ui.painter().clone();
+            let mut d = EguiDraw { painter: &painter, origin: Pos2::ZERO, zoom, pal: &pal, force: None, mirror: None, textures: None, links: Vec::new() };
+            d.curve(&pieces, true, 0.0, Ink::Line, true);
+            let layer = ui.layer_id();
+            let shapes: Vec<EShape> = ui.ctx().graphics(|g| g.get(layer).map(|l| l.all_entries().map(|c| c.shape.clone()).collect()).unwrap_or_default());
+            n = shapes.iter().map(|s| if let EShape::Mesh(m) = s { m.vertices.len() } else { 0 }).sum();
+        })
+        .drop_without_applying_deltas();
+        n
+    };
+    let every_half = openecraft_core::geom::cubic_points(&pieces).len();
+    let (near, far) = (vertices(40.0), vertices(1.0));
+    assert!(far >= 40 && far * 2 < every_half, "{far} of {every_half}");
+    assert!(near > far, "finer when zoomed in: {near} {far}");
 }

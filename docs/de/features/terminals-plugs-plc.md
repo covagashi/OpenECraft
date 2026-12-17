@@ -2,6 +2,8 @@
 
 Klemmenleisten mit Etagenklemmen und Zubehör, Stecker, SPS-Karten mit dem Austausch zu SPS-Programmierwerkzeugen und die Beschriftungen für die Werkstatt.
 
+Eine neue Klemme kommt mit der nächsten Nummer in die Klemmenleiste der zuletzt platzierten oder ausgewählten Klemme; ohne eine solche beginnt sie mit Nummer 1 eine neue Klemmenleiste mit dem nächsten freien Kennzeichen (`-X2`, wenn es `-X1` gibt), benannt nach dem Format der Betriebsmittelkennzeichen des Projekts.
+
 ## Klemmenleisteneditor
 
 Klemmenreihenfolge (nach oben / nach unten, sortieren; `move_terminal` setzt eine Klemme vor eine andere, und eine neue Klemme kommt nach ihrer Bezeichnung zwischen ihre Nachbarn), Neunummerierung 1 … n,
@@ -105,8 +107,9 @@ einer Seite.
 
 **Anschlussbezeichnungen** einer Klemme (z. B. `a` / `b`, `a` … `d` an der Klemme mit
 vier Anschlusspunkten) werden in *Eigenschaften › Anschlusspunkte* eingetragen und an den
-Enden ihrer Zuleitungen gezeichnet, platziert wie die anderer Symbole; in den Berichten
-bleibt die Klemmennummer die Bezeichnung (#796).
+Enden ihrer Zuleitungen gezeichnet, platziert wie die anderer Symbole; Berichte und
+Listen nennen einen Anschlusspunkt mit Bezeichnung nach der Klemmennummer (`-X1:3:a`),
+einen ohne wie bisher (`-X1:3`) (#796).
 
 ## Stecker
 

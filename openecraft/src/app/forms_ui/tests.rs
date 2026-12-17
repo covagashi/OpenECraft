@@ -340,6 +340,8 @@ fn renamed_and_new_forms_keep_their_ids_in_the_project_folder() {
     app.forms_ui.form = "TB".into();
     leave(&mut app, &ctx, Named::TitleBlock("TB".into()), "TB new");
     app.forms_step(Step::NewScheme(ReportKind::DeviceList.into(), String::new())).unwrap();
+    // The operation journal's transactions reach the files with a fold.
+    app.session.fold_now();
     let stored = openecraft_core::store::ProjectFolder::open(&manifest).unwrap().load().unwrap().project;
     assert_eq!(stored.library_ids["title_block"]["TB new"], Project::derived_library_id("title_block", "TB"));
     assert!(openecraft_core::uuid::is_v7(&stored.library_ids["report_scheme"][&tr_fmt!("Scheme {}", 1)]));

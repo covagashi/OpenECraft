@@ -83,3 +83,14 @@ fn a_flag_parameter_does_not_take_an_option_as_its_value() {
     assert!(inv.options.help);
     assert_eq!(inv.params, vec![("version".into(), None)]);
 }
+
+#[test]
+fn the_author_is_an_option_unless_the_command_has_a_parameter_of_that_name() {
+    let inv = parse_for(&argv("--author Ann rename_symbol --key x"), &["key"]).unwrap();
+    assert_eq!(inv.options.author.as_deref(), Some("Ann"));
+    let inv = parse_for(&argv("rename_symbol --key x --author Ann"), &["key"]).unwrap();
+    assert_eq!((inv.options.author.as_deref(), inv.params.len()), (Some("Ann"), 1));
+    let inv = parse_for(&argv("--author Ann import_pdf_comments --path a.pdf --author Bob"), &["path", "author"]).unwrap();
+    assert_eq!(inv.options.author.as_deref(), Some("Ann"));
+    assert_eq!(inv.params, vec![("path".into(), Some("a.pdf".into())), ("author".into(), Some("Bob".into()))]);
+}

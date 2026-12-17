@@ -776,7 +776,7 @@ fn a_part_file_another_program_changed_is_searched_as_the_open_project_holds_it(
     // first search reads the index.
     let mut theirs = openecraft_core::store::ProjectFolderStore::open(&manifest).unwrap().peek().unwrap().project;
     theirs.parts.iter_mut().find(|p| p.number == "ACME.CB-16").unwrap().group = "Kiwis".into();
-    openecraft_core::store::ProjectFolderStore::save_to(&manifest, &theirs).unwrap();
+    openecraft_core::store::ProjectFolderStore::save_to(&manifest, &theirs, None).unwrap();
     let numbers = |hits: Value| hits["parts"].as_array().unwrap().iter().map(|p| p["number"].as_str().unwrap().to_string()).collect::<Vec<_>>();
     let search = |s: &mut Session, query: &str| run(s, "parts_search", json!({ "local": true, "query": query })).unwrap();
     assert_eq!(numbers(search(&mut s, "acme breakers")), ["ACME.CB-16"], "the old text, as the session holds it");

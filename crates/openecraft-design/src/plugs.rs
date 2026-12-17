@@ -10,7 +10,7 @@ use crate::symbols::{Func, PinKind};
 pub use crate::model::plugs::{Pin, PlugData};
 
 fn pin_kind(prj: &Project, s: &SymbolInst) -> Option<PinKind> {
-    match prj.symbol(&s.sym).map(|d| d.func) {
+    match prj.symbol(&s.sym).map(|d| s.func(&d)) {
         Some(Func::Plug(k)) => Some(k),
         _ => None,
     }
@@ -21,7 +21,7 @@ pub fn plug_tags(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> = prj
         .pages
         .iter()
-        .filter(|p| p.kind == PageKind::Schematic)
+        .filter(|p| prj.analysed(p))
         .flat_map(|p| p.symbols.iter())
         .filter(|s| pin_kind(prj, s).is_some() && !s.tag.is_empty())
         .map(|s| s.tag.clone())
@@ -35,7 +35,7 @@ pub fn plug_tags(prj: &Project) -> Vec<String> {
 /// by designation among the listed ones ([`manual_rank`]), then schematic order.
 pub fn pins(prj: &Project, plug: &str) -> Vec<Pin> {
     let mut v = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if let (true, Some(kind)) = (s.tag == plug, pin_kind(prj, s)) {
                 v.push(Pin { page: pi, sym: si, id: s.id, label: s.label.clone(), kind });

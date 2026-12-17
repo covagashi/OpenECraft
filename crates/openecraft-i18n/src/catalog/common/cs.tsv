@@ -42,6 +42,7 @@ At rest	V klidu
 Automatic	Automaticky
 Automation	Automatizace
 Aux	Pomocné
+Average	Průměr
 Average illuminance	Průměrná osvětlenost
 Barrier	Kryt
 Below	Pod
@@ -120,6 +121,7 @@ Connecting…	Připojování…
 Connection class	Třída spojení
 Connection class {} already exists	Třída spojení {} již existuje
 Connection point	Přípojný bod
+Connection point {}	Přípojný bod {}
 Connection points	Přípojné body
 Connections	Spojení
 Connector	Konektor
@@ -184,6 +186,7 @@ Diode	Dioda
 Direction	Směr
 Discard	Zahodit
 Discard changes	Zahodit změny
+Discard the unsaved changes of {}?	Zahodit neuložené změny v {}?
 Disconnector, main switch	Odpojovač, hlavní vypínač
 Display	Zobrazení
 Document	Dokument
@@ -337,6 +340,7 @@ Length	Délka
 Letter-code class	Třída písmenného kódu
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Písmena A až Z, další přípustné kódy za | (QA|FC); prázdné: písmena symbolů
 Level	Hladina
+Library items	Položky knihovny
 Lifecycle	Životní cyklus
 Light	Světlý
 Light distribution	Rozložení svítivosti
@@ -375,6 +379,7 @@ Maintenance factor	Udržovací činitel
 Manufacturer	Výrobce
 Manufacturers	Výrobci
 Manufacturing	Výroba
+Markers	Popisy
 Marking	Značení
 Match case	Rozlišovat malá a velká písmena
 Material	Materiál
@@ -497,7 +502,9 @@ OK	OK
 Off	Vypnuto
 On	Zapnuto
 Only rows containing this text	Jen řádky s tímto textem
+Only the items of this kind, e.g. part, symbol or title_block	Jen položky tohoto druhu, např. part, symbol nebo title_block
 Only web and e-mail addresses (http, https, mailto) are links	Odkazy jsou pouze webové a e-mailové adresy (http, https, mailto)
+Open the dialogs again that were open at exit in the reopened project	Ve znovu otevřeném projektu znovu otevřít dialogy otevřené při ukončení
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft je poskytován bez záruky. Jeho výpočty a kontroly podporují projektování; výsledky musí kvalifikovaná osoba ověřit podle platných norem a předpisů.
 Operating pressure	Provozní tlak
@@ -520,6 +527,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	Adresa PLC {} použita na více kartách: {}
 PLC address {} used {} times on card {}	Adresa PLC {} použita {}krát na kartě {}
 PLC card	Karta PLC
+PLC channels	Kanály PLC
 PV array	FV pole
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Balicí jednotka
@@ -805,6 +813,7 @@ Texts	Texty
 The PLC plugin is switched off	Plugin PLC je vypnutý
 The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
 The doors shown closed (otherwise they are left out and the inside shows)	Dveře zobrazené zavřené (jinak jsou vynechány a je vidět vnitřek)
+The first {} of {} rows	Prvních {} z {} řádků
 The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {} stojí mimo hranice pozemku
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Oslnění se hodnotí na předpokládaných místech k sezení: v mřížce, vsedě, s pohledem podél obou os místnosti
 The glare rating UGR {} is above its limit of {}	Hodnocení oslnění UGR {} je nad svou mezní hodnotou {}
@@ -859,6 +868,7 @@ Unknown face: {}	Neznámá plocha: {}
 Unknown field: {}	Neznámé pole: {}
 Unknown format: {}	Neznámý formát: {}
 Unknown function definition: {}	Neznámá definice funkce: {}
+Unknown kind of library item: {} (kinds: {})	Neznámý druh položky knihovny: {} (druhy: {})
 Unknown language: {}	Neznámý jazyk: {}
 Unknown macro box	Neznámý rámeček makra
 Unknown node: {}	Neznámý uzel: {}
@@ -931,6 +941,7 @@ page {}	stránka {}
 pcs	ks
 portrait	na výšku
 rejected	zamítnuto
+removed	odebráno
 right	doprava
 spare	rezerva
 strip {} mm, {}	odizolovat {} mm, {}
@@ -949,6 +960,7 @@ yes	ano
 {} is missing at this revision	{} v této revizi chybí
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
 {} is not defined	{} není definováno
+{} is used by: {}	{} používá: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, rovnoměrnost {}
 {} mm	{} mm

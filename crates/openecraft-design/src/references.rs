@@ -1,8 +1,9 @@
 //! Live function references shared by property fields, drawing and extension queries.
 
-use crate::index::{Index, Loc};
-use crate::model::{Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
+use crate::index::{DeviceEntry, Index, Loc};
+use crate::model::{ContactImageForm, Project, SymbolInst, DEFAULT_INTERRUPTION_TEXT};
 use crate::netlist::PinRef;
+use crate::representation;
 use crate::symbols::{BlockRow, ContactKind, Func, Prim, SymbolDef};
 use std::cell::OnceCell;
 
@@ -181,6 +182,43 @@ pub const PLACEHOLDERS: [&str; 7] = ["ref", "page", "column", "device", "device.
 pub struct Reference {
     pub text: String,
     pub page: Option<usize>,
+    /// The symbol it leads to; 0 for a missing one and for a linked device of the other discipline.
+    pub sym_id: u64,
+}
+
+impl Reference {
+    fn missing() -> Reference {
+        Reference { text: "?".into(), page: None, sym_id: 0 }
+    }
+}
+
+/// The further placements of the function `function` of `device` in types that count for cross references (roadmap 2.19):
+/// by type, then in schematic order; with [`crate::model::CrossRefs::first_only`] the first of each type.
+pub fn placed<'a>(prj: &Project, device: &'a DeviceEntry, function: u64) -> Vec<&'a Loc> {
+    // Each page once: a strip can have hundreds of overviews, and each of its functions asks in every frame.
+    let mut pages: Vec<usize> = device.overviews.iter().map(|loc| loc.page).collect();
+    pages.sort_unstable();
+    pages.dedup();
+    let mut found: Vec<(usize, &Loc)> = pages
+        .into_iter()
+        .flat_map(|page| prj.pages.get(page).into_iter().flat_map(|p| &p.symbols).filter(|s| s.is_placement() && s.function == function).map(move |s| (page, s)))
+        .filter_map(|(page, s)| {
+            let loc = device.overviews.iter().find(|loc| loc.page == page && loc.sym_id == s.id)?;
+            let ty = representation::symbol_type(prj, page, &s.sym);
+            let at = representation::TYPES.iter().position(|t| t.key == ty.key)?;
+            ty.counts_for_cross_reference.then_some((at, loc))
+        })
+        .collect();
+    found.sort_by_cached_key(|(ty, loc)| (*ty, loc.order(prj)));
+    if prj.xref.first_only {
+        found.dedup_by_key(|(ty, _)| *ty);
+    }
+    found.into_iter().map(|(_, loc)| loc).collect()
+}
+
+/// Does the reference of `symbol` to `sym_id` on `page` join a function and one of its further placements?
+pub fn joins_placement(prj: &Project, symbol: &SymbolInst, page: usize, sym_id: u64) -> bool {
+    symbol.is_placement() || prj.pages[page].symbols.iter().any(|s| s.id == sym_id && s.is_placement())
 }
 
 /// An authored field replaces the automatic reference annotation.
@@ -189,18 +227,38 @@ pub fn has_field(def: &SymbolDef, symbol: &SymbolInst) -> bool {
         Prim::PropertyBlock(block) if block.rows.iter().any(|row| matches!(row, BlockRow::Property(key) if key == PROPERTY))))
 }
 
+/// The cross references in the tag block of a symbol ([`shown`]): the contacts of a coil are in its contact image and
+/// an interruption point writes its own beside it.
+pub fn in_tag_block(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst) -> Vec<Reference> {
+    if has_field(def, symbol) || symbol.func(def) == Func::Interruption || display(prj, symbol) == Display::Never {
+        return Vec::new();
+    }
+    let contacts = !matches!(symbol.func(def), Func::Main { mirror: true });
+    references(prj, idx, page_i, def, symbol, contacts)
+}
+
 /// References follow the current device index, section names and reference settings.
 pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst) -> Vec<Reference> {
+    references(prj, idx, page_i, def, symbol, true)
+}
+
+/// [`of_symbol`]; without `contacts` the main function of a device leaves out its contacts
+/// and the other functions its contact image shows ([`in_contact_image`]), keeping the rest, PLC points and boxes.
+fn references(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, symbol: &SymbolInst, contacts: bool) -> Vec<Reference> {
     let mut refs = Vec::new();
     let mut add = |loc: &Loc| {
-        if loc.sym_id != symbol.id { refs.push(Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page) }); }
+        if loc.sym_id != symbol.id { refs.push(Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id }); }
     };
-    let device = idx.devices.get(&symbol.tag);
-    match def.func {
+    if let Some((page, f)) = prj.function_place(symbol).filter(|_| !symbol.tag.is_empty()) {
+        add(&Loc { page, sym_id: f.id, pos: f.pos });
+        return refs;
+    }
+    let device = idx.devices.get(&symbol.tag).filter(|_| !symbol.tag.is_empty());
+    match symbol.func(def) {
         Func::Aux(_) | Func::Auxiliary => {
             if let Some(device) = device.filter(|d| !d.mains.is_empty()) {
                 for loc in per_type(prj, device.mains.iter()) { add(loc); }
-            } else { refs.push(Reference { text: "?".into(), page: None }); }
+            } else { refs.push(Reference::missing()); }
         }
         Func::Overview | Func::Plc => {
             if let Some(device) = device { for loc in per_type(prj, device.mains.iter()) { add(loc); } }
@@ -209,19 +267,44 @@ pub fn of_symbol(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, sym
             if let Some(device) = device { for loc in per_type(prj, device.mains.iter().filter(|l| l.page != page_i)) { add(loc); } }
         }
         Func::Main { .. } => {
-            if let Some(device) = device { for loc in aux_order(prj, &symbol.tag, &device.auxs).iter().chain(&device.plc_points).chain(per_type(prj, device.boxes.iter().filter(|l| l.page != page_i))) { add(loc); } }
+            if let Some(device) = device {
+                for loc in &aux_order(prj, &symbol.tag, &device.auxs) {
+                    if contacts || !image_shows(prj, loc) {
+                        add(loc);
+                    }
+                }
+                for loc in &device.plc_points { add(loc); }
+                for loc in per_type(prj, device.boxes.iter().filter(|l| l.page != page_i)) { add(loc); }
+            }
         }
         Func::Interruption => {
             let others = idx.interruption_targets(prj, &symbol.interruption_key(), symbol.id);
-            refs.extend(others.iter().map(|loc| Reference { text: interruption_text(prj, idx, page_i, symbol, loc), page: Some(loc.page) }));
-            if refs.is_empty() { refs.push(Reference { text: "?".into(), page: None }); }
+            refs.extend(others.iter().map(|loc| Reference { text: interruption_text(prj, idx, page_i, symbol, loc), page: Some(loc.page), sym_id: loc.sym_id }));
+            if refs.is_empty() { refs.push(Reference::missing()); }
         }
         _ => {}
     }
-    if matches!(def.func, Func::Main { .. }) && !symbol.tag.is_empty() {
-        refs.extend(fluid(prj, idx, page_i, &symbol.tag).into_iter().map(|(text, page)| Reference { text, page }));
+    if matches!(symbol.func(def), Func::Main { .. }) && !symbol.tag.is_empty() {
+        refs.extend(fluid(prj, idx, page_i, &symbol.tag).into_iter().map(|(text, page)| Reference { text, page, sym_id: 0 }));
+    }
+    if let Some(device) = device.filter(|_| !symbol.is_placement()) {
+        let placed = placed(prj, device, symbol.id);
+        refs.extend(placed.into_iter().map(|loc| Reference { text: loc.reference_from(prj, page_i), page: Some(loc.page), sym_id: loc.sym_id }));
     }
     refs
+}
+
+/// Whether the contact image of a main function with one (`mirror`) has a row for the auxiliary function `symbol`: for
+/// each contact, and for a function that is none (a shunt trip, a motor operator) in the form that has room for its own
+/// symbol. The others are in the tag block of the main function.
+pub fn in_contact_image(prj: &Project, def: &SymbolDef, symbol: &SymbolInst) -> bool {
+    let own_symbol = || !symbol.auxiliary && !prj.xref.hide_contact_image && prj.xref.contact_image_form == ContactImageForm::Mirror;
+    def.contact_kind().is_some() || own_symbol()
+}
+
+fn image_shows(prj: &Project, loc: &Loc) -> bool {
+    let symbol = prj.pages.get(loc.page).and_then(|p| p.symbols.iter().find(|s| s.id == loc.sym_id));
+    symbol.is_some_and(|s| prj.symbol(&s.sym).is_some_and(|def| in_contact_image(prj, &def, s)))
 }
 
 pub fn text(refs: &[Reference]) -> String {
@@ -293,7 +376,7 @@ pub fn landing(prj: &Project, idx: &Index, loc: &Loc) -> Option<PinRef> {
 fn pin_text(prj: &Project, pin: PinRef) -> String {
     let s = &prj.pages[pin.page].symbols[pin.sym];
     let designation = s.pins.get(pin.pin).map(String::as_str).unwrap_or("");
-    let point = match prj.symbol(&s.sym).map(|d| (d.func, d.plc_channel.is_none() && d.plc_channels.is_empty())) {
+    let point = match prj.symbol(&s.sym).map(|d| (s.func(&d), d.plc_channel.is_none() && d.plc_channels.is_empty())) {
         Some((Func::Terminal, _)) => s.terminal_key(),
         Some((Func::Plug(_), _)) | Some((Func::Plc, true)) => s.label.clone(),
         _ => return designation.to_string(),

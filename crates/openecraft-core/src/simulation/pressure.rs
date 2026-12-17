@@ -16,7 +16,7 @@ use super::solve::System;
 use super::{Circuit, Phasor, Uf};
 use crate::electrofluid;
 use crate::fluid::{self, Medium, PortKind};
-use crate::model::{PageKind, Project, SymbolInst};
+use crate::model::{Project, SymbolInst};
 use crate::netlist::Netlist;
 use crate::symbols::{Category, SymbolDef};
 use std::collections::HashMap;
@@ -740,7 +740,7 @@ impl Builder<'_> {
 /// `c` the circuit with its devices. With what it assumes without data.
 pub(super) fn build(prj: &Project, nl: &Netlist, c: &Circuit) -> (Plan, Vec<Assumption>) {
     let mut b = Builder { prj, nl, plan: Plan::default(), legs: Vec::new(), assumptions: Vec::new() };
-    for page in prj.pages.iter().filter(|p| p.kind == PageKind::Schematic) {
+    for page in prj.pages.iter().filter(|p| prj.analysed(p)) {
         for s in &page.symbols {
             b.symbol(s, c);
         }

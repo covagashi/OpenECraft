@@ -364,3 +364,30 @@ fn busbars_skip_no_terminal_and_are_counted_by_length() {
     let row = bom.rows.iter().find(|r| r[3] == "GEN.TB-BUSBAR-10X3").expect("busbar in the bill of materials");
     assert!(row[1] == "0.02" && row[2] == "m", "metres: {row:?}");
 }
+
+/// A terminal's connection points with designations of their own are named by them
+/// (`-X1:1:a`), in the netlist and in the wiring list; a termination chosen for the
+/// strip still reaches them (#796).
+#[test]
+fn connection_point_designations_of_a_terminal_name_its_clamps() {
+    let mut prj = demo_project();
+    let first = terminals(&prj, "-X1")[0].clone();
+    let pin = |pin| openecraft_core::netlist::PinRef { page: first.page, sym: first.sym, pin };
+    assert_eq!(pin_designation(&prj, pin(0)), "-X1:1", "without designations as before");
+    prj.pages[first.page].symbols[first.sym].pins = vec!["a".into(), "b".into()];
+    assert_eq!((pin_designation(&prj, pin(0)), pin_designation(&prj, pin(1))), ("-X1:1:a".to_string(), "-X1:1:b".to_string()));
+
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let ends: Vec<&str> = an.wiring.iter().flat_map(|w| [w.from.as_str(), w.to.as_str()]).filter(|e| e.starts_with("-X1:1:")).collect();
+    assert!(!ends.is_empty() && ends.iter().all(|e| *e == "-X1:1:a" || *e == "-X1:1:b"), "{ends:?}");
+
+    use openecraft_core::model::panel::Termination;
+    use openecraft_core::production::{set_termination, termination_of};
+    let w = an.wiring.iter().find(|w| w.from.starts_with("-X1:1:") || w.to.starts_with("-X1:1:")).unwrap();
+    let (at, to) = if w.from.starts_with("-X1:1:") { (&w.from, &w.to) } else { (&w.to, &w.from) };
+    set_termination(&mut prj, "-X1", "", Some(Termination::Pin));
+    assert_eq!(termination_of(&prj, at, to), Some(Termination::Pin));
+    // One chosen for the terminal before its points were named still holds.
+    set_termination(&mut prj, "-X1:1", "", Some(Termination::Bare));
+    assert_eq!(termination_of(&prj, at, to), Some(Termination::Bare));
+}

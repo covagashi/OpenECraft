@@ -221,13 +221,34 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   générales, techniques, commerciales et de montage, propose les catalogues auxquels
   l'utilisateur peut ajouter des articles et ne remplace jamais un article existant
   (`PUT /parts/{number}` avec `If-None-Match: *` répond `409`).
+- Propositions sur la page web : chaque utilisateur connecté propose de nouveaux articles
+  avec *Proposer un nouvel article* au-dessus de la liste et demande le retrait d'un
+  article avec *Demander le retrait* sur l'article ou dans le formulaire de proposition
+  (`#submit`, `#remove=<numéro>`). Un nouvel article indique la licence ou la source de ses
+  données, conservée avec l'article et affichée sur sa page, avec la confirmation que les données
+  peuvent être transmises sous cette licence. Le serveur fait ses contrôles à l'envoi et de
+  nouveau avant l'approbation : la description, le fabricant et la licence sont remplis, les
+  dimensions, le poids et le prix sont plausibles, la tension, le courant et la puissance
+  nomment leur unité, le fabricant s'écrit comme dans les autres articles, la fiche technique
+  est une adresse web. Un retrait
+  exige l'article et un motif. Un administrateur approuve ou refuse les propositions dans
+  *Administration › Propositions*, qui montre toutes les données d'un article proposé : approuver ajoute l'article comme l'utilisateur qui
+  l'a proposé (son historique nomme cet utilisateur), approuver une demande de retrait
+  supprime l'article avec ses versions antérieures et ses fichiers : le serveur garde qui l'a
+  retiré, quand et pourquoi, et répond `410` pour son historique. La gouvernance des
+  contributions de contenu est la décision
+  [0.10 de la feuille de route](../roadmap/decisions.md#d-0-10). Le serveur enregistre qui a proposé un article ou demandé son
+  retrait. (`POST /submissions`, `GET /submissions`, `POST /submissions/{id}/approval`,
+  `DELETE /submissions/{id}`.)
 - Administration sur la page web (*Administration*, montrée aux administrateurs et aux
   utilisateurs qui peuvent modifier des catalogues ou des articles ; connectez-vous avec un
   utilisateur ou, sur un nouveau serveur, avec le jeton d'administrateur) : une vue
   d'ensemble du serveur (stockage, révision, utilisateurs par rôle, paramètres d'accès,
   droits de l'appelant) ; *Utilisateurs* – créer, modifier et supprimer des utilisateurs
   locaux (rôle, fabricant, groupes, nouveau mot de passe), voir leur dernière connexion et
-  leurs sessions ouvertes et les déconnecter partout ; *Droits d'accès* – le rôle des
+  leurs sessions ouvertes et les déconnecter partout ; *Propositions* – les propositions de
+  nouveaux articles et les demandes de retrait des utilisateurs, qu'un administrateur
+  approuve ou refuse ; *Droits d'accès* – le rôle des
   requêtes sans connexion, les rôles définis avec leurs droits et les attributions à des
   utilisateurs et à des groupes par fabricant ou catalogue ; *Groupes* – des groupes
   d'utilisateurs avec leurs membres ; *Annuaires* – les connexions Active Directory et LDAP
@@ -260,7 +281,9 @@ ghcr.io/nilres/openecraft-parts-server` (voir [installation](installation.md)).
   `POST /register`, `GET|PUT /registration`, `POST /users/{name}/approval`,
   `POST /logout`, `GET|PUT /favorites`, `GET /users` (avec leurs sessions ouvertes et leur
   dernière connexion), `PUT|DELETE /users/{name}`, `DELETE /users/{name}/sessions`
-  (déconnecter partout), `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
+  (déconnecter partout), `GET|POST /submissions` (propositions de nouveaux articles et
+  demandes de retrait ; `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`),
+  `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
   `PUT|DELETE /groups/{name}`, `GET /directories`, `PUT|DELETE /directories/{id}`,
   `POST /directories/{id}/test`, `GET /dashboard`, `GET|PUT /dashboard/settings`.
 - Dans l'éditeur : *Données de base › Portail de données* – rechercher sur le serveur, voir
@@ -334,7 +357,7 @@ La notice de confidentialité dit ce que font la page et le serveur, dans la lan
 page : pas de cookies, pas de pistage, rien de chargé depuis d'autres serveurs ; la langue,
 les réglages de la page et la clé de la session dans le stockage du navigateur ; les comptes
 (nom, rôle, groupes, le mot de passe sous forme de hachage) ; les connexions échouées
-mémorisées pendant un court moment ; qui a modifié un article et quand (son historique) et les favoris d'un utilisateur. Ce que seul l'exploitant sait (qui héberge le
+mémorisées pendant un court moment ; qui a modifié un article et quand (son historique), qui a proposé un article ou demandé son retrait et les favoris d'un utilisateur. Ce que seul l'exploitant sait (qui héberge le
 serveur, ce qu'un proxy inverse journalise et pendant combien de temps, à qui s'adresser,
 comme le demande l'article 13 du RGPD) se règle dans `privacy` et s'affiche en dessous.
 Gardez les textes exacts : une modification qui stocke ou envoie autre chose les modifie

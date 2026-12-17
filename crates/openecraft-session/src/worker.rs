@@ -107,7 +107,7 @@ pub fn check(input: &str) -> Result<String, String> {
         // One that cannot be read is searched.
         let _ = cache.adopt_routing(routing);
     }
-    let an = openecraft_i18n::with_lang(lang, || analyse(&prj, &mut cache, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
+    let an = openecraft_i18n::with_lang(lang, || analyse(&prj, &mut cache, None, plugins.reports_of(&prj), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
     write_issues(&an.issues)
 }
 

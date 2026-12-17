@@ -5,6 +5,7 @@ use super::*;
 use openecraft_core::{engine, ops, sections};
 
 /// What the section tree or the section properties ask for.
+#[derive(Clone, Debug, PartialEq)]
 pub enum SectionAction {
     NewPage(u64),
     NewSubsection(u64),

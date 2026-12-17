@@ -116,9 +116,11 @@ vom selben Typ sind, denselben Aspekt geben oder einen Wert derselben Eigenschaf
 Regionen, die einen Strukturkasten so überlappen, wenn beide denselben Aspekt setzen;
 Betriebsmittel auf der gemeinsamen Kante zweier Regionen, die ihnen verschiedene Werte
 geben; und Betriebsmittel in einer Region, deren Kennzeichen für einen Aspekt, den die
-Region gibt, einen anderen Wert hat. Regionen werden strichpunktiert umrandet
-gezeichnet; sie lassen sich noch nicht anklicken, ein Auswahlrahmen über ihren Umriss
-wählt sie aus, und das Zeichnen im Editor folgt. Ein Projekt mit Regionen wird im
+Region gibt, einen anderen Wert hat. *Einfügen › Region* zeichnet eine: ihre Ecken anklicken, den Umriss mit Doppelklick,
+Enter oder Rechtsklick abschließen, dann Name, Typ, Kennzeichen und Werte in den
+*Eigenschaften* festlegen; eine Region wird an ihrem Umriss angeklickt, und ihre Ecken
+werden an ihren Griffen gezogen. Regionen werden am Bildschirm strichpunktiert umrandet
+mit Name und Kennzeichen gezeichnet und fehlen in Ausdrucken und Exporten. Ein Projekt mit Regionen wird im
 Dateiformat 10 geschrieben. Befehle `add_region`, `update_region`, `delete_region`,
 `list_regions`, `get_regions_at`.
 
@@ -202,7 +204,7 @@ Kennzeichnung sortieren* ordnet die Seiten danach. Befehle: `define_structure` (
 Kontakte zeigen, wo ihre Spule ist (`/3.4`), Spulen zeigen einen
 Kontaktspiegel mit allen Kontakten und deren Orten, Unterbrechungspunkte verweisen auf
 ihre Gegenstücke auf anderen Seiten. *Verbindungen › Querverweise…* legt das Format fest
-(Präfix, Trennzeichen, Zeile: `/3.4`, `3-4`, `/3.4.B`), wann die Struktur der Zielseite
+(Präfix, Trennzeichen, Zeile, Zeilentrennzeichen: `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), wann die Struktur der Zielseite
 gezeigt wird (wenn sie abweicht, immer, nie), wie die Zielseite genannt wird (mit vollem
 Namen oder nur mit ihrer Nummer im Abschnitt, wenn sie im Abschnitt der Seite mit dem
 Verweis liegt: `/19.4` statt `/1.4.19.4` auf Seite `1.4.14`), worauf Unterbrechungspunkte verweisen (alle anderen Punkte, Stern vom ersten
@@ -248,7 +250,9 @@ auf der Seite* legt fest, wo er steht; ein Symbol kann in der *Eigenschaftsplatz
 einen eigenen Platz haben, und Ziehen am Kontaktspiegel eines markierten Symbols
 platziert ihn von Hand (*Zurücksetzen* bringt ihn zurück). *Kontakte mit
 Anschlusspunkten* zeichnet eine Zeile je Kontakt mit seinen Anschlusspunkten und seinem
-Querverweis; *Kreuz mit Querverweisen* zeichnet stattdessen das klassische Kreuz: ein
+Querverweis und eine Zeile mit dem
+eigenen Symbol für eine Hilfsfunktion, die kein Kontakt ist (ein Arbeitsstromauslöser, ein
+Motorantrieb), die das Kreuz dem Kennzeichenblock überlässt; *Kreuz mit Querverweisen* zeichnet stattdessen das klassische Kreuz: ein
 Schließer und ein Öffner über einer Linie (die Hauptkontakte links davon, wenn es welche
 gibt) und darunter die Querverweise der Kontakte in ihren Spalten, einen Wechsler in
 beiden. Befehle:
@@ -397,12 +401,31 @@ anderen Seite gesetzt, wandert er dorthin, und ein zweiter Seitenbereich hat sei
 eigenen. Die Statusleiste zeigt die Position des Cursors auf dieser Seite dann relativ zu
 ihm, mit Δ markiert, bis *Basispunkt zurücksetzen*. *Koordinaten in Rastereinheiten*
 zählt die Koordinaten der Statusleiste in Rasterschritten, markiert mit × und der
-Rastergröße. *Schrittweite* ist der Schritt der Pfeiltasten, die die Auswahl verschieben:
+Rastergröße. *Schrittweite* ist der Schritt der Pfeiltasten, die die Auswahl oder den Tastaturcursor verschieben:
 die Rastergröße, sofern keine andere gewählt ist. Basispunkt, Schrittweite und
 Rastereinheiten gehören wie der Zoom zum Editor und werden nicht im Projekt gespeichert;
 Öffnen oder Anlegen eines Projekts vergisst den Basispunkt. F8 und das Fenster wirken für
 eine Seite im Hauptfenster und sind aus, solange die bearbeitete Seite in einem eigenen
 Fenster ist; dort dient das Koordinatenfeld der Statusleiste.
+
+**Tastaturcursor** (*Bearbeiten › Koordinaten › Tastaturcursor*, F9): ein Punkt auf der
+Seite, den die Tasten bewegen, gezeichnet als Quadrat mit vier Armen, unterscheidbar vom
+Fadenkreuz des Mauszeigers. Die Pfeiltasten bewegen ihn um die Schrittweite. Ist etwas
+ausgewählt und der Cursor ausgeblendet, verschieben sie wie bisher die Auswahl; sonst
+zeigt die erste Pfeiltaste den Cursor am Mauszeiger (sonst am letzten Punkt oder in der
+Mitte der Seite), auf den Schritten der Schrittweite ab dem Basispunkt. Umschalt mit
+einer Pfeiltaste springt zum nächsten Einfüge- oder Elementpunkt in diese Richtung:
+Einfüge- und Anschlusspunkte von Symbolen, Verbindungspunkte, Verbindungsenden, Texte und
+die Punkte von Formen, zuerst der nächste innerhalb von 45 Grad zur Richtung (Alt mit
+einer Pfeiltaste bleibt *Ansicht zurück* und *Ansicht vorwärts*). Eingabe klickt am
+Cursor mit dem aktiven Werkzeug: Sie wählt aus, platziert ein Symbol oder einen Text oder
+fügt einer Verbindung oder Form einen Punkt hinzu; Eingabe noch einmal auf dem zuletzt
+gesetzten Punkt beendet die Verbindung, Polylinie oder das Polygon. Die Statusleiste
+zeigt die Position des Cursors relativ zum Basispunkt, und die Ansicht folgt dem Cursor,
+wenn er den Seitenbereich verlässt. Die Maus über der Seite zu bewegen oder zu drücken
+gibt die Seite an den Mauszeiger zurück; F9 zeigt oder verbirgt den Cursor. Die Tasten
+bleiben bei einem Textfeld, das die Tastatur hat; sie lassen sich unter *Datei ›
+Einstellungen › Tasten und Gesten* ändern.
 
 ## Texte
 
@@ -425,8 +448,11 @@ MCP: `add_text`, `update_text`.
 ## Schaltplangrafik
 
 Linien, Rechtecke, Kreise, Ellipsen, Bögen, Kreissektoren (*Einfügen › Grafik › Kreissektor*:
-Mittelpunkt, Startpunkt und Endpunkt, durch die beiden Radien geschlossen), Polylinien und
-Polygone (Breite, Farbe, gestrichelt, gefüllt), Bemaßungen (ausgerichtet / horizontal /
+Mittelpunkt, Startpunkt und Endpunkt, durch die beiden Radien geschlossen), Polylinien,
+Polygone, Splines (*Einfügen › Grafik › Spline*: eine glatte Kurve durch die angeklickten
+Punkte, eine zentripetale Catmull-Rom-Kurve, offen oder mit *Geschlossene Kurve* in ihren
+Eigenschaften geschlossen; Bézierkurven im PDF- und SVG-Export, eine Polylinie entlang der
+Kurve im DXF- und DWG-Export) (Breite, Farbe, gestrichelt, gefüllt), Bemaßungen (ausgerichtet / horizontal /
 vertikal, Maßstab, Einheit), PNG- / JPEG-Bilder (auch im PDF- und SVG-Export). **Ebenen**
 (Navigator › Ebenen): sichtbar, gesperrt, gedruckt, Farbe, Linienart, Linienstärke, Texthöhe,
 fett / kursiv, Transparenz und Plotstil-Name; neue Elemente kommen auf die Standardebene ihrer Art;
@@ -439,7 +465,7 @@ Einstellungen als Einstellungsschema in andere Projekte (das ganze Schema trägt
 Ein ausgewähltes Element zeigt **Griffe**, die beim Ziehen seine Größe oder Form ändern,
 im Raster: die Ecken und Kantenmitten von Rechtecken, Ellipsen, Strukturkästen und
 Geräteboxen, die Ecken von Bildern (das Seitenverhältnis bleibt), die Enden und Eckpunkte
-von Linien, Polylinien, Polygonen und Bemaßungen, vier Punkte eines Kreises für seinen
+von Linien, Polylinien, Polygonen und Bemaßungen, die Punkte, durch die ein Spline läuft, vier Punkte eines Kreises für seinen
 Radius und beide Enden eines Bogens oder Kreissektors. Ein runder **Drehgriff** über einer ausgewählten
 Form, einem Bild oder einem Text dreht es um seine Mitte, in Schritten von 15° (1° mit
 gehaltener Alt-Taste), der Winkel steht neben dem Mauszeiger; Rechtecke, Ellipsen und
@@ -454,7 +480,8 @@ neue Bemaßungen messen darin, für einfache maßstäbliche Aufstellungspläne u
 Kommandozeile / MCP: `add_shape` zeichnet eine Linie, ein Rechteck, einen Kreis, eine
 Ellipse, einen Bogen, einen Kreissektor, eine Polylinie oder ein Polygon mit seinen Punkten,
 Linienart (durchgezogen oder gestrichelt), Linienstärke, Farbe, Füllung und Ebene und gibt
-die ID zurück; `update_shape` ändert Punkte und Stift. Strichpunktiert zeichnet eine Form
+die ID zurück; `update_shape` ändert Punkte und Stift. `spline` macht aus einer Polylinie
+oder einem Polygon die glatte Kurve durch die Punkte. Strichpunktiert zeichnet eine Form
 auf einer Ebene dieser Linienart.
 
 ## Leitungskreuzungen und T-Verbindungen
@@ -554,6 +581,12 @@ definierten Potenziale, die noch kein Potenzialanschlusspunkt trägt; eines davo
 Seite ziehen (oder anklicken, dann in die Seite klicken), um es mit Kennzeichen, Adresse
 und Bezeichnungen zu platzieren. Befehl:
 `list_unplaced`.
+
+Wo ein Betriebsmittel erscheint, listet der Befehl `list_placements`: seine Symbole auf den
+Seiten und seine Elemente im Schaltschrankaufbau, jeweils mit ihrer Darstellungsart
+(`multi_line`, `single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`), ihrer
+Position und der Angabe, ob ihre Anschlüsse ausgewertet werden (`analysed`); ein
+Betriebsmittel, das nirgends platziert ist, hat eine leere Liste.
 
 ## Sprachen
 

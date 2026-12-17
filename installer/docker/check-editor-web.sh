@@ -55,9 +55,9 @@ has "http://127.0.0.1:$port/robots.txt" -x 'Sitemap: https://editor.example/site
 has "http://127.0.0.1:$port/sitemap.xml" -F '<url><loc>https://editor.example/</loc></url>'
 curl -fsS -o /dev/null "http://127.0.0.1:$port/social.jpg"
 # The worker that searches the 3D routing of an opened project, the routings of the
-# examples from the build and the catalog of a language the page fetches when it is
-# used.
-for file in worker.js routing/index.json i18n/ja.tsv; do
+# examples from the build, the worker of the private file system (opfs.js) and the
+# catalog of a language the page fetches when it is used.
+for file in worker.js opfs.js routing/index.json i18n/ja.tsv; do
   curl -fsS -o /dev/null "http://127.0.0.1:$port/$file"
 done
 # The WebAssembly is sent as the build of the image compressed it, with Brotli to who
@@ -94,7 +94,7 @@ has "http://127.0.0.1:$port/config.js" -F 'name: "ACME \"Tools\" GmbH",'
 # below it, and the path itself sent on to the folder, where the relative addresses of
 # the page resolve.
 has "http://127.0.0.1:$port/editor/" -F openecraft_canvas
-for file in "$wasm" "$script" config.js worker.js i18n/ja.tsv; do
+for file in "$wasm" "$script" config.js worker.js opfs.js i18n/ja.tsv; do
   curl -fsS -o /dev/null "http://127.0.0.1:$port/editor/$file"
 done
 curl -sS -o /dev/null -D "$work/headers.txt" "http://127.0.0.1:$port/editor?lang=de"

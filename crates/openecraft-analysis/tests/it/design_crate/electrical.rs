@@ -218,7 +218,8 @@ fn a_direct_energy_meter_passes_the_current_on_without_joining_its_nets() {
     assert_ne!(net("N"), net("N'"));
     let open = Netlist::build(&k.prj, false);
     openecraft_core::wirenum::renumber(&mut k.prj, &open, &nl, true);
-    let number = |id: u64| k.prj.pages[0].wires.iter().find(|w| w.id == id).unwrap().number.clone();
+    let numbers = openecraft_core::wirenum::wire_numbers(&k.prj, &open, None);
+    let number = |id: u64| numbers.get(&id).cloned().unwrap_or_default();
     assert!(!number(w_in).is_empty() && number(w_in) != number(w_out), "{} {}", number(w_in), number(w_out));
     let conns = openecraft_core::netlist::connections(&k.prj, &nl, &open);
     let at = |q: &openecraft_core::netlist::PinRef| (k.prj.pages[q.page].symbols[q.sym].id, q.pin);

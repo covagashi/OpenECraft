@@ -24,6 +24,10 @@ pub enum Action {
     NudgeRight,
     NudgeUp,
     NudgeDown,
+    JumpLeft,
+    JumpRight,
+    JumpUp,
+    JumpDown,
     NextRouting,
     FlyForward,
     FlyBack,
@@ -45,7 +49,7 @@ pub enum Scope {
 }
 
 impl Action {
-    pub const ALL: [Action; 16] = [
+    pub const ALL: [Action; 20] = [
         Action::WireCorner,
         Action::Autoroute,
         Action::FinishPolyline,
@@ -53,6 +57,10 @@ impl Action {
         Action::NudgeRight,
         Action::NudgeUp,
         Action::NudgeDown,
+        Action::JumpLeft,
+        Action::JumpRight,
+        Action::JumpUp,
+        Action::JumpDown,
         Action::NextRouting,
         Action::FlyForward,
         Action::FlyBack,
@@ -85,6 +93,10 @@ impl Action {
             Action::NudgeRight => "nudge_right",
             Action::NudgeUp => "nudge_up",
             Action::NudgeDown => "nudge_down",
+            Action::JumpLeft => "jump_left",
+            Action::JumpRight => "jump_right",
+            Action::JumpUp => "jump_up",
+            Action::JumpDown => "jump_down",
             Action::NextRouting => "next_routing",
             Action::FlyForward => "fly_forward",
             Action::FlyBack => "fly_back",
@@ -103,10 +115,14 @@ impl Action {
             Action::WireCorner => tr_const!("Toggle corner direction while drawing wires"),
             Action::Autoroute => tr_const!("Toggle routing around symbols (wire tool)"),
             Action::FinishPolyline => tr_const!("Finish a wire, polyline or polygon"),
-            Action::NudgeLeft => tr_const!("Move selection left by one increment"),
-            Action::NudgeRight => tr_const!("Move selection right by one increment"),
-            Action::NudgeUp => tr_const!("Move selection up by one increment"),
-            Action::NudgeDown => tr_const!("Move selection down by one increment"),
+            Action::NudgeLeft => tr_const!("Move the selection or the keyboard cursor left by one increment"),
+            Action::NudgeRight => tr_const!("Move the selection or the keyboard cursor right by one increment"),
+            Action::NudgeUp => tr_const!("Move the selection or the keyboard cursor up by one increment"),
+            Action::NudgeDown => tr_const!("Move the selection or the keyboard cursor down by one increment"),
+            Action::JumpLeft => tr_const!("Keyboard cursor to the next point on the left"),
+            Action::JumpRight => tr_const!("Keyboard cursor to the next point on the right"),
+            Action::JumpUp => tr_const!("Keyboard cursor to the next point above"),
+            Action::JumpDown => tr_const!("Keyboard cursor to the next point below"),
             Action::NextRouting => tr_const!("Next routing of the connection symbol to place"),
             Action::FlyForward => tr_const!("Move ahead in the 3D view (held)"),
             Action::FlyBack => tr_const!("Move back in the 3D view (held)"),
@@ -121,6 +137,7 @@ impl Action {
 
     pub fn defaults(self) -> Vec<Shortcut> {
         let plain = |key| Shortcut { command: false, shift: false, alt: false, key };
+        let shift = |key| Shortcut { command: false, shift: true, alt: false, key };
         match self {
             Action::WireCorner => vec![plain(Key::Space)],
             Action::Autoroute => vec![plain(Key::A)],
@@ -129,6 +146,10 @@ impl Action {
             Action::NudgeRight => vec![plain(Key::ArrowRight)],
             Action::NudgeUp => vec![plain(Key::ArrowUp)],
             Action::NudgeDown => vec![plain(Key::ArrowDown)],
+            Action::JumpLeft => vec![shift(Key::ArrowLeft)],
+            Action::JumpRight => vec![shift(Key::ArrowRight)],
+            Action::JumpUp => vec![shift(Key::ArrowUp)],
+            Action::JumpDown => vec![shift(Key::ArrowDown)],
             Action::NextRouting => vec![plain(Key::Tab)],
             Action::FlyForward => vec![plain(Key::W), plain(Key::ArrowUp)],
             Action::FlyBack => vec![plain(Key::S), plain(Key::ArrowDown)],

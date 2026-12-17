@@ -23,7 +23,7 @@ pub(super) fn scan(prj:&Project,page:&Page,bridge_terminals:bool)->PageScan {
     let mut contacts:Vec<(P,u8,u64,usize)>=Vec::new();
     for (si,s) in page.symbols.iter().enumerate() {
         let Some(def)=prj.symbol(&s.sym) else {continue;};
-        if matches!(def.func,Func::Overview|Func::Graphic) {continue;}
+        if matches!(s.func(&def),Func::Overview|Func::Graphic) {continue;}
         let mut nodes=Vec::new();
         let view=device_boxes::is_view_point(prj,page,s);
         for (i,pin) in def.pins.iter().enumerate() {
@@ -133,7 +133,7 @@ fn pins_at(prj:&Project,page:&Page)->PinsAt {
     let mut at:HashMap<_,Vec<_>>=HashMap::new();
     for s in &page.symbols {
         let Some(def)=prj.symbol(&s.sym) else {continue;};
-        if matches!(def.func,Func::Graphic|Func::Overview) {continue;}
+        if matches!(s.func(&def),Func::Graphic|Func::Overview) {continue;}
         for i in 0..def.pins.len() {
             let side_contact=def.pins[i].internal || !def.func.has_tag();
             at.entry(def.pin_world(i,s.pos,s.rot,s.mirror).key()).or_default().push((s.id,def.pin_connection_directions(i,s.rot,s.mirror),side_contact));

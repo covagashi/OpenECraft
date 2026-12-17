@@ -1,6 +1,6 @@
 use super::*;
 use openecraft_parts::api::HISTORY_KEEP;
-use openecraft_parts::portal::{Lifecycle, Role, User};
+use openecraft_parts::portal::{Lifecycle, Role, SubmissionKind, User};
 
 pub(crate) fn temp_file(name: &str) -> std::path::PathBuf {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
@@ -273,6 +273,9 @@ impl Backend for Counting {
     fn library(&self, name: &str) -> io::Result<Option<String>> {
         self.0.library(name)
     }
+    fn submissions(&self) -> io::Result<Vec<Submission>> {
+        self.0.submissions()
+    }
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>> {
         self.0.file(id)
     }
@@ -333,6 +336,7 @@ fn migrate_copies_everything() {
     let token = account.start_session();
     store.put_account(account).unwrap();
     store.set_favorites("ann", vec!["A".into()]).unwrap();
+    store.put_submission(Submission { id: "s".into(), user: "ann".into(), ..Default::default() }).unwrap();
     let from = store.into_backend();
     let mut to = SqliteBackend::in_memory().unwrap();
     assert_eq!(migrate(from.as_ref(), &mut to).unwrap(), 1);
@@ -343,6 +347,7 @@ fn migrate_copies_everything() {
     assert_eq!(copy.catalogs().unwrap().len(), 1);
     assert!(copy.session(&token).is_some());
     assert_eq!(copy.favorites("ann").unwrap(), ["A"]);
+    assert_eq!(copy.submissions().unwrap().len(), 1);
     let id = &copy.get("A").unwrap().unwrap().attachments[0].id;
     assert_eq!(copy.file(id).unwrap().unwrap().data, b"data");
 }
@@ -468,6 +473,44 @@ fn libraries_are_stored_by_name() {
 }
 
 #[test]
+fn submissions_round_trip() {
+    for mut store in stores() {
+        let revision = store.revision;
+        assert!(store.submissions().unwrap().is_empty());
+        let new = Submission {
+            id: "s1".into(),
+            kind: SubmissionKind::NewPart,
+            part: part("TEST.NEW"),
+            licence_confirmed: true,
+            user: "ann".into(),
+            time: 100,
+            ..Default::default()
+        };
+        let removal = Submission { id: "s2".into(), kind: SubmissionKind::Removal, number: "TEST.OLD".into(), reason: "licence".into(), user: "bob".into(), time: 101, ..Default::default() };
+        store.put_submission(new.clone()).unwrap();
+        store.put_submission(removal.clone()).unwrap();
+        // Replacing by id keeps one entry.
+        store.put_submission(Submission { id: "s2".into(), reason: "another reason".into(), ..removal }).unwrap();
+        assert_eq!(store.submissions().unwrap(), [new.clone(), Submission { id: "s2".into(), kind: SubmissionKind::Removal, number: "TEST.OLD".into(), reason: "another reason".into(), user: "bob".into(), time: 101, ..Default::default() }]);
+        assert_eq!(store.revision, revision, "submissions do not change the parts revision");
+        assert!(store.delete_submission("s1").unwrap());
+        assert!(!store.delete_submission("s1").unwrap());
+        let after = store.submissions().unwrap();
+        assert_eq!(after.len(), 1);
+        assert_eq!(after[0].id, "s2");
+    }
+    // The JSON file keeps them.
+    let path = temp_file("submissions.json");
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let mut store = Store::open(StorageKind::Json, &path).unwrap();
+    store.put_submission(Submission { id: "s".into(), user: "ann".into(), ..Default::default() }).unwrap();
+    drop(store);
+    let store = Store::open(StorageKind::Json, &path).unwrap();
+    assert_eq!(store.submissions().unwrap().len(), 1);
+    std::fs::remove_dir_all(path.parent().unwrap()).ok();
+}
+
+#[test]
 fn history_limits_by_number_and_age() {
     let limit = HistoryLimit::new(HistoryRetention { keep: 0, max_age_days: Some(2) }, 10 * 86_400);
     assert_eq!(limit, HistoryLimit { keep: 1, before: Some(8 * 86_400) }, "at least one entry is kept");
@@ -476,6 +519,31 @@ fn history_limits_by_number_and_age() {
     assert!(limit.removes(1, 99) && !limit.removes(1, 100));
     assert!(limit.removes(3, 500) && !limit.removes(2, 500));
     assert!(HistoryLimit::default().is_none() && !HistoryLimit::default().removes(1_000_000, 0));
+}
+
+#[test]
+fn a_part_removed_on_request_keeps_only_who_when_and_why() {
+    for mut store in stores() {
+        store.put_parts("alice", vec![part("TEST.1"), part("TEST.2")]).unwrap();
+        let file = store.attach("alice", "TEST.1", "a.pdf", None, b"pdf".to_vec()).unwrap().unwrap().attachments[0].id.clone();
+        assert!(store.remove("root", "TEST.1", "licence expired").unwrap());
+        assert!(!store.remove("root", "TEST.1", "again").unwrap(), "it is gone already");
+        assert!(store.get("TEST.1").unwrap().is_none());
+        assert!(store.removed("TEST.1").unwrap() && !store.removed("TEST.2").unwrap());
+        let history = store.history("TEST.1").unwrap();
+        assert_eq!(history.len(), 1);
+        assert_eq!((history[0].user.as_str(), history[0].change, history[0].reason.as_str()), ("root", ChangeKind::Removed, "licence expired"));
+        assert!(history[0].time > 0);
+        assert!(store.history_part("TEST.1", history[0].revision).unwrap().is_none());
+        assert!(store.file(&file).unwrap().is_none(), "no version needs its file");
+        assert_eq!(store.history("TEST.2").unwrap().len(), 1);
+        // Added again it has a history of its own; a plain deletion keeps the older versions.
+        store.put_parts("bob", vec![part("TEST.1")]).unwrap();
+        assert!(!store.removed("TEST.1").unwrap());
+        store.delete("bob", "TEST.1").unwrap();
+        assert!(!store.removed("TEST.1").unwrap());
+        assert!(store.history_part("TEST.1", store.revision).unwrap().is_some());
+    }
 }
 
 #[test]

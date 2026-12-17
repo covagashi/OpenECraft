@@ -114,9 +114,12 @@ sont d'un même type, donnent un même aspect ou une valeur d'une même proprié
 régions qui chevauchent ainsi un cadre de structure lorsque tous deux fixent un même
 aspect ; les appareils sur le bord commun de deux régions qui leur donnent des valeurs
 différentes ; et les appareils à l'intérieur d'une région dont le repère a une autre
-valeur pour un aspect que la région donne. Les régions sont dessinées avec un contour en
-trait mixte ; on ne peut pas encore cliquer dessus, un cadre de sélection qui traverse
-leur contour les sélectionne, et leur dessin dans l'éditeur suivra. Un projet avec des
+valeur pour un aspect que la région donne. *Insertion › Région* en dessine une : cliquez ses coins, achevez le contour par un
+double-clic, Entrée ou un clic droit, puis définissez son nom, son type, ses
+identifiants et ses valeurs dans les *Propriétés* ; une région se sélectionne sur son
+contour et ses coins se déplacent par leurs poignées. Les régions sont dessinées à
+l'écran avec un contour en trait mixte, leur nom et leurs identifiants, et sont
+omises des impressions et des exports. Un projet avec des
 régions est écrit au format de fichier 10. Commandes `add_region`, `update_region`,
 `delete_region`, `list_regions`, `get_regions_at`.
 
@@ -202,7 +205,7 @@ selon elle. Commandes : `define_structure` (aspect `document`),
 Les contacts montrent où se trouve leur bobine (`/3.4`), les bobines montrent une
 image de contacts avec tous les contacts et leurs emplacements, les points d'interruption
 renvoient à leurs homologues sur d'autres pages. *Liaisons › Renvois…* règle le format
-(préfixe, séparateur, ligne : `/3.4`, `3-4`, `/3.4.B`), quand la structure de la page
+(préfixe, séparateur, ligne, séparateur de ligne : `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), quand la structure de la page
 cible est montrée (quand elle diffère, toujours, jamais), comment la page cible est nommée
 (son nom complet, ou seulement son numéro dans la section quand elle est dans la section
 de la page du renvoi : `/19.4` au lieu de `/1.4.19.4` sur la page `1.4.14`), ce à quoi les points d'interruption renvoient (tous les autres
@@ -248,7 +251,9 @@ leurs contacts. *Sous le symbole* ou *En bas de la page* règle où elle se trou
 symbole peut avoir son propre emplacement dans *Placement des propriétés*, et faire
 glisser l'image de contacts d'un symbole sélectionné la place manuellement
 (*Réinitialiser* la remet en place). *Contacts avec points de connexion* dessine une
-ligne par contact avec ses points de connexion et son renvoi ; *Croix avec renvois*
+ligne par contact avec ses points de connexion et son renvoi, et une ligne avec son propre
+symbole pour une fonction auxiliaire qui n'est pas un contact (un déclencheur, une commande
+motorisée), que la croix laisse au bloc du repère ; *Croix avec renvois*
 dessine à la place la croix classique : un contact NO et un contact NF au-dessus d'une
 ligne (les contacts principaux à leur gauche, s'il y en a) et, en dessous, les renvois des
 contacts dans leurs colonnes, un contact inverseur dans les deux. Commandes :
@@ -396,12 +401,30 @@ sien. La barre d'état affiche alors la position du curseur sur cette page par r
 lui, marquée Δ, jusqu'à *Réinitialiser le point de base*. *Coordonnées en unités de
 grille* compte les coordonnées de la barre d'état en pas de grille, marquées de × et de la
 taille de la grille. *Incrément* est le pas des touches fléchées qui déplacent la
-sélection : la taille de la grille, sauf si un autre pas est choisi. Point de base,
+sélection ou le curseur clavier : la taille de la grille, sauf si un autre pas est choisi. Point de base,
 incrément et unités de grille appartiennent à l'éditeur, comme le zoom, et ne sont pas
 enregistrés dans le projet ; ouvrir ou créer un projet oublie le point de base. F8 et la
 fenêtre agissent pour une page de la fenêtre principale et sont désactivés tant que la
 page en cours est dans sa propre fenêtre ; là, utilisez le champ de coordonnées de la
 barre d'état.
+
+**Curseur clavier** (*Édition › Coordonnées › Curseur clavier*, F9) : un point de la page
+que les touches déplacent, dessiné comme un carré à quatre branches, distinct du
+réticule du pointeur. Les touches fléchées le déplacent de l'incrément. Tant que quelque
+chose est sélectionné et que le curseur est masqué, elles déplacent la sélection comme
+avant ; sinon la première touche fléchée affiche le curseur au pointeur (sinon au dernier
+point ou au milieu de la page), sur les pas de l'incrément depuis le point de base. Maj
+avec une touche fléchée saute au point d'insertion ou d'élément suivant dans cette
+direction : points d'insertion et de connexion des symboles, jonctions, extrémités des
+liaisons, textes et points des formes, d'abord le plus proche à moins de 45 degrés de la
+direction (Alt avec une touche fléchée reste *Vue précédente* et *Vue suivante*). Entrée
+clique au curseur avec l'outil en cours : elle sélectionne, place un symbole ou un texte
+ou ajoute un point à une liaison ou une forme ; Entrée de nouveau sur le dernier point
+placé termine la liaison, la polyligne ou le polygone. La barre d'état affiche la
+position du curseur par rapport au point de base, et la vue suit le curseur quand il
+quitte le volet de la page. Bouger ou appuyer la souris sur la page rend la page au
+pointeur ; F9 affiche ou masque le curseur. Les touches restent à un champ de texte qui a
+le clavier ; elles se changent dans *Fichier › Paramètres › Touches et gestes*.
 
 ## Textes
 
@@ -424,8 +447,11 @@ MCP : `add_text`, `update_text`.
 ## Graphiques de schéma
 
 Lignes, rectangles, cercles, ellipses, arcs, secteurs (*Insertion › Graphiques › Secteur* :
-centre, point de départ et point d'arrivée, fermé par les deux rayons), polylignes et
-polygones (épaisseur, couleur, pointillé, rempli), cotations (alignées / horizontales /
+centre, point de départ et point d'arrivée, fermé par les deux rayons), polylignes,
+polygones, splines (*Insertion › Graphiques › Spline* : une courbe lisse passant par les
+points cliqués, une courbe de Catmull-Rom centripète, ouverte ou fermée par *Courbe fermée*
+dans ses propriétés ; courbes de Bézier dans l'export PDF et SVG, polyligne le long de la
+courbe dans l'export DXF et DWG) (épaisseur, couleur, pointillé, rempli), cotations (alignées / horizontales /
 verticales, échelle, unité), images PNG / JPEG (aussi dans l'export PDF et SVG).
 **Calques** (navigateur › Calques) : visible, verrouillé, imprimé, couleur, type de trait, épaisseur, hauteur de texte,
 gras / italique, transparence et nom du style de tracé ; les nouveaux éléments vont sur le calque par
@@ -438,7 +464,7 @@ les contient aussi).
 Un élément sélectionné montre des **poignées** qui changent sa taille ou sa forme quand on
 les fait glisser, sur la grille : les coins et milieux des bords des rectangles, ellipses,
 cadres de structure et boîtes d'appareil, les coins des images (le rapport d'aspect est
-conservé), les extrémités et sommets des lignes, polylignes, polygones et cotations,
+conservé), les extrémités et sommets des lignes, polylignes, polygones et cotations, les points par lesquels passe une spline,
 quatre points d'un cercle pour son rayon et les deux extrémités d'un arc ou d'un secteur. Une **poignée
 de rotation** ronde au-dessus d'une forme, d'une image ou d'un texte sélectionné le fait
 pivoter autour de son milieu, par pas de 15° (1° avec Alt enfoncé), l'angle s'affichant
@@ -455,7 +481,8 @@ d'implantation et des plans d'étage simples dessinés à l'échelle.
 Ligne de commande / MCP : `add_shape` dessine une ligne, un rectangle, un cercle, une
 ellipse, un arc, un secteur, une polyligne ou un polygone avec ses points, son type de
 trait (continu ou pointillé), son épaisseur de ligne, sa couleur, son remplissage et son
-calque, et renvoie son ID ; `update_shape` modifie ses points et son stylo. Une forme est
+calque, et renvoie son ID ; `update_shape` modifie ses points et son stylo. `spline`
+fait d'une polyligne ou d'un polygone la courbe lisse passant par ses points. Une forme est
 dessinée en trait mixte sur un calque de ce type de trait.
 
 ## Croisements de fils et connexions en T
@@ -551,6 +578,12 @@ dans le projet qu'aucun point de connexion de potentiel ne porte encore ; faites
 glisser un dans la page (ou cliquez dessus, puis dans la page) pour le placer avec
 repère, adresse et désignations. Commande :
 `list_unplaced`.
+
+La commande `list_placements` liste où un appareil apparaît : ses symboles sur les pages et
+ses éléments dans l'implantation d'armoire, chacun avec son type de représentation
+(`multi_line`, `single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`), sa
+position et si ses points de connexion sont évalués (`analysed`) ; un appareil placé nulle
+part a une liste vide.
 
 ## Langues
 

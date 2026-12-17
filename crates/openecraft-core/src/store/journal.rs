@@ -27,7 +27,11 @@
 //! editor and the command line, two editors) each count from the same number; [`segments`]
 //! keeps the lines of both and lists the numbers of more than one session
 //! ([`Segments::shared`]). Local clients that join the first program are plan 3.26 PR 5.
-//! shortcut: standalone, no session or store feeds it yet; folding, replay and history are plan 3.26 PR 2 to 4
+//!
+//! The session of a project folder feeds it (`openecraft-session`) and folds it into the
+//! files ([`crate::store::fold`]): the fold writes the last folded number into [`SEQ_FILE`]
+//! with the files and then drops the folded segments of its session ([`drop_folded`]).
+//! shortcut: no replay of the segments of other sessions and no history yet, plan 3.26 PR 3 and 4
 
 use crate::engine::journal::{self as lines, Line, LineError};
 use crate::engine::Txn;
@@ -59,6 +63,11 @@ pub trait Sink: Send + 'static {
     fn append(&mut self, segment: &str, bytes: &[u8]) -> io::Result<()>;
     /// Hands what was appended to `segment` to the disk.
     fn sync(&mut self, segment: &str) -> io::Result<()>;
+    /// The file system whose [`FileSystem::durable`] tells when a flush of the sink is on the
+    /// disk (the browser's mirror); none: on the disk once [`Sink::sync`] returned.
+    fn durability(&self) -> Option<Fs> {
+        None
+    }
 }
 
 /// The folder `journal/` of a project folder, through the file system layer.
@@ -144,6 +153,10 @@ impl Sink for FolderSink {
         }
         Ok(())
     }
+
+    fn durability(&self) -> Option<Fs> {
+        Some(Arc::clone(&self.fs))
+    }
 }
 
 /// The times of the writer thread; a longer time than [`Timing::LONGEST`] counts as that.
@@ -207,6 +220,15 @@ pub struct Status {
     pub written: u64,
     /// The highest sequence number flushed to the disk.
     pub synced: u64,
+    /// The highest sequence number on the disk for sure: [`Status::synced`] where a flush waits
+    /// for the disk; on the browser's mirror once its worker confirmed the barrier of the flush
+    /// ([`FileSystem::durable`]).
+    pub durable: u64,
+    /// The lines flushed to a file system that confirms later ([`Sink::durability`]): the
+    /// highest sequence number of each flush and the mark of its barrier, oldest first.
+    barriers: VecDeque<(u64, u64)>,
+    /// The barrier of a flush that never reaches the disk: an error for good.
+    lost: Option<WriteError>,
 }
 
 /// One segment of `journal/` ([`lines::lines`]): its lines, the first line before its end
@@ -293,13 +315,31 @@ struct FoldedSeq {
     seq: u64,
 }
 
-/// Records `seq` as the last folded sequence number of the journal of `project_dir` (the
-/// fold, plan 3.26 PR 2, writes it before it drops the folded segments).
+/// Records `seq` as the last folded sequence number of the journal of `project_dir`. A fold
+/// writes [`seq_json`] in the step of its files instead ([`crate::store::fold`]).
 pub fn write_seq(fs: &dyn FileSystem, project_dir: &Path, seq: u64) -> io::Result<()> {
     let dir = project_dir.join(DIR);
     fs.create_dir_all(&dir)?;
-    let json = serde_json::to_string(&FoldedSeq { seq }).map_err(io::Error::other)? + "\n";
-    fs.write_atomic(&dir.join(SEQ_FILE), json.as_bytes())
+    fs.write_atomic(&dir.join(SEQ_FILE), &seq_json(seq))
+}
+
+/// The content of [`SEQ_FILE`] for the last folded sequence number `seq`.
+pub fn seq_json(seq: u64) -> Vec<u8> {
+    (serde_json::to_string(&FoldedSeq { seq }).expect("a number is JSON") + "\n").into_bytes()
+}
+
+/// Removes the segments of `session` of `client` whose lines are all folded (their numbers
+/// are `seq` or lower), once the fold that holds them is on the disk with its number
+/// ([`SEQ_FILE`]). The segments of other sessions stay. Returns how many went; a segment
+/// that cannot be read or removed stays.
+pub fn drop_folded(fs: &dyn FileSystem, project_dir: &Path, client: u16, session: &str, seq: u64) -> usize {
+    let Ok(files) = segment_files(fs, project_dir) else { return 0 };
+    let ours = |name: &str| {
+        let (other, number, _, named, _, _) = segment_key(name);
+        !other && number == client && named == session
+    };
+    let folded = files.into_iter().filter(|(name, bytes)| ours(name) && bytes.as_ref().is_ok_and(|b| lines::max_seq(b) <= seq));
+    folded.filter(|(name, _)| fs.remove_file(&project_dir.join(DIR).join(name)).is_ok()).count()
 }
 
 /// The highest sequence number of the journal of `project_dir`: of its segments (every line
@@ -382,7 +422,7 @@ const MAX_SKIPS: u32 = 100;
 
 /// An error of a file another program holds for a moment (a virus scanner, a sync client):
 /// the file was not opened, so nothing was written. Windows: a sharing or lock violation.
-fn held(e: &io::Error) -> bool {
+pub(crate) fn held(e: &io::Error) -> bool {
     matches!(e.kind(), io::ErrorKind::PermissionDenied | io::ErrorKind::ResourceBusy) || (cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33)))
 }
 
@@ -483,7 +523,16 @@ impl Writer {
         self.sync_error = None;
         // Lines that wait to be written again after a failed flush have numbers appended before.
         let synced = self.queue.iter().map(|q| q.seq - 1).min().map_or(self.appended, |s| s.min(self.appended));
-        self.report(|s| s.synced = synced);
+        // On a file system that confirms later the lines are durable once its barrier is.
+        let mark = self.sink.durability().map(|fs| fs.barrier());
+        self.report(|s| {
+            s.synced = synced;
+            match mark {
+                Some(mark) if mark > 0 => s.barriers.push_back((synced, mark)),
+                _ if s.barriers.is_empty() => s.durable = s.durable.max(synced),
+                _ => s.barriers.push_back((synced, 0)),
+            }
+        });
         self.publish();
         true
     }
@@ -533,6 +582,8 @@ pub struct Journal {
     /// The time of a transaction that carries none, in milliseconds since 1970.
     clock: Box<dyn Fn() -> u64 + Send>,
     status: Arc<Mutex<Status>>,
+    /// Where a flush is on the disk only once confirmed ([`Sink::durability`]).
+    durability: Option<Fs>,
     mode: Mode,
 }
 
@@ -547,19 +598,27 @@ impl Journal {
         Ok(Journal::start(FolderSink::new(fs, project_dir), client, &new_session(uuid::random()), after, Timing::default()))
     }
 
+    /// [`Journal::open`] written on the caller's thread ([`Journal::inline`]): the browser has no threads.
+    pub fn open_inline(fs: Fs, project_dir: &Path, client: u16) -> io::Result<Journal> {
+        let after = last_seq(&*fs, project_dir)?;
+        Ok(Journal::inline(FolderSink::new(fs, project_dir), client, &new_session(uuid::random()), after))
+    }
+
     /// A journal written by a thread of its own to `sink`; its first line has the number `after + 1`.
     pub fn start(sink: impl Sink, client: u16, session: &str, after: u64, timing: Timing) -> Journal {
+        let durability = sink.durability();
         let (writer, status) = Journal::writer(Box::new(sink), client, session, after);
         let (tx, rx) = mpsc::channel();
         let timing = timing.bounded();
         let handle = std::thread::Builder::new().name("journal".into()).spawn(move || run(writer, &rx, timing)).expect("the journal thread starts");
-        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, mode: Mode::Thread { tx, handle: Some(handle) } }
+        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Thread { tx, handle: Some(handle) } }
     }
 
     /// A journal written on the caller's thread, each line at once and flushed (no threads, as in the browser).
     pub fn inline(sink: impl Sink, client: u16, session: &str, after: u64) -> Journal {
+        let durability = sink.durability();
         let (writer, status) = Journal::writer(Box::new(sink), client, session, after);
-        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, mode: Mode::Inline(Box::new(writer)) }
+        Journal { client, session: session.to_string(), seq: after, clock: Box::new(uuid::now_ms), status, durability, mode: Mode::Inline(Box::new(writer)) }
     }
 
     /// Takes the time of a transaction that carries none (`Txn::time_ms` 0) from `clock`
@@ -570,7 +629,7 @@ impl Journal {
     }
 
     fn writer(sink: Box<dyn Sink>, client: u16, session: &str, after: u64) -> (Writer, Arc<Mutex<Status>>) {
-        let status = Arc::new(Mutex::new(Status { written: after, synced: after, ..Status::default() }));
+        let status = Arc::new(Mutex::new(Status { written: after, synced: after, durable: after, ..Status::default() }));
         let writer = Writer {
             sink,
             client,
@@ -665,8 +724,30 @@ impl Journal {
         }
     }
 
+    /// What the writer has done; [`Status::durable`] as the file system confirmed it by now
+    /// (never waits). A barrier that never reaches the disk is an error for good.
     pub fn status(&self) -> Status {
-        self.status.lock().map(|s| s.clone()).unwrap_or_default()
+        let Ok(mut s) = self.status.lock() else { return Status::default() };
+        if let Some(fs) = &self.durability {
+            while let Some(&(seq, mark)) = s.barriers.front() {
+                match fs.durable(mark) {
+                    Ok(true) => {
+                        s.durable = s.durable.max(seq);
+                        s.barriers.pop_front();
+                    }
+                    Ok(false) => break,
+                    Err(e) => {
+                        s.lost.get_or_insert(WriteError::of(DIR.into(), e));
+                        break;
+                    }
+                }
+            }
+        }
+        let mut status = s.clone();
+        if status.error.is_none() {
+            status.error.clone_from(&s.lost);
+        }
+        status
     }
 
     /// Why lines wait to be written or flushed; none when all are written and flushed. The

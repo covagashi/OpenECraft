@@ -174,7 +174,8 @@ fn relay_holds_itself_through_the_strip() {
     let strip = an.report(&prj, ReportKind::TerminalDiagram).unwrap();
     assert_eq!(strip.rows.iter().filter(|r| r[0] == "-X1" && r[1].parse::<u32>().is_ok()).count(), 4);
     // Wire numbers after page and column.
-    assert!(prj.pages[1].wires.iter().any(|w| w.number.starts_with("2.")), "page / column numbers");
+    let numbers = openecraft_core::wirenum::wire_numbers(&prj, &an.open, Some(1));
+    assert!(numbers.values().any(|n| n.starts_with("2.")), "page / column numbers");
 }
 
 #[test]

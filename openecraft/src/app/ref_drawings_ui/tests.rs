@@ -59,3 +59,30 @@ fn the_commands_name_a_level_by_its_building_and_number() {
     assert_eq!((args["building"].as_str(), args["level"].as_str()), (Some("+H1"), Some("2")));
     assert!(owner_args(&prj, Owner::Level(9)).is_none());
 }
+
+/// Reads a drawing with one reference drawing and counts the reads.
+#[derive(Default)]
+struct Counted(std::sync::atomic::AtomicUsize);
+
+impl openecraft_core::model::page_graphics::GraphicsSource for Counted {
+    fn load(&self, _page: u64, hash: &str) -> Result<(openecraft_core::model::page_graphics::Drawing, String), String> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Ok((openecraft_core::model::page_graphics::Drawing { ref_drawings: vec![RefDrawing { id: 1, ..Default::default() }], ..Default::default() }, hash.to_string()))
+    }
+}
+
+#[test]
+fn the_reload_command_is_offered_without_reading_the_drawings_of_the_pages() {
+    use openecraft_core::model::page_graphics::Summary;
+    let source = std::sync::Arc::new(Counted::default());
+    let mut prj = openecraft_core::sample::demo_project();
+    for (i, pg) in prj.pages.iter_mut().enumerate() {
+        let summary = Summary { ids: if i == 1 { vec![1] } else { Vec::new() }, counts: [0, 0, 0, usize::from(i == 1)], ..Default::default() };
+        pg.put_on_disk(source.clone(), "h".into(), summary);
+    }
+    let (mut app, _ctx) = demo_app();
+    app.session = crate::session::Session::new(prj, None);
+    let read = source.0.load(std::sync::atomic::Ordering::SeqCst);
+    assert!(app.cmd_enabled(crate::commands::Cmd::ReloadRefDrawings));
+    assert_eq!(source.0.load(std::sync::atomic::Ordering::SeqCst), read, "asked every frame: no graphics file is read");
+}

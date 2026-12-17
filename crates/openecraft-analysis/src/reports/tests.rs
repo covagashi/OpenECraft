@@ -295,7 +295,9 @@ fn wire_numbers_and_tags_are_checked() {
     let numbered: Vec<&openecraft_core::netlist::Net> = open.nets.iter().filter(|n| n.wires.len() > 1 && !n.pins.is_empty()).collect();
     // Two numbers in one connection
     let (pi, id) = numbered[0].wires[0];
-    prj.pages[pi].wires.iter_mut().find(|w| w.id == id).unwrap().number = "X99".into();
+    let pos = prj.pages[pi].wires.iter().find(|w| w.id == id).unwrap().point_at(0.5);
+    let point = ConnDef { id: prj.new_id(), pos, line: id, t: 0.5, hidden: true, number: "X99".into(), ..Default::default() };
+    prj.pages[pi].conn_defs.push(point);
     assert!(find(&messages(&prj), "Different wire numbers in one connection").is_some());
     // The same number on two potentials
     let pot = |n: &openecraft_core::netlist::Net| {
@@ -668,4 +670,27 @@ fn the_bom_shows_the_part_data_its_forms_name() {
     assert_eq!(forms::unknown_columns(&form, &bom), ["Lagerort"]);
     // "Artikelnummer" is the German name of its own part number column.
     assert_eq!(forms::find_column(&bom.headers, "Artikelnummer"), Some(3));
+}
+
+/// The number of a definition point on a second potential is found although no wire has it.
+#[test]
+fn a_number_of_a_point_is_checked_against_the_other_potentials() {
+    let mut prj = demo_project();
+    let (open, bridged) = (Netlist::build(&prj, false), Netlist::build(&prj, true));
+    let pot = |n: &openecraft_core::netlist::Net| {
+        let p = n.pins[0];
+        bridged.pin_net[&(prj.pages[p.page].symbols[p.sym].id, p.pin)]
+    };
+    let mut nets = open.nets.iter().filter(|n| !n.wires.is_empty() && !n.pins.is_empty());
+    let first = nets.next().unwrap().clone();
+    let other = nets.find(|n| pot(n) != pot(&first)).unwrap().clone();
+    let (pi, line) = other.wires[0];
+    openecraft_core::wirenum::set(&mut prj, &first, "Q77", true);
+    assert!(find(&messages(&prj), "Wire number Q77 is used").is_none());
+    let w = prj.pages[pi].wires.iter().find(|w| w.id == line).unwrap();
+    let (pos, id) = (w.point_at(0.5), prj.next_id + 1);
+    let mut cd = openecraft_core::model::ConnDef { id, pos, line, number: "Q77".into(), ..Default::default() };
+    cd.bind(&prj.pages[pi].wires);
+    prj.pages[pi].conn_defs.push(cd);
+    assert!(find(&messages(&prj), "Wire number Q77 is used for 2 different potentials").is_some());
 }

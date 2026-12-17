@@ -34,6 +34,10 @@
 //! | GET | `/api/v1/users` | [`UserEntry`] list: users with their sessions (administrator) |
 //! | PUT / DELETE | `/api/v1/users/{name}` | [`UserUpdate`] (administrator) |
 //! | POST | `/api/v1/users/{name}/approval` | approves a registered user → [`User`] (administrator) |
+//! | GET | `/api/v1/submissions` | [`Submission`](crate::portal::Submission) list, newest first (administrator) |
+//! | POST | `/api/v1/submissions` | [`Submission`](crate::portal::Submission) JSON → the stored one (`201`): a new part (checked by [`quality`](crate::quality), with its licence stated and confirmed) or a removal, pending approval (signed in) |
+//! | POST | `/api/v1/submissions/{id}/approval` | checks a submission again and approves it → [`Submission`](crate::portal::Submission) (administrator) |
+//! | DELETE | `/api/v1/submissions/{id}` | rejects a submission (administrator) |
 //! | DELETE | `/api/v1/users/{name}/sessions` | signs the user out everywhere (administrator) |
 //! | GET | `/api/v1/access` | [`Settings`](crate::access::Settings) of [`PartsRight`] (administrator) |
 //! | PUT | `/api/v1/access` | [`Policy`](crate::access::Policy) of [`PartsRight`] (administrator) |
@@ -620,6 +624,10 @@ pub fn catalog_logo_path(id: &str) -> String {
 
 pub fn user_path(name: &str) -> String {
     format!("{API_PREFIX}/users/{}", encode_component(name))
+}
+
+pub fn submission_path(id: &str) -> String {
+    format!("{API_PREFIX}/submissions/{}", encode_component(id))
 }
 
 /// Joins a server base URL (with or without trailing slash) and an API path.

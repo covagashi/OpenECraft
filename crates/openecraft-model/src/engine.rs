@@ -45,9 +45,24 @@ impl Engine {
 
     /// Keeps at most `steps` undo steps per client (the oldest are dropped).
     pub fn with_limit(mut self, steps: usize) -> Engine {
+        self.set_limit(steps);
+        self
+    }
+
+    /// Changes the most undo steps kept per client from the next recorded step on; the
+    /// steps there are now stay until then ([`Engine::trim`]).
+    pub fn set_limit(&mut self, steps: usize) {
         self.limit = steps;
         self.log.limit = steps.saturating_mul(2);
-        self
+    }
+
+    /// Keeps at most `steps` undo steps of `client`, the oldest dropped; its redo steps
+    /// stay (`History` keeps one step beyond its own limit in the engine until it knows
+    /// whether the next change joins the last step).
+    pub fn trim(&mut self, client: ClientId, steps: usize) {
+        if let Some(stack) = self.undo.get_mut(&client) {
+            cap(stack, steps);
+        }
     }
 
     /// Replaces the list of typed commands: in debug and test builds a transaction of one
@@ -64,6 +79,16 @@ impl Engine {
 
     pub fn project(&self) -> &Project {
         &self.prj
+    }
+
+    /// [`Project::unload_graphics`] of the committed project.
+    pub fn unload_graphics(&mut self, of: &std::sync::Arc<dyn crate::model::page_graphics::GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.prj.unload_graphics(of, keep)
+    }
+
+    /// [`Project::retry_graphics`] of the committed project.
+    pub fn retry_graphics(&mut self, page: u64) -> bool {
+        self.prj.retry_graphics(page)
     }
 
     pub fn log(&self) -> &Log {
@@ -134,9 +159,7 @@ impl Engine {
         let seq = self.log.push(Kind::Do, txn.clone());
         let stack = self.undo.entry(txn.client).or_default();
         stack.push(txn);
-        if stack.len() > self.limit {
-            stack.remove(0);
-        }
+        cap(stack, self.limit);
         seq
     }
 
@@ -278,4 +301,10 @@ impl Engine {
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {
         self.prj.apply_step(&txn.ops)
     }
+}
+
+/// Drops the oldest entries of an undo stack beyond `steps`.
+fn cap<T>(stack: &mut Vec<T>, steps: usize) {
+    let over = stack.len().saturating_sub(steps);
+    stack.drain(..over);
 }

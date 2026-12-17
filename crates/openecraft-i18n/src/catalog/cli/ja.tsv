@@ -21,7 +21,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	構造テンプレートを適用します: ページのアスペクト、テンプレートの識別子、ページアスペクトのコード (文書種別)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	部品サーバーに登録したユーザーを承認し、サインインできるようにします (管理者のみ)
 Archive file (.oecz)	アーカイブファイル (.oecz)
-Author of comments without one (default: the user name)	作成者のないコメントの作成者 (既定: ユーザー名)
+Author of comments without one (default: the setting project.identity, else the user name)	作成者のないコメントの作成者 (既定: 設定 project.identity、なければユーザー名)
 AutomationML file	AutomationML ファイル
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	組み込みのワークスペース: schematic、panel、wiring、mounting、review、preplanning、simulation または lighting
 CSV content instead of a file	ファイルの代わりの CSV の内容
@@ -64,9 +64,9 @@ Deletes a part from the parts server	部品サーバーから部品を削除し�
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	ユーザーのテンプレートをテンプレートフォルダーから削除します (同じ名前の組み込みテンプレートが戻ります)
 Deletes a user of the parts server (administrators only)	部品サーバーのユーザーを削除します (管理者のみ)
 Descending order	降順
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	システム辞書のファイルの代わりに使う辞書ファイル（OPENECRAFT_DICTIONARY またはデータフォルダーの dictionary.csv）
 Description (default: the one the workspace has)	説明 (既定: ワークスペースの説明)
 Description of the copy (default: the one of the workspace)	コピーの説明 (既定: ワークスペースの説明)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	システム辞書のファイルの代わりに使う辞書ファイル（OPENECRAFT_DICTIONARY またはデータフォルダーの dictionary.csv）
 Discard unsaved changes of the open project	開いているプロジェクトの未保存の変更を破棄
 Downloads a file of a part from the parts server	部品のファイルを部品サーバーからダウンロードします
 Downloads a file version from the vault	ファイルバージョンを Vault からダウンロードします
@@ -159,6 +159,7 @@ Name of a template (list_project_templates) or a template file	テンプレー�
 Name of the copy and its file (one project only), without the characters file systems refuse	コピーとそのファイルの名前 (1 つのプロジェクトのみ)。ファイルシステムが受け付けない文字は使用できません
 Name of the importer (default: chosen by the extension)	インポーターの名前 (既定: 拡張子で選択)
 Name of the knowledge vault (default Vault)	ナレッジ Vault の名前 (既定 Vault)
+Name of the pane	ペインの名前
 Name of the scheme to choose; none = the letters of the symbols, unchecked	選択する方式の名前。none = シンボルの英字（チェックなし）
 Name of the template (default: its template name, otherwise the project name)	テンプレートの名前 (既定: テンプレート名、なければプロジェクト名)
 Name of the workspace	ワークスペースの名前
@@ -304,6 +305,7 @@ The parts server has no form library yet	部品サーバーにはまだフォー
 The project has no file yet: pass a path	プロジェクトにはまだファイルがありません: パスを指定してください
 The project has no title blocks, report schemes or plot frames of its own	プロジェクトに独自の表題欄、レポートスキーム、図枠はありません
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	実行中のシミュレーションの状態: デバイス (電圧、電流、電力)、電位、これまでの状態変化
+The table a pane of a plugin shows of the open project (the panes: plugins)	プラグインのペインが開いているプロジェクトについて表示する表（ペイン: plugins）
 The value; empty removes the value of the level	値。空にするとレベルの値を削除します
 This command needs a project: --project <file>	このコマンドにはプロジェクトが必要です: --project <ファイル>
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	部品サーバーのすべての部品の履歴を削減し、使われなくなったファイルを削除して、データベースを圧縮します (管理者のみ)
@@ -311,6 +313,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	不明なコマンド: 
 Unknown example {}: see list_examples	不明なサンプル {}：list_examples を参照
 Unknown format {}: give oec, oecp or oecz	不明な形式 {}: oec、oecp、oecz のいずれかを指定してください
 Unknown letter code scheme: {}	不明な英字コードスキーム: {}
+Unknown pane: {}	不明なペイン: {}
 Unknown plugin: {}	不明なプラグイン: {}
 Unknown structure template: {}	不明な構造テンプレート: {}
 Unknown template {}: give a built-in one ({}) or a project file	不明なテンプレート {}: 組み込みのもの ({}) かプロジェクトファイルを指定してください

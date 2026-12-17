@@ -72,5 +72,33 @@ pub fn spread(n: usize) -> Vec<String> {
         .collect()
 }
 
+/// Gives `keys[me]` a key that puts it before `keys[before]` (None: at the end), changing
+/// no other key where it can. `keys` are the keys of one list in its shown order: those
+/// with a key first, ordered. Items added since the last move (no key) get keys after the
+/// last one; a list with a foreign or unordered key, or none, is keyed anew in its order.
+pub fn place(keys: &mut [String], me: usize, before: Option<usize>) {
+    if before == Some(me) || me >= keys.len() {
+        return;
+    }
+    let n = keys.iter().take_while(|k| !k.is_empty()).count();
+    let kept = n > 0 && keys[..n].iter().all(|k| valid(k)) && keys[..n].windows(2).all(|w| w[0] < w[1]) && keys[n..].iter().all(String::is_empty);
+    if kept {
+        let mut last = keys[n - 1].clone();
+        for k in &mut keys[n..] {
+            last = between(&last, "");
+            *k = last.clone();
+        }
+    } else {
+        let n = keys.len();
+        for (k, new) in keys.iter_mut().zip(spread(n)) {
+            *k = new;
+        }
+    }
+    let others: Vec<usize> = (0..keys.len()).filter(|&i| i != me).collect();
+    let at = before.and_then(|b| others.iter().position(|&i| i == b)).unwrap_or(others.len());
+    let key_at = |p: Option<usize>| p.and_then(|p| others.get(p)).map_or(String::new(), |&i| keys[i].clone());
+    keys[me] = between(&key_at(at.checked_sub(1)), &key_at(Some(at)));
+}
+
 #[cfg(test)]
 mod tests;

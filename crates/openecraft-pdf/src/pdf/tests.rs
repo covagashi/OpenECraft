@@ -351,7 +351,7 @@ fn with_document(pdfa: bool) -> String {
     let mut prj = demo_project();
     let id = prj.new_id();
     let mut doc = openecraft_core::model::Page::new(id, "8", "Data sheet", PageKind::Document);
-    doc.document = Some(openecraft_core::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
+    *doc.graphics_mut().document_mut() = Some(openecraft_core::document::Document::new("S\u{e4}ule \u{20ac}.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
     prj.baselines.push(Default::default());
     export(&prj, Options { pdfa, layers: false, ..Default::default() })
@@ -527,10 +527,10 @@ fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
     });
     let opts = ArchiveOptions { pdf: Some(document_with), ..Default::default() };
     let pdf = |bytes: Vec<u8>| String::from_utf8(read_zip(&bytes).unwrap().into_iter().find(|f| f.0 == PDF_FILE).unwrap().1).unwrap();
-    let with = pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin().into_iter().chain(reg.reports).collect()));
+    let with = pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin().into_iter().chain(reg.reports).collect()).unwrap());
     assert!(with.contains("(Pump station) Tj") && with.contains("/Subtype /Link"));
     // Without the plugin the page says that its report is missing.
-    assert!(pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin())).contains("is not available"));
+    assert!(pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin()).unwrap()).contains("is not available"));
 }
 
 #[test]
@@ -563,6 +563,19 @@ fn bold_texts_are_aligned_by_the_widths_of_the_bold_font() {
     // Helvetica-Bold "little" is 2.056 em wide, Helvetica 1.778 em; at 2.5 mm.
     assert!((start(true) - (100.0 - 5.14)).abs() < 0.01, "{}", start(true));
     assert!((start(false) - (100.0 - 4.445)).abs() < 0.01, "{}", start(false));
+}
+
+#[test]
+fn a_spline_is_drawn_with_bezier_curves() {
+    use openecraft_core::model::*;
+    let mut prj = Project::default();
+    let pts = vec![p(20.0, 20.0), p(40.0, 30.0), p(60.0, 20.0)];
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id: 1, kind: ShapeKind::Polyline, pts, spline: true, ..Default::default() });
+    let pdf = document(&prj);
+    // From the first point (20 mm = 56.69 pt) one curve to each further point.
+    let curve = pdf.split('\n').find(|l| l.contains("56.69 ") && l.contains(" c ")).unwrap_or_else(|| panic!("{pdf}"));
+    assert_eq!(curve.matches(" c ").count(), 2, "{curve}");
+    assert!(curve.trim_end().ends_with(" c S"), "{curve}");
 }
 
 /// The lamp circuit (schematic page 2, bill of materials page 3) with a device list on page 4,

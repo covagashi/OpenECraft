@@ -5,7 +5,8 @@
 
 use crate::changes::ChangeSet;
 use super::{DeviceEntry, Index, Loc};
-use crate::model::{DeviceBoxRole, Page, PageKind, Project};
+use crate::model::{Page, PageKind, Project};
+use crate::properties::device_role;
 use crate::symbols::Func;
 use crate::symlib::Symbols;
 use openecraft_query::{Db, Durability, Error, Query};
@@ -62,23 +63,12 @@ fn page_index(db: &Db, key: PageKey) -> Result<PageIndex, Error> {
     for s in &page.symbols {
         let Some(def) = symbols.0.get(&s.sym) else { continue };
         let loc = Loc { page: 0, sym_id: s.id, pos: s.pos };
-        if page.kind == PageKind::Overview && def.func != Func::Overview {
-            continue;
-        }
-        match def.func {
-            Func::Interruption => idx.interruptions.entry(s.interruption_key()).or_default().push(loc),
-            Func::Potential | Func::Junction | Func::Graphic => {}
-            _ if s.tag.is_empty() => {}
-            Func::Main { .. } if s.box_role != DeviceBoxRole::Device => idx.devices.entry(s.tag.clone()).or_default().boxes.push(loc),
-            Func::Main { .. } => idx.devices.entry(s.tag.clone()).or_default().mains.push(loc),
-            Func::Aux(_) | Func::Auxiliary => idx.devices.entry(s.tag.clone()).or_default().auxs.push(loc),
-            Func::Plc => {
-                let dev = idx.devices.entry(s.tag.clone()).or_default();
-                dev.others.push(loc);
-                dev.plc_points.push(loc);
+        if s.func(&def) == Func::Interruption {
+            if page.kind == PageKind::Schematic {
+                idx.interruptions.entry(s.interruption_key()).or_default().push(loc);
             }
-            Func::Terminal | Func::Plug(_) | Func::Connection => idx.devices.entry(s.tag.clone()).or_default().others.push(loc),
-            Func::Overview => idx.devices.entry(s.tag.clone()).or_default().overviews.push(loc),
+        } else if let Some(role) = device_role(page.kind, &def, s) {
+            idx.devices.entry(s.tag.clone()).or_default().add(role, loc);
         }
     }
     Ok(idx)

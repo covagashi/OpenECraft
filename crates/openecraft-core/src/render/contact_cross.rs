@@ -34,7 +34,7 @@ impl<'a> Cross<'a> {
         let nc = column(ContactKind::Nc, &|k| matches!(k, ContactKind::Nc | ContactKind::Changeover));
         let columns = if main.rows.is_empty() { vec![no, nc] } else { vec![main, no, nc] };
         let scale = (size / SMALL_SIZE).max(1.0);
-        let widest = placed().filter_map(|r| r.reference.as_ref()).map(|(t, _)| text_width(t, size)).fold(0.0, f32::max);
+        let widest = placed().filter_map(|r| r.reference.as_ref()).map(|(t, ..)| text_width(t, size)).fold(0.0, f32::max);
         Cross { columns, width: (widest + 1.5 * scale).max(MIN_COLUMN), pitch: CONTACT_ROW * scale }
     }
 
@@ -101,10 +101,11 @@ pub(super) fn draw(d: &mut dyn Draw, prj: &Project, export: bool, at: Option<&Ar
     for (i, column) in cross.columns.iter().enumerate() {
         let c = cross.column_at(o, i);
         for (j, row) in column.rows.iter().enumerate() {
-            let Some((r, page)) = &row.reference else { continue };
+            let Some((r, page, id)) = &row.reference else { continue };
             let q = c + p(0.0, cross.pitch * (j as f32 + 0.6));
             arranged_text(d, prj, export, at, q, r, size, Anchor::Center, VAnchor::Middle, Ink::CrossRef);
             d.layer(layer);
+            d.link_symbol(*id);
             link_text(d, q, r, size, Anchor::Center, *page);
             d.layer(None);
         }

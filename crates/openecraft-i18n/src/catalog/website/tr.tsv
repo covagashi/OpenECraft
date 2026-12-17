@@ -424,7 +424,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	Dışa aktarımlar da tarayıcınızda çalışır. Hiçbir şey yüklenmez.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	İlk örnekler bir lamba devresi, mühürleme kontaklı bir röle ve yıldız-üçgen motor yol vericidir; sonrakiler PLC, elektropnömatik, yapı tanımlayıcıları, revizyonlar, kumanda panoları, odalar ve binalar ekler.
 The first {} of {} parts	İlk {} parça (toplam {})
-The first {} of {} rows	İlk {} satır (toplam {})
 The full editor as a web application. Nothing to install, your projects stay on your computer.	Web uygulaması olarak eksiksiz düzenleyici. Kurulum gerekmez, projeleriniz bilgisayarınızda kalır.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	Öğeler odalarında etiketli cihazlara dönüşür ve üretilen bir tek hat sayfası her devreyi koruma cihazı ve kablosuyla gösterir.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	N harfi örtme nesnelerini belirtir; odalar gibi mekanların kendi sınıflandırması vardır.

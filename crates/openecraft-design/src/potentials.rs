@@ -227,7 +227,8 @@ pub fn passed_potential(prj: &Project, nl: &Netlist, start: usize) -> Option<Str
         let mut next = Vec::new();
         for &n in &level {
             for p in &nl.nets[n].pins {
-                let s = &prj.pages[p.page].symbols[p.sym];
+                // Gone when the symbol was deleted since the netlist was built.
+                let Some(s) = prj.pages.get(p.page).and_then(|page| page.symbols.get(p.sym)) else { continue };
                 let Some(other) = potential_partner(prj, s, p.pin) else { continue };
                 if let Some(&m) = nl.pin_net.get(&(s.id, other)) {
                     if seen.insert(m) {
@@ -442,8 +443,7 @@ pub fn props_at(prj: &Project, nl: &Netlist, net: &Net, ends: &[PinRef]) -> Wire
     }
     let runs = runs(prj, net);
     let at = |p: &PinRef| {
-        let s = &prj.pages[p.page].symbols[p.sym];
-        let q = prj.symbol(&s.sym)?.pin_world(p.pin, s.pos, s.rot, s.mirror);
+        let q = p.world(prj)?;
         runs.iter().find(|r| r.wires.iter().any(|&(pi, id)| pi == p.page && wires.iter().any(|w| w.id == id && (w.a.same(q) || w.b.same(q) || w.contact_inside(q)))))
     };
     match ends.iter().find_map(at) {
@@ -496,8 +496,9 @@ pub fn runs(prj: &Project, net: &Net) -> Vec<Net> {
         .pins
         .iter()
         .filter_map(|p| {
-            let s = &prj.pages[p.page].symbols[p.sym];
-            prj.symbol(&s.sym).filter(|d| d.func.is_interruption()).map(|d| (p.page, d.pin_world(p.pin, s.pos, s.rot, s.mirror)))
+            let s = prj.pages.get(p.page)?.symbols.get(p.sym)?;
+            prj.symbol(&s.sym).filter(|d| s.func(d).is_interruption())?;
+            Some((p.page, p.world(prj)?))
         })
         .collect();
     let continued: Vec<usize> = (0..wires.len()).filter(|&i| interruptions.iter().any(|&(pi, q)| pi == wires[i].0 && touches(wires[i].1, q))).collect();

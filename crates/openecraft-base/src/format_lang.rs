@@ -40,7 +40,7 @@ pub use compile::{compile, Program};
 pub use cost::estimate;
 pub use elements::{Element, ElementKind, Elements, Form, List};
 pub use eval::{evaluate, Elem, Options, Outcome, Resolve, ResolveError, Step, DEFAULT_BUDGET, LAZY_FUNCTIONS, MAX_SIZE};
-pub use sets::element_arguments;
+pub use sets::{element_arguments, members};
 pub use functions::{find as find_function, functions, Builtin, Function};
 pub use lex::{find_unit, Dialect, FormatError, Span, KEYWORDS};
 pub use parse::{parse, parse_dialect, Arg, Arm, Bin, Expr, Kind, Pattern, Seg, Un, MAX_DEPTH, TEMPLATE_MAX_DEPTH};

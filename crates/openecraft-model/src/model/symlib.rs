@@ -6,6 +6,8 @@ use openecraft_parts::Shared;
 use serde::{Deserialize, Serialize};
 use std::ops::{Deref, DerefMut};
 use std::collections::BTreeMap;
+use crate::sort_key;
+use openecraft_i18n::tr_fmt;
 
 /// Snapshots share the symbol drawings until an editor changes the library.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -24,6 +26,73 @@ impl Deref for SymbolList {
     fn deref(&self) -> &Self::Target {
         &self.0
     }
+}
+
+impl SymbolList {
+    /// The symbols of `library` in the order the Insert center shows them: those with a sort key
+    /// by key, then the others by name.
+    pub fn library_order(&self, library: &str) -> Vec<usize> {
+        let mut order: Vec<usize> = (0..self.len()).filter(|&i| self[i].library == library).collect();
+        order.sort_by(|&a, &b| order_cmp(&self[a], &self[b]));
+        order
+    }
+
+    /// Moves the symbol `key` before `before`, another symbol of its library (None: to the end of
+    /// it). Only sort keys change: the first move in a library keys its symbols in their order.
+    pub fn move_symbol(&mut self, key: &str, before: Option<&str>) -> Result<(), String> {
+        let find = |k: &str| self.iter().position(|s| s.key == k).ok_or_else(|| tr_fmt!("No symbol {} in the project", k));
+        let me = find(key)?;
+        let library = self[me].library.clone();
+        let before = match before {
+            Some(b) => {
+                let i = find(b)?;
+                if self[i].library != library {
+                    return Err(tr_fmt!("{} is not in the library {} of {}", b, library, key));
+                }
+                Some(i)
+            }
+            None => None,
+        };
+        let order = self.library_order(&library);
+        let mut keys: Vec<String> = order.iter().map(|&i| self[i].sort_key.clone()).collect();
+        let at = |i: usize| order.iter().position(|&o| o == i);
+        sort_key::place(&mut keys, at(me).unwrap_or_default(), before.and_then(at));
+        let list: &mut Vec<UserSymbol> = self;
+        for (&i, k) in order.iter().zip(keys) {
+            list[i].sort_key = k;
+        }
+        Ok(())
+    }
+
+    /// Where Move up and Move down put the symbol `key` among the `shown` ones of its library, which
+    /// may lack some (a search): right before the one shown above it, right after the one below.
+    /// The symbol and the one to put it before (None: the end); None when it cannot move that way.
+    pub fn move_step(&self, key: &str, shown: &[&str], up: bool) -> Option<(String, Option<String>)> {
+        let at = shown.iter().position(|k| *k == key)?;
+        if up {
+            let above = *shown.get(at.checked_sub(1)?)?;
+            return Some((key.to_string(), Some(above.to_string())));
+        }
+        let below = *shown.get(at + 1)?;
+        let order = self.library_order(&self.iter().find(|s| s.key == below)?.library);
+        let next = order.iter().position(|&i| self[i].key == below)? + 1;
+        Some((key.to_string(), order.get(next).map(|&i| self[i].key.clone())))
+    }
+}
+
+impl UserSymbol {
+    /// Becomes `new`, its definition read again, and keeps its place in the library it stays in.
+    pub fn replace_with(&mut self, mut new: UserSymbol) {
+        if new.library == self.library {
+            new.sort_key = std::mem::take(&mut self.sort_key);
+        }
+        *self = new;
+    }
+}
+
+/// The order of two symbols of a library: by sort key, those without one after, by name.
+pub fn order_cmp(a: &UserSymbol, b: &UserSymbol) -> std::cmp::Ordering {
+    (a.sort_key.is_empty(), &a.sort_key).cmp(&(b.sort_key.is_empty(), &b.sort_key)).then_with(|| crate::model::natural_cmp(&a.name, &b.name)).then_with(|| a.key.cmp(&b.key))
 }
 
 impl DerefMut for SymbolList {
@@ -45,6 +114,10 @@ pub struct UserSymbol {
     pub name: String,
     /// Library (group in the symbol list), e.g. the company name.
     pub library: String,
+    /// Place among the symbols of its library, a key of `sort_key`; empty: after the keyed
+    /// ones, by name (roadmap 2.15).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub sort_key: String,
     /// Identifying letter(s) for new device tags.
     pub letter: String,
     /// Letter-code class of its devices (`crate::letter_codes`); empty: none.
@@ -148,3 +221,6 @@ impl super::Project {
         })
     }
 }
+
+#[cfg(test)]
+mod tests;

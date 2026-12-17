@@ -51,11 +51,11 @@ fn sheets_of_all_pages_from_the_export_form() {
 
 #[test]
 fn opening_a_newer_project_keeps_the_open_one() {
-    use openecraft_core::model::{FORMAT, NEWEST_FORMAT};
+    use openecraft_core::model::NEWEST_FORMAT;
     let (mut app, ctx) = app();
     app.session.file_name = Some("open.oec".into());
     let prj = openecraft_core::sample::demo_project();
-    let text = prj.to_json().replacen(&format!("\"format\": {FORMAT},"), &format!("\"format\": {},", NEWEST_FORMAT + 1), 1);
+    let text = prj.to_json().replacen(&format!("\"format\": {NEWEST_FORMAT},"), &format!("\"format\": {},", NEWEST_FORMAT + 1), 1);
     // A project file, and a folder picked in the browser.
     let folder: Vec<(String, Vec<u8>)> = openecraft_core::storage::split(&prj).unwrap().into_iter()
         .map(|(name, content)| {
@@ -763,4 +763,96 @@ fn parts_the_project_refuses_leave_the_database_as_it_was_and_report_the_failure
     assert!(!errors(&app).is_empty(), "the failure is told");
     assert!(app.parts_db.parts == db, "the database keeps the parts the project has");
     assert!(app.parts_import.as_ref().unwrap().report.outcome.is_err(), "the report tells the failure");
+}
+
+/// The editor with a project folder on a file system of its own (the browser's private one,
+/// here in memory), as a folder kept in the browser is opened.
+fn app_on_own_file_system() -> (App, egui::Context, openecraft_core::fsys::Fs) {
+    let (mut app, ctx) = app();
+    let fs: openecraft_core::fsys::Fs = openecraft_core::fsys::MemoryFs::shared();
+    let manifest = std::path::PathBuf::from("/openecraft/projects/plant-1/plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    assert!(app.session.saves_per_operation() && app.session.on_own_file_system());
+    (app, ctx, fs)
+}
+
+/// Save on a folder kept in the browser downloads nothing: the folder is saved with every change.
+#[test]
+fn save_on_a_folder_kept_in_the_browser_keeps_it_there() {
+    let (mut app, ctx, _fs) = app_on_own_file_system();
+    let file = app.session.file_name.clone();
+    app.save(&ctx, false);
+    assert_eq!(app.session.file_name, file);
+    assert!(app.session.saves_per_operation() && app.session.on_own_file_system());
+    assert!(app.messages.last().is_some_and(|m| m.detail.contains("saved with every change") || m.text.contains("saved with every change")));
+}
+
+/// The worker could not make a change: the folder takes no more, so Save no longer tells that it
+/// is saved there and downloads the project.
+#[test]
+fn a_folder_kept_in_the_browser_that_cannot_be_written_is_downloaded_by_save() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    use openecraft_core::fsys::FileSystem;
+    let (mut app, _ctx) = app();
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(mirror.id(), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let manifest = std::path::PathBuf::from("/projects/plant/plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let project = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap().project;
+    app.replace_project_in(Some(fs), false, project, Some(manifest.display().to_string()));
+    assert!(app.kept_in_browser());
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    app.session.fold_now();
+    let batch = mirror.take();
+    mirror.fail(batch.mirror, batch.first, "QuotaExceededError");
+    assert!(app.session.poll_disk());
+    assert!(!app.kept_in_browser() && app.session.dirty());
+}
+
+/// Saved as a file elsewhere (a download in the browser): the folder kept is no longer the
+/// project's, and a read-only tab is read only no more.
+#[test]
+fn a_folder_kept_in_the_browser_saved_elsewhere_leaves_it() {
+    let (mut app, ctx, _fs) = app_on_own_file_system();
+    app.browser_read_only = true;
+    app.saved(&ctx, Ok(Some(("plant.oecp".into(), 0))));
+    assert!(!app.session.on_own_file_system() && !app.session.saves_per_operation());
+    assert!(!app.browser_read_only && !app.view_only());
+}
+
+/// The unsaved-changes question on a folder kept in the browser whose last change its worker
+/// has not confirmed yet: Save waits for the worker, then the action runs.
+#[test]
+fn save_in_the_question_waits_for_the_worker_of_a_folder_kept_in_the_browser() {
+    use openecraft_core::fsys::mirror::MirrorFs;
+    let (mut app, ctx) = app();
+    let mirror = std::sync::Arc::new(MirrorFs::new(1));
+    mirror.load(openecraft_core::fsys::FileSystem::id(&*mirror), 0, vec![(std::path::PathBuf::from("/projects"), None)]).unwrap();
+    let fs: openecraft_core::fsys::Fs = mirror.clone();
+    let manifest = std::path::PathBuf::from("/projects/plant/plant.oecproj");
+    openecraft_core::store::ProjectFolderStore::create_in(&fs, &manifest, &openecraft_core::sample::demo_project()).unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open_in(&fs, &manifest).unwrap().load().unwrap();
+    app.replace_project_in(Some(fs.clone()), false, loaded.project, Some(manifest.display().to_string()));
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    app.session.prj.test_edit().info.name = "Edited".into();
+    app.session.commit(true);
+    app.session.fold_now();
+    assert!(app.session.awaiting_disk());
+    app.request_replace(&ctx, crate::app::Replace::Project(Box::new(openecraft_core::model::Project::new_default()), None));
+    assert!(app.discard.pending().is_some());
+    app.discard.save();
+    app.save(&ctx, false);
+    assert!(app.discard.after_save(!app.unsaved_projects(false).is_empty(), app.saves_under_way()).is_none());
+    assert!(app.discard.saving() && !app.discard.not_saved, "the question waits for the worker");
+    let batch = mirror.take();
+    mirror.confirm(batch.mirror, batch.last());
+    assert!(app.session.poll_disk() && !app.session.dirty());
+    let r = app.discard.after_save(!app.unsaved_projects(false).is_empty(), app.saves_under_way()).expect("the action runs once saved");
+    app.perform(&ctx, r);
+    assert_eq!(app.session.prj.info.name, openecraft_core::model::Project::new_default().info.name);
 }

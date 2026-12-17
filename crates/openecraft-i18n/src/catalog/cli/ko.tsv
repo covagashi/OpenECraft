@@ -21,7 +21,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	구조 템플릿을 적용합니다: 페이지의 측면, 템플릿의 식별자 및 페이지 측면의 코드(문서 종류)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	부품 서버에 가입한 사용자를 승인하여 로그인할 수 있게 합니다(관리자만)
 Archive file (.oecz)	아카이브 파일(.oecz)
-Author of comments without one (default: the user name)	작성자가 없는 주석의 작성자(기본값: 사용자 이름)
+Author of comments without one (default: the setting project.identity, else the user name)	작성자가 없는 주석의 작성자(기본값: 설정 project.identity, 그렇지 않으면 사용자 이름)
 AutomationML file	AutomationML 파일
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	기본 작업 공간: schematic, panel, wiring, mounting, review, preplanning, simulation 또는 lighting
 CSV content instead of a file	파일 대신 CSV 내용
@@ -64,9 +64,9 @@ Deletes a part from the parts server	부품 서버에서 부품을 삭제합니�
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	템플릿 폴더에서 사용자 템플릿을 삭제합니다(같은 이름의 기본 제공 템플릿이 다시 나타남)
 Deletes a user of the parts server (administrators only)	부품 서버의 사용자를 삭제합니다(관리자 전용)
 Descending order	내림차순
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	시스템 사전의 파일 대신 사용할 사전 파일(OPENECRAFT_DICTIONARY 또는 데이터 폴더의 dictionary.csv)
 Description (default: the one the workspace has)	설명 (기본값: 작업 공간의 설명)
 Description of the copy (default: the one of the workspace)	사본 설명 (기본값: 작업 공간의 설명)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	시스템 사전의 파일 대신 사용할 사전 파일(OPENECRAFT_DICTIONARY 또는 데이터 폴더의 dictionary.csv)
 Discard unsaved changes of the open project	열린 프로젝트의 저장되지 않은 변경 내용 취소
 Downloads a file of a part from the parts server	부품 서버에서 부품의 파일을 다운로드합니다
 Downloads a file version from the vault	Vault에서 파일 버전을 다운로드합니다
@@ -159,6 +159,7 @@ Name of a template (list_project_templates) or a template file	템플릿 이름(
 Name of the copy and its file (one project only), without the characters file systems refuse	사본과 그 파일의 이름(프로젝트 하나만), 파일 시스템이 거부하는 문자 제외
 Name of the importer (default: chosen by the extension)	가져오기 도구의 이름 (기본값: 확장자로 선택)
 Name of the knowledge vault (default Vault)	지식 Vault 이름(기본값 Vault)
+Name of the pane	창 이름
 Name of the scheme to choose; none = the letters of the symbols, unchecked	선택할 체계의 이름. none = 심볼의 문자, 검사하지 않음
 Name of the template (default: its template name, otherwise the project name)	템플릿 이름(기본값: 템플릿 이름, 없으면 프로젝트 이름)
 Name of the workspace	작업 공간 이름
@@ -304,6 +305,7 @@ The parts server has no form library yet	부품 서버에 아직 양식 라이�
 The project has no file yet: pass a path	프로젝트에 아직 파일이 없습니다. 경로를 지정하세요
 The project has no title blocks, report schemes or plot frames of its own	프로젝트에 자체 표제란, 보고서 체계, 플롯 프레임이 없습니다
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	실행 중인 시뮬레이션의 상태: 장치(전압, 전류, 전력), 전위 및 지금까지의 상태 변화
+The table a pane of a plugin shows of the open project (the panes: plugins)	플러그인의 창이 열린 프로젝트에 대해 보여 주는 표(창: plugins)
 The value; empty removes the value of the level	값. 비워 두면 수준의 값을 제거합니다
 This command needs a project: --project <file>	이 명령에는 프로젝트가 필요합니다: --project <파일>
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	부품 서버의 모든 부품 기록을 줄이고, 더 이상 사용하지 않는 파일을 제거하고, 데이터베이스를 압축합니다(관리자만)
@@ -311,6 +313,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	알 수 없는 명령: 
 Unknown example {}: see list_examples	알 수 없는 예제 {}: list_examples 참조
 Unknown format {}: give oec, oecp or oecz	알 수 없는 형식 {}: oec, oecp 또는 oecz를 지정하세요
 Unknown letter code scheme: {}	알 수 없는 문자 코드 스키마: {}
+Unknown pane: {}	알 수 없는 창: {}
 Unknown plugin: {}	알 수 없는 플러그인: {}
 Unknown structure template: {}	알 수 없는 구조 템플릿: {}
 Unknown template {}: give a built-in one ({}) or a project file	알 수 없는 템플릿 {}: 기본 제공 템플릿({}) 또는 프로젝트 파일을 지정하십시오

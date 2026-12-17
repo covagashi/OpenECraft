@@ -1,5 +1,6 @@
 //! Web page of the data portal (dashboard, search with facets, part details and the
-//! part form, files, favorites, administration of the server) and its translations. The page is plain HTML / JavaScript on top of the API and of the
+//! part form, suggestions of new parts and removals, files, favorites, administration
+//! of the server) and its translations. The page is plain HTML / JavaScript on top of the API and of the
 //! scripts the servers share (`openecraft_web`); its texts are written in English and
 //! translated through [`texts`].
 
@@ -8,7 +9,7 @@ use axum::http::Uri;
 use axum::response::IntoResponse;
 use axum::Json;
 use openecraft_i18n::{tr_const, Lang};
-use openecraft_parts::portal::{AttachmentKind, ChangeKind, Lifecycle, PartsRight, Role, Sort};
+use openecraft_parts::portal::{AttachmentKind, ChangeKind, Lifecycle, PartsRight, Role, Sort, SubmissionKind};
 use openecraft_parts::{productgroups, AccessoryMount, FnKind, LinkKind, TopGroup, PRODUCT_GROUPS};
 use openecraft_web::{TextQuery, WebTexts};
 
@@ -16,6 +17,7 @@ const PAGE: &str = include_str!("web/portal.html");
 pub(crate) const SCRIPT: &str = include_str!("web/portal.js");
 pub(crate) const ADMIN_SCRIPT: &str = include_str!("web/admin.js");
 pub(crate) const EDIT_SCRIPT: &str = include_str!("web/edit.js");
+pub(crate) const SUBMIT_SCRIPT: &str = include_str!("web/submit.js");
 pub(crate) const DASHBOARD_SCRIPT: &str = include_str!("web/dashboard.js");
 
 /// Texts of the page besides those of the shared scripts (`{}`: placeholders filled in
@@ -256,11 +258,31 @@ const TEXTS: &[&str] = &[
     tr_const!("Remove the logo"),
     tr_const!("The logo of the company: PNG, JPEG, GIF, WebP or SVG, at most 512 kB"),
     tr_const!("The roles, the grants, the groups and the access without sign-in, with the version of the server. Restoring replaces the roles and grants and adds the groups; the directories stay as set up on the server."),
+    // Submissions: new parts and removals proposed by users (submit.js, admin.js)
+    tr_const!("Suggest a new part"),
+    tr_const!("Sign in to suggest a part or a removal"),
+    tr_const!("I confirm that the data may be passed on under the stated licence"),
+    tr_const!("Licence or source"),
+    tr_const!("Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0"),
+    tr_const!("An administrator checks and approves the suggestion before the part is added"),
+    tr_const!("Request removal"),
+    tr_const!("Signed-in users may ask for a part to be removed; an administrator decides"),
+    tr_const!("Reason"),
+    tr_const!("Submit"),
+    tr_const!("The suggestion was sent; an administrator will check it"),
+    tr_const!("The removal request was sent; an administrator will decide"),
+    tr_const!("The server records who suggested a part or asked for its removal."),
+    tr_const!("Submissions"),
+    tr_const!("Submitted"),
+    tr_const!("No submissions"),
+    tr_const!("Reject the suggestion for {}?"),
+    tr_const!("Part {} added"),
+    tr_const!("Part {} removed"),
 ];
 
 /// The page with the versions of its files in their addresses.
 static VERSIONED: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
-    openecraft_web::versioned(PAGE, &[("portal.js", SCRIPT), ("admin.js", ADMIN_SCRIPT), ("edit.js", EDIT_SCRIPT), ("dashboard.js", DASHBOARD_SCRIPT)])
+    openecraft_web::versioned(PAGE, &[("portal.js", SCRIPT), ("admin.js", ADMIN_SCRIPT), ("edit.js", EDIT_SCRIPT), ("submit.js", SUBMIT_SCRIPT), ("dashboard.js", DASHBOARD_SCRIPT)])
 });
 
 pub async fn index() -> impl IntoResponse {
@@ -277,6 +299,10 @@ pub async fn admin_script(uri: Uri) -> impl IntoResponse {
 
 pub async fn edit_script(uri: Uri) -> impl IntoResponse {
     openecraft_web::script(EDIT_SCRIPT, &uri)
+}
+
+pub async fn submit_script(uri: Uri) -> impl IntoResponse {
+    openecraft_web::script(SUBMIT_SCRIPT, &uri)
 }
 
 pub async fn dashboard_script(uri: Uri) -> impl IntoResponse {
@@ -306,8 +332,11 @@ pub fn web_texts(lang: Lang) -> WebTexts {
     for r in Role::ALL {
         texts.key("role", format!("{r:?}"), r.title());
     }
-    for c in [ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted] {
+    for c in [ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted, ChangeKind::Removed] {
         texts.key("change", format!("{c:?}"), c.title());
+    }
+    for k in SubmissionKind::ALL {
+        texts.key("submission", format!("{k:?}"), k.title());
     }
     for f in FnKind::ALL {
         texts.key("fn", format!("{f:?}"), f.title());

@@ -12,7 +12,7 @@ use openecraft_core::fluid::{self, LineType, Medium};
 use openecraft_core::index::Index;
 use openecraft_core::model::Project;
 use openecraft_core::netlist::Netlist;
-use openecraft_core::process::{self, PctLoop, Status};
+use openecraft_core::process::{self, PctLoop};
 use openecraft_i18n::{tr_const, tr_fmt};
 use serde_json::{json, Value};
 
@@ -156,14 +156,6 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         run: delete_pct_loop,
     },
 ];
-
-fn status_code(s: Status) -> &'static str {
-    match s {
-        Status::Planned => "planned",
-        Status::InProgress => "in_engineering",
-        Status::Engineered => "engineered",
-    }
-}
 
 fn list_hoses(prj: &Project, _: &Args) -> Result<Value, String> {
     let open = Netlist::build(prj, false);
@@ -398,7 +390,7 @@ fn loops_json(prj: &Project) -> Result<Value, String> {
                 "measured_variable": variable,
                 "devices": l.devices,
                 "missing_devices": l.missing,
-                "status": status_code(l.status),
+                "status": l.status.code(),
             })
         })
         .collect();

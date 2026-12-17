@@ -12,7 +12,11 @@ impl App {
         if !self.settings.open {
             self.recording = None;
             self.settings.recording = None;
+            self.flush_general(ctx);
             return;
+        }
+        if self.settings.node != Node::General {
+            self.flush_general(ctx);
         }
         // One size for every node: the close button stays where it is.
         let screen = ctx.content_rect();
@@ -60,6 +64,7 @@ impl App {
                     Node::Servers => self.server_links(ui),
                     Node::Assistant => self.assistant_settings(ui),
                     Node::Updates => self.update_settings(ui),
+                    Node::General => self.general_settings(ui),
                 });
             });
         });
@@ -208,7 +213,7 @@ impl App {
                     ui.add(egui::TextEdit::singleline(path).desired_width(360.0));
                     let r = ui.add_enabled(!self.recent.is_empty(), egui::Button::new(tr("Recent projects")));
                     egui::Popup::menu(&r).show(|ui| {
-                        for r in &self.recent {
+                        for r in crate::recent::shown(&self.recent) {
                             if ui.button(r.path.as_str()).clicked() {
                                 *path = r.path.clone();
                             }
@@ -249,7 +254,8 @@ impl App {
     }
 
     /// Under *Reopen last project*: the level the choice comes from and whether the last
-    /// page is shown too, kept as the user's setting (desktop: the browser has no levels).
+    /// page and the dialogs open at exit are shown too, kept as the user's settings
+    /// (desktop: the browser has no levels).
     fn reopen_page_row(&mut self, ui: &mut egui::Ui, level: Option<openecraft_core::settings::SettingLevel>, files: bool) {
         use openecraft_core::settings;
         if let Some(level) = level {
@@ -258,18 +264,24 @@ impl App {
         if !files {
             return;
         }
-        let (mut on, page_level) = match settings::outer(settings::REOPEN_PAGE) {
-            Some((v, l)) => (v == "true", l),
-            None => (false, settings::SettingLevel::Default),
-        };
-        ui.horizontal(|ui| {
-            if ui.checkbox(&mut on, tr("Show the page that was open last in the reopened project")).changed() {
-                if let Err(e) = crate::io::set_user_setting(settings::REOPEN_PAGE, if on { "true" } else { "false" }) {
-                    self.notify_error(ui.ctx(), e);
+        let rows = [
+            (settings::REOPEN_PAGE, tr("Show the page that was open last in the reopened project")),
+            (settings::REOPEN_DIALOGS, tr("Open the dialogs again that were open at exit in the reopened project")),
+        ];
+        for (key, text) in rows {
+            let (mut on, row_level) = match settings::outer(key) {
+                Some((v, l)) => (v == "true", l),
+                None => (false, settings::SettingLevel::Default),
+            };
+            ui.horizontal(|ui| {
+                if ui.checkbox(&mut on, text).changed() {
+                    if let Err(e) = crate::io::set_user_setting(key, if on { "true" } else { "false" }) {
+                        self.notify_error(ui.ctx(), e);
+                    }
                 }
-            }
-            ui.weak(origin_text(page_level));
-        });
+                ui.weak(origin_text(row_level));
+            });
+        }
     }
 
     fn appearance_settings(&mut self, ui: &mut egui::Ui) {
@@ -759,6 +771,109 @@ impl App {
             }
             Err(e) => self.notify_error(ctx, tr_fmt!("Import failed: {}", e)),
         }
+    }
+}
+
+impl App {
+    /// The settings of the user for every project (roadmap F27B.9): the name written as
+    /// creator and editor, the undo steps and the entries of the recent projects, kept in
+    /// the user's settings file. The browser has none.
+    fn general_settings(&mut self, ui: &mut egui::Ui) {
+        use openecraft_core::settings::{self, SettingLevel, IDENTITY, RECENT_PROJECTS, UNDO_STEPS};
+        let can = openecraft_ui::io::has_file_system();
+        ui.weak(tr("Kept in the settings file of the user. A project may set its own number of undo steps; the name and the recent projects are settings of this computer."));
+        if !can {
+            ui.weak(tr("The browser keeps no settings file: the name and the recent projects keep the program default; the number of undo steps comes from the project or the program default."));
+        }
+        ui.add_space(4.0);
+        let name = |key: &str| tr(settings::def(key).map_or("", |d| d.name.as_str()));
+        let outer_level = |key: &str| settings::outer(key).map_or(SettingLevel::Default, |(_, l)| l);
+        let mut write: Option<(&str, String)> = None;
+        egui::Grid::new("general_settings").num_columns(4).spacing([12.0, 6.0]).show(ui, |ui| {
+            ui.label(name(IDENTITY));
+            let mut text = self.settings.identity.clone().unwrap_or_else(|| settings::identity().unwrap_or_default());
+            let r = ui.add_enabled(can, egui::TextEdit::singleline(&mut text).desired_width(220.0).hint_text(self.remote.user.clone()));
+            if r.changed() {
+                self.settings.identity = Some(text);
+            }
+            if r.lost_focus() {
+                if let Some(t) = self.settings.identity.take() {
+                    write = Some((IDENTITY, t.trim().to_string()));
+                }
+            }
+            let level = outer_level(IDENTITY);
+            ui.weak(origin_text(level));
+            if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                self.settings.identity = None;
+                write = Some((IDENTITY, String::new()));
+            }
+            ui.end_row();
+            // The values of this computer: the open project may keep its own undo steps.
+            for (key, value, range) in [(UNDO_STEPS, settings::outer_undo_steps(), 1..=10_000), (RECENT_PROJECTS, settings::recent_projects(), 0..=100)] {
+                ui.label(name(key));
+                // Typing, dragging, the arrow keys and the steps of a screen reader change
+                // the value shown alone; it is applied when the editing ends (the field
+                // loses the focus, the drag stops, the page is left, the dialog closes),
+                // so that no value passed on the way drops undo steps or recent projects.
+                // An arrow key steps by one (a whole number's default speed of 0.25 is
+                // rounded back to the value).
+                let mut n = self.settings.counting.filter(|(k, _)| *k == key).map_or(value, |(_, n)| n);
+                let r = ui.add_enabled(can, egui::DragValue::new(&mut n).range(range).speed(1.0).clamp_existing_to_range(false).update_while_editing(false));
+                if r.changed() {
+                    self.settings.counting = Some((key, n));
+                }
+                if r.drag_stopped() || (!r.dragged() && !r.has_focus()) {
+                    if let Some((k, n)) = self.settings.counting.take_if(|(k, _)| *k == key) {
+                        write = Some((k, n.to_string()));
+                    }
+                }
+                let level = outer_level(key);
+                ui.weak(origin_text(level));
+                if ui.add_enabled(can && level == SettingLevel::User, egui::Button::new(tr("Reset to level above"))).clicked() {
+                    write = Some((key, String::new()));
+                }
+                ui.end_row();
+            }
+        });
+        if settings::resolve(&self.session.prj, UNDO_STEPS).1 == SettingLevel::Project {
+            ui.weak(tr_fmt!("The open project keeps its own number of undo steps: {}", settings::undo_steps(&self.session.prj)));
+        }
+        ui.add_space(4.0);
+        ui.weak(tr("A name the project server knows (the signed-in user, or a user name typed for it) signs comments, markups, approvals and new revisions, and is the name checked against the approvers. Without one the name above is written; without that, the account name of this computer or the project's creator."));
+        if let Some((key, value)) = write {
+            self.write_user_setting(ui.ctx(), key, &value);
+        }
+    }
+
+    /// Writes a setting of the user's file and applies it at once.
+    fn write_user_setting(&mut self, ctx: &egui::Context, key: &str, value: &str) {
+        match (self.settings.writer)(key, value) {
+            Ok(()) => self.user_settings_changed(),
+            Err(e) => self.notify_error(ctx, e),
+        }
+    }
+
+    /// A name typed on the General page and not written yet is written when the page is
+    /// left or the dialog closes.
+    fn flush_general(&mut self, ctx: &egui::Context) {
+        if let Some(t) = self.settings.identity.take() {
+            self.write_user_setting(ctx, openecraft_core::settings::IDENTITY, t.trim());
+        }
+        if let Some((key, n)) = self.settings.counting.take() {
+            self.write_user_setting(ctx, key, &n.to_string());
+        }
+    }
+
+    /// The settings of this computer changed: the undo steps and the author of the revision
+    /// lines of every open project and the recent projects take the new values at once, its reports
+    /// with the next analysis.
+    pub(super) fn user_settings_changed(&mut self) {
+        for s in std::iter::once(&mut self.session).chain(self.parked.iter_mut().map(|p| &mut p.session)) {
+            s.follow_undo_steps();
+            s.follow_author();
+            s.invalidate();
+        }
+        crate::recent::keep(&mut self.recent, crate::recent::kept());
     }
 }
 

@@ -16,6 +16,8 @@ pub struct Options {
     pub plugins: Option<String>,
     /// Folder of the project templates of the user.
     pub templates: Option<String>,
+    /// The author of the revision lines of library items (`--author`).
+    pub author: Option<String>,
     /// All parameters as one JSON object (`--json '{…}'`).
     pub json: Option<String>,
     pub help: bool,
@@ -38,9 +40,9 @@ pub fn parse(argv: &[String]) -> Result<Invocation, String> {
 }
 
 /// The options a command may have a parameter of the same name for: `parts_connect
-/// --token`, `vault_download --version`. No other option gives way to a command, so a
+/// --token`, `vault_download --version`, `import_pdf_comments --author`. No other option gives way to a command, so a
 /// plugin command cannot take `--project` or `--lang` away from the command line.
-const SHARED_NAMES: [&str; 2] = ["token", "version"];
+const SHARED_NAMES: [&str; 3] = ["token", "version", "author"];
 
 /// Like [`parse`], for a command whose parameters are `command_params`: after the
 /// command word, `--token` and `--version` are parameters of the command when it has
@@ -96,6 +98,7 @@ pub fn parse_for(argv: &[String], command_params: &[&str]) -> Result<Invocation,
             "lang" => &mut inv.options.lang,
             "plugins" => &mut inv.options.plugins,
             "templates" => &mut inv.options.templates,
+            "author" => &mut inv.options.author,
             "json" => &mut inv.options.json,
             _ => {
                 inv.params.push((name.replace('-', "_"), value));

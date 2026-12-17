@@ -5,6 +5,7 @@
 
 use super::{Fields, Files};
 use crate::document::Document;
+use crate::model::page_graphics::{layers_of, Drawing, Summary};
 use crate::model::{Dimension, ImageItem, Page, PageGraphics, RefDrawing, Shape};
 use openecraft_i18n::tr_fmt;
 use serde::{Deserialize, Serialize};
@@ -48,10 +49,22 @@ fn none<T>(list: &[T]) -> bool {
 }
 
 impl<'a> Graphics<'a> {
-    /// The graphics file of a page whose drawn fields are loaded; none for a page whose graphics
-    /// are on disk, which a save leaves as they are: it never loads them (plan 3.27, section 6).
-    pub(crate) fn of(pg: &'a Page) -> Option<Graphics<'a>> {
-        pg.graphics_if_loaded().map(Graphics::from)
+    /// The graphics file of a page; none for a page whose graphics stay on disk in the save of
+    /// their folder, which leaves the file as it is and never loads it (`Page::graphics_stay`,
+    /// plan 3.27, section 6). Any other save (Save as, `.oec`, `.oecp`, archives) loads them.
+    /// A drawing whose file cannot be read is an error there: it is not written empty
+    /// (`Page::graphics_checked`).
+    pub(crate) fn of(pg: &'a Page) -> Result<Option<Graphics<'a>>, String> {
+        if pg.graphics_stay() {
+            return Ok(None);
+        }
+        pg.graphics_checked().map(|g| Some(Graphics::from(g)))
+    }
+
+    /// The drawing of the file.
+    pub(crate) fn into_drawing(self) -> Drawing {
+        let Graphics { document, shapes, dimensions, images, ref_drawings } = self;
+        Drawing { document: document.map(Cow::into_owned), shapes: shapes.into_owned(), dimensions: dimensions.into_owned(), images: images.into_owned(), ref_drawings: ref_drawings.into_owned() }
     }
 }
 
@@ -69,15 +82,58 @@ impl<'a> From<PageGraphics<'a>> for Graphics<'a> {
 }
 
 /// Gives `pg` the graphics of its graphics file `content` (the open cache: a page section
-/// holds the engineering only).
+/// holds the engineering only). A field that is none of the graphics is an error: reading the
+/// files joins it with the page ([`join_into`]), which keeps one it does not know.
 pub(crate) fn read_into(pg: &mut Page, content: &[u8]) -> Result<(), String> {
-    let Graphics { document, shapes, dimensions, images, ref_drawings } = serde_json::from_slice(content).map_err(|e| e.to_string())?;
-    *pg.graphics_mut().document_mut() = document.map(Cow::into_owned);
-    *pg.graphics_mut().shapes_mut() = shapes.into_owned();
-    *pg.graphics_mut().dimensions_mut() = dimensions.into_owned();
-    *pg.graphics_mut().images_mut() = images.into_owned();
-    *pg.graphics_mut().ref_drawings_mut() = ref_drawings.into_owned();
+    #[derive(Default, Deserialize)]
+    #[serde(default, deny_unknown_fields)]
+    struct Drawn {
+        document: Option<Document>,
+        shapes: Vec<Shape>,
+        dimensions: Vec<Dimension>,
+        images: Vec<ImageItem>,
+        ref_drawings: Vec<RefDrawing>,
+    }
+    let Drawn { document, shapes, dimensions, images, ref_drawings } = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    *pg.graphics_mut().document_mut() = document;
+    *pg.graphics_mut().shapes_mut() = shapes;
+    *pg.graphics_mut().dimensions_mut() = dimensions;
+    *pg.graphics_mut().images_mut() = images;
+    *pg.graphics_mut().ref_drawings_mut() = ref_drawings;
     Ok(())
+}
+
+/// What a page on disk knows of its graphics file `content` without loading it: the IDs and
+/// counts of the drawn items, their layers and whether it holds a document. Reads the IDs and
+/// layers only.
+pub(crate) fn summary(content: &[u8]) -> Result<Summary, String> {
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct Id {
+        id: u64,
+        layer: String,
+    }
+    #[derive(Default, Deserialize)]
+    #[serde(default)]
+    struct Ids {
+        document: Option<serde::de::IgnoredAny>,
+        shapes: Vec<Id>,
+        dimensions: Vec<Id>,
+        images: Vec<Id>,
+        ref_drawings: Vec<Id>,
+    }
+    let Ids { document, shapes, dimensions, images, ref_drawings } = serde_json::from_slice(content).map_err(|e| e.to_string())?;
+    let counts = [shapes.len(), dimensions.len(), images.len(), ref_drawings.len()];
+    let layers = [&shapes, &dimensions, &images].map(|items| layers_of(items.iter().map(|item| &item.layer)));
+    let ids = [shapes, dimensions, images, ref_drawings].into_iter().flatten().map(|item| item.id).collect();
+    Ok(Summary { ids, counts, document: document.is_some(), layers, unread: false })
+}
+
+/// Whether the graphics file `content` holds a field that is none of the graphics, one of a later
+/// version or of another program: it is joined with its page, which keeps the field
+/// ([`join_into`]), instead of staying on disk. A damaged file holds none.
+pub(crate) fn unknown_fields(content: &[u8]) -> bool {
+    serde_json::from_slice::<Fields>(content).is_ok_and(|fields| fields.keys().any(|key| !PageGraphics::FIELDS.contains(&key.as_str())))
 }
 
 /// The id of the page of the page file `content` when the file holds its engineering only:
@@ -102,84 +158,10 @@ pub(crate) fn engineering_file(pg: &Page) -> Result<Vec<u8>, String> {
     crate::model::graphics_apart(|| super::canonical(pg))
 }
 
-/// Whether the engineering of two pages is the same. Every field is named, so a new field
-/// of [`Page`] does not compile until it has a side.
+/// Whether the engineering of two pages is the same ([`Page::same_engineering`], which names
+/// every field, so a new field of [`Page`] does not compile until it has a side).
 pub(crate) fn engineering_eq(a: &Page, b: &Page) -> bool {
-    let Page {
-        id,
-        name,
-        description,
-        section,
-        assignment,
-        function,
-        installation,
-        location,
-        other,
-        product,
-        designation,
-        locked,
-        generated,
-        condition,
-        title_block,
-        frame,
-        scale,
-        grid,
-        document: _,
-        kind,
-        plan,
-        model,
-        report,
-        symbols,
-        wires,
-        texts,
-        shapes: _,
-        dimensions: _,
-        images: _,
-        ref_drawings: _,
-        conn_defs,
-        cable_defs,
-        junctions,
-        values,
-        macro_boxes,
-        structure_boxes,
-        regions,
-        moved_lines,
-        extra,
-    } = a;
-    *id == b.id
-        && *name == b.name
-        && *description == b.description
-        && *section == b.section
-        && *assignment == b.assignment
-        && *function == b.function
-        && *installation == b.installation
-        && *location == b.location
-        && *other == b.other
-        && *product == b.product
-        && *designation == b.designation
-        && *locked == b.locked
-        && *generated == b.generated
-        && *condition == b.condition
-        && *title_block == b.title_block
-        && *frame == b.frame
-        && *scale == b.scale
-        && *grid == b.grid
-        && *kind == b.kind
-        && *plan == b.plan
-        && *model == b.model
-        && *report == b.report
-        && *symbols == b.symbols
-        && *wires == b.wires
-        && *texts == b.texts
-        && *conn_defs == b.conn_defs
-        && *cable_defs == b.cable_defs
-        && *junctions == b.junctions
-        && *values == b.values
-        && *macro_boxes == b.macro_boxes
-        && *structure_boxes == b.structure_boxes
-        && *regions == b.regions
-        && *moved_lines == b.moved_lines
-        && *extra == b.extra
+    a.same_engineering(b)
 }
 
 /// The page of `own` (its engineering) with the graphics of `drawn`.

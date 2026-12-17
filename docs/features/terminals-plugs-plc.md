@@ -2,6 +2,8 @@
 
 Terminal strips with multi-level terminals and accessories, plugs, PLC cards with the exchange to PLC programming tools, and the markers for the workshop.
 
+A new terminal joins the strip of the terminal placed or selected last with the next number; without one it starts a new strip with number 1 at the next free tag (`-X2` when `-X1` exists), named by the device tag format of the project.
+
 ## Terminal strip editor
 
 Terminal order (move up / down, sort; `move_terminal` puts a terminal before another, and a new terminal takes its place among its neighbours by designation), renumbering 1 … n,
@@ -97,8 +99,9 @@ each, the terminal diagram names both wires of a side.
 
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
-and drawn at the ends of its leads, placed like those of other symbols; the terminal
-number stays the designation in the reports (#796).
+and drawn at the ends of its leads, placed like those of other symbols; the reports and
+lists name a connection point with a designation after the terminal number (`-X1:3:a`),
+one without as before (`-X1:3`) (#796).
 
 ## Plugs
 

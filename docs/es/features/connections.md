@@ -159,9 +159,25 @@ hilo/conductor.
 Un punto de definición de conexión sobre un hilo fija
 el número, el color y la sección de toda la conexión y el conductor de su hilo; una
 línea de definición de cable trazada sobre hilos los convierte en conductores de un
-cable (un cable nuevo con conductores numerados, o uno elegido). La comprobación
-notifica los puntos situados junto a los hilos, los puntos contradictorios o no
-aplicados, y las líneas de cables desconocidos.
+cable (un cable nuevo con conductores numerados, o uno elegido). Un punto se queda en su
+tramo del hilo cuando el hilo se mueve, se estira, se curva, se vuelve a trazar, se divide por un
+símbolo insertado o se une con un hilo alineado. El número se lee del punto, así que se
+mantiene con estos cambios; un número escrito para la conexión pasa también al punto, y los
+números automáticos que sustituyen a los puestos a mano los quitan de los puntos. Los
+hilos no llevan número: numerar una conexión sin punto coloca uno para su número, dibujado
+solo como número de hilo y movido con su hilo, y los números de hilo de un proyecto más
+antiguo pasan a esos puntos al abrirlo. Cuando dos puntos de una conexión dan valores
+distintos, como tras unir dos hilos, cuenta el punto más cercano al origen de la conexión;
+la comprobación *Puntos de definición contradictorios* (`conflicting_definition_points`)
+notifica la conexión una vez. Las propiedades del hilo muestran de dónde vienen el número y los valores
+de los puntos. Un
+punto colocado sin línea con el comando `place_definition_point` planifica una conexión
+entre dos puntos de conexión antes de dibujarla; el comando `list_connections` la lista con
+los valores del punto. Una vez dibujada la conexión, la comprobación
+notifica el punto planificado, que ya no lee. La
+comprobación notifica las líneas de cables desconocidos; la
+comprobación *Puntos de definición sin línea* (`orphan_definition_point`) notifica los
+puntos situados junto a los hilos.
 
 ## Símbolos de conexión: piezas en T, esquinas, cruces y puentes
 
@@ -280,7 +296,8 @@ borne son conexiones distintas). Numeración automática: secuencial, página/co
 (`3.4.1`) o por nombre de potencial (`L1`, `+24V`), con prefijo y valor inicial; los
 números fijados a mano se conservan. Se muestran en el esquema, en la lista de
 conexiones y en la lista de hilos del armario; comprobaciones de números en conflicto y
-duplicados.
+duplicados. Un proyecto con números de conexión se escribe en el formato de archivo 11,
+que la versión 0.1.6 y las anteriores no abren.
 
 Para hilos precortados, el proyecto puede numerar en su lugar cada hilo (*Un número
 por hilo* en la numeración de hilos, `set_wire_numbering --per wire`): una conexión se

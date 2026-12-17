@@ -43,7 +43,7 @@ impl Point {
 }
 
 pub(crate) fn is_plc(symbols: &crate::symlib::Symbols, s: &SymbolInst) -> bool {
-    symbols.get(&s.sym).is_some_and(|d|d.func==Func::Plc || !d.plc_channels.is_empty() && !matches!(d.func,Func::Overview|Func::Graphic))
+    symbols.get(&s.sym).is_some_and(|d|s.func(&d)==Func::Plc || !d.plc_channels.is_empty() && !matches!(s.func(&d),Func::Overview|Func::Graphic))
 }
 
 /// Prefix, byte and bit of an address.
@@ -97,7 +97,7 @@ pub fn representations(prj: &Project, nl: &Netlist) -> Vec<Point> {
     // thousands of pins on large projects).
     let mut by_net: HashMap<usize, Vec<(String, PinAt)>> = HashMap::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        if pg.kind != PageKind::Schematic {
+        if !prj.analysed(pg) {
             continue;
         }
         for (si, s) in pg.symbols.iter().enumerate() {

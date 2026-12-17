@@ -83,7 +83,7 @@ pub fn passes_current(prj: &Project, s: &SymbolInst) -> bool {
         kind_of_symbol(&s.sym),
         Some(FnKind::MainContacts3 | FnKind::MainContacts4 | FnKind::MainContact | FnKind::Overload | FnKind::Disconnector3 | FnKind::ResidualCurrent)
     )
-        || prj.symbol(&s.sym).is_some_and(|d| d.func == Func::Aux(ContactKind::MainNo))
+        || prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Aux(ContactKind::MainNo))
         || (is_protective(&s.sym) && isolates_only(prj, &s.tag))
 }
 
@@ -331,7 +331,7 @@ fn protected_at_end(prj: &Project, net: &crate::netlist::Net, tag: &str, turned:
 pub fn overloads(prj: &Project, nl: &Netlist, open: &Netlist) -> Vec<Overload> {
     let mut out = Vec::new();
     let turned = fed_at_even(prj, nl);
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if !is_protective(&s.sym) || s.tag.is_empty() {
                 continue;
@@ -411,7 +411,7 @@ pub fn cable_drops(prj: &Project, conns: &[Connection]) -> Vec<CableDrop> {
                 }
                 continue;
             }
-            let func = prj.symbol(&s.sym).map(|d| d.func);
+            let func = prj.symbol(&s.sym).map(|d| s.func(&d));
             let measuring = matches!(kind_of_symbol(&s.sym), Some(FnKind::Meter | FnKind::CurrentTransformer));
             if func.is_some_and(|f| f.is_feedthrough()) || is_protective(&s.sym) || measuring || tags.contains(&s.tag.as_str()) {
                 continue;

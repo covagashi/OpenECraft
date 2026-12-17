@@ -174,9 +174,9 @@ pub fn items(prj: &Project, conns: &[Connection], scope: Scope) -> Vec<Item> {
         }
         Scope::Device => {
             let mut seen = BTreeSet::new();
-            for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+            for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
                 for s in &pg.symbols {
-                    if s.tag.is_empty() || !prj.symbol(&s.sym).is_some_and(|d| d.func.has_tag()) || !seen.insert(s.tag.clone()) {
+                    if s.tag.is_empty() || !prj.symbol(&s.sym).is_some_and(|d| s.func(&d).has_tag()) || !seen.insert(s.tag.clone()) {
                         continue;
                     }
                     let d = prj.devices.get(&s.tag);

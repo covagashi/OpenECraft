@@ -1,7 +1,7 @@
 //! The drawing interface the pages are drawn through ([`Draw`]): the canvas, the SVG, PDF
 //! and DXF exports implement it, so what you see is what you print.
 
-use crate::geom::{p, P, R};
+use crate::geom::{cubic_points, p, Cubic, P, R};
 use crate::model::{ImageItem, SymbolInst, VAnchor};
 
 use crate::symbols::{Anchor, SymbolDef};
@@ -61,6 +61,16 @@ pub trait Draw {
         all.extend_from_slice(pts);
         self.poly(&all, true, 0.0, ink, true);
     }
+    /// Draws Bézier pieces that follow one another (a spline); `closed`: the last ends
+    /// where the first starts. By default the line through points along them; back ends
+    /// with curves (SVG, PDF) write the pieces themselves.
+    fn curve(&mut self, pieces: &[Cubic], closed: bool, width: f32, ink: Ink, fill: bool) {
+        let mut pts = cubic_points(pieces);
+        if closed && pts.len() > 1 {
+            pts.pop();
+        }
+        self.poly(&pts, closed, width, ink, fill);
+    }
     fn rect(&mut self, a: P, b: P, width: f32, ink: Ink, fill: bool) {
         self.poly(&[a, p(b.x, a.y), b, p(a.x, b.y)], true, width, ink, fill);
     }
@@ -77,6 +87,8 @@ pub trait Draw {
     fn link_at(&mut self, min: P, max: P, page: usize, _at: P) {
         self.link(min, max, page);
     }
+    /// The symbol the next link leads to (`symbol_targets`); back ends that link to pages need it not.
+    fn link_symbol(&mut self, _id: u64) {}
     /// Width of `part` of the plain text `text` (a prefix or a word of it) at `size`, as
     /// this back end draws `text`; links over parts of a text are placed with it.
     fn measure(&self, part: &str, _text: &str, size: f32) -> f32 {

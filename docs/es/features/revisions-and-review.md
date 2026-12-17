@@ -57,6 +57,15 @@ comentarios (*Comentarios › Importar comentarios PDF…*, comando `import_pdf_
 los rectángulos y las líneas se convierten además en marcado redline, y los comentarios
 importados anteriormente se omiten.
 
+El nombre de los comentarios, respuestas, marcas, aprobaciones y revisiones nuevas, que
+también se compara con los aprobadores, es un nombre que el servidor de proyectos conoce
+(el usuario del proyecto compartido abierto, también con la sesión caducada, el
+llamante que nombra un servidor detrás de Cloudflare Access, el usuario con la sesión
+iniciada, un nombre de usuario escrito para el servidor); sin él, el nombre de *Ajustes ›
+General* (también el creador de un proyecto nuevo), si no, el nombre de la cuenta de este
+equipo o el creador del proyecto. Un nombre fijado allí cambia el nombre con el que se
+comprueban las aprobaciones.
+
 ## Solicitudes de cambio
 
 Solicitudes procedentes de dentro o de fuera del proyecto (número, título,

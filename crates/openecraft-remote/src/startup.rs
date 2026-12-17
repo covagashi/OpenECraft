@@ -163,6 +163,12 @@ pub fn reopen_page_setting() -> bool {
     settings::outer(settings::REOPEN_PAGE).is_some_and(|(v, _)| v == "true")
 }
 
+/// The dialogs open when the editor ended open again in the project reopened at the start
+/// ([`settings::REOPEN_DIALOGS`] of the levels of this computer).
+pub fn reopen_dialogs_setting() -> bool {
+    settings::outer(settings::REOPEN_DIALOGS).is_some_and(|(v, _)| v == "true")
+}
+
 /// What the start does ([`Reopen::deciding`]): on, the last project is reopened; off, a
 /// stored *Reopen last project* shows the start page instead and the other choices stay.
 pub fn effective(stored: &Startup, chosen: bool, reopen: &Reopen) -> Startup {

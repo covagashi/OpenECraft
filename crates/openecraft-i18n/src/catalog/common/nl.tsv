@@ -42,6 +42,7 @@ At rest	In rust
 Automatic	Automatisch
 Automation	Automatisering
 Aux	Hulp
+Average	Gemiddeld
 Average illuminance	Gemiddelde verlichtingssterkte
 Barrier	Afscherming
 Below	Onder
@@ -120,6 +121,7 @@ Connecting…	Verbinden…
 Connection class	Verbindingsklasse
 Connection class {} already exists	Verbindingsklasse {} bestaat al
 Connection point	Aansluitpunt
+Connection point {}	Aansluitpunt {}
 Connection points	Aansluitpunten
 Connections	Verbindingen
 Connector	Connector
@@ -184,6 +186,7 @@ Diode	Diode
 Direction	Richting
 Discard	Verwerpen
 Discard changes	Wijzigingen verwerpen
+Discard the unsaved changes of {}?	De niet-opgeslagen wijzigingen van {} negeren?
 Disconnector, main switch	Scheidingsschakelaar, hoofdschakelaar
 Display	Weergave
 Document	Document
@@ -337,6 +340,7 @@ Length	Lengte
 Letter-code class	Lettercodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letters A tot en met Z, verdere toegestane codes na | (QA|FC); leeg: de letters van de symbolen
 Level	Niveau
+Library items	Bibliotheekitems
 Lifecycle	Levenscyclus
 Light	Licht
 Light distribution	Lichtverdeling
@@ -375,6 +379,7 @@ Maintenance factor	Onderhoudsfactor
 Manufacturer	Fabrikant
 Manufacturers	Fabrikanten
 Manufacturing	Productie
+Markers	Markeringen
 Marking	Markering
 Match case	Hoofdlettergevoelig
 Material	Materiaal
@@ -497,7 +502,9 @@ OK	OK
 Off	Uit
 On	Aan
 Only rows containing this text	Alleen rijen die deze tekst bevatten
+Only the items of this kind, e.g. part, symbol or title_block	Alleen de items van deze soort, bijv. part, symbol of title_block
 Only web and e-mail addresses (http, https, mailto) are links	Alleen web- en e-mailadressen (http, https, mailto) zijn links
+Open the dialogs again that were open at exit in the reopened project	De dialoogvensters die bij het afsluiten open waren opnieuw openen in het heropende project
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft wordt zonder garantie geleverd. De berekeningen en controles ondersteunen het ontwerp; een gekwalificeerd persoon moet de resultaten toetsen aan de geldende normen en voorschriften.
 Operating pressure	Werkdruk
@@ -520,6 +527,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC-adres {} op meerdere kaarten gebruikt: {}
 PLC address {} used {} times on card {}	PLC-adres {} {} keer op kaart {} gebruikt
 PLC card	PLC-kaart
+PLC channels	PLC-kanalen
 PV array	PV-veld
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Verpakkingseenheid
@@ -805,6 +813,7 @@ Texts	Teksten
 The PLC plugin is switched off	De PLC-plugin is uitgeschakeld
 The change could not be made an undo step and was not made	De wijziging kon geen stap voor ongedaan maken worden en is niet uitgevoerd
 The doors shown closed (otherwise they are left out and the inside shows)	De deuren gesloten getoond (anders worden ze weggelaten en is de binnenkant te zien)
+The first {} of {} rows	De eerste {} van {} rijen
 The freestanding PV array {} stands outside the plot boundary	Het vrijstaande PV-veld {} staat buiten de perceelgrens
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	De verblinding wordt beoordeeld op aangenomen zitplaatsen: op een raster, zittend, kijkend langs beide assen van de ruimte
 The glare rating UGR {} is above its limit of {}	De verblindingswaarde UGR {} ligt boven zijn limiet van {}
@@ -858,6 +867,7 @@ Unknown face: {}	Onbekend vlak: {}
 Unknown field: {}	Onbekend veld: {}
 Unknown format: {}	Onbekende indeling: {}
 Unknown function definition: {}	Onbekende functiedefinitie: {}
+Unknown kind of library item: {} (kinds: {})	Onbekende soort bibliotheekitem: {} (soorten: {})
 Unknown language: {}	Onbekende taal: {}
 Unknown macro box	Onbekend macrokader
 Unknown node: {}	Onbekend knooppunt: {}
@@ -930,6 +940,7 @@ page {}	pagina {}
 pcs	st.
 portrait	staand
 rejected	afgewezen
+removed	verwijderd
 right	naar rechts
 spare	reserve
 strip {} mm, {}	strippen {} mm, {}
@@ -948,6 +959,7 @@ yes	ja
 {} is missing at this revision	{} ontbreekt in deze revisie
 {} is not a PNG or JPEG image	{} is geen PNG- of JPEG-afbeelding
 {} is not defined	{} is niet gedefinieerd
+{} is used by: {}	{} wordt gebruikt door: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, gelijkmatigheid {}
 {} mm	{} mm

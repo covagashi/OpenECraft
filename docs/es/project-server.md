@@ -208,7 +208,11 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   servidor o un archivo o proyecto del servidor elegido. Bajo *Volver a abrir el último
   proyecto*, *Mostrar la página mostrada por última vez en el proyecto reabierto* abre la
   página que se veía al cerrar el editor (archivo local, carpeta o proyecto del
-  servidor; solo en el escritorio). La elección es también el ajuste
+  servidor; solo en el escritorio). *Volver a abrir en el proyecto reabierto los
+  diálogos abiertos al salir* (`project.reopen_dialogs`) vuelve a abrir los diálogos que
+  estaban abiertos al cerrar el editor: *Ajustes* en el nodo mostrado, *Propiedades del
+  proyecto*, *Propiedades de la sección*, *Numeración de dispositivos*, *Renumerar
+  páginas* y *Mantenimiento del proyecto*. La elección es también el ajuste
   `project.reopen_last_project`: cuenta primero el valor del usuario, luego la elección
   hecha aquí, luego el puesto y la empresa, que solo cuentan mientras el usuario no ha
   elegido nunca aquí (cualquier clic en una elección cuenta; los ajustes de versiones

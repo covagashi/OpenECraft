@@ -69,18 +69,24 @@ impl Line {
         }
     }
 
-    /// The line as JSON with its newline.
+    /// The line as JSON with its newline. Panics for an op with a page whose drawing cannot be
+    /// read: what is written goes through [`Line::encode`].
     pub fn to_json(&self) -> String {
-        serde_json::to_string(self).expect("a line is plain data") + "\n"
+        self.json().expect("a line is plain data")
+    }
+
+    fn json(&self) -> Result<String, String> {
+        serde_json::to_string(self).map(|json| json + "\n").map_err(|e| e.to_string())
     }
 
     /// [`Line::to_json`], or an error when the text would not read back to the same text:
     /// JSON has no numbers that are not finite (written as `null`), so a line holding one in
-    /// a number field is refused.
+    /// a number field is refused; so is one with a page whose drawing cannot be read
+    /// (`Page::graphics_checked`).
     pub fn encode(&self) -> Result<String, String> {
-        let json = self.to_json();
+        let json = self.json()?;
         match serde_json::from_str::<Line>(&json) {
-            Ok(back) if back.to_json() == json => Ok(json),
+            Ok(back) if back.json().as_ref() == Ok(&json) => Ok(json),
             Ok(_) => Err(format!("line {} does not read back as written", self.seq)),
             Err(e) => Err(format!("line {} does not read back: {e}", self.seq)),
         }

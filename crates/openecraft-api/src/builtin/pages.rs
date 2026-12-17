@@ -63,6 +63,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("prefix", Kind::Str, tr_const!("In front of the page name (default /)")),
             optional("separator", Kind::Str, tr_const!("Between page and column (default .)")),
             optional("row", Kind::Bool, tr_const!("Show the row after the column")),
+            optional("row_separator", Kind::Str, tr_const!("Between column and row when row is shown (default: same as separator; empty string joins them, e.g. /3.4B)")),
             optional("structure", Kind::Str, tr_const!("Structure of the target page: different (default), always or never")),
             optional("page", Kind::Str, tr_const!("Page of the target: full (default) or local (number within the section if both pages are in the same section)")),
             optional("interruptions", Kind::Str, tr_const!("Interruption points refer to: all (default), star, pairs or chain")),
@@ -153,6 +154,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
             optional("explode_axis", Kind::Str, tr_const!("Model view: the axis (x, y or z) the parts move apart along")),
             optional("dimension", Kind::Str, tr_const!("Model view: adds a dimension between two points of the model in mm: x1,y1,z1,x2,y2,z2; none: removes all dimensions")),
             optional("lineup", Kind::Bool, tr_const!("Model view: the whole line-up the enclosure is bayed in instead of the enclosure alone")),
+            optional("mounting_face", Kind::Str, tr_const!("Mounting layout: the one face shown alone, larger and with the legend plates of its devices (plate, door, left, right, rear, roof or bottom); all: every face that carries items")),
         ],
         run: set_page,
     },
@@ -203,6 +205,30 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Sorts the pages by their designation within the sections: by the levels of the page tree (all aspects without), the codes of a page aspect in the order of their definition, then by page number"),
         params: &[],
         run: sort_pages,
+    },
+    CtxSpec {
+        name: "list_page_types",
+        help: tr_const!("Lists the page types: the built-in ones and those of the project, with their flags"),
+        params: &[],
+        run: |c, _| Ok(list_page_types(c.project())),
+    },
+    CtxSpec {
+        name: "define_page_type",
+        help: tr_const!("Adds or changes a page type of the project based on a built-in one; a type with the key of a built-in one takes its place"),
+        params: &[
+            param("key", Kind::Str, tr_const!("Key of the type")),
+            optional("name", Kind::Str, tr_const!("Name")),
+            optional("base", Kind::Str, tr_const!("Key of the built-in type whose pages may take it (list_page_types)")),
+            optional("flags", Kind::Str, tr_const!("Flags separated by commas: analysed, autoconnect, report, graphic, planning, topology")),
+            optional("remove", Kind::Bool, tr_const!("Remove the type: its pages take the built-in type of their kind")),
+        ],
+        run: |c, a| c.edit(|prj| define_page_type(prj, a)),
+    },
+    CtxSpec {
+        name: "set_page_type",
+        help: tr_const!("Gives a page a type based on the built-in type of its kind; a graphic type is refused for a page with functions"),
+        params: &[PAGE, param("type", Kind::Str, tr_const!("Key of the type (list_page_types)"))],
+        run: |c, a| set_page_type(c, a),
     },
 ];
 
@@ -326,15 +352,17 @@ fn list_pages(prj: &Project, a: &Args) -> Result<Value, String> {
 }
 
 fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
-    let pg = &prj.pages[page_index(prj, a.req("page"))?];
+    let pi = page_index(prj, a.req("page"))?;
+    let pg = &prj.pages[pi];
     let (nl, open) = (Netlist::build(prj, true), Netlist::build(prj, false));
+    let numbers = openecraft_core::wirenum::wire_numbers(prj, &open, Some(pi));
     let mut v = page_json(pg);
     let symbols = prj.symbol_table();
     v["symbols"] = pg
         .symbols
         .iter()
         .map(|s| {
-            let mut v = symbol_json(&symbols, s);
+            let mut v = symbol_json(prj, &symbols, s);
             v["placed_properties"] = s.props.iter().map(|pp| json!({ "key": pp.key, "dx": pp.offset.x, "dy": pp.offset.y, "size": pp.size, "hidden": pp.text.hidden, "dock_to": pp.position.dock.as_ref().map(|d| d.to.as_str()) })).collect();
             v
         })
@@ -348,7 +376,7 @@ fn get_page(prj: &Project, a: &Args) -> Result<Value, String> {
                 "id": w.id,
                 "from": xy(w.a),
                 "to": xy(w.b),
-                "number": w.number,
+                "number": numbers.get(&w.id).cloned().unwrap_or_default(),
                 "color": w.color,
                 "cross_section": w.cross_section,
                 "class": w.class,
@@ -593,6 +621,19 @@ fn set_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         }
         ctx.set(id, PropRef::PageGrid, Prop::Num(g))?;
     }
+    if let Some(t) = a.str("mounting_face") {
+        if !matches!(ctx.project().pages[i].kind, PageKind::Mounting(_)) {
+            return Err(tr_fmt!("Page {} is no mounting layout", ctx.project().pages[i].name));
+        }
+        let key = match t.trim().to_ascii_lowercase().as_str() {
+            "" | "all" => String::new(),
+            k => match openecraft_core::panel::Face::from_key(k).filter(|f| openecraft_core::panel::Face::ALL.contains(f)) {
+                Some(f) => f.key().to_string(),
+                None => return Err(crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown face: {}", t))),
+            },
+        };
+        ctx.set(id, PropRef::PageMountingFace, Prop::Text(key))?;
+    }
     if let Some(plan) = plan_of(ctx.project(), i, a)? {
         ctx.set(id, PropRef::PagePlan, Prop::Plan(Box::new(plan)))?;
     }
@@ -661,6 +702,9 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
         if let Some(v) = a.value("row").and_then(Value::as_bool) {
             x.row = v;
         }
+        if let Some(v) = a.str("row_separator") {
+            x.row_separator = if v == x.separator { None } else { Some(v.to_string()) };
+        }
         if let Some(v) = a.value("contact_image").and_then(Value::as_bool) {
             x.hide_contact_image = !v;
         }
@@ -718,7 +762,7 @@ fn set_cross_references(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
             InterruptionMode::Pairs => "pairs",
             InterruptionMode::Chain => "chain",
         };
-        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
+        Ok(json!({ "prefix": x.prefix, "separator": x.separator, "row": x.row, "row_separator": x.effective_row_separator(), "structure": structure, "page": page, "interruptions": interruptions, "interruption_text": x.interruption_text, "contact_image": !x.hide_contact_image, "contact_image_devices": x.contact_image_devices, "contact_image_place": x.contact_image_place.code(), "contact_image_form": x.contact_image_form.code(), "first_only": x.first_only }))
     })
 }
 
@@ -733,7 +777,7 @@ fn list_cross_references(prj: &Project, a: &Args) -> Result<Value, String> {
             let refs = openecraft_core::references::shown(prj, &idx, pi, &def, symbol);
             rows.push(json!({"id":symbol.id,"page":page.name,"tag":symbol.tag,
                 "text":openecraft_core::references::text(&refs),
-                "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str())})).collect::<Vec<_>>() }));
+                "references":refs.iter().map(|r|json!({"text":r.text,"page":r.page.map(|p|prj.pages[p].name.as_str()),"id":(r.sym_id != 0).then_some(r.sym_id)})).collect::<Vec<_>>() }));
         }
     }
     Ok(rows.into())
@@ -788,6 +832,116 @@ fn delete_page(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
     }
     let pg = ctx.edit(|p| ops::delete_page(p, i).map_err(|e| tr(e).to_string()))?;
     Ok(json!({ "deleted": pg.name }))
+}
+
+fn page_type_json(t: &page_types::PageType) -> Value {
+    let flags: Vec<&str> = [("analysed", t.analysed), ("autoconnect", t.autoconnect), ("report", t.report), ("graphic", t.graphic), ("planning", t.planning), ("topology", t.topology)].into_iter().filter(|(_, on)| *on).map(|(f, _)| f).collect();
+    json!({ "key": t.key, "name": t.title(), "base": t.base_key(), "flags": flags, "origin": t.origin, "document_kind": t.document_kind })
+}
+
+fn list_page_types(prj: &Project) -> Value {
+    let builtin = page_types::BUILTIN.iter().filter_map(|(k, ..)| page_types::builtin(k)).filter(|b| !prj.page_types.iter().any(|t| t.key == b.key));
+    Value::Array(builtin.chain(prj.page_types.iter().cloned()).map(|t| page_type_json(&t)).collect())
+}
+
+fn define_page_type(prj: &mut Project, a: &Args) -> Result<Value, String> {
+    let key = a.req("key").trim();
+    if a.flag("remove") {
+        let n = prj.page_types.len();
+        prj.page_types.retain(|t| t.key != key);
+        if prj.page_types.len() == n {
+            return Err(tr_fmt!("No page type {}", key));
+        }
+        // Pages of a removed type take the built-in type of their kind.
+        prj.pages.iter_mut().filter(|p| p.type_key == key).for_each(|p| p.type_key.clear());
+        return Ok(json!({ "removed": key }));
+    }
+    if key.is_empty() || !key.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_') {
+        return Err(tr_fmt!("A page type key is lower case letters, digits and _: {}", key));
+    }
+    let builtin = page_types::builtin(key);
+    let base = match (a.str("base").map(str::trim).filter(|b| !b.is_empty()), &builtin) {
+        (_, Some(_)) => String::new(),
+        (Some(b), None) if page_types::builtin(b).is_some() => b.to_string(),
+        (Some(b), None) => return Err(tr_fmt!("No built-in page type {}", b)),
+        (None, None) => match prj.page_types.iter().find(|t| t.key == key) {
+            Some(t) => t.base.clone(),
+            None => return Err(tr_fmt!("A new page type needs the built-in type it is based on: {}", key)),
+        },
+    };
+    let mut t = prj.page_types.iter().find(|t| t.key == key).cloned().or_else(|| builtin.clone()).unwrap_or_else(|| page_types::PageType { name: key.to_string(), ..page_types::builtin(&base).expect("built-in base") });
+    t.key = key.to_string();
+    t.base = base;
+    if let Some(name) = a.str("name") {
+        t.name = name.trim().to_string();
+    }
+    if let Some(flags) = a.str("flags") {
+        let (mut an, mut au, mut re, mut gr, mut pl, mut to) = (false, false, false, false, false, false);
+        for f in flags.split(',').map(str::trim).filter(|f| !f.is_empty()) {
+            match f {
+                "analysed" => an = true,
+                "autoconnect" => au = true,
+                "report" => re = true,
+                "graphic" => gr = true,
+                "planning" => pl = true,
+                "topology" => to = true,
+                _ => return Err(tr_fmt!("Unknown page type flag {} (use analysed, autoconnect, report, graphic, planning, topology)", f)),
+            }
+        }
+        if au && !an {
+            return Err(tr("A page type that connects automatically must be analysed").to_string());
+        }
+        (t.analysed, t.autoconnect, t.report, t.graphic, t.planning, t.topology) = (an, au, re, gr, pl, to);
+    }
+    // What `set_page_type` refuses, a change of the type does not bring to the pages that have it.
+    let turns_graphic = t.graphic && !prj.page_types.iter().find(|x| x.key == key).cloned().or(builtin).is_some_and(|x| x.graphic);
+    for page in prj.pages.iter().filter(|p| prj.page_type(p).key == key) {
+        if page_types::key_of(page.kind) != t.base_key() {
+            return Err(not_based(page, key));
+        }
+        if turns_graphic {
+            refuse_functions(page)?;
+        }
+    }
+    let shown = page_type_json(&t);
+    match prj.page_types.iter_mut().find(|x| x.key == key) {
+        Some(x) => *x = t,
+        None => prj.page_types.push(t),
+    }
+    Ok(shown)
+}
+
+fn not_based(page: &Page, key: &str) -> String {
+    tr_fmt!("Page {} cannot take the page type {}: it is not based on the type of its kind ({})", page.name, key, page_types::key_of(page.kind))
+}
+
+/// Refuses a page that holds functions, for a graphic type.
+fn refuse_functions(page: &Page) -> Result<(), String> {
+    let functions: Vec<String> = page.symbols.iter().filter(|s| s.device.id().is_some() || !s.tag.is_empty()).map(|s| s.id.to_string()).collect();
+    if functions.is_empty() {
+        return Ok(());
+    }
+    Err(tr_fmt!("Page {} holds functions, which a graphic page type does not take: {}", page.name, functions.join(", ")))
+}
+
+fn set_page_type(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {
+    let prj = ctx.project();
+    let i = page_index(prj, a.req("page"))?;
+    let key = a.req("type").trim();
+    let page = &prj.pages[i];
+    let Some(t) = prj.page_types_for(page.kind).into_iter().find(|t| t.key == key) else {
+        return Err(not_based(page, key));
+    };
+    if t.graphic {
+        refuse_functions(page)?;
+    }
+    let stored = if key == page_types::key_of(page.kind) { String::new() } else { key.to_string() };
+    let name = page.name.clone();
+    ctx.edit(|p| {
+        p.pages[i].type_key = stored;
+        Ok(())
+    })?;
+    Ok(json!({ "page": name, "type": key }))
 }
 
 #[cfg(test)]

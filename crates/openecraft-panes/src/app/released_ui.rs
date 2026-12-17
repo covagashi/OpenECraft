@@ -17,11 +17,10 @@ pub struct Prompt {
 
 /// Makes the edit of `prompt` in the next revision as one undo step named after its command: the next revision is
 /// started for the released pages of the prompt (`revision::start_next`), then the edit is made on them. When either
-/// fails nothing changes.
-pub fn start_revision(session: &mut Session, prompt: &Prompt, date: &str) -> Result<(), String> {
+/// fails nothing changes. `author` signs the revision: the user name of the front end (`settings::signer`).
+pub fn start_revision(session: &mut Session, prompt: &Prompt, date: &str, author: &str) -> Result<(), String> {
     super::edit_copy(session, prompt.command, |prj| {
-        let author = prj.info.creator.clone();
-        openecraft_core::revision::start_next(prj, &prompt.refusal.pages, date, &author)?;
+        openecraft_core::revision::start_next(prj, &prompt.refusal.pages, date, author)?;
         (prompt.retry)(prj)
     })
 }

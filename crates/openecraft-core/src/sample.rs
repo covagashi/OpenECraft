@@ -221,6 +221,8 @@ pub(crate) fn number_wires(prj: &mut Project) {
     let open = crate::netlist::Netlist::build(prj, false);
     let bridged = crate::netlist::Netlist::build(prj, true);
     crate::wirenum::renumber(prj, &open, &bridged, false);
+    // Their numbers are written in the newest file format.
+    prj.format = prj.file_format();
 }
 
 pub(crate) struct Pg<'a> {

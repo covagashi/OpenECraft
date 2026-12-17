@@ -12,6 +12,7 @@ use crate::panel::{self, ItemKind, PanelItem};
 use crate::symbols::Func;
 use std::collections::BTreeSet;
 
+pub mod placements;
 pub mod probe;
 
 /// A selection of the panel layout and its 3D view.
@@ -193,7 +194,7 @@ pub fn delete_completely(prj: &mut Project, items: &[(usize, u64)], symbols: &[(
     }
     for &(pi, id) in symbols {
         let Some(s) = prj.pages.get(pi).and_then(|p| p.symbols.iter().find(|s| s.id == id)) else { continue };
-        let func = prj.symbol(&s.sym).map(|d| d.func);
+        let func = prj.symbol(&s.sym).map(|d| s.func(&d));
         if s.tag.is_empty() || func.is_some_and(|f| !f.has_tag()) || prj.cable(&s.tag).is_some() {
             continue;
         }

@@ -89,13 +89,13 @@ fn copies_go_into_a_folder_stored_as_the_original() {
     let file = dir.join("plant.oec");
     std::fs::write(&file, prj.to_json()).unwrap();
 
-    let same = copy_into(&file, &to, Scope::Full, None, &opts(), &[]).unwrap();
+    let same = copy_into(&file, &to, Scope::Full, None, &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(same, to.join("plant.oec"));
     assert_eq!(projects::read_path(&same).unwrap().0.info.name, prj.info.name);
-    let again = copy_into(&file, &to, Scope::Full, None, &opts(), &[]).unwrap_err();
+    let again = copy_into(&file, &to, Scope::Full, None, &opts(), &|_| Vec::new()).unwrap_err();
     assert!(again.contains("plant.oec"), "{again}");
 
-    let header = copy_into(&file, &to, Scope::HeaderOnly, Some("Line 2"), &opts(), &[]).unwrap();
+    let header = copy_into(&file, &to, Scope::HeaderOnly, Some("Line 2"), &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(header, to.join("Line 2.oec"));
     let read = projects::read_path(&header).unwrap().0;
     assert_eq!((read.info.name.as_str(), read.pages.len(), read.devices.len()), ("Line 2", 1, 0));
@@ -103,16 +103,16 @@ fn copies_go_into_a_folder_stored_as_the_original() {
     // A project folder becomes a folder of its own.
     let manifest = dir.join("Folder").join("Folder.oecproj");
     crate::store::ProjectFolderStore::create(&manifest, &prj).unwrap();
-    let folder = copy_into(&manifest, &to, Scope::WithoutReports, Some("Line 3"), &opts(), &[]).unwrap();
+    let folder = copy_into(&manifest, &to, Scope::WithoutReports, Some("Line 3"), &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(folder, to.join("Line 3").join("Line 3.oecproj"));
     let read = projects::read_path(&folder).unwrap().0;
     assert_eq!(read.info.name, "Line 3");
     assert!(!kinds(&read).iter().any(|k| matches!(k, PageKind::Report(_))));
-    let twice = copy_into(&manifest, &to, Scope::Full, Some("Line 3"), &opts(), &[]);
+    let twice = copy_into(&manifest, &to, Scope::Full, Some("Line 3"), &opts(), &|_| Vec::new());
     assert!(twice.is_err());
 
     // A name with forbidden characters is refused, nothing is written.
-    let bad = copy_into(&file, &to, Scope::Full, Some("A/B:C"), &opts(), &[]).unwrap_err();
+    let bad = copy_into(&file, &to, Scope::Full, Some("A/B:C"), &opts(), &|_| Vec::new()).unwrap_err();
     assert!(bad.contains("/ :"), "{bad}");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -137,14 +137,14 @@ fn the_copy_of_an_archive_is_dated_today_and_says_whose_copy_it_is() {
     let dir = temp_dir("archive");
     let file = dir.join("plant.oecz");
     let original = archive::ArchiveOptions { comment: "As built".into(), date: "2026-03-01".into(), ..Default::default() };
-    std::fs::write(&file, archive::archive_with(&project(), &original, Vec::new())).unwrap();
-    let copied = copy_into(&file, &dir.join("copies"), Scope::WithoutReports, None, &opts(), &[]).unwrap();
+    std::fs::write(&file, archive::archive_with(&project(), &original, Vec::new()).unwrap()).unwrap();
+    let copied = copy_into(&file, &dir.join("copies"), Scope::WithoutReports, None, &opts(), &|_| Vec::new()).unwrap();
     let manifest = archive::manifest(&std::fs::read(&copied).unwrap()).unwrap();
     assert_eq!(manifest.archived, "2026-12-08");
     assert_eq!(manifest.comment, "Copy (Entire project without reports) of the archive of 2026-03-01: As built");
     // Without a comment the copy still says what it is.
     let bare = archive::ArchiveOptions { date: "2026-03-01".into(), ..Default::default() };
-    let opts = archive_of(&archive::archive_with(&project(), &bare, Vec::new()), Scope::HeaderOnly, &opts());
+    let opts = archive_of(&archive::archive_with(&project(), &bare, Vec::new()).unwrap(), Scope::HeaderOnly, &opts());
     assert_eq!((opts.comment.as_str(), opts.date.as_str()), ("Copy (Header data only) of the archive of 2026-03-01", "2026-12-08"));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -154,15 +154,15 @@ fn a_name_given_with_a_project_extension_has_it_once() {
     let dir = temp_dir("name-ext");
     let file = dir.join("plant.oec");
     std::fs::write(&file, project().to_json()).unwrap();
-    let copied = copy_into(&file, &dir.join("copies"), Scope::Full, Some("Line C.oec"), &opts(), &[]).unwrap();
+    let copied = copy_into(&file, &dir.join("copies"), Scope::Full, Some("Line C.oec"), &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(copied, dir.join("copies").join("Line C.oec"));
     assert_eq!(projects::read_path(&copied).unwrap().0.info.name, "Line C");
     let manifest = dir.join("Folder").join("Folder.oecproj");
     crate::store::ProjectFolderStore::create(&manifest, &project()).unwrap();
-    let folder = copy_into(&manifest, &dir.join("copies"), Scope::Full, Some("Line D.OECPROJ"), &opts(), &[]).unwrap();
+    let folder = copy_into(&manifest, &dir.join("copies"), Scope::Full, Some("Line D.OECPROJ"), &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(folder, dir.join("copies").join("Line D").join("Line D.oecproj"));
     // A name of a hidden file is refused.
-    assert!(copy_into(&file, &dir.join("copies"), Scope::Full, Some(".Plant"), &opts(), &[]).unwrap_err().contains("dot"));
+    assert!(copy_into(&file, &dir.join("copies"), Scope::Full, Some(".Plant"), &opts(), &|_| Vec::new()).unwrap_err().contains("dot"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -177,11 +177,11 @@ fn the_copy_of_a_project_folder_keeps_its_models_and_the_entire_one_its_history(
     std::fs::write(plant.join("models").join("part.stl"), "solid part").unwrap();
     std::fs::write(plant.join("history").join("log.jsonl"), "{}").unwrap();
     let to = dir.join("copies");
-    let full = copy_into(&manifest, &to, Scope::Full, Some("Full"), &opts(), &[]).unwrap();
+    let full = copy_into(&manifest, &to, Scope::Full, Some("Full"), &opts(), &|_| Vec::new()).unwrap();
     let full = full.parent().unwrap();
     assert_eq!(std::fs::read_to_string(full.join("models").join("part.stl")).unwrap(), "solid part");
     assert!(full.join("history").join("log.jsonl").is_file());
-    let header = copy_into(&manifest, &to, Scope::HeaderOnly, Some("Header"), &opts(), &[]).unwrap();
+    let header = copy_into(&manifest, &to, Scope::HeaderOnly, Some("Header"), &opts(), &|_| Vec::new()).unwrap();
     let header = header.parent().unwrap();
     assert!(header.join("models").join("part.stl").is_file() && !header.join("history").exists());
 
@@ -189,7 +189,7 @@ fn the_copy_of_a_project_folder_keeps_its_models_and_the_entire_one_its_history(
     let folder = crate::store::layout::ProjectFolder::open(&manifest).unwrap();
     let packed = dir.join("plant.oecz");
     std::fs::write(&packed, folder.archive_with(&project(), &opts(), Vec::new()).unwrap()).unwrap();
-    let copied = copy_into(&packed, &to, Scope::Full, Some("Packed"), &opts(), &[]).unwrap();
+    let copied = copy_into(&packed, &to, Scope::Full, Some("Packed"), &opts(), &|_| Vec::new()).unwrap();
     let entries = crate::zip::read_zip(&std::fs::read(&copied).unwrap()).unwrap();
     let names: Vec<&str> = entries.iter().map(|(n, _)| n.as_str()).collect();
     assert!(names.contains(&"models/part.stl") && names.contains(&"history/log.jsonl") && names.contains(&"Packed.oecproj"), "{names:?}");
@@ -238,7 +238,7 @@ fn an_archive_without_a_manifest_is_copied_too() {
     let mut zip = crate::zip::ZipWriter::new("2026-12-08");
     zip.add("project.oec", project().to_json().as_bytes());
     std::fs::write(&file, zip.finish()).unwrap();
-    let copied = copy_into(&file, &dir.join("copies"), Scope::Full, None, &opts(), &[]).unwrap();
+    let copied = copy_into(&file, &dir.join("copies"), Scope::Full, None, &opts(), &|_| Vec::new()).unwrap();
     assert_eq!(projects::read_path(&copied).unwrap().0.info.name, project().info.name);
     assert_eq!(archive::manifest(&std::fs::read(&copied).unwrap()).unwrap().archived, "2026-12-08");
     let _ = std::fs::remove_dir_all(&dir);
@@ -255,7 +255,7 @@ fn copying_a_project_folder_leaves_what_a_session_read_of_it() {
     let changed = std::fs::read_to_string(&pages[0]).unwrap().replacen("\"name\"", "\"name\": \"x\", \"name_was\"", 1);
     std::fs::write(&pages[0], &changed).unwrap();
     let manifest = dir.join(format!("{}.oecproj", projects::file_stem(&mine.info.name)));
-    copy_into(&manifest, &dir.parent().unwrap().join("copies"), Scope::Full, None, &opts(), &[]).unwrap();
+    copy_into(&manifest, &dir.parent().unwrap().join("copies"), Scope::Full, None, &opts(), &|_| Vec::new()).unwrap();
     // The save of the session still keeps the change of the other program.
     mine.info.name.push_str(" (mine)");
     assert_eq!(folder.save(&mine).unwrap().foreign, 1);

@@ -217,13 +217,34 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   generales, técnicos, comerciales y de montaje, ofrece los catálogos a los que el usuario
   puede añadir artículos y nunca sustituye un artículo existente (`PUT /parts/{number}`
   con `If-None-Match: *` responde `409`).
+- Propuestas en la página web: cada usuario con sesión iniciada propone artículos nuevos
+  con *Proponer un nuevo artículo* encima de la lista y pide la eliminación de un artículo
+  con *Solicitar eliminación* en el artículo o en el formulario de propuestas (`#submit`,
+  `#remove=<número>`). Un artículo nuevo indica la licencia o fuente de sus datos, que
+  se conserva con el artículo y se muestra en su página, con la confirmación de que los datos
+  pueden transmitirse bajo ella. El servidor hace sus comprobaciones al enviarlo y de nuevo
+  antes de aprobarlo: la descripción, el fabricante y la licencia están rellenados, las
+  dimensiones, el peso y el precio son plausibles, la tensión, la corriente y la potencia
+  nombran su unidad, el fabricante se escribe como en los demás artículos, la hoja de datos es
+  una dirección web. Una
+  eliminación exige el artículo y un motivo. Un administrador aprueba o rechaza las
+  propuestas en *Administración › Propuestas*, que muestra todos los datos de un artículo propuesto: aprobar añade el artículo como el usuario
+  que lo propuso (su historial nombra a ese usuario), aprobar una solicitud de eliminación
+  elimina el artículo con sus versiones anteriores y sus archivos: el servidor conserva quién lo
+  eliminó, cuándo y por qué, y responde `410` para su historial. Cómo se gobiernan las
+  contribuciones de contenido es la decisión
+  [0.10 de la hoja de ruta](../roadmap/decisions.md#d-0-10). El servidor registra quién propuso un artículo o pidió su
+  eliminación. (`POST /submissions`, `GET /submissions`, `POST /submissions/{id}/approval`,
+  `DELETE /submissions/{id}`.)
 - Administración en la página web (*Administración*, se muestra a los administradores y a
   los usuarios que pueden modificar catálogos o artículos; inicie sesión con un usuario o,
   en un servidor nuevo, con el token de administrador): una vista general del servidor
   (almacenamiento, revisión, usuarios por rol, ajustes de acceso, los derechos del
   llamante); *Usuarios*: crear, modificar y eliminar usuarios locales (rol, fabricante,
   grupos, contraseña nueva), ver su último inicio de sesión y sus sesiones abiertas y
-  cerrar su sesión en todas partes; *Derechos de acceso*: el rol de las peticiones sin
+  cerrar su sesión en todas partes; *Propuestas*: las propuestas de artículos nuevos y
+  las solicitudes de eliminación de los usuarios, que un administrador aprueba o rechaza;
+  *Derechos de acceso*: el rol de las peticiones sin
   inicio de sesión, los roles definidos con sus derechos y las asignaciones a usuarios y
   grupos por fabricante o catálogo; *Grupos*: grupos de usuarios con sus miembros;
   *Directorios*: las conexiones de Active Directory y LDAP con una prueba de la conexión y
@@ -253,7 +274,9 @@ ghcr.io/nilres/openecraft-parts-server` (véase [instalación](installation.md))
   `POST /register`, `GET|PUT /registration`, `POST /users/{name}/approval`,
   `POST /logout`, `GET|PUT /favorites`, `GET /users` (con sus sesiones abiertas y su último
   inicio de sesión), `PUT|DELETE /users/{name}`, `DELETE /users/{name}/sessions` (cerrar
-  sesión en todas partes), `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
+  sesión en todas partes), `GET|POST /submissions` (propuestas de artículos nuevos y
+  solicitudes de eliminación; `POST /submissions/{id}/approval`, `DELETE /submissions/{id}`),
+  `GET|PUT /access`, `GET|PUT|DELETE /catalogs/{id}/logo`, `GET|PUT /catalogs/{id}/grants`, `GET /groups`,
   `PUT|DELETE /groups/{name}`, `GET /directories`, `PUT|DELETE /directories/{id}`,
   `POST /directories/{id}/test`, `GET /dashboard`, `GET|PUT /dashboard/settings`.
 - En el editor: *Datos maestros › Portal de datos*: buscar en el servidor, ver los detalles
@@ -325,7 +348,7 @@ El aviso de privacidad dice lo que hacen la página y el servidor, en el idioma 
 página: sin cookies, sin seguimiento, nada cargado desde otros servidores; el idioma, los
 ajustes de la página y la clave de la sesión en el almacenamiento del navegador; las
 cuentas (nombre, rol, grupos, la contraseña como hash); los inicios de sesión fallidos
-recordados durante poco tiempo; quién modificó un artículo y cuándo (su historial) y los favoritos de un usuario. Lo que solo sabe el operador (quién aloja el
+recordados durante poco tiempo; quién modificó un artículo y cuándo (su historial), quién propuso un artículo o pidió su eliminación y los favoritos de un usuario. Lo que solo sabe el operador (quién aloja el
 servidor, qué registra un proxy inverso y durante cuánto tiempo, a quién preguntar, como
 pide el artículo 13 del RGPD) se define en `privacy` y se muestra debajo. Mantenga los
 textos veraces: un cambio que almacena o envía otra cosa los cambia también (`renderLegal`

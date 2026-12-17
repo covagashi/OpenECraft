@@ -21,4 +21,5 @@ pub mod vault;
 pub mod assistant;
 pub mod updater;
 pub mod autosave;
+pub mod browser_projects;
 pub mod shutdown;

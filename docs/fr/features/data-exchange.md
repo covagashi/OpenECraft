@@ -251,7 +251,12 @@ projet à part avec les mêmes commandes que ci-dessus (*Fichier › Importer �
 d'un autre programme…*, dans l'éditeur aussi *Fichier › Ouvrir*, et `import_project` en ligne de commande). Le fichier n'est pas chargé comme arbre : les pages
 et les définitions de symboles dont elles ont besoin sont lues dans son texte ; des exports de
 plusieurs centaines de mégaoctets sont donc possibles. Cette première étape apporte les pages
-du dessin ; dans un seul sens.
+du dessin ; dans un seul sens. Les articles utilisés par le projet sont importés eux aussi,
+avec leurs données et leurs modèles de fonction, et chaque appareil reçoit les articles que
+ses fonctions nomment. Une fonction de la catégorie borne devient une borne de son bornier,
+avec la désignation que l'export lui donne là ; le bornier garde ainsi ses bornes dans l'ordre
+de leurs désignations. Les lignes de définition de câble deviennent des câbles, pendant que
+les potentiels viendront à une étape ultérieure.
 
 | Dans l'export | Dans le projet |
 | --- | --- |
@@ -259,21 +264,23 @@ du dessin ; dans un seul sens.
 | Formulaire et échelle de dessin d'une page | la feuille de la page : la taille de son formulaire multipliée par son échelle, comme cadre de tracé intégré ou propre ; une page sans formulaire reçoit la plus petite feuille standard à partir de A3 qui contient son contenu |
 | Placement de fonction | un symbole à part, dessiné avec le symbole que l'export définit, avec la désignation de son appareil (`-K11`) comme repère, précédée des textes `=` et `+` du cadre de structure où se trouve son emplacement (`=A+B-K11`) ; la même désignation sur deux pages est un seul appareil, sa première fonction la fonction principale, les autres des fonctions auxiliaires ; une fonction sans désignation numérotée n'a pas de repère |
 | Lignes, polygones, cercles et textes dessinés sur la page | lignes, polygones, cercles et textes de la page |
+| Ligne de définition de câble (une fonction `SPECIAL/4` avec une ligne à travers des fils) | une définition de câble : les fils qu'elle croise deviennent les conducteurs de son câble, que sa désignation nomme (`-W1`) et qui prend les textes `=` et `+` du cadre de structure où sa ligne se trouve ; une ligne sans longueur reste un repère de connexion ; un câble dessiné sur une page suivante garde les conducteurs du premier et en prend un pour chaque fil qui lui manque ; un point de définition de connexion là où la ligne croise un fil donne au conducteur son numéro ou sa couleur ; le câble prend l'article et la section de la ligne et les conducteurs libres de l'article |
+| ID d'objet d'une page, d'une fonction placée ou d'une ligne de définition de câble (`A1`) | une clé étrangère du système `eplan` |
 | Pages de vue d'ensemble, de vue d'ensemble des câbles, d'implantation et de vue du modèle | omises : l'export ne contient aucun dessin des pages de vue d'ensemble, elles sont générées à partir du projet ; l'implantation viendra à une étape ultérieure |
 
 Les fils d'une page sont les connexions automatiques entre les points de connexion qui se
-rejoignent ; les fils de l'export ne sont pas lus. L'import indique ce qu'il a omis : les pages
-de chaque sorte et celles qu'il n'a pas pu lire (une page défectueuse n'arrête pas l'import), les
-placements dont il ne peut pas dessiner le symbole, les repères de connexion, espaces réservés et
-reports et les enregistrements qu'il n'a pas compris. Les articles, bornes, câbles et
+rejoignent ; les fils et les numéros de fils de l'export ne sont pas lus. L'import indique ce
+qu'il a omis : les pages de chaque sorte et celles qu'il n'a pas pu lire (une page défectueuse
+n'arrête pas l'import), les placements dont il ne peut pas dessiner le symbole, les repères de
+connexion, espaces réservés et reports et les enregistrements qu'il n'a pas compris. Les
 potentiels ne sont pas encore importés.
 
 Les nombres devant le numéro de page d'un identifiant de page (`1 2:5`) ne sont pas des textes de
 structure, et l'export ne les relie pas aux textes ; la structure des pages n'est donc pas
 importée : les pages gardent leurs numéros et les appareils leurs repères simples. Seul un appareil
-dans un cadre de structure de la page prend les textes `=` et `+` du cadre. Un repère sous deux
+ou un câble dans un cadre de structure de la page prend les textes `=` et `+` du cadre. Un repère sous deux
 numéros de structure différents ne peut pas être distingué : le premier le garde, les suivants
-restent sans repère, et l'import les compte. Aucun fil n'est tracé à travers un point
+restent sans repère, et l'import les compte. Un câble parmi eux n'est pas importé du tout. Aucun fil n'est tracé à travers un point
 d'interruption de connexion automatique de l'export.
 
 ## Autodesk Vault

@@ -12,7 +12,7 @@
 
 use openecraft_i18n::{tr, tr_fmt};
 use crate::geom::{dist_to_segment, p, P, R, GRID};
-use crate::model::{DeviceBoxRole, Page, PageKind, Project, SymbolInst};
+use crate::model::{DeviceBoxRole, Page, Project, SymbolInst};
 use crate::ops;
 use crate::symbols::{Func, DEVICE_BOX, DEVICE_POINT};
 use std::collections::BTreeSet;
@@ -26,7 +26,7 @@ pub fn is_box(s: &SymbolInst) -> bool {
 
 /// A device connection point (built-in or a user symbol with that function).
 pub fn is_point(prj: &Project, s: &SymbolInst) -> bool {
-    s.sym == DEVICE_POINT || prj.symbol(&s.sym).is_some_and(|d| d.func == Func::Connection)
+    s.sym == DEVICE_POINT || prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Connection)
 }
 
 /// Outline of a box on its page.
@@ -113,10 +113,10 @@ pub fn names_device_pins(func: Func) -> bool {
 /// functions and device connection points, without what pin views show again.
 pub fn device_pins(prj: &Project, tag: &str) -> Vec<String> {
     let mut pins: Vec<String> = Vec::new();
-    for page in prj.pages.iter().filter(|pg| pg.kind == PageKind::Schematic) {
+    for page in prj.pages.iter().filter(|pg| prj.analysed(pg)) {
         let views = view_outlines(prj, page);
         for s in page.symbols.iter().filter(|s| s.tag == tag && !(is_point(prj, s) && on_view(&views, s))) {
-            if !prj.symbol(&s.sym).is_some_and(|d| names_device_pins(d.func)) {
+            if !prj.symbol(&s.sym).is_some_and(|d| names_device_pins(s.func(&d))) {
                 continue;
             }
             for d in s.pins.iter().filter(|d| !d.is_empty()) {

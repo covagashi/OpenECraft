@@ -496,7 +496,7 @@ pub fn reference(prj: &Project, page_i: usize, pos: P) -> String {
 pub fn reference_named(prj: &Project, page_i: usize, page: &str, pos: P) -> String {
     let x = &prj.xref;
     let frame = of_page(prj, page_i);
-    let row = if x.row { format!("{}{}", x.separator, frame.row_of(pos)) } else { String::new() };
+    let row = if x.row { format!("{}{}", x.effective_row_separator(), frame.row_of(pos)) } else { String::new() };
     let column = frame.column_label(frame.column_index(pos), column_offset(prj, page_i, frame.column_numbering));
     format!("{}{page}{}{column}{row}", x.prefix, x.separator)
 }

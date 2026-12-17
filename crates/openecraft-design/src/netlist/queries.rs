@@ -178,7 +178,7 @@ impl NetQueries {
                     self.db.set_input("page", &key, new, Durability::Low);
                 }
             }
-            list.push((key, p.kind == PageKind::Schematic));
+            list.push((key, prj.analysed(p)));
         }
         // A removed page takes its input and the results read from it along.
         let gone: Vec<u64> = self.pages.keys().filter(|key| !seen.contains(*key)).copied().collect();

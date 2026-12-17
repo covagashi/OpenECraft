@@ -244,7 +244,7 @@ impl FakeServer {
         let mut parts = self.parts.borrow_mut();
         let Some(part) = parts.iter_mut().find(|p| p.number == segments[0]) else { return error(404, "part not found") };
         match (segments[1].as_str(), segments.get(2)) {
-            ("history", None) => json(&vec![HistoryEntry { revision: 1, time: 0, user: "ann".into(), change: ChangeKind::Created }]),
+            ("history", None) => json(&vec![HistoryEntry { revision: 1, time: 0, user: "ann".into(), change: ChangeKind::Created, ..Default::default() }]),
             ("history", Some(rev)) if rev == "1" => json(&*part),
             ("history", Some(_)) => error(404, "no such version"),
             ("attachments", None) => {

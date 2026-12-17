@@ -67,7 +67,7 @@ pub static TOOLS: &[Tool] = &[
         help: tr_const!("Imports the comments a reviewer made in a PDF export of the project (notes, text boxes, highlights, shapes, replies) into the review layer; comments imported before are skipped"),
         params: &[
             param("path", Kind::Str, tr_const!("PDF file with comments")),
-            optional("author", Kind::Str, tr_const!("Author of comments without one (default: the user name)")),
+            optional("author", Kind::Str, tr_const!("Author of comments without one (default: the setting project.identity, else the user name)")),
         ],
         needs_project: true,
         run: import_pdf_comments,
@@ -77,10 +77,9 @@ pub static TOOLS: &[Tool] = &[
 fn import_pdf_comments(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let bytes = std::fs::read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
-    let user = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default();
-    let author = a.str("author").map(String::from).unwrap_or(user);
+    let author = a.str("author").map(String::from).unwrap_or_else(|| openecraft_core::settings::signer(&[], &openecraft_core::settings::account_name()));
     let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-    let r = edit_copy(s, "import_pdf_comments", |prj| pdf_comments::import(prj, &bytes, &author, &openecraft_parts::date_from_unix(secs)))?;
+    let r = edit_copy(s, "import_pdf_comments", |prj| pdf_comments::import(prj, &bytes, &author, &openecraft_core::settings::default_names(), &openecraft_parts::date_from_unix(secs)))?;
     Ok(json!({ "comments": r.comments, "replies": r.replies, "markups": r.markups, "skipped": r.skipped, "outside": r.outside }))
 }
 

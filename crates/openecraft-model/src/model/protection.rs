@@ -71,7 +71,7 @@ fn reason(before: &Project, after: &Project, command: &str) -> Option<String> {
     for &id in pr.devices.keys() {
         let Some(tag) = before.names.tag_of(id) else { continue };
         let parts = |p: &Project| p.names.tag_of(id).and_then(|t| p.devices.get(t)).map(|d| d.parts.clone()).unwrap_or_default();
-        let functions_kept = before.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| s.device.id() == Some(id)).all(|s| symbol(after, s.id).is_some_and(|a| a.device.id() == Some(id)));
+        let functions_kept = before.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| !s.is_placement() && s.device.id() == Some(id)).all(|s| symbol(after, s.id).is_some_and(|a| a.device.id() == Some(id)));
         if parts(before) != parts(after) || !functions_kept {
             return Some(tr_fmt!("Device {} is protected: its parts cannot be changed and its functions cannot be deleted", tag));
         }

@@ -366,6 +366,131 @@ mod engine_path {
         h.undo(&mut prj);
         assert_eq!(prj, before);
     }
+
+    /// Plugins written before plan 2.20 read and write the number of a connection on its
+    /// wires: they get it there, a change wins over the point that holds it, and an answer
+    /// that leaves it as it was changes nothing.
+    #[test]
+    fn an_external_plugin_reads_and_writes_connection_numbers_on_its_wires() {
+        use openecraft_core::{conndef, netlist::Netlist, wirenum};
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Value::Null));
+        let log = seen.clone();
+        let ext = External::new(
+            Info { id: "ext".into(), name: Text::Owned("Ext".into()), version: "1".into(), description: Text::Owned(String::new()) },
+            std::sync::Arc::new(move |req: &Value| {
+                Ok(match req["method"].as_str().unwrap() {
+                    "describe" => json!({ "commands": [{ "name": "set_wire_number", "params": [{ "name": "wires", "kind": "str" }, { "name": "number", "kind": "str" }] }] }),
+                    _ => {
+                        *log.lock().unwrap() = req["project"].clone();
+                        let mut prj = req["project"].clone();
+                        let wires: Vec<u64> = req["params"]["wires"].as_str().unwrap().split(',').map(|id| id.parse().unwrap()).collect();
+                        for w in prj["pages"].as_array_mut().unwrap().iter_mut().flat_map(|pg| pg["wires"].as_array_mut().unwrap().iter_mut()) {
+                            if w["id"].as_u64().is_some_and(|id| wires.contains(&id)) && req["params"]["number"] != json!("") {
+                                w["number"] = req["params"]["number"].clone();
+                            }
+                        }
+                        json!({ "result": "ok", "project": prj })
+                    }
+                })
+            }),
+        );
+        let mut p = Plugins::default();
+        p.add(&ext, Origin::External("ext".into())).unwrap();
+        let mut prj = demo_project();
+        let mut h = History::new(&prj);
+        let open = Netlist::build(&prj, false);
+        let unit = open.nets.iter().flat_map(|n| wirenum::units_of(&prj, n)).find(|u| u.wires.len() > 1 && !wirenum::number_of(&prj, u).is_empty()).unwrap().into_owned();
+        let number = wirenum::number_of(&prj, &unit);
+        let points = |prj: &Project| conndef::definition_points_of(&conndef::Index::new(prj, 0..prj.pages.len()), &unit.wires).len();
+        assert_eq!(points(&prj), 1);
+        let held = prj.pages.iter().flat_map(|pg| &pg.conn_defs).find(|c| c.hidden && unit.wires.iter().any(|w| w.1 == c.line)).unwrap().line;
+
+        // Unchanged: every wire of the connection shows its number, nothing changes.
+        let before = prj.clone();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": held.to_string(), "number": "" })).unwrap();
+        let sent = seen.lock().unwrap().clone();
+        for &(pi, id) in &unit.wires {
+            let w = sent["pages"][pi]["wires"].as_array().unwrap().iter().find(|w| w["id"] == json!(id)).unwrap();
+            assert_eq!(w["number"], json!(number));
+        }
+        assert_eq!((&prj, points(&prj)), (&before, 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()), "the mirror stays out of the project");
+
+        // Changed on the wire that holds the point: the point takes it, no second one.
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": held.to_string(), "number": "X9" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("X9", 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
+
+        // Changed on a wire without the point, then on every wire: the connection takes it, still one point.
+        let other = unit.wires.iter().find(|w| w.1 != held).unwrap().1;
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": other.to_string(), "number": "Y8" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("Y8", 1));
+        let all: Vec<String> = unit.wires.iter().map(|w| w.1.to_string()).collect();
+        run(&p, &mut h, &mut prj, "set_wire_number", json!({ "wires": all.join(","), "number": "Z7" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit).as_str(), points(&prj)), ("Z7", 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
+    }
+
+    /// The flag of a number set by hand goes both ways on `wires[].number_fixed`, an answer
+    /// that leaves it is no undo step, and a number a wire of a project not normalized still
+    /// carries stays with its connection.
+    #[test]
+    fn an_external_plugin_reads_and_writes_the_fixed_flag_and_keeps_legacy_wire_numbers() {
+        use openecraft_core::{conndef, netlist::Netlist, wirenum};
+        let ext = External::new(
+            Info { id: "ext".into(), name: Text::Owned("Ext".into()), version: "1".into(), description: Text::Owned(String::new()) },
+            std::sync::Arc::new(move |req: &Value| {
+                Ok(match req["method"].as_str().unwrap() {
+                    "describe" => json!({ "commands": [{ "name": "fix_wire", "params": [{ "name": "wire", "kind": "str" }, { "name": "fixed", "kind": "str" }] }] }),
+                    _ => {
+                        let mut prj = req["project"].clone();
+                        let wire: u64 = req["params"]["wire"].as_str().unwrap().parse().unwrap();
+                        for w in prj["pages"].as_array_mut().unwrap().iter_mut().flat_map(|pg| pg["wires"].as_array_mut().unwrap().iter_mut()).filter(|w| w["id"] == json!(wire)) {
+                            match req["params"]["fixed"].as_str().unwrap() {
+                                "true" => w["number_fixed"] = json!(true),
+                                "false" => _ = w.as_object_mut().unwrap().remove("number_fixed"),
+                                _ => {}
+                            }
+                        }
+                        json!({ "result": "ok", "project": prj })
+                    }
+                })
+            }),
+        );
+        let mut p = Plugins::default();
+        p.add(&ext, Origin::External("ext".into())).unwrap();
+        let demo = demo_project();
+        let open = Netlist::build(&demo, false);
+        let unit = open.nets.iter().flat_map(|n| wirenum::units_of(&demo, n)).find(|u| u.wires.len() > 1 && !wirenum::number_of(&demo, u).is_empty()).unwrap().into_owned();
+        let number = wirenum::number_of(&demo, &unit);
+        let points = |prj: &Project| conndef::definition_points_of(&conndef::Index::new(prj, 0..prj.pages.len()), &unit.wires).len();
+        let fixed = |prj: &Project| wirenum::fixed_in(prj, &conndef::Index::new(prj, 0..prj.pages.len()), &unit);
+        let wire = unit.wires[0].1.to_string();
+
+        let (mut prj, mut h) = (demo.clone(), History::new(&demo));
+        assert!(!fixed(&prj));
+        run(&p, &mut h, &mut prj, "fix_wire", json!({ "wire": wire, "fixed": "true" })).unwrap();
+        assert_eq!((fixed(&prj), wirenum::number_of(&prj, &unit), points(&prj)), (true, number.clone(), 1));
+        let (before, mut h2) = (prj.clone(), History::new(&prj));
+        run(&p, &mut h2, &mut prj, "fix_wire", json!({ "wire": wire, "fixed": "" })).unwrap();
+        assert_eq!(prj, before, "the flag sent back as it came changes nothing");
+        assert!(!h2.can_undo(), "and is no undo step");
+        run(&p, &mut h, &mut prj, "fix_wire", json!({ "wire": wire, "fixed": "false" })).unwrap();
+        assert_eq!((fixed(&prj), wirenum::number_of(&prj, &unit), points(&prj)), (false, number.clone(), 1));
+
+        // The point of the connection gone, its number left on a wire as an older clip leaves it.
+        let mut v = serde_json::to_value(&demo).unwrap();
+        for pg in v["pages"].as_array_mut().unwrap() {
+            pg.get_mut("conn_defs").and_then(Value::as_array_mut).into_iter().for_each(|c| c.retain(|c| !(c["hidden"] == json!(true) && unit.wires.iter().any(|w| c["line"] == json!(w.1)))));
+            pg.get_mut("wires").and_then(Value::as_array_mut).into_iter().flatten().filter(|w| w["id"] == json!(unit.wires[0].1)).for_each(|w| w["number"] = json!(number));
+        }
+        let mut prj: Project = serde_json::from_value(v).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit), points(&prj)), (number.clone(), 0));
+        let mut h = History::new(&prj);
+        run(&p, &mut h, &mut prj, "fix_wire", json!({ "wire": "0", "fixed": "" })).unwrap();
+        assert_eq!((wirenum::number_of(&prj, &unit), points(&prj)), (number, 1));
+        assert!(prj.pages.iter().flat_map(|pg| &pg.wires).all(|w| !w.has_legacy_number()));
+    }
 }
 
 /// The checks of the demo project and of the examples give what their functions give, in the
@@ -815,6 +940,20 @@ fn a_command_whose_ops_do_not_fit_the_committed_project_is_taken_back() {
     assert!(prj == pending && h.undo_steps() == 0, "the command is taken back, no step");
 }
 
+/// A plugin with a ribbon button for its command, or for `command` when it has none of that name.
+struct Buttons(&'static str);
+
+impl Plugin for Buttons {
+    fn info(&self) -> Info {
+        Info { id: "buttons".into(), name: Text::Borrowed("Buttons"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.command("tidy_names", "Tidies the names", vec![], |_, _| Ok(json!(null))).ribbon_button(self.0, "Tidy", "Names");
+        Ok(())
+    }
+}
+
 /// The errors of built-in commands carry their kind (roadmap F24.5); one that fails for another reason is `failed`.
 #[test]
 fn command_errors_carry_their_kind() {
@@ -862,6 +1001,231 @@ impl Plugin for Scoped {
     }
 }
 
+#[test]
+fn a_ribbon_button_starts_a_command_of_its_own_plugin() {
+    let mut p = Plugins::default();
+    let e = p.add(&Buttons("rename"), Origin::BuiltIn).unwrap_err();
+    assert!(e.contains("rename"), "a button for a command the plugin does not have: {e}");
+    p.add(&Buttons("tidy_names"), Origin::BuiltIn).unwrap();
+    let b = &p.list()[0].registry.ribbon[0];
+    assert_eq!((b.command.as_str(), crate::params::text(&b.title), crate::params::text(&b.group)), ("tidy_names", "Tidy", "Names"));
+}
+
+/// A plugin with a pane that counts the pages.
+struct PagePane;
+
+impl Plugin for PagePane {
+    fn info(&self) -> Info {
+        Info { id: "page_pane".into(), name: Text::Borrowed("Page pane"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.pane("page_count", "Pages", "How many pages", |prj| {
+            let mut t = Table::new(["Pages"]);
+            t.push(vec![prj.pages.len().to_string()], None);
+            Ok(t)
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_pane_of_a_plugin_shows_a_table_of_the_project_while_the_plugin_is_on() {
+    let mut p = Plugins::default();
+    p.add(&PagePane, Origin::BuiltIn).unwrap();
+    let prj = openecraft_core::sample::demo_project();
+    let t = (p.pane("page_count").unwrap().run)(&prj).unwrap();
+    assert_eq!(t.rows, vec![vec![prj.pages.len().to_string()]]);
+    p.set_enabled("page_pane", false);
+    assert!(p.pane("page_count").is_none() && p.panes().next().is_none());
+}
+
+/// A plugin (id) with a user symbol of the key given.
+struct Lamp(&'static str, &'static str);
+
+impl Plugin for Lamp {
+    fn info(&self) -> Info {
+        Info { id: self.0.into(), name: Text::Borrowed("Lamp"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.symbol(openecraft_core::model::symlib::UserSymbol { key: self.1.into(), name: "Lamp".into(), library: "Plugin".into(), letter: "P".into(), ..Default::default() });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_symbol_of_a_plugin_goes_into_the_project_library_with_its_first_placement() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    assert!(p.add(&Lamp("bad", "lamp"), Origin::BuiltIn).unwrap_err().contains("lamp"), "a key without user:");
+    assert!(p.add(&Lamp("half", "user:lamp@0.5"), Origin::BuiltIn).unwrap_err().contains("user:lamp@0.5"), "the key of a scaled symbol");
+    p.add(&Lamp("lamps", "user:plugin_lamp"), Origin::BuiltIn).unwrap();
+    assert!(p.add(&Lamp("more_lamps", "user:plugin_lamp"), Origin::BuiltIn).unwrap_err().contains("user:plugin_lamp"), "a key another plugin has");
+    let mut prj = demo_project();
+    let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    let mut h = History::new(&prj);
+    let before = prj.clone();
+    let place = |p: &Plugins, h: &mut History, prj: &mut Project| {
+        p.run_txn(p.command("place_symbol").unwrap(), h, prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": "user:plugin_lamp", "x": 40, "y": 40 })))
+    };
+    place(&p, &mut h, &mut prj).unwrap();
+    assert!(prj.symbols.iter().any(|s| s.key == "user:plugin_lamp") && h.undo_steps() == 1, "the definition and the symbol in one step");
+    assert!(p.symbols_to_add(&prj, None).is_empty());
+    place(&p, &mut h, &mut prj).unwrap();
+    assert_eq!(prj.symbols.iter().filter(|s| s.key == "user:plugin_lamp").count(), 1, "copied once");
+    h.undo(&mut prj);
+    h.undo(&mut prj);
+    assert_eq!(prj, before);
+    // Without the plugin the key is unknown again.
+    p.set_enabled("lamps", false);
+    assert!(place(&p, &mut h, &mut prj).is_err());
+}
+
+/// A plugin with a symbol that was ordered by hand in the project it was saved from.
+struct Keyed;
+
+impl Plugin for Keyed {
+    fn info(&self) -> Info {
+        Info { id: "keyed".into(), name: Text::Borrowed("Keyed"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.symbol(openecraft_core::model::symlib::UserSymbol { key: "user:keyed".into(), name: "Keyed".into(), library: "Plugin".into(), sort_key: "a".into(), ..Default::default() });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_symbol_of_a_plugin_follows_the_manual_order_of_the_project_library() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Keyed, Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:own".into(), name: "Own".into(), library: "Plugin".into(), sort_key: "n".into(), ..Default::default() });
+    let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    // Without an undo history (`Plugins::run`) the command brings the symbol along too.
+    p.run(p.command("place_symbol").unwrap(), &mut prj, &args(json!({ "page": page, "symbol": "user:keyed", "x": 40, "y": 40 }))).unwrap();
+    let order: Vec<&str> = prj.symbols.library_order("Plugin").into_iter().map(|i| prj.symbols[i].key.as_str()).collect();
+    assert_eq!(order, ["user:own", "user:keyed"]);
+}
+
+#[test]
+fn a_command_without_a_plugin_symbol_leaves_the_symbol_library_shared() {
+    let mut p = Plugins::default();
+    p.add(&Buttons("tidy_names"), Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:own".into(), ..Default::default() });
+    let mut h = History::new(&prj);
+    let before = prj.clone();
+    p.run_txn(p.command("tidy_names").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({}))).unwrap();
+    assert!(prj.symbols.same_snapshot(&before.symbols), "not copied, so its definitions are not built again");
+}
+
+#[test]
+fn a_scaled_key_of_a_plugin_symbol_copies_the_symbol_it_scales() {
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Lamp("lamps", "user:plugin_lamp"), Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    let mut h = History::new(&prj);
+    let key = openecraft_core::symlib::scaled_key("user:plugin_lamp", 2.0);
+    assert_ne!(key, "user:plugin_lamp");
+    p.run_txn(p.command("place_symbol").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": page, "symbol": key, "x": 40, "y": 40 }))).unwrap();
+    assert!(prj.symbols.iter().any(|s| s.key == "user:plugin_lamp") && prj.symbol(&key).is_some());
+}
+
+/// A plugin that records the events it is told of (and fails each with `fail`), with a symbol, a pane and a ribbon
+/// button: the four extension points of roadmap 2.12 in one plugin.
+struct Everything(std::sync::Arc<std::sync::Mutex<Vec<crate::ProjectEvent>>>, bool);
+
+impl Plugin for Everything {
+    fn info(&self) -> Info {
+        Info { id: "everything".into(), name: Text::Borrowed("Everything"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        let (seen, fail) = (self.0.clone(), self.1);
+        reg.on_change("record", move |_, e| {
+            seen.lock().unwrap().push(e.clone());
+            if fail { Err("full".into()) } else { Ok(()) }
+        });
+        reg.symbol(openecraft_core::model::symlib::UserSymbol { key: "user:everything_lamp".into(), name: "Lamp".into(), library: "Everything".into(), letter: "P".into(), ..Default::default() });
+        reg.pane("page_count", "Pages", "How many pages", |prj| {
+            let mut t = Table::new(["Pages"]);
+            t.push(vec![prj.pages.len().to_string()], None);
+            Ok(t)
+        });
+        reg.command("count_pages", "Counts the pages", vec![], |prj, _| Ok(json!(prj.pages.len()))).ribbon_button("count_pages", "Count", "Pages");
+        Ok(())
+    }
+}
+
+#[test]
+fn a_plugin_adds_an_event_handler_a_symbol_a_pane_and_a_ribbon_button() {
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Everything(seen.clone(), false), Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let page = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap();
+    let (name, id) = (page.name.clone(), page.id);
+    let mut h = History::new(&prj);
+    assert!(p.project_changed(&prj, &h, Told::at(&h)).is_empty() && seen.lock().unwrap().is_empty(), "nothing changed, no event");
+    let since = Told::at(&h);
+    // The symbol goes into the project with its placement, and the change is one event naming the page.
+    p.run_txn(p.command("place_symbol").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": name, "symbol": "user:everything_lamp", "x": 40, "y": 40 }))).unwrap();
+    assert!(prj.symbol("user:everything_lamp").is_some());
+    assert!(p.project_changed(&prj, &h, since).is_empty());
+    let events = seen.lock().unwrap().clone();
+    assert_eq!(events.len(), 1);
+    assert!(events[0].revision == h.rev && events[0].pages.contains(&id) && !events[0].everything, "{events:?}");
+    // The pane and the ribbon button.
+    let t = (p.pane("page_count").unwrap().run)(&prj).unwrap();
+    assert_eq!(t.rows, vec![vec![prj.pages.len().to_string()]]);
+    assert_eq!(p.list().iter().find(|l| l.info.id == "everything").unwrap().registry.ribbon[0].command, "count_pages");
+    // A disabled plugin is told nothing.
+    let since = Told::at(&h);
+    p.set_enabled("everything", false);
+    h.undo(&mut prj);
+    assert!(p.change_event(&h, since).is_none() && p.project_changed(&prj, &h, since).is_empty());
+    assert_eq!(seen.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn a_change_taken_back_is_no_event() {
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Everything(seen, false), Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let mut h = History::new(&prj);
+    let told = Told::at(&h);
+    // An edit that is refused is dropped under a new revision.
+    prj.info.name = "Refused".into();
+    h.drop_uncommitted(&mut prj);
+    assert!(h.rev > told.rev && !h.changes_since(told.rev).is_empty());
+    assert_eq!(p.change_event(&h, told), None);
+    // A change and its undo before the plugins were told of it.
+    let name = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    p.run_txn(p.command("place_symbol").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": name, "symbol": "user:everything_lamp", "x": 40, "y": 40 }))).unwrap();
+    assert!(p.change_event(&h, told).is_some());
+    h.undo(&mut prj);
+    assert_eq!(p.change_event(&h, told), None);
+}
+
+#[test]
+fn an_error_of_an_event_handler_names_the_plugin_and_keeps_the_change() {
+    let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut p = Plugins::new(Vec::<String>::new());
+    p.add(&Everything(seen, true), Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let name = prj.pages.iter().find(|pg| pg.kind == openecraft_core::model::PageKind::Schematic).unwrap().name.clone();
+    let mut h = History::new(&prj);
+    let since = Told::at(&h);
+    p.run_txn(p.command("place_symbol").unwrap(), &mut h, &mut prj, EngineOrigin::Mcp, false, &args(json!({ "page": name, "symbol": "user:everything_lamp", "x": 40, "y": 40 }))).unwrap();
+    let after = prj.clone();
+    let errors = p.project_changed(&prj, &h, since);
+    assert!(errors.len() == 1 && errors[0].contains("everything") && errors[0].contains("full"), "{errors:?}");
+    assert!(prj == after && h.can_undo(), "the change stays");
+}
+
 fn scoped() -> (Plugins, std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) {
     let (asked, ran): (std::sync::Arc<std::sync::Mutex<Vec<usize>>>, std::sync::Arc<std::sync::atomic::AtomicUsize>) = Default::default();
     let mut p = Plugins::default();
@@ -874,7 +1238,7 @@ fn three_pages() -> openecraft_core::model::Project {
     prj.pages.clear();
     for (i, d) in ["a", "b", "c"].iter().enumerate() {
         let id = prj.new_id();
-        prj.pages.push(openecraft_core::model::Page { id, name: (i + 1).to_string(), description: (*d).into(), ..Default::default() });
+        prj.pages.push(openecraft_core::model::Page::new(id, &(i + 1).to_string(), d, openecraft_core::model::PageKind::Schematic));
     }
     prj
 }
@@ -927,7 +1291,7 @@ fn a_completed_only_run_rechecks_exactly_the_completed_findings() {
     prj.pages[1].description.clear();
     prj.pages[2].description.clear();
     let id = prj.new_id();
-    prj.pages.push(openecraft_core::model::Page { id, name: "4".into(), description: "d".into(), ..Default::default() });
+    prj.pages.push(openecraft_core::model::Page::new(id, "4", "d", openecraft_core::model::PageKind::Schematic));
     let runs = ran.load(std::sync::atomic::Ordering::Relaxed);
     let after = p.check_run(&prj, &Analysis::build(&prj), &CheckRun { completed_only: true, ..Default::default() }, &previous);
     assert_eq!(ran.load(std::sync::atomic::Ordering::Relaxed), runs, "the check without accepted messages did not run");
@@ -1075,4 +1439,82 @@ mod batches {
         assert_eq!(refused(json!({ "command": "add_text", "args": { "page": page, "nonsense": 1 } })), crate::ErrorKind::NotFound);
         assert_eq!(refused(json!({ "args": {} })), crate::ErrorKind::Failed);
     }
+}
+
+/// A command with a context and a plain one: both take the placements of a function along in their step.
+#[test]
+fn commands_hand_a_deleted_function_to_its_placement() {
+    struct Plain;
+    impl Plugin for Plain {
+        fn info(&self) -> Info {
+            Info { id: "plain_delete".into(), name: Text::Borrowed("Plain"), version: "1".into(), description: Text::Borrowed("") }
+        }
+        fn register(&self, reg: &mut Registry) -> Result<(), String> {
+            reg.command("drop_function", "Deletes object 100.", vec![], |prj, _| {
+                for pg in &mut prj.pages {
+                    pg.symbols.retain(|s| s.id != 100);
+                }
+                Ok(Value::Null)
+            });
+            Ok(())
+        }
+    }
+    let mut p = plugins();
+    p.add(&Plain, Origin::BuiltIn).unwrap();
+    let built_in = Plugins::new(Vec::<String>::new());
+    for (name, a) in [("drop_function", json!({})), ("delete_items", json!({ "page": "1", "ids": [100] }))] {
+        let mut prj = openecraft_core::model::Project { next_id: 1000, ..Default::default() };
+        prj.pages = (1..=2).map(|i| openecraft_core::model::Page::new(i, &i.to_string(), "", openecraft_core::model::PageKind::Schematic)).collect();
+        for (page, id, function, text) in [(0, 100, 0, "Pump"), (1, 200, 100, "")] {
+            let mut s = openecraft_core::model::SymbolInst { id, sym: "coil".into(), function, function_text: text.into(), ..Default::default() };
+            s.set_tag("-K1");
+            prj.pages[page].symbols.push(s);
+        }
+        prj.sync_device_ids();
+        let before = prj.clone();
+        let mut h = History::new(&prj);
+        let p = if p.command(name).is_some() { &p } else { &built_in };
+        p.run_txn(p.command(name).unwrap(), &mut h, &mut prj, openecraft_core::engine::Origin::Mcp, true, &args(a)).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let s = &prj.pages[1].symbols[0];
+        assert_eq!((prj.pages[0].symbols.len(), s.function, s.function_text.as_str()), (0, 0, "Pump"), "{name}");
+        h.undo(&mut prj);
+        assert_eq!(prj, before, "{name}: one undo step");
+    }
+}
+
+/// A folder whose graphics files cannot be read.
+struct Damaged;
+
+impl openecraft_core::model::page_graphics::GraphicsSource for Damaged {
+    fn load(&self, _page: u64, _hash: &str) -> Result<(openecraft_core::model::page_graphics::Drawing, String), String> {
+        Err("damaged".into())
+    }
+}
+
+struct Drawings;
+
+impl Plugin for Drawings {
+    fn info(&self) -> Info {
+        Info { id: "drawings".into(), name: Text::Borrowed("Drawings"), version: "1".into(), description: Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut Registry) -> Result<(), String> {
+        reg.exporter("shapes", "Shapes", "txt", |prj| Ok(prj.pages.iter().map(|pg| pg.graphics().shapes().len()).sum::<usize>().to_string()));
+        reg.exporter("names", "Names", "txt", |prj| Ok(prj.pages.iter().map(|pg| pg.name.clone()).collect()));
+        Ok(())
+    }
+}
+
+#[test]
+fn an_export_that_reads_a_drawing_that_cannot_be_read_fails_naming_the_page() {
+    let mut p = Plugins::default();
+    p.add(&Drawings, Origin::BuiltIn).unwrap();
+    let mut prj = demo_project();
+    let summary = prj.pages[1].graphics().summary();
+    prj.pages[1].put_on_disk(std::sync::Arc::new(Damaged), "h".into(), summary);
+    let an = Analysis::build(&prj);
+    let map = Map::new();
+    let failed = (p.exporter("shapes").unwrap().run)(&prj, &an, &Args(&map)).err().unwrap_or_default();
+    assert!(failed.contains(&prj.pages[1].name) && failed.contains("damaged"), "not written without its drawing: {failed}");
+    assert!((p.exporter("names").unwrap().run)(&prj, &an, &Args(&map)).is_ok(), "an export that reads no drawing runs");
 }

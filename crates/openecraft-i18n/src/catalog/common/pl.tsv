@@ -42,6 +42,7 @@ At rest	W spoczynku
 Automatic	Automatycznie
 Automation	Automatyzacja
 Aux	Pomocn.
+Average	Średnia
 Average illuminance	Średnie natężenie oświetlenia
 Barrier	Osłona
 Below	Poniżej
@@ -120,6 +121,7 @@ Connecting…	Łączenie…
 Connection class	Klasa połączenia
 Connection class {} already exists	Klasa połączenia {} już istnieje
 Connection point	Punkt połączenia
+Connection point {}	Punkt połączenia {}
 Connection points	Punkty połączeń
 Connections	Połączenia
 Connector	Złącze
@@ -185,6 +187,7 @@ Diode	Dioda
 Direction	Kierunek
 Discard	Odrzuć
 Discard changes	Odrzuć zmiany
+Discard the unsaved changes of {}?	Odrzucić niezapisane zmiany w {}?
 Disconnector, main switch	Odłącznik, wyłącznik główny
 Display	Wyświetlanie
 Document	Dokument
@@ -341,6 +344,7 @@ Length	Długość
 Letter-code class	Klasa kodu literowego
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litery od A do Z, dalsze dopuszczalne kody po | (QA|FC); puste: litery symboli
 Level	Poziom
+Library items	Elementy biblioteki
 Lifecycle	Cykl życia
 Light	Jasny
 Light distribution	Rozsył światła
@@ -379,6 +383,7 @@ Maintenance factor	Współczynnik utrzymania
 Manufacturer	Producent
 Manufacturers	Producenci
 Manufacturing	Produkcja
+Markers	Oznaczniki
 Marking	Oznaczanie
 Match case	Uwzględniaj wielkość liter
 Material	Materiał
@@ -501,7 +506,9 @@ OK	OK
 Off	Wył.
 On	Wł.
 Only rows containing this text	Tylko wiersze zawierające ten tekst
+Only the items of this kind, e.g. part, symbol or title_block	Tylko elementy tego rodzaju, np. part, symbol lub title_block
 Only web and e-mail addresses (http, https, mailto) are links	Tylko adresy internetowe i e-mail (http, https, mailto) są linkami
+Open the dialogs again that were open at exit in the reopened project	Otwórz ponownie w ponownie otwartym projekcie okna dialogowe otwarte przy zamykaniu
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft jest dostarczany bez gwarancji. Jego obliczenia i kontrole wspomagają projektowanie; wykwalifikowana osoba musi sprawdzić wyniki pod kątem obowiązujących norm i przepisów.
 Operating pressure	Ciśnienie robocze
@@ -524,6 +531,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	Adres PLC {} użyty na kilku kartach: {}
 PLC address {} used {} times on card {}	Adres PLC {} użyty {} razy na karcie {}
 PLC card	Karta PLC
+PLC channels	Kanały PLC
 PV array	Instalacja PV
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ilość w opakowaniu
@@ -809,6 +817,7 @@ Texts	Teksty
 The PLC plugin is switched off	Wtyczka PLC jest wyłączona
 The change could not be made an undo step and was not made	Zmiana nie mogła zostać krokiem cofania i nie została wykonana
 The doors shown closed (otherwise they are left out and the inside shows)	Drzwi pokazane jako zamknięte (w przeciwnym razie są pomijane i widać wnętrze)
+The first {} of {} rows	Pierwsze {} z {} wierszy
 The freestanding PV array {} stands outside the plot boundary	Naziemne pole PV {} stoi poza granicą działki
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Olśnienie jest oceniane na przyjętych miejscach siedzących: w siatce, na siedząco, patrząc wzdłuż obu osi pomieszczenia
 The glare rating UGR {} is above its limit of {}	Wskaźnik olśnienia UGR {} przekracza swoją wartość graniczną {}
@@ -863,6 +872,7 @@ Unknown face: {}	Nieznana ściana: {}
 Unknown field: {}	Nieznane pole: {}
 Unknown format: {}	Nieznany format: {}
 Unknown function definition: {}	Nieznana definicja funkcji: {}
+Unknown kind of library item: {} (kinds: {})	Nieznany rodzaj elementu biblioteki: {} (rodzaje: {})
 Unknown language: {}	Nieznany język: {}
 Unknown macro box	Nieznana ramka makra
 Unknown node: {}	Nieznany węzeł: {}
@@ -935,6 +945,7 @@ page {}	strona {}
 pcs	szt.
 portrait	pionowo
 rejected	odrzucona
+removed	usunięto
 right	w prawo
 spare	rezerwa
 strip {} mm, {}	odizolować {} mm, {}
@@ -953,6 +964,7 @@ yes	tak
 {} is missing at this revision	Brak {} w tej rewizji
 {} is not a PNG or JPEG image	{} nie jest obrazem PNG ani JPEG
 {} is not defined	{} nie jest zdefiniowany
+{} is used by: {}	{} jest używany przez: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, równomierność {}
 {} mm	{} mm

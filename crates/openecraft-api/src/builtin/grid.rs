@@ -280,6 +280,7 @@ fn generate_meter_cabinet(prj: &mut Project, a: &Args) -> Result<Value, String> 
     }
     let copy = prj.working_copy();
     *prj = wizard::project(&w, &plan, &parts);
+    crate::sign_new_project(prj);
     // A new project in the place of a working copy creates its objects as it did.
     prj.go_on_as(&copy);
     Ok(json!({"name": prj.info.name, "pages": prj.pages.len(), "devices": prj.devices.len(), "plan": plan_json(&plan)}))

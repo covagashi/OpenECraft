@@ -171,7 +171,9 @@ fn only_the_outline_of_a_box_is_hit() {
 fn with_second_page() -> Project {
     let (mut prj, _, _) = setup();
     let id = prj.new_id();
-    prj.pages.push(Page { id, ..Default::default() });
+    let mut pg = Page::default();
+    pg.id = id;
+    prj.pages.push(pg);
     prj
 }
 

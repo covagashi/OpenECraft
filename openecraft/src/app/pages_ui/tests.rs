@@ -223,7 +223,7 @@ fn a_file_replaces_the_document_of_its_page_or_becomes_a_new_page() {
     let replaced = one_step(&mut session, |s| pages_step(s, Step::Document { replace: Some(1), after: 0, name: "b.txt".into(), bytes: b"two".to_vec() })).unwrap();
     assert_eq!(replaced, None);
     assert_eq!(session.prj.pages.len(), pages + 1);
-    assert_eq!(session.prj.pages[1].document.as_ref().map(|d| d.name.as_str()), Some("b.txt"));
+    assert_eq!(session.prj.pages[1].graphics().document().map(|d| d.name.as_str()), Some("b.txt"));
     // The page waiting for the file is no document page (any more): a new page.
     assert_ne!(session.prj.pages[0].kind, PageKind::Document);
     assert_eq!(one_step(&mut session, |s| pages_step(s, new(Some(0)))).unwrap(), Some(1));

@@ -525,6 +525,21 @@ fn the_stamp_follows_the_revision_workflow() {
 }
 
 #[test]
+fn form_libraries_carry_report_definitions() {
+    let def = |name: &str, title: &str| ReportDef { name: name.into(), title: title.into(), ..Default::default() };
+    let mut prj = Project::default();
+    prj.forms.title_blocks.clear();
+    prj.forms.report_defs = vec![def("a", "New"), def("b", "New")];
+    let lib = FormLibrary::of(&prj);
+    assert!(!lib.is_empty());
+    let mut other = Project::default();
+    other.forms.report_defs = vec![def("own", "Own"), def("a", "Old")];
+    let n = merge(&mut other, FormLibrary::from_json(&serde_json::to_string(&lib).unwrap()).unwrap());
+    assert_eq!(n.report_defs, 2);
+    assert_eq!(other.forms.report_defs, [def("own", "Own"), def("a", "New"), def("b", "New")]);
+}
+
+#[test]
 fn form_libraries_carry_plot_frames() {
     let mut prj = demo_project();
     let mut frame = crate::frame::find(&prj, crate::frame::DEFAULT);

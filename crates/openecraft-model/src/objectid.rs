@@ -4,7 +4,8 @@
 //! device, agent or branch that joins a shared project takes the lowest unused number of
 //! the project's client table ([`Clients`]) and keeps it, so offline edits never collide.
 //! A working copy of a project folder takes a number of its own
-//! ([`crate::working_copy`]).
+//! ([`crate::working_copy`]). The top bit of the counter marks an id that is not counted but
+//! follows from that of another object ([`derived`]).
 //! The objects of a project and its devices: [`crate::identity`]. Names (device tags, page names, cable tags) stay the readable identity and may
 //! change; the id of an object does not.
 
@@ -29,6 +30,22 @@ pub fn client_of(id: u64) -> u16 {
 /// The counter part of an id.
 pub fn counter_of(id: u64) -> u64 {
     id & COUNTER_MAX
+}
+
+/// The bit of the counter that marks an id derived from that of another object.
+const DERIVED: u64 = 1 << (CLIENT_SHIFT - 1);
+
+/// The id of the one object that belongs to the object `id`, the point placed for the number of a
+/// wire: not counted but derived, so that two computers or branches that place it by themselves
+/// give it the same one. `None` for an id that is derived itself.
+pub fn derived(id: u64) -> Option<u64> {
+    (id != 0 && given_counter(id).is_some()).then_some(id | DERIVED)
+}
+
+/// The counter of an id a client counted; `None` for a [`derived`] one, which the next free id
+/// is not to follow.
+pub fn given_counter(id: u64) -> Option<u64> {
+    Some(counter_of(id)).filter(|counter| counter & DERIVED == 0)
 }
 
 /// Who a client number stands for.

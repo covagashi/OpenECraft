@@ -42,6 +42,7 @@ At rest	В покое
 Automatic	Автоматически
 Automation	Автоматизация
 Aux	Вспом.
+Average	Среднее
 Average illuminance	Средняя освещённость
 Barrier	Ограждение
 Below	Снизу
@@ -120,6 +121,7 @@ Connecting…	Подключение…
 Connection class	Класс соединения
 Connection class {} already exists	Класс соединения {} уже существует
 Connection point	Точка подключения
+Connection point {}	Точка подключения {}
 Connection points	Точки подключения
 Connections	Соединения
 Connector	Разъём
@@ -184,6 +186,7 @@ Diode	Диод
 Direction	Направление
 Discard	Отменить
 Discard changes	Отменить изменения
+Discard the unsaved changes of {}?	Отменить несохранённые изменения {}?
 Disconnector, main switch	Разъединитель, главный выключатель
 Display	Отображение
 Document	Документ
@@ -337,6 +340,7 @@ Length	Длина
 Letter-code class	Класс буквенного кода
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Буквы от A до Z, другие допустимые коды после | (QA|FC); пусто: буквы символов
 Level	Уровень
+Library items	Элементы библиотеки
 Lifecycle	Жизненный цикл
 Light	Светлая
 Light distribution	Светораспределение
@@ -375,6 +379,7 @@ Maintenance factor	Коэффициент эксплуатации
 Manufacturer	Производитель
 Manufacturers	Производители
 Manufacturing	Изготовление
+Markers	Маркеры
 Marking	Маркировка
 Match case	С учётом регистра
 Material	Материал
@@ -497,7 +502,9 @@ OK	OK
 Off	Откл.
 On	Вкл.
 Only rows containing this text	Только строки с этим текстом
+Only the items of this kind, e.g. part, symbol or title_block	Только элементы этого вида, например part, symbol или title_block
 Only web and e-mail addresses (http, https, mailto) are links	Ссылками могут быть только веб- и почтовые адреса (http, https, mailto)
+Open the dialogs again that were open at exit in the reopened project	Снова открывать в снова открытом проекте диалоги, открытые при выходе
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft предоставляется без гарантий. Его расчёты и проверки помогают при проектировании; квалифицированный специалист должен проверить результаты на соответствие действующим стандартам и нормам.
 Operating pressure	Рабочее давление
@@ -520,6 +527,7 @@ PLC	ПЛК
 PLC address {} used on several cards: {}	Адрес ПЛК {} используется на нескольких платах: {}
 PLC address {} used {} times on card {}	Адрес ПЛК {} используется {} раз на плате {}
 PLC card	Плата ПЛК
+PLC channels	Каналы ПЛК
 PV array	Фотоэлектрическое поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Количество в упаковке
@@ -805,6 +813,7 @@ Texts	Тексты
 The PLC plugin is switched off	Плагин ПЛК отключён
 The change could not be made an undo step and was not made	Изменение не удалось сделать шагом отмены, и оно не выполнено
 The doors shown closed (otherwise they are left out and the inside shows)	Двери показаны закрытыми (иначе они не показываются и видно внутреннее пространство)
+The first {} of {} rows	Первые {} из {} строк
 The freestanding PV array {} stands outside the plot boundary	Наземное фотоэлектрическое поле {} стоит за границей участка
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Блескость оценивается на предполагаемых местах: на сетке, сидя, глядя вдоль обеих осей помещения
 The glare rating UGR {} is above its limit of {}	Оценка блескости UGR {} выше предела {}
@@ -859,6 +868,7 @@ Unknown face: {}	Неизвестная поверхность: {}
 Unknown field: {}	Неизвестное поле: {}
 Unknown format: {}	Неизвестный формат: {}
 Unknown function definition: {}	Неизвестное определение функции: {}
+Unknown kind of library item: {} (kinds: {})	Неизвестный вид элемента библиотеки: {} (виды: {})
 Unknown language: {}	Неизвестный язык: {}
 Unknown macro box	Неизвестная рамка макроса
 Unknown node: {}	Неизвестный узел: {}
@@ -931,6 +941,7 @@ page {}	лист {}
 pcs	шт.
 portrait	книжная
 rejected	отклонено
+removed	удалено
 right	вправо
 spare	резерв
 strip {} mm, {}	зачистить {} мм, {}
@@ -949,6 +960,7 @@ yes	да
 {} is missing at this revision	{} отсутствует в этой ревизии
 {} is not a PNG or JPEG image	{} не является изображением PNG или JPEG
 {} is not defined	{} не определён
+{} is used by: {}	{} используется: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, равномерность {}
 {} mm	{} мм

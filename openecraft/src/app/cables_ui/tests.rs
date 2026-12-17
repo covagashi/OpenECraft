@@ -152,7 +152,7 @@ fn removing_and_numbering_the_wires_are_one_step_each() {
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
     let removed = one_step(&mut session, |s| remove_numbers(s, false)).unwrap();
     assert!(removed > 0);
-    assert!(session.prj.pages.iter().flat_map(|p| &p.wires).all(|w| w.number.is_empty() || w.number_fixed));
+    assert!(session.prj.pages.iter().flat_map(|p| &p.conn_defs).all(|c| c.number.is_empty() || c.fixes_number()));
     // Settings still being typed become a step of their own before the numbering.
     let mut s = session.prj.wire_numbering.clone();
     s.prefix = "N".into();
@@ -161,10 +161,11 @@ fn removing_and_numbering_the_wires_are_one_step_each() {
     let numbered = number_wires(&mut session, &plugins, false).unwrap();
     assert_eq!(session.history.rev, rev + 2);
     assert!(numbered > 0);
-    assert!(session.prj.pages.iter().flat_map(|p| &p.wires).any(|w| w.number.starts_with('N')));
+    let numbers = |s: &Session| openecraft_core::wirenum::wire_numbers(&s.prj, &openecraft_core::netlist::Netlist::build(&s.prj, false), None);
+    assert!(numbers(&session).values().any(|n| n.starts_with('N')));
     session.undo();
     assert_eq!(session.prj.wire_numbering.prefix, "N");
-    assert!(session.prj.pages.iter().flat_map(|p| &p.wires).all(|w| !w.number.starts_with('N')));
+    assert!(numbers(&session).values().all(|n| !n.starts_with('N')));
 }
 
 #[test]

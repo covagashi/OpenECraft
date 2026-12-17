@@ -1,0 +1,1 @@
+- **Moving a section no longer crashes the editor:** dropping a section or a page at another place of the Pages list, moving it there with its context menu or deleting a section there ended the program in projects that draw wires in their colours.

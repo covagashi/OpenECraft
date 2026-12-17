@@ -148,7 +148,7 @@ impl App {
                 self.window_keys(&vctx);
                 // Every window has the ribbon: its commands act on the shared session.
                 self.ribbon_window = true;
-                egui::Panel::top(("pane_window_ribbon", id)).show(ui, |ui| self.ribbon_bar(ui));
+                egui::Panel::top(("pane_window_ribbon", id)).show_separator_line(false).show(ui, |ui| self.ribbon_bar(ui));
                 self.ribbon_window = false;
                 self.drawing_window = None;
                 egui::CentralPanel::default().frame(egui::Frame::NONE.fill(fill)).show(ui, |ui| request = self.window_tree_ui(ui, idx, id));

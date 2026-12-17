@@ -144,9 +144,11 @@ fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "path": path }))
 }
 
-fn set_setting_level(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
     let level = openecraft_core::settings::SettingLevel::parse(a.req("level"))?;
     let path = openecraft_client::places::set_setting_level(level, a.req("key"), a.req("value"))?;
+    s.follow_undo_steps();
+    s.follow_author();
     Ok(json!({ "level": level.key(), "path": path.display().to_string() }))
 }
 

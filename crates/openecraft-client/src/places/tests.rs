@@ -26,13 +26,15 @@ fn write_settings_file_keeps_unknown_keys_and_checks_values() {
     let path = dir.join("settings").join("user.json");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, r#"{ "setting.from.newer": "kept" }"#).unwrap();
-    let values = write_settings_file(&path, "warn_moved", "yes").unwrap();
+    let values = write_settings_file(&path, SettingLevel::User, "warn_moved", "yes").unwrap();
     assert_eq!(values.get(settings::WARN_MOVED).map(String::as_str), Some("true"));
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(text.contains("setting.from.newer"), "keys of a newer version stay: {text}");
-    assert!(write_settings_file(&path, "warn_moved", "maybe").is_err());
-    assert!(write_settings_file(&path, "no_setting", "1").is_err());
-    assert!(write_settings_file(&path, "warn_moved", "").unwrap().is_empty());
+    assert!(write_settings_file(&path, SettingLevel::User, "warn_moved", "maybe").is_err());
+    assert!(write_settings_file(&path, SettingLevel::User, "no_setting", "1").is_err());
+    let e = write_settings_file(&path, SettingLevel::Company, "identity", "Engineering").unwrap_err();
+    assert!(e.contains("project.identity"), "{e}");
+    assert!(write_settings_file(&path, SettingLevel::User, "warn_moved", "").unwrap().is_empty());
     assert_eq!(settings_file(SettingLevel::Project), None);
     assert!(settings_file(SettingLevel::User).is_none_or(|p| p.ends_with("settings/user.json")));
     let _ = std::fs::remove_dir_all(dir);
@@ -45,10 +47,10 @@ fn a_short_name_in_the_file_is_replaced_by_the_value_written() {
     std::fs::create_dir_all(&dir).unwrap();
     // Written by PowerShell 5.1: a byte order mark first.
     std::fs::write(&path, "\u{feff}{ \"warn_moved\": true, \"setting.from.newer\": 1 }").unwrap();
-    assert_eq!(write_settings_file(&path, "warn_moved", "false").unwrap().get(settings::WARN_MOVED).map(String::as_str), Some("false"));
+    assert_eq!(write_settings_file(&path, SettingLevel::User, "warn_moved", "false").unwrap().get(settings::WARN_MOVED).map(String::as_str), Some("false"));
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(!text.contains("\"warn_moved\"") && text.contains("setting.from.newer"), "{text}");
-    assert!(write_settings_file(&path, "warn_moved", "").unwrap().is_empty());
+    assert!(write_settings_file(&path, SettingLevel::User, "warn_moved", "").unwrap().is_empty());
     let _ = std::fs::remove_dir_all(dir);
 }
 

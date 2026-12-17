@@ -57,6 +57,182 @@ fn the_project_settings_wait_for_a_project() {
     assert_eq!(app.settings.node, Node::Appearance);
 }
 
+thread_local! {
+    /// What the settings dialog wrote to the user's file in a test.
+    static WRITTEN: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn record_setting(key: &str, value: &str) -> Result<(), String> {
+    WRITTEN.with(|w| w.borrow_mut().push((key.to_string(), value.to_string())));
+    Ok(())
+}
+
+fn user_levels(pairs: &[(&str, &str)]) -> openecraft_core::settings::Levels {
+    openecraft_core::settings::Levels { user: pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Default::default() }
+}
+
+#[test]
+fn the_general_settings_of_the_user_change_the_editor() {
+    use openecraft_core::settings::{account_name, with_levels, IDENTITY, RECENT_PROJECTS, UNDO_STEPS};
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    // The user name this computer starts with is no name the server knows.
+    app.remote.user = account_name();
+    app.session.prj.test_edit().info.creator = "Creator".into();
+    let fallback = if account_name().trim().is_empty() { "Creator".to_string() } else { account_name().trim().to_string() };
+    assert_eq!(app.user_name(), fallback);
+    assert_eq!(app.new_project().info.creator, account_name().trim());
+    with_levels(user_levels(&[(IDENTITY, "J. Doe"), (UNDO_STEPS, "2"), (RECENT_PROJECTS, "3")]), || {
+        assert_eq!(app.user_name(), "J. Doe");
+        assert_eq!(app.new_project().info.creator, "J. Doe");
+        for n in 0..5 {
+            app.remember_recent(&format!("p{n}.oec"));
+        }
+        let paths: Vec<&str> = app.recent.iter().map(|r| r.path.as_str()).collect();
+        assert_eq!(paths, ["p4.oec", "p3.oec", "p2.oec"]);
+        app.user_settings_changed();
+        assert_eq!(app.session.history.limit(), 2);
+        assert_eq!(app.session.writer.author, "J. Doe", "the revision lines name the same identity");
+        app.settings.open_at(Node::General);
+        ctx.run_ui(RawInput::default(), |ui| app.settings_window(ui.ctx())).drop_without_applying_deltas();
+        assert_eq!(app.settings.node, Node::General);
+    });
+}
+
+#[test]
+fn a_name_the_project_server_knows_signs_before_the_identity() {
+    use openecraft_core::settings::{account_name, with_levels, IDENTITY};
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.session.prj.test_edit().info.creator = "M. Smith".into();
+    let alice = || user_levels(&[(IDENTITY, "Alice")]);
+    // The signed-in project server user.
+    app.remote.user = "bob".into();
+    app.remote.sign_in.signed_in = true;
+    with_levels(alice(), || assert_eq!(app.user_name(), "bob"));
+    // The caller a server behind Cloudflare Access names, no user name typed.
+    app.remote.sign_in.signed_in = false;
+    app.remote.user = String::new();
+    app.remote.identity = Some("anna@example.com".into());
+    with_levels(alice(), || assert_eq!(app.user_name(), "anna@example.com"));
+    app.remote.user = account_name();
+    with_levels(alice(), || assert_eq!(app.user_name(), "anna@example.com"));
+    // A user name typed for the server.
+    app.remote.identity = None;
+    app.remote.user = "carol-typed".into();
+    with_levels(alice(), || assert_eq!(app.user_name(), "carol-typed"));
+    // None: the identity, then the account name or the creator.
+    app.remote.user = account_name();
+    with_levels(alice(), || {
+        assert_eq!(app.user_name(), "Alice");
+        assert_eq!(app.new_project().info.creator, "Alice");
+    });
+    app.remote.user = "bob".into();
+    app.remote.sign_in.signed_in = true;
+    with_levels(alice(), || assert_eq!(app.new_project().info.creator, "bob", "a new project by the same order"));
+}
+
+#[test]
+fn the_user_of_an_open_shared_project_signs_also_after_the_sign_in_expired() {
+    use openecraft_core::collab::{Opened, Session, Shared};
+    use openecraft_core::settings::{account_name, with_levels, IDENTITY};
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(Context::default()));
+    // Named on the server as the account of this computer, the sign-in not valid any more.
+    app.remote.user = account_name();
+    app.remote.sign_in.signed_in = false;
+    let opened = Opened { session: Session { user: "bob".into(), session: "s1".into() }, ..Default::default() };
+    app.remote.shared = Some(Shared::open("plant", opened).0);
+    with_levels(user_levels(&[(IDENTITY, "Alice")]), || {
+        assert_eq!(app.user_name(), "bob");
+        app.remote.shared = None;
+        assert_eq!(app.user_name(), "Alice", "a local project again");
+    });
+}
+
+#[test]
+fn projects_of_a_new_window_get_the_identity_as_creator() {
+    use openecraft_core::settings::{account_name, with_levels, IDENTITY};
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.remote.user = account_name();
+    with_levels(user_levels(&[(IDENTITY, "J. Doe")]), || {
+        assert_eq!(app.signed(openecraft_core::model::Project::new_default()).info.creator, "J. Doe");
+        app.project_in_new_window(&ctx, false);
+        let creators: Vec<_> = app.parked.iter().map(|p| p.session.prj.info.creator.clone()).collect();
+        assert!(creators.iter().any(|c| c == "J. Doe"), "{creators:?}");
+    });
+}
+
+fn key(k: egui::Key) -> RawInput {
+    RawInput { events: vec![egui::Event::Key { key: k, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }], ..Default::default() }
+}
+
+#[test]
+fn arrow_keys_on_a_count_write_it_only_when_the_field_loses_the_focus() {
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    WRITTEN.with(|w| w.borrow_mut().clear());
+    app.settings.writer = record_setting;
+    app.settings.open_at(Node::General);
+    let frame = |app: &mut App, input: RawInput| ctx.run_ui(input, |ui| app.settings_window(ui.ctx())).drop_without_applying_deltas();
+    frame(&mut app, RawInput::default());
+    // Tab through the page; the arrow keys go only to a field being edited (elsewhere
+    // they move the focus): the name, which ignores them, or a count.
+    let mut found = false;
+    for _ in 0..60 {
+        frame(&mut app, key(egui::Key::Tab));
+        frame(&mut app, RawInput::default());
+        let editing = ctx.memory(|m| m.focused()).is_some_and(|id| egui::text_edit::TextEditState::load(&ctx, id).is_some());
+        if editing {
+            frame(&mut app, key(egui::Key::ArrowDown));
+        }
+        if app.settings.counting.is_some() {
+            found = true;
+            break;
+        }
+    }
+    assert!(found, "a count field takes the focus and the arrow keys");
+    for _ in 0..5 {
+        frame(&mut app, key(egui::Key::ArrowDown));
+    }
+    assert!(WRITTEN.with(|w| w.borrow().is_empty()), "nothing written while the field has the focus");
+    let (k, n) = app.settings.counting.expect("a value waits");
+    frame(&mut app, key(egui::Key::Tab));
+    frame(&mut app, RawInput::default());
+    assert_eq!(WRITTEN.with(|w| w.borrow().clone()), [(k.to_string(), n.to_string())]);
+}
+
+#[test]
+fn a_name_typed_on_the_general_page_is_written_when_the_page_is_left_or_the_dialog_closes() {
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    WRITTEN.with(|w| w.borrow_mut().clear());
+    app.settings.writer = record_setting;
+    app.settings.open_at(Node::General);
+    app.settings.identity = Some(" J. Doe ".into());
+    app.settings.node = Node::Appearance;
+    ctx.run_ui(RawInput::default(), |ui| app.settings_window(ui.ctx())).drop_without_applying_deltas();
+    assert_eq!(app.settings.identity, None);
+    app.settings.node = Node::General;
+    app.settings.identity = Some("Someone".into());
+    app.settings.open = false;
+    ctx.run_ui(RawInput::default(), |ui| app.settings_window(ui.ctx())).drop_without_applying_deltas();
+    let written = WRITTEN.with(|w| w.borrow().clone());
+    assert_eq!(written, [("project.identity".to_string(), "J. Doe".to_string()), ("project.identity".to_string(), "Someone".to_string())]);
+}
+
+#[test]
+fn a_changed_undo_step_count_reaches_every_open_project() {
+    use openecraft_core::settings::{with_levels, UNDO_STEPS};
+    let ctx = Context::default();
+    let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
+    app.project_in_new_window(&ctx, false);
+    assert!(!app.parked.is_empty());
+    with_levels(user_levels(&[(UNDO_STEPS, "4")]), || app.user_settings_changed());
+    assert_eq!(app.session.history.limit(), 4);
+    assert!(app.parked.iter().all(|p| p.session.history.limit() == 4));
+}
+
 #[test]
 fn origin_text_names_the_level() {
     use openecraft_core::settings::SettingLevel;

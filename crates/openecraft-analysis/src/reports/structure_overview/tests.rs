@@ -5,7 +5,8 @@ use openecraft_core::structure::Aspect;
 fn project() -> Project {
     let mut prj = Project::default();
     let page = |name: &str, function: &str, location: &str, document: &str| {
-        let mut pg = Page { name: name.into(), function: function.into(), location: location.into(), ..Default::default() };
+        let mut pg = Page::default();
+        (pg.name, pg.function, pg.location) = (name.into(), function.into(), location.into());
         if !document.is_empty() {
             pg.designation.insert("document".into(), document.into());
         }

@@ -136,6 +136,8 @@ fn window_of(v: &crate::symlib::ema::Variant, base: &crate::symlib::UserSymbol) 
             sym: symbol.key.clone(),
             tag: tag.into(),
             pos,
+            // A terminal is numbered; its definition holds the number the file gives it.
+            label: if symbol.func == crate::symbols::Func::Terminal { symbol.default_label.clone() } else { String::new() },
             pins: symbol.pins.iter().map(|p| p.label.clone()).collect(),
             ..Default::default()
         });

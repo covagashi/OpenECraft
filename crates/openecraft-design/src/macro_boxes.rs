@@ -135,17 +135,30 @@ pub fn update(prj: &mut Project, lib: &MacroLibrary) -> Updated {
         // every update would move the content.
         let placed = ops::copy(&prj.pages[pi], &old).bounds();
         let at = if placed.is_valid() { placed.min } else { clip.bounds().min };
-        // Device tags of the old symbols (renamed when placed) by symbol and place.
-        let old_tags: Vec<(String, crate::geom::P, String)> =
-            prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && !s.tag.is_empty()).map(|s| (s.sym.clone(), s.pos - at, s.tag.clone())).collect();
+        // Device tags (renamed when placed) and hidden ids of the old symbols by symbol and place.
+        let old_tags: Vec<(String, crate::geom::P, String, u64)> =
+            prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && !s.tag.is_empty()).map(|s| (s.sym.clone(), s.pos - at, s.tag.clone(), s.id)).collect();
+        let auxiliary: std::collections::BTreeSet<u64> = prj.pages[pi].symbols.iter().filter(|s| old.contains(&s.id) && s.auxiliary).map(|s| s.id).collect();
         ops::delete(&mut prj.pages[pi], &old);
         let ids = ops::paste(prj, pi, &clip, at);
+        let mut new = std::collections::BTreeMap::new();
         for s in prj.pages[pi].symbols.iter_mut().filter(|s| ids.contains(&s.id) && !s.tag.is_empty()) {
             let rel = s.pos - at;
-            if let Some((_, _, tag)) = old_tags.iter().find(|(sym, q, _)| *sym == s.sym && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
+            if let Some((_, _, tag, old)) = old_tags.iter().find(|(sym, q, ..)| *sym == s.sym && (q.x - rel.x).abs() < 1.0 && (q.y - rel.y).abs() < 1.0) {
                 s.set_tag(tag.clone());
+                new.insert(*old, s.id);
             }
         }
+        // An auxiliary function stays one beside the main function of its device outside the box.
+        let mains: std::collections::BTreeSet<String> = if auxiliary.is_empty() {
+            Default::default()
+        } else {
+            prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| !ids.contains(&s.id) && !s.auxiliary && crate::placements::draws_main(prj, s)).map(|s| s.tag.clone()).collect()
+        };
+        let again: std::collections::BTreeSet<u64> = auxiliary.iter().filter_map(|id| new.get(id)).copied().collect();
+        prj.pages[pi].symbols.iter_mut().filter(|s| again.contains(&s.id) && mains.contains(&s.tag)).for_each(|s| s.auxiliary = true);
+        // Further placements of the replaced functions, in the box and elsewhere, stay theirs.
+        crate::placements::renumbered(prj, &new);
         let wires = if m.autoconnect { routing::apply_autoconnect_to(prj, pi, &ids, Some(&ids)) } else { Vec::new() };
         if let Some(x) = prj.pages[pi].macro_boxes.iter_mut().find(|x| x.id == id) {
             x.items = ids.into_iter().chain(wires).collect();
@@ -165,6 +178,7 @@ pub fn save_to_library(prj: &mut Project, page_i: usize, id: u64, lib: &mut Macr
         return Err(openecraft_i18n::tr("The macro box has no items left").into());
     }
     let mut m = crate::macros::from_selection(&prj.pages[page_i], &items, &b.name);
+    crate::placements::detach_lone(&mut m.clip.symbols.iter_mut().collect::<Vec<_>>(), prj, crate::properties::row_texts);
     m.include_properties(prj);
     if let Some(old) = lib.get(&b.name) {
         m.category = old.category.clone();

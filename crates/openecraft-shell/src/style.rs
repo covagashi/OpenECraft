@@ -159,6 +159,33 @@ pub fn apply(ctx: &egui::Context) {
         s.spacing.button_padding = egui::vec2(6.0, 3.0);
         s.spacing.interact_size.y = 20.0;
     });
+    for theme in [egui::Theme::Light, egui::Theme::Dark] {
+        ctx.style_mut_of(theme, |s| frame_fields(&mut s.visuals));
+    }
+}
+
+/// Text fields, combo boxes and buttons with a thin frame also at rest, so that a filter
+/// or a value field stands out from the pane it is on (egui draws none in the light theme).
+pub fn frame_fields(v: &mut egui::Visuals) {
+    let c = if v.dark_mode { egui::Color32::from_gray(78) } else { egui::Color32::from_gray(196) };
+    v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, c);
+}
+
+/// The tones of the window's zones, darkest to lightest in the light theme: the frame
+/// between the panes, the tab bars of the panes and their content (the panel fill).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Tones {
+    pub frame: Color32,
+    pub header: Color32,
+    pub content: Color32,
+}
+
+pub fn tones(v: &egui::Visuals) -> Tones {
+    if v.dark_mode {
+        Tones { frame: Color32::from_gray(12), header: Color32::from_gray(36), content: v.panel_fill }
+    } else {
+        Tones { frame: Color32::from_gray(206), header: Color32::from_gray(232), content: v.panel_fill }
+    }
 }
 
 /// Touch sizes (tablet mode at the workbench): larger buttons and rows, no smaller

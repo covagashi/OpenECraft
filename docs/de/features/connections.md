@@ -168,8 +168,26 @@ Leitungs-/Ader-Kandidaten.
 Ein Verbindungsdefinitionspunkt auf einer Leitung legt
 Nummer, Farbe und Querschnitt der ganzen Verbindung und die Ader seiner Leitung fest; eine
 Kabeldefinitionslinie, die über Leitungen gezeichnet wird, macht sie zu Adern eines Kabels
-(neues Kabel mit nummerierten Adern oder ein gewähltes). Die Prüfung meldet Punkte neben
-Leitungen, widersprüchliche oder nicht angewendete Punkte und Linien unbekannter Kabel.
+(neues Kabel mit nummerierten Adern oder ein gewähltes). Ein Punkt bleibt auf seinem Stück
+der Leitung, wenn die Leitung verschoben, gestreckt, gebogen, neu geführt, durch ein eingefügtes
+Symbol geteilt oder mit einer Leitung in einer Flucht verbunden wird. Die Nummer wird vom
+Punkt gelesen und bleibt so bei diesen Änderungen erhalten; eine für die Verbindung
+eingegebene Nummer erhält auch der Punkt, und automatische Nummern, die von Hand gesetzte
+überschreiben, nehmen diese von den Punkten. Leitungen tragen keine Nummer: Das Nummerieren
+einer Verbindung ohne Punkt setzt einen Punkt für ihre Nummer, der nur als Leitungsnummer
+gezeichnet wird und mit seiner Leitung wandert, und die Leitungsnummern eines älteren
+Projekts gehen beim Öffnen auf solche Punkte über. Geben zwei Punkte einer Verbindung
+verschiedene Werte, wie nach dem Zusammenfassen zweier Leitungen, gilt der Punkt näher an
+der Quelle der Verbindung; die Prüfung *Widersprüchliche Definitionspunkte*
+(`conflicting_definition_points`) meldet die Verbindung einmal. Die Eigenschaften der
+Leitung zeigen, woher die Nummer und die Werte der
+Punkte kommen. Ein Punkt, den der Befehl `place_definition_point`
+auf keine Linie setzt, plant eine Verbindung zwischen zwei Anschlüssen, bevor sie gezeichnet
+ist; der Befehl `list_connections` führt sie mit den Werten des Punkts. Ist die Verbindung gezeichnet, meldet die Prüfung den
+geplanten Punkt, den sie nicht mehr liest. Die Prüfung meldet
+Linien unbekannter Kabel; die Prüfung *Definitionspunkte auf keiner Verbindung*
+(`orphan_definition_point`) meldet Punkte neben
+Leitungen.
 
 ## Verbindungssymbole: T-Stücke, Ecken, Kreuzungen und Brücken
 
@@ -303,7 +321,8 @@ Klemme sind getrennte Verbindungen). Automatische Nummerierung: fortlaufend, Sei
 (`3.4.1`) oder nach Potenzialname (`L1`, `+24V`), mit Präfix und Startwert; manuell
 gesetzte Nummern bleiben erhalten. Gezeigt im Schaltplan, in der Verbindungsliste und
 der Leitungsliste des Schaltschranks; Prüfungen auf widersprüchliche und doppelte
-Nummern.
+Nummern. Ein Projekt mit Verbindungsnummern wird im Dateiformat 11 geschrieben, das
+Version 0.1.6 und ältere nicht öffnen.
 
 Für vorkonfektionierte Leitungen kann das Projekt stattdessen jede Leitung nummerieren
 (*Eine Nummer je Leitung* in der Leitungsnummerierung, `set_wire_numbering --per wire`):

@@ -1,7 +1,8 @@
 //! The open cache of a project folder (plan 3.27, section 2): `.cache/open-<key>.bin`, the project
 //! as its files gave it, in sections (`storage::sections`), with the stamps of the files it
 //! was read from. An open whose files all hold their stamps decodes the sections on all
-//! threads instead of reading and converting every file; any other reads the files.
+//! threads instead of reading and converting every file; any other reads the files changed
+//! since alone into their sections, or every file when they cannot be taken alone.
 //!
 //! ```text
 //! OECOPEN\0                magic
@@ -26,9 +27,17 @@
 //!   cache that is written. A build without a build ID writes and reads none ([`build_id`]).
 //! - Not in the cache: the graphics of the pages (their files are read with the sections)
 //!   and the embedded files (read from `documents/`).
+//! - Files changed since the cache was written (a checkout, a merge, another program) are
+//!   read alone and replace their sections (`layout::ProjectFolder`, plan 3.27 section 3):
+//!   a page file its page, a graphics file the drawing of its page; any other file (the
+//!   index, `data/`, the library) the section of the rest, read from those files. A file
+//!   that cannot be taken alone (another layout or format, a page with its graphics, an
+//!   embedded file of another name) reads every file. A file below `pages/` or `data/`
+//!   that is not `.json` (`.DS_Store`, the `*.orig` of a merge tool) is never read.
 //!
 //! shortcut: written synchronously after an open from files and after a save; in the background at most once a minute is PR 4
-//! shortcut: one changed file reads every file; patching its section alone is PR 3
+//!
+//! shortcut: the rest of the project is one section: a changed record or library file reads all of them (never the pages); a section per file is left for later
 
 use crate::fsys::FileSystem;
 use crate::model::{Project, FORMAT as MODEL_FORMAT};
@@ -48,7 +57,7 @@ pub const DIR: &str = ".cache";
 pub(super) const IGNORE_ALL: &[u8] = b"*\n";
 const MAGIC: &[u8; 8] = b"OECOPEN\0";
 /// Version of the layout of the cache file: a cache of another one is a miss.
-pub const FORMAT: u32 = 1;
+pub const FORMAT: u32 = 2;
 /// The codec this build writes.
 pub const CODEC: Codec = Codec::Json;
 /// The context of the key derived from the user's secret (BLAKE3 `derive_key`).
@@ -133,6 +142,15 @@ pub struct Files {
     pub documents: BTreeSet<String>,
 }
 
+/// The project of a cache ([`Cached::project`]).
+pub struct Decoded {
+    pub project: Project,
+    /// The embedded files read (`documents/<name>`).
+    pub named: BTreeSet<String>,
+    /// The graphics files not joined, by page: hash and content.
+    pub drawn: BTreeMap<u64, (String, Vec<u8>)>,
+}
+
 /// A cache read and checked: its header fits this build, the folder and the user.
 pub struct Cached {
     pub files: Files,
@@ -203,23 +221,64 @@ impl Cached {
     /// files it names, read from the folder `dir`: a graphics file must hold the hash of its
     /// stamp. An embedded file that is not there is left out (`sections::decode` fails for
     /// one the project needs). Also gives the embedded files read (`documents/<name>`).
-    pub fn project(&self, fs: &dyn FileSystem, dir: &Path) -> Result<(Project, BTreeSet<String>), String> {
-        let sections: Vec<(&str, &[u8])> = self.sections.iter().map(|(name, range)| (name.as_str(), &self.bytes[range.clone()])).collect();
+    /// `on_disk`: the graphics files are checked and given back ([`Decoded`]) instead of joined, for
+    /// pages kept on disk (plan 3.27, section 6).
+    pub fn project(&self, fs: &dyn FileSystem, dir: &Path, on_disk: bool) -> Result<Decoded, String> {
+        self.project_of(fs, dir, &self.sections().collect::<Vec<_>>(), &self.files.stamps, &self.files.documents, on_disk)
+    }
+
+    /// The sections of this cache, by name, in their order: [`sections::REST`], then the pages.
+    pub fn sections(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.sections.iter().map(|(name, range)| (name.as_str(), &self.bytes[range.clone()]))
+    }
+
+    /// The codec of the sections.
+    pub fn codec(&self) -> Codec {
+        self.codec
+    }
+
+    /// [`Cached::project`] of the sections `sections` (in the codec of this cache), the
+    /// graphics files holding the hashes of the stamps `stamps`, the sections naming the
+    /// embedded files `documents`: those of the cache with the files changed since applied
+    /// (plan 3.27, section 3).
+    pub fn project_of(&self, fs: &dyn FileSystem, dir: &Path, sections: &[(&str, &[u8])], stamps: &Table, documents: &BTreeSet<String>, on_disk: bool) -> Result<Decoded, String> {
         let drawn: Vec<(String, String)> = sections
             .iter()
             .filter(|(name, _)| *name != sections::REST)
             .filter_map(|(name, _)| Some((name.to_string(), graphics::path(sections::page_id(name)?))))
-            .filter(|(_, file)| self.files.stamps.contains_key(file))
+            .filter(|(_, file)| stamps.contains_key(file))
             .collect();
         let read = crate::parallel::par_map(&drawn, |(page, file)| -> Result<(String, Vec<u8>), String> {
             let content = fs.read(&dir.join(file)).map_err(|e| e.to_string())?;
-            if self.files.stamps.get(file).is_none_or(|stamp| stamp.hash != stamps::hash(&content)) {
+            if stamps.get(file).is_none_or(|stamp| stamp.hash != stamps::hash(&content)) {
                 return Err(format!("{file} changed"));
             }
             Ok((page.clone(), content))
         });
-        let drawn: BTreeMap<String, Vec<u8>> = read.into_iter().collect::<Result<_, _>>()?;
-        let mut named: BTreeSet<String> = self.files.documents.clone();
+        let mut drawn: BTreeMap<String, Vec<u8>> = read.into_iter().collect::<Result<_, _>>()?;
+        let mut apart = BTreeMap::new();
+        if on_disk {
+            for (section, content) in std::mem::take(&mut drawn) {
+                let Some(id) = sections::page_id(&section) else { continue };
+                // A field this version does not know is kept by the read of the files only
+                // (`graphics::join_into`), as when the drawings are joined (`graphics::read_into`).
+                if graphics::unknown_fields(&content) {
+                    return Err(format!("{section}: a drawing with other fields"));
+                }
+                let hash = stamps.get(&graphics::path(id)).map(|stamp| stamp.hash.clone()).unwrap_or_default();
+                apart.insert(id, (hash, content));
+            }
+            // The embedded files of the drawings are read with them; one gone is a miss, as when
+            // the drawings are joined.
+            let gone = apart.values().flat_map(|(_, content)| storage::named_embedded(content)).find(|path| {
+                let name = path.strip_prefix(storage::EMBEDDED).unwrap_or(path);
+                !storage::is_embedded_name(name) || !fs.is_file(&dir.join(super::layout::DOCUMENTS).join(name))
+            });
+            if let Some(path) = gone {
+                return Err(format!("{path} gone or named otherwise"));
+            }
+        }
+        let mut named: BTreeSet<String> = documents.clone();
         for content in drawn.values() {
             named.extend(storage::named_embedded(content));
         }
@@ -231,41 +290,48 @@ impl Cached {
                 documents.insert(path.clone(), content);
             }
         }
-        let project = sections::decode(&sections, self.codec, &drawn, &documents)?;
-        Ok((project, documents.keys().map(|path| path.strip_prefix(storage::EMBEDDED).unwrap_or(path).to_string()).collect()))
+        let project = sections::decode(sections, self.codec, &drawn, &documents)?;
+        let named = documents.keys().map(|path| path.strip_prefix(storage::EMBEDDED).unwrap_or(path).to_string()).collect();
+        Ok(Decoded { project, named, drawn: apart })
     }
 
     /// Writes this cache again with the files `files` (stamps taken anew, the same hashes) and
     /// the same sections.
     pub fn restamp(&self, fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, files: Files) -> Result<(), String> {
         let files = Files { documents: self.files.documents.clone(), ..files };
-        let sections = self.sections.iter().map(|(name, range)| (name.clone(), self.bytes[range.clone()].to_vec()));
-        write_parts(fs, dir, ctx, folder_layout, self.codec, &files, sections.collect())
+        write_parts(fs, dir, ctx, folder_layout, self.codec, &files, &self.sections().collect::<Vec<_>>())
+    }
+
+    /// Writes the cache anew with the sections `sections` of the files `files`, in the codec
+    /// of this cache: this one with the files changed since applied (plan 3.27, section 3).
+    pub fn rewrite(&self, fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, files: &Files, sections: &[(&str, &[u8])]) -> Result<(), String> {
+        write_parts(fs, dir, ctx, folder_layout, self.codec, files, sections)
     }
 }
 
-/// Writes the cache of `prj`, read from the files `files` of the folder `dir` (stamps and
-/// SHA-256 hashes; the embedded files are added), through a temporary file and a rename.
-/// Returns whether it was written: a project whose pages share an id has none, nor one with
-/// an embedded file the files hold under another name than its content gives.
-pub fn write(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, prj: &mut Project, files: Files) -> Result<bool, String> {
-    let Some(encoded) = sections::encode(prj, CODEC)? else { return Ok(false) };
-    // A document read from a file of another name than its content gives
-    // (`storage::embedded_path`), which the cache would look for: none.
+/// Writes the cache of the sections `encoded` (in [`CODEC`]) of the files `files` of the folder
+/// `dir` (stamps and SHA-256 hashes; the embedded files are added), through a temporary file
+/// and a rename. Returns whether it was written: not when a section names an embedded file
+/// that is not among the files.
+pub fn write(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, encoded: sections::Encoded, files: Files) -> Result<bool, String> {
+    // A document the folder does not hold under the name of the section: the cache would
+    // look for it.
     let read = |path: &String| path.strip_prefix(storage::EMBEDDED).is_some_and(|name| files.stamps.contains_key(&format!("{}/{name}", super::layout::DOCUMENTS)));
     if !encoded.documents.iter().all(read) {
         return Ok(false);
     }
     let files = Files { documents: encoded.documents, ..files };
-    write_parts(fs, dir, ctx, folder_layout, CODEC, &files, encoded.sections)?;
+    let sections: Vec<(&str, &[u8])> = encoded.sections.iter().map(|(name, bytes)| (name.as_str(), bytes.as_slice())).collect();
+    write_parts(fs, dir, ctx, folder_layout, CODEC, &files, &sections)?;
     Ok(true)
 }
 
 /// Writes the cache of the files `files` and the sections `sections` in `codec`.
-fn write_parts(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, codec: Codec, files: &Files, sections: Vec<(String, Vec<u8>)>) -> Result<(), String> {
-    let mut parts = vec![(FILES_PART.to_string(), codec.encode(files)?)];
-    parts.extend(sections);
-    let header = Header { codec, parts: parts.iter().map(|(name, bytes)| (name.clone(), bytes.len() as u64)).collect(), ..header_of(fs, dir, ctx, folder_layout) };
+fn write_parts(fs: &dyn FileSystem, dir: &Path, ctx: &Context, folder_layout: u32, codec: Codec, files: &Files, sections: &[(&str, &[u8])]) -> Result<(), String> {
+    let files = codec.encode(files)?;
+    let mut parts: Vec<(&str, &[u8])> = vec![(FILES_PART, &files)];
+    parts.extend_from_slice(sections);
+    let header = Header { codec, parts: parts.iter().map(|(name, bytes)| (name.to_string(), bytes.len() as u64)).collect(), ..header_of(fs, dir, ctx, folder_layout) };
     let header = serde_json::to_vec(&header).map_err(|e| e.to_string())?;
     let mut body = Vec::with_capacity(4 + header.len() + parts.iter().map(|(_, b)| b.len()).sum::<usize>());
     body.extend_from_slice(&u32::try_from(header.len()).map_err(|e| e.to_string())?.to_le_bytes());
