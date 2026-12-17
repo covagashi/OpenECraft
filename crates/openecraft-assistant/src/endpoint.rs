@@ -114,11 +114,12 @@ enum Head {
     Refuse(&'static str, &'static str),
 }
 
-/// One line of at most `MAX_LINE` bytes; `None` at the end or past the bound.
+/// One line of at most `MAX_LINE` bytes; `Some(None)`: the connection ended or waited too long
+/// (an idle client gets no answer it did not ask for); `None`: past the bound or not UTF-8.
 fn read_line(reader: &mut BufReader<TcpStream>) -> Option<Option<String>> {
     let mut bytes = Vec::new();
-    let read = reader.by_ref().take((MAX_LINE + 1) as u64).read_until(b'\n', &mut bytes).ok()?;
-    if read == 0 {
+    let read = reader.by_ref().take((MAX_LINE + 1) as u64).read_until(b'\n', &mut bytes);
+    if !matches!(read, Ok(n) if n > 0) {
         return Some(None);
     }
     if bytes.len() > MAX_LINE || !bytes.ends_with(b"\n") {
@@ -146,7 +147,8 @@ fn read_request(reader: &mut BufReader<TcpStream>) -> Head {
     loop {
         let h = match read_line(reader) {
             Some(Some(h)) => h,
-            _ => return Head::Refuse("400 Bad Request", "header line too long, not UTF-8, or the connection closed"),
+            Some(None) => return Head::Closed,
+            None => return Head::Refuse("400 Bad Request", "header line too long or not UTF-8"),
         };
         head += h.len();
         if head > MAX_HEAD || headers.len() > MAX_HEADERS {
@@ -376,7 +378,7 @@ fn serve(stream: TcpStream, port: u16, token: &str, tx: &Sender<Incoming>, wake:
                 Some(message) => match headers_match(&req, &message) {
                     Err((-32022, why)) => {
                         let asked = req.header("mcp-protocol-version").unwrap_or_default();
-                        let body = mcp::error_with(id, -32022, &why, serde_json::json!({ "supported": [mcp::PROTOCOL_VERSION], "requested": asked }));
+                        let body = mcp::error_with(id, -32022, &why, serde_json::json!({ "supported": mcp::SUPPORTED_VERSIONS, "requested": asked }));
                         respond(&mut out, "400 Bad Request", body.to_string().as_bytes())
                     }
                     Err((code, why)) => refuse(&mut out, "400 Bad Request", code, &why, id),
@@ -409,14 +411,6 @@ fn serve(stream: TcpStream, port: u16, token: &str, tx: &Sender<Incoming>, wake:
             return;
         }
     }
-}
-
-/// A token nobody can guess: 256 bits from the random source of the operating
-/// system, as hex.
-pub fn new_token() -> String {
-    let mut bytes = [0u8; 32];
-    getrandom::getrandom(&mut bytes).expect("no random numbers available");
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 #[cfg(test)]

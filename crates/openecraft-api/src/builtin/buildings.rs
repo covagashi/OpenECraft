@@ -529,7 +529,7 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Adds an earth electrode to a building: a foundation earth electrode in the foundation slab of its lowest level along the outer walls in meshes, a ring earth electrode in the soil round its walls, or an earth rod; its material goes into the bill of materials"),
         params: &[
             param("building", Kind::Str, BUILDING),
-            param_values("kind", tr_const!("foundation, ring or rod"), &["foundation", "ring", "rod"]),
+            param_values("kind", tr_const!("foundation, ring or rod"), &ElectrodeKind::KEYS),
             optional("x", Kind::Num, ELECTRODE_X),
             optional("z", Kind::Num, ELECTRODE_Z),
             optional("length", Kind::Num, ELECTRODE_LENGTH),

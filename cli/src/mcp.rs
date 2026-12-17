@@ -89,21 +89,7 @@ pub fn root_from_env() -> Option<PathBuf> {
 }
 
 /// Parameters of the tools that name files or folders.
-const PATH_PARAMS: [&str; 13] = [
-    "path",
-    "output",
-    "folder",
-    "database",
-    "target",
-    "template",
-    "macros",
-    "logo",
-    "base",
-    "ours",
-    "theirs",
-    "board",
-    "workspaces",
-];
+const PATH_PARAMS: [&str; 13] = ["path", "output", "folder", "database", "target", "template", "macros", "logo", "base", "ours", "theirs", "board", "workspaces"];
 
 /// Parameters of one tool that name a file unless they hold its content (JSON, starting with `{`), where the
 /// same name is no file in other tools (the check scheme of `check`, the report scheme of `report`).
@@ -114,13 +100,7 @@ const PATH_LIST_PARAMS: [&str; 1] = ["files"];
 
 /// Parameters that are ids of the vault, a format, the content of a file or a git revision, not files
 /// (tool, parameter).
-const NOT_PATHS: [(&str, &str); 5] = [
-    ("vault_browse", "folder"),
-    ("vault_upload", "folder"),
-    ("convert_project", "format"),
-    ("create_symbol_from_image", "data"),
-    ("resolve_client_clash", "theirs"),
-];
+const NOT_PATHS: [(&str, &str); 5] = [("vault_browse", "folder"), ("vault_upload", "folder"), ("convert_project", "format"), ("create_symbol_from_image", "data"), ("resolve_client_clash", "theirs")];
 
 /// A path as people write it: without the `\\?\` prefix of a canonical Windows path.
 fn shown(path: &Path) -> String {
@@ -136,13 +116,7 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
         .flat_map(|(name, value)| {
             let list = PATH_LIST_PARAMS.contains(&name);
             let own = TOOL_PATH_PARAMS.contains(&(tool, name)) && !value.trim_start().starts_with('{');
-            let values: Vec<&str> = if list {
-                value.split(';').collect()
-            } else if PATH_PARAMS.contains(&name) || own {
-                vec![value]
-            } else {
-                Vec::new()
-            };
+            let values: Vec<&str> = if list { value.split(';').collect() } else if PATH_PARAMS.contains(&name) || own { vec![value] } else { Vec::new() };
             values.into_iter().map(move |v| (name, v.trim()))
         })
         // Built-in templates are names, not files.
@@ -153,22 +127,14 @@ fn path_values<'a>(tool: &str, args: &'a Map<String, Value>) -> Vec<(&'a str, &'
 /// Relative file and folder parameters of a call are relative to `root`, not to the
 /// folder the client started the server in (Claude Desktop and others choose it).
 fn anchor(root: &Path, tool: &str, args: &mut Map<String, Value>) {
-    let relative: Vec<(String, String)> = path_values(tool, args)
-        .into_iter()
-        .filter(|(_, p)| Path::new(p).is_relative())
-        .map(|(n, p)| (n.to_string(), p.to_string()))
-        .collect();
+    let relative: Vec<(String, String)> = path_values(tool, args).into_iter().filter(|(_, p)| Path::new(p).is_relative()).map(|(n, p)| (n.to_string(), p.to_string())).collect();
     for (name, path) in relative {
         let Some(Value::String(value)) = args.get_mut(&name) else {
             continue;
         };
         let full = root.join(&path).display().to_string();
         *value = if PATH_LIST_PARAMS.contains(&name.as_str()) {
-            value
-                .split(';')
-                .map(|v| if v.trim() == path { full.clone() } else { v.trim().to_string() })
-                .collect::<Vec<_>>()
-                .join("; ")
+            value.split(';').map(|v| if v.trim() == path { full.clone() } else { v.trim().to_string() }).collect::<Vec<_>>().join("; ")
         } else {
             full
         };
@@ -178,11 +144,7 @@ fn anchor(root: &Path, tool: &str, args: &mut Map<String, Value>) {
 /// The absolute path without `.` and `..`, its existing part with symbolic links
 /// resolved.
 pub(crate) fn resolve(path: &Path) -> PathBuf {
-    let full = if path.is_absolute() {
-        path.to_path_buf()
-    } else {
-        std::env::current_dir().unwrap_or_default().join(path)
-    };
+    let full = if path.is_absolute() { path.to_path_buf() } else { std::env::current_dir().unwrap_or_default().join(path) };
     let mut out = PathBuf::new();
     for c in full.components() {
         match c {
@@ -212,10 +174,7 @@ fn confine(root: &Path, tool: &str, args: &Map<String, Value>) -> Result<(), Str
     let root = resolve(root);
     for (_, path) in path_values(tool, args) {
         if !resolve(Path::new(path)).starts_with(&root) {
-            return Err(openecraft_api::coded(
-                openecraft_api::ErrorKind::Refused,
-                format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root)),
-            ));
+            return Err(openecraft_api::coded(openecraft_api::ErrorKind::Refused, format!("{} is outside {}, the folder this MCP server may use (OPENECRAFT_MCP_ROOT)", shown(Path::new(path)), shown(&root))));
         }
     }
     Ok(())
@@ -227,7 +186,6 @@ pub(crate) fn confine_call(root: &Path, tool: &str, args: &mut Map<String, Value
     anchor(root, tool, args);
     confine(root, tool, args)
 }
-
 
 /// The offer of the session: restricted when `OPENECRAFT_MCP_TOOLS` named tools.
 pub(crate) fn offer_of(session: &Session) -> Offer {
@@ -292,13 +250,7 @@ impl Cli<'_> {
 
 impl Host for Cli<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
-        let info = |e: &tools::Entry| ToolInfo {
-            name: e.name().into(),
-            help: e.help().into(),
-            params: e.params().to_vec(),
-            effect: e.effect(),
-            open_world: e.open_world(self.0),
-        };
+        let info = |e: &tools::Entry| ToolInfo { name: e.name().into(), help: e.help().into(), params: e.params().to_vec(), effect: e.effect(), open_world: e.open_world(self.0) };
         tools::entries(self.0).iter().map(info).collect()
     }
 
@@ -372,10 +324,7 @@ pub fn editor_from(url: Option<&str>, token: Option<&str>) -> Result<(String, St
     let token = token.map(str::to_string).or_else(|| env("OPENECRAFT_EDITOR_TOKEN"));
     match (url, token) {
         (Some(url), Some(token)) => Ok((url.trim().to_string(), token.trim().to_string())),
-        _ => Err(openecraft_i18n::tr(
-            "mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN",
-        )
-        .to_string()),
+        _ => Err(openecraft_i18n::tr("mcp --attach needs the address and the token of the editor (AI assistant settings): --attach <url> --token <token> or OPENECRAFT_EDITOR_URL and OPENECRAFT_EDITOR_TOKEN").to_string()),
     }
 }
 

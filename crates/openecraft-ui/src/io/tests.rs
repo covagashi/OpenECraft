@@ -15,6 +15,13 @@ fn short_names_and_mime_types() {
 }
 
 #[test]
+fn random_tokens_differ() {
+    let (a, b) = (random_token(), random_token());
+    assert_eq!(a.len(), 64);
+    assert_ne!(a, b);
+}
+
+#[test]
 fn loaded_text_is_lossy() {
     let l = Loaded { purpose: (), name: "a".into(), bytes: vec![b'o', b'k', 0xff], folder: None, handle: None };
     assert!(l.text().starts_with("ok"));

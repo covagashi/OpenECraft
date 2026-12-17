@@ -1,11 +1,6 @@
 use super::*;
 
-const PARAMS: &[Param] = &[
-    param("page", Kind::Str, "Page"),
-    optional("ids", Kind::Ids, "Items"),
-    optional("points", Kind::Points, "Points"),
-    optional("mirror", Kind::Bool, "Mirror"),
-];
+const PARAMS: &[Param] = &[param("page", Kind::Str, "Page"), optional("ids", Kind::Ids, "Items"), optional("points", Kind::Points, "Points"), optional("mirror", Kind::Bool, "Mirror")];
 
 fn map(v: Value) -> Map<String, Value> {
     v.as_object().unwrap().clone()
@@ -30,7 +25,7 @@ fn schema_has_types_and_required_parameters() {
     assert_eq!(s["required"], json!(["page"]));
     assert_eq!(s["properties"]["ids"]["items"]["type"], "integer");
     assert_eq!(s["properties"]["mirror"]["description"], "Mirror");
-    assert_eq!(s["properties"]["mirror"]["type"], json!(["boolean", "null"]), "optional may be null");
+    assert_eq!(s["properties"]["mirror"]["type"], "boolean", "one type, never a list of types");
     assert_eq!(s["properties"]["page"]["type"], "string");
 }
 
@@ -96,11 +91,13 @@ fn values_ranges_and_defaults_are_declared_and_checked() {
         optional("limit", Kind::Int, "Limit").range(1, 500),
     ];
     let s = schema(&params);
-    assert_eq!(s["properties"]["format"]["enum"], json!(["json", "csv", null]), "an optional parameter also takes null");
+    assert_eq!(s["properties"]["format"]["enum"], json!(["json", "csv"]));
     assert_eq!(s["properties"]["format"]["default"], "json");
     assert_eq!(s["properties"]["limit"]["minimum"], 1);
     assert_eq!(s["properties"]["limit"]["maximum"], 500);
     assert!(check(&params, &map(json!({ "format": "csv", "limit": 5 }))).is_ok());
+    assert!(check(&params, &map(json!({ "format": " CSV " }))).is_ok(), "read as from_key reads it");
+    assert!(check(&params, &map(json!({ "format": null }))).is_ok());
     assert!(check(&params, &map(json!({ "format": "xml" }))).unwrap_err().contains("json, csv"));
     assert!(check(&params, &map(json!({ "limit": 0 }))).unwrap_err().contains("between 1 and 500"));
     // A plugin may declare them in JSON; without them the parameter is as before.

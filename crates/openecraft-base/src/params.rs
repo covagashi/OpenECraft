@@ -77,11 +77,9 @@ impl Kind {
                 _ => None,
             },
             // `1,2,3` as well as `[1,2,3]`.
-            Kind::Ids if !raw.trim_start().starts_with('[') => raw
-                .split(',')
-                .map(|s| s.trim().parse::<u64>().ok().map(Value::from))
-                .collect::<Option<Vec<_>>>()
-                .map(Value::Array),
+            Kind::Ids if !raw.trim_start().starts_with('[') => {
+                raw.split(',').map(|s| s.trim().parse::<u64>().ok().map(Value::from)).collect::<Option<Vec<_>>>().map(Value::Array)
+            }
             // `x,y x,y …` as well as `[[x,y],…]`.
             Kind::Points if !raw.trim_start().starts_with('[') => raw
                 .split_whitespace()
@@ -98,9 +96,9 @@ impl Kind {
 
 /// An integer, also written as a number without fraction (`90.0`).
 fn integer(v: &Value) -> Option<i64> {
-    v.as_i64()
-        .or_else(|| v.as_u64().and_then(|u| i64::try_from(u).ok()))
-        .or_else(|| v.as_f64().filter(|f| f.fract() == 0.0 && f.abs() < 9.0e15).map(|f| f as i64))
+    v.as_i64().or_else(|| v.as_u64().and_then(|u| i64::try_from(u).ok())).or_else(|| {
+        v.as_f64().filter(|f| f.fract() == 0.0 && f.abs() < 9.0e15).map(|f| f as i64)
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -140,8 +138,9 @@ impl Values {
         }
     }
 
+    /// Whether `value` is one of them, as the `from_key` of the enums reads it (any case, spaces around it).
     pub fn contains(&self, value: &str) -> bool {
-        self.list().contains(&value)
+        self.list().iter().any(|v| v.eq_ignore_ascii_case(value.trim()))
     }
 }
 
@@ -170,6 +169,21 @@ impl Param {
         self.default = Some(value);
         self
     }
+}
+
+/// The keys of the enum `$t` in the order of its `ALL` (`key` is a `const fn`), for the values of a
+/// parameter ([`param_values`]): a new variant is a new value without a list to keep.
+#[macro_export]
+macro_rules! enum_keys {
+    ($t:ty) => {{
+        let mut keys = [""; <$t>::ALL.len()];
+        let mut i = 0;
+        while i < keys.len() {
+            keys[i] = <$t>::ALL[i].key();
+            i += 1;
+        }
+        keys
+    }};
 }
 
 fn yes() -> bool {
@@ -271,10 +285,7 @@ pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String
     for p in params {
         match values.get(p.name.as_ref()) {
             None | Some(Value::Null) if p.required => {
-                return Err(crate::error_kind::coded(
-                    crate::error_kind::ErrorKind::NotFound,
-                    tr_fmt!("Missing parameter: {} ({})", p.name, p.kind.type_name()),
-                ));
+                return Err(tr_fmt!("Missing parameter: {} ({})", p.name, p.kind.type_name()));
             }
             None | Some(Value::Null) => {}
             Some(v) if !p.kind.fits(v) => {
@@ -311,7 +322,8 @@ pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String
     Ok(())
 }
 
-/// JSON schema of the parameters (MCP `inputSchema`).
+/// JSON schema of the parameters (MCP `inputSchema`). An optional parameter may be sent as null
+/// ([`check`]), but its schema names the one type: not every provider takes a list of types (Gemini).
 pub fn schema(params: &[Param]) -> Value {
     let mut props = Map::new();
     for p in params {
@@ -329,11 +341,7 @@ pub fn schema(params: &[Param]) -> Value {
             Kind::List => json!({ "type": "array", "items": {} }),
         };
         if let Some(values) = &p.values {
-            let mut allowed: Vec<Value> = values.list().into_iter().map(Value::from).collect();
-            if !p.required {
-                allowed.push(Value::Null);
-            }
-            s["enum"] = json!(allowed);
+            s["enum"] = json!(values.list());
         }
         if let Some(minimum) = p.minimum {
             s["minimum"] = json!(minimum);
@@ -343,11 +351,6 @@ pub fn schema(params: &[Param]) -> Value {
         }
         if let Some(default) = &p.default {
             s["default"] = default.clone();
-        }
-        if !p.required {
-            // Leaving an optional parameter out and sending null mean the same.
-            let kind = s["type"].take();
-            s["type"] = json!([kind, "null"]);
         }
         s["description"] = p.help.as_ref().into();
         props.insert(p.name.to_string(), s);
@@ -367,10 +370,7 @@ pub fn from_cli(params: &[Param], json: Option<&str>, pairs: &[(String, Option<S
         None => Map::new(),
     };
     for (name, raw) in pairs {
-        let p = params
-            .iter()
-            .find(|p| p.name == name.as_str())
-            .ok_or_else(|| crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)))?;
+        let p = params.iter().find(|p| p.name == name.as_str()).ok_or_else(|| crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)))?;
         let value = match (p.kind, raw) {
             (Kind::Bool, None) => Value::Bool(true),
             (_, None) => return Err(tr_fmt!("Missing value for --{}", name)),
@@ -449,20 +449,12 @@ impl Args<'_> {
     }
 
     pub fn ids(&self, name: &str) -> Vec<u64> {
-        self.0
-            .get(name)
-            .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|v| integer(v).and_then(|i| u64::try_from(i).ok())).collect())
-            .unwrap_or_default()
+        self.0.get(name).and_then(Value::as_array).map(|a| a.iter().filter_map(|v| integer(v).and_then(|i| u64::try_from(i).ok())).collect()).unwrap_or_default()
     }
 
     pub fn points(&self, name: &str) -> Vec<[f32; 2]> {
         let pt = |v: &Value| Some([v.get(0)?.as_f64()? as f32, v.get(1)?.as_f64()? as f32]);
-        self.0
-            .get(name)
-            .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(pt).collect())
-            .unwrap_or_default()
+        self.0.get(name).and_then(Value::as_array).map(|a| a.iter().filter_map(pt).collect()).unwrap_or_default()
     }
 
     pub fn value(&self, name: &str) -> Option<&Value> {

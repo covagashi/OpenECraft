@@ -603,6 +603,19 @@ pub fn today() -> String {
     openecraft_parts::date_from_unix(unix_now())
 }
 
+/// A token nobody can guess: 256 bits from the random source of the operating system, as hex
+/// (the endpoint for agents; the browser has none, so it gets an empty one).
+pub fn random_token() -> String {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).expect("no random numbers available");
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+    #[cfg(target_arch = "wasm32")]
+    String::new()
+}
+
 /// Today's date `YYYY-MM-DD` where the user is (the time zone of the computer or the
 /// browser): for the days the user reads, such as the date of a new project.
 pub fn local_today() -> String {

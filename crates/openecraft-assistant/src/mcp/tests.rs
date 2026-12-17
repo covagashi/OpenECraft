@@ -27,12 +27,7 @@ fn the_tools_and_prompts_of_a_host_are_served() {
     assert_eq!(reached["result"]["isError"], false, "{reached}");
     let prompts = handle(&mut host, &offer, &request(6, "prompts/list", json!({}))).unwrap();
     assert!(prompts["result"]["prompts"].as_array().unwrap().iter().any(|p| p["name"] == "draw_circuit"));
-    let got = handle(
-        &mut host,
-        &offer,
-        &request(7, "prompts/get", json!({ "name": "draw_circuit", "arguments": { "description": "a lamp" } })),
-    )
-    .unwrap();
+    let got = handle(&mut host, &offer, &request(7, "prompts/get", json!({ "name": "draw_circuit", "arguments": { "description": "a lamp" } }))).unwrap();
     assert!(got["result"]["messages"][0]["content"]["text"].as_str().unwrap().contains("a lamp"));
     assert!(handle(&mut host, &offer, &request(8, "prompts/get", json!({ "name": "fly" }))).unwrap()["error"].is_object());
     assert!(handle(&mut host, &offer, &json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })).is_none());
@@ -68,24 +63,14 @@ fn a_failing_tool_names_the_kind_of_its_error() {
     assert_eq!(r["structuredContent"]["message"], r["content"][0]["text"]);
     let r = call(&mut host, "no_such_tool", json!({}));
     assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
-    let r = handle(
-        &mut host,
-        &offer,
-        &request(2, "tools/call", json!({ "name": "describe_tool", "arguments": { "name": "no_such_tool" } })),
-    )
-    .unwrap()["result"]
-        .clone();
+    let r = handle(&mut host, &offer, &request(2, "tools/call", json!({ "name": "describe_tool", "arguments": { "name": "no_such_tool" } }))).unwrap()["result"].clone();
     assert_eq!(r["structuredContent"]["code"], "not_found", "{r}");
     let r = call(&mut host, "set_page", json!({ "nonsense": 1 }));
     assert_eq!(r["structuredContent"]["code"], "not_found", "an unknown parameter: {r}");
     let r = call(&mut host, "set_page", json!({}));
-    assert_eq!(r["structuredContent"]["code"], "not_found", "a missing parameter: {r}");
+    assert_eq!(r["structuredContent"]["code"], "failed", "{r}");
     // A batch gives the kind of the step that failed.
-    let r = call(
-        &mut host,
-        "batch",
-        json!({ "steps": [{ "command": "list_pages" }, { "command": "rename_device", "args": { "tag": "-NOPE", "new_tag": "-K99" } }] }),
-    );
+    let r = call(&mut host, "batch", json!({ "steps": [{ "command": "list_pages" }, { "command": "rename_device", "args": { "tag": "-NOPE", "new_tag": "-K99" } }] }));
     assert_eq!((r["isError"].as_bool(), r["structuredContent"]["code"].as_str()), (Some(true), Some("not_found")), "{r}");
     let ok = call(&mut host, "list_pages", json!({}));
     assert!(ok["structuredContent"].is_object(), "{ok}");

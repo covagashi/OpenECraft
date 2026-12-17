@@ -4,12 +4,7 @@ use std::io::Read;
 
 fn send(port: u16, headers: &str, body: &str) -> (String, String) {
     let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
-    write!(
-        s,
-        "POST {PATH} HTTP/1.1\r\nHost: 127.0.0.1\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    )
-    .unwrap();
+    write!(s, "POST {PATH} HTTP/1.1\r\nHost: 127.0.0.1\r\n{headers}Content-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
     let mut answer = String::new();
     s.read_to_string(&mut answer).unwrap();
     let (head, body) = answer.split_once("\r\n\r\n").unwrap();
@@ -60,10 +55,7 @@ fn requests_without_the_token_or_from_other_pages_are_refused() {
 }
 
 #[test]
-fn tokens_differ() {
-    let (a, b) = (new_token(), new_token());
-    assert_eq!(a.len(), 64);
-    assert_ne!(a, b);
+fn only_the_endpoint_itself_is_an_allowed_origin() {
     assert!(origin_allowed(None, 5) && origin_allowed(Some("http://localhost:5"), 5) && !origin_allowed(Some("http://localhost:6"), 5));
 }
 

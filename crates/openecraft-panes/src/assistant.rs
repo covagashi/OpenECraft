@@ -325,7 +325,7 @@ impl Assistant {
             return;
         }
         if self.program_endpoint.is_none() {
-            self.program_token = openecraft_assistant::endpoint::new_token();
+            self.program_token = openecraft_ui::io::random_token();
             let c = ctx.clone();
             match Endpoint::start(0, self.program_token.clone(), Arc::new(move || c.request_repaint())) {
                 Ok(e) => self.program_endpoint = Some(e),
@@ -420,7 +420,7 @@ impl Assistant {
                 Event::Token(token) => {
                     if self.token.is_empty() && openecraft_ui::io::has_file_system() {
                         self.token = token.unwrap_or_else(|| {
-                            let token = openecraft_assistant::endpoint::new_token();
+                            let token = openecraft_ui::io::random_token();
                             let _ = assistant_keys::save_endpoint_token(&token);
                             token
                         });
@@ -432,7 +432,7 @@ impl Assistant {
 
     /// A new token for the endpoint: agents set up with the old one lose access.
     pub fn new_token(&mut self) {
-        self.token = openecraft_assistant::endpoint::new_token();
+        self.token = openecraft_ui::io::random_token();
         let _ = assistant_keys::save_endpoint_token(&self.token);
         self.endpoint = None;
     }

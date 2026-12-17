@@ -314,7 +314,7 @@ antérieur ne le connaît pas). `required` vaut `true` par défaut. Un paramètr
 peut aussi déclarer `values` (l'ensemble fixe qu'un texte peut prendre),
 `minimum` et `maximum` (d'un nombre) et un `default` ; l'hôte les vérifie et
 les montre dans le JSON Schema de l'outil (`enum`, `minimum`, `maximum`,
-`default` ; un paramètre optionnel accepte aussi `null`).
+`default`).
 
 Un modèle d'appareil de `device_models` est fait de données : les `symbols` (clés) qu'il
 représente, le `kind` de la fonction comme dans les articles (`Coil`, `Signal`, `No`, …),

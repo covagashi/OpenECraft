@@ -192,17 +192,9 @@ fn files_stay_in_the_root_folder() {
     let r = call_tool(&mut s, "run_script", json!({ "files": inside.display().to_string(), "steps": [step] }));
     assert_eq!(r["isError"], true, "{r}");
     assert!(r["content"][0]["text"].as_str().unwrap().contains("OPENECRAFT_MCP_ROOT"), "{r}");
-    let r = call_tool(
-        &mut s,
-        "run_script",
-        json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "Run" } }] }),
-    );
+    let r = call_tool(&mut s, "run_script", json!({ "files": "plan.oec", "steps": [{ "command": "set_project_info", "args": { "company": "Run" } }] }));
     let report: serde_json::Value = serde_json::from_str(r["content"][0]["text"].as_str().unwrap()).unwrap();
-    assert_eq!(
-        (r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()),
-        (Some(false), Some(0), Some(true)),
-        "{r}"
-    );
+    assert_eq!((r["isError"].as_bool(), report["failed"].as_u64(), report["results"][0]["ok"].as_bool()), (Some(false), Some(0), Some(true)), "{r}");
     assert!(s.project().is_ok());
     // A project whose file name is only dots does not lead the files named after it out of the folder.
     let dots = root.join("...oec");
@@ -325,11 +317,7 @@ fn the_core_tools_are_offered_and_the_others_reached_through_meta_tools() {
     let r = call_tool(&mut s, "call_tool", json!({ "name": "routing_rules", "arguments": {} }));
     assert_eq!(r["isError"], false, "{r}");
     assert!(text(&r).is_object());
-    assert_eq!(
-        call_tool(&mut s, "call_tool", json!({ "name": "call_tool", "arguments": {} }))["isError"],
-        true,
-        "no meta tool through call_tool"
-    );
+    assert_eq!(call_tool(&mut s, "call_tool", json!({ "name": "call_tool", "arguments": {} }))["isError"], true, "no meta tool through call_tool");
     assert_eq!(call_tool(&mut s, "call_tool", json!({ "name": "nope" }))["isError"], true);
 
     // All tools: no meta tools.
@@ -405,12 +393,7 @@ fn tools_have_a_title_and_annotations() {
     let hints = |name: &str| {
         let t = listed.iter().find(|t| t["name"] == name).unwrap_or_else(|| panic!("{name}"));
         let a = &t["annotations"];
-        (
-            t["title"].as_str().unwrap().to_string(),
-            a["readOnlyHint"] == true,
-            a["destructiveHint"] == true,
-            a["openWorldHint"] == true,
-        )
+        (t["title"].as_str().unwrap().to_string(), a["readOnlyHint"] == true, a["destructiveHint"] == true, a["openWorldHint"] == true)
     };
     assert_eq!(hints("list_pages"), ("List pages".to_string(), true, false, false));
     assert_eq!(hints("check"), ("Check".to_string(), true, false, false));
@@ -434,14 +417,7 @@ fn tools_have_a_title_and_annotations() {
 
 fn response(status: u16, body: Value) -> openecraft_client::ehttp::Response {
     let bytes = if body.is_null() { Vec::new() } else { body.to_string().into_bytes() };
-    openecraft_client::ehttp::Response {
-        url: String::new(),
-        ok: status < 300,
-        status,
-        status_text: "Status".into(),
-        headers: Default::default(),
-        bytes,
-    }
+    openecraft_client::ehttp::Response { url: String::new(), ok: status < 300, status, status_text: "Status".into(), headers: Default::default(), bytes }
 }
 
 #[test]
