@@ -60,6 +60,15 @@ Kommentarebene importiert (*Kommentare › PDF-Kommentare importieren…*, Befeh
 `import_pdf_comments`); Rechtecke und Linien werden zusätzlich zu Redline-Markierungen,
 bereits importierte Kommentare werden übersprungen.
 
+Der Name an Kommentaren, Antworten, Markierungen, Freigaben und neuen Revisionen, der
+auch mit den Freigebenden verglichen wird, ist ein Name, den der Projektserver kennt
+(der Benutzer des geöffneten gemeinsamen Projekts, auch bei abgelaufener Anmeldung,
+der Aufrufer, den ein Server hinter Cloudflare Access nennt, der angemeldete Benutzer,
+ein für den Server eingegebener Benutzername); ohne ihn der Name aus *Einstellungen ›
+Allgemein* (auch Ersteller eines neuen Projekts), sonst der Name des Kontos dieses
+Computers oder der Ersteller des Projekts. Ein dort gesetzter Name ändert den Namen,
+mit dem Freigaben geprüft werden.
+
 ## Änderungsanträge
 
 Anträge von innerhalb oder außerhalb des Projekts (Nummer, Titel,

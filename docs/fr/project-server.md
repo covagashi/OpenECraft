@@ -218,7 +218,11 @@ En conteneur : `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   (un projet du serveur est rouvert sur le serveur), la liste des projets du serveur ou un
   fichier ou un projet du serveur choisi. Sous *Rouvrir le dernier projet*, *Afficher la
   page affichée en dernier dans le projet rouvert* ouvre la page affichée à la fermeture
-  de l'éditeur (fichier local, dossier ou projet du serveur ; version de bureau seulement). Le choix est aussi le paramètre `project.reopen_last_project` : la valeur
+  de l'éditeur (fichier local, dossier ou projet du serveur ; version de bureau seulement). *Rouvrir dans le projet rouvert les boîtes
+  de dialogue ouvertes à la fermeture* (`project.reopen_dialogs`) rouvre les boîtes de
+  dialogue ouvertes à la fermeture de l'éditeur : *Paramètres* sur le nœud affiché,
+  *Propriétés du projet*, *Propriétés de la section*, *Numérotation des appareils*,
+  *Renuméroter les pages* et *Maintenance du projet*. Le choix est aussi le paramètre `project.reopen_last_project` : la valeur
   de l'utilisateur compte d'abord, puis le choix fait ici, puis le poste et l'entreprise,
   qui ne comptent que tant que l'utilisateur n'a jamais choisi ici (tout clic sur un choix
   compte ; les paramètres des versions antérieures comptent un choix autre que la page de

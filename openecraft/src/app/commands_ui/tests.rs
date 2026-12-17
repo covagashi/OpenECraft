@@ -713,6 +713,23 @@ fn pages_pasted_into_a_project_of_another_folder_rebase_their_reference_drawings
     assert!(path.replace('\\', "/").ends_with("a/plans/floor.dxf"), "{path}");
 }
 
+/// A folder of the browser another tab edits is shown read only: the commands a viewer of a
+/// shared project may not run are off for it too.
+#[test]
+fn a_folder_another_tab_edits_runs_no_edits_of_the_project() {
+    let (mut app, _ctx) = app_with_a_view_left();
+    let id = app.session.prj.pages.iter().flat_map(|p| &p.symbols).map(|s| s.id).next().expect("a symbol");
+    app.session.page = app.session.prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.id == id)).unwrap();
+    app.editor.selection = std::collections::BTreeSet::from([id]);
+    let edits = [Cmd::NewTerminalStrip, Cmd::DeleteCompletely];
+    assert!(edits.iter().all(|&cmd| app.cmd_enabled(cmd)));
+    app.browser_read_only = true;
+    for cmd in edits {
+        assert!(!app.cmd_enabled(cmd), "{cmd:?}");
+    }
+    assert!(app.copy_refused(crate::projects::MAIN, None).is_some(), "nothing is copied into it");
+}
+
 #[test]
 fn ctrl_tab_switches_the_tabs_of_the_dialog_in_front_before_the_page_tabs() {
     let ctx = egui::Context::default();
@@ -755,4 +772,28 @@ fn ctrl_tab_switches_the_tabs_of_the_dialog_in_front_before_the_page_tabs() {
     app.active_pane = Some(Pane::Navigator(LeftTab::Pages));
     app.dialogs.top = None;
     assert_eq!(app.tabbed_front(), None, "Ctrl+Tab stays with the page tabs");
+}
+
+#[test]
+fn edit_symbol_opens_the_symbol_editor_on_the_selected_symbol() {
+    use openecraft_core::model::SymbolInst;
+    use symlib::{Hit, UserSymbol};
+    let mut prj = Project::default();
+    for key in ["user:a", "user:b"] {
+        prj.symbols.push(UserSymbol { key: key.into(), name: key.into(), ..Default::default() });
+    }
+    prj.pages[0].symbols.push(SymbolInst { id: 7, sym: "user:b@0.5".into(), ..Default::default() });
+    prj.pages[0].symbols.push(SymbolInst { id: 8, sym: "coil".into(), ..Default::default() });
+    let (mut app, ctx) = app_with(prj);
+    // A built-in symbol has no definition in the project.
+    app.editor.selection = [8].into();
+    assert!(!app.cmd_enabled(Cmd::EditSymbol));
+    app.editor.selection = [7].into();
+    assert!(app.cmd_enabled(Cmd::EditSymbol));
+    app.symed.hit = Some(Hit::Prim(0));
+    no_step(&mut app, "edit_symbol", |app| app.exec(&ctx, Cmd::EditSymbol));
+    assert_eq!(app.symed.sel.as_deref(), Some("user:b"));
+    assert!(app.symed.hit.is_none(), "an element of the symbol shown before is not selected");
+    assert!(app.symed.fit_pending, "the symbol is shown whole");
+    assert!(app.pane_shown(Pane::Tool(ToolPane::SymbolEditor)));
 }

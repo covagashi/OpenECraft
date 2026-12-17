@@ -310,7 +310,7 @@ fn ids_survive_saving_and_loading_in_every_form() {
         assert_eq!(other.structures, prj.structures, "{what}");
     };
     same(&Project::from_json(&prj.to_json()).unwrap(), "project file");
-    let (restored, _, conv) = openecraft_core::archive::restore(&openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+    let (restored, _, conv) = openecraft_core::archive::restore(&openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap()).unwrap();
     assert!(!conv.converted());
     same(&restored, "archive");
     let files = openecraft_core::storage::split(&prj).unwrap();

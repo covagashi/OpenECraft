@@ -3,7 +3,7 @@
 Roadmap item [3.20](../phase-3-project-file.md#3-20): report definitions with data, filter, grouping, sums and
 columns as formats; a report designer; the built-in reports shipped as definitions. Design:
 [queries.md](../../architecture/queries.md#reports) ("Reports", "Views"), [storage.md](../../architecture/storage.md)
-(library kind `reports/`, not built yet).
+(library kind `report_definition`).
 
 ## Done-when
 
@@ -89,8 +89,8 @@ designer.
 
 ### PR 1b: Stored definitions and the extension point (M)
 
-- **Storage.** The library kind `reports/`: one file per item (3.4) and a key in `Project::library_keys`. This
-  raises the folder layout and the archive version the way the labeling schemes did (#686). That is lane C's area,
+- **Storage.** The library kind `report_definition`: one file per item (3.4) and a key in `Project::library_keys`.
+  This raises the folder layout (13) and the archive version (8) the way the labeling schemes did (#686). That is lane C's area,
   so the bump is agreed on lane C's claim issue first.
 - **Extension point.** `Plugins::reports()` and `report(name)` know no project; the `Registry` is built once from
   the plugins. A project's own definitions therefore need a project-dependent report source in `Registry`, consumed
@@ -168,8 +168,8 @@ the formats moves to PR 8, and the PR says why.
 - **Cell differences hidden in today's code:** rounding, unit display, sort order of equal keys. The equality test
   shows them. The fix goes into the evaluator only when it is a general rule; otherwise into the definition.
 - **Root kinds without an `Object`:** terminals, PLC points, connections, wires and hoses. Terminals and PLC points
-  are functions with a filter. Connections and wires need an `Object` kind of their own (2.20). Until then, their
-  reports keep a code step.
+  are functions with a filter. Connections, hoses and PLC points are rows of the analysis (`DerivedKind`); wires
+  have no root yet.
 
 ## Open questions for the maintainer
 

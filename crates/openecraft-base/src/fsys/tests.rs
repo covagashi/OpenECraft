@@ -220,6 +220,29 @@ fn display_paths_lose_the_verbatim_prefix_of_windows() {
 }
 
 #[test]
+fn a_memory_file_takes_the_time_it_is_given() {
+    let fs = MemoryFs::new();
+    fs.create_dir_all(Path::new("/d")).unwrap();
+    fs.write(Path::new("/d/a"), b"1").unwrap();
+    let writes = fs.writes();
+    let at = UNIX_EPOCH + Duration::from_millis(1_765_000_000_123);
+    fs.set_modified(Path::new("/d/a"), Some(at)).unwrap();
+    assert_eq!(fs.writes(), writes, "no write");
+    assert_eq!(fs.stat(Path::new("/d/a")).unwrap().modified, Some(at));
+    assert_eq!(fs.list(Path::new("/d")).unwrap()[0].stat.modified, Some(at));
+    fs.set_modified(Path::new("/d/a"), None).unwrap();
+    assert_eq!(fs.stat(Path::new("/d/a")).unwrap().modified, None, "a file whose time is not known");
+    assert_eq!(fs.stat(Path::new("/d/a")).unwrap().len, 1);
+    fs.write(Path::new("/d/a"), b"2").unwrap();
+    assert!(fs.stat(Path::new("/d/a")).unwrap().modified.is_some(), "the next write dates it again");
+    assert_eq!(fs.set_modified(Path::new("/d/missing"), Some(at)).unwrap_err().kind(), ErrorKind::NotFound);
+    assert!(fs.set_modified(Path::new("/d"), Some(at)).is_err(), "a folder has no time here");
+    fs.link(Path::new("/d/l"), Path::new("/d/a")).unwrap();
+    fs.set_modified(Path::new("/d/l"), Some(at)).unwrap();
+    assert_eq!(fs.stat(Path::new("/d/a")).unwrap().modified, Some(at), "through a link to its target");
+}
+
+#[test]
 fn a_coarse_memory_file_system_steps_its_times_by_two_seconds() {
     let fs = MemoryFs::coarse();
     fs.write(Path::new("a"), b"1").unwrap();

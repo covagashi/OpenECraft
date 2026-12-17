@@ -509,7 +509,7 @@ impl App {
         // Placed terminal symbols by strip and designation.
         let placed = |tag: &str, label: &str| {
             prj.pages.iter().enumerate().find_map(|(pi, pg)| {
-                pg.symbols.iter().find(|s| s.tag == tag && s.label == label && prj.symbol(&s.sym).is_some_and(|d| d.func == openecraft_core::symbols::Func::Terminal)).map(|s| (pi, s.id))
+                pg.symbols.iter().find(|s| s.tag == tag && s.label == label && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == openecraft_core::symbols::Func::Terminal)).map(|s| (pi, s.id))
             })
         };
         let free = |ui: &mut egui::Ui, id: (&str, &str, &str), payload: crate::editor::PlacePayload, text: String| -> bool {

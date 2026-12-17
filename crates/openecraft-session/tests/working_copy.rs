@@ -52,8 +52,9 @@ fn a_session_registers_its_client_number_with_the_first_write_and_keeps_its_coun
     // Opening records the place of the folder (`layout::recognise`), no counter.
     assert!(!file.exists() && written().is_none_or(|(c, _)| c.counters.is_empty()), "opening writes no counter");
     assert!(!s.dirty(), "opening changes nothing");
-    // The first change takes the client file along, and the record is written before.
+    // The first change takes the client file along when it is folded, and the record is written before.
     let id = add_page(&mut s);
+    s.fold_now();
     assert!(!s.dirty());
     assert_eq!(client_of(id), client);
     assert!(std::fs::read_to_string(&file).unwrap().contains(&format!("\"number\": {client}")));

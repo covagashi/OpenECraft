@@ -175,6 +175,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
             let mut copy = symbol_at(prj, index, &key)?.clone();
             copy.name = format!("{} (copy)", copy.name);
             copy.key = symlib::new_key(&prj.symbols, &copy.name);
+            copy.sort_key.clear();
             shown = Some(copy.key.clone());
             prj.symbols.push(copy);
             Ok(())
@@ -215,11 +216,15 @@ pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
 
 /// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
 /// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
-pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+/// In another library it has no place in the manual order yet.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut after: UserSymbol) -> Result<(), String> {
     let prj: &Project = &session.prj;
     let now = symbol_at(prj, index, &after.key)?;
     if same_symbol(now, &after) {
         return Ok(());
+    }
+    if now.library != after.library {
+        after.sort_key.clear();
     }
     let mut symbols = prj.symbols.clone();
     symbols[index] = after;

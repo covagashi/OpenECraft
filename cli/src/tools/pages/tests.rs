@@ -194,7 +194,7 @@ fn reference_drawings_are_linked_reloaded_and_exported_in_their_coordinates() {
     let reloaded = run(&mut s, "reload_reference_drawings", json!({ "reference": "plan" })).unwrap();
     assert_eq!(reloaded[0]["id"], id, "{reloaded}");
     assert_ne!(reloaded[0]["elements"], r["elements"]);
-    let layers = &s.project().unwrap().pages[0].ref_drawings[0].layers;
+    let layers = &s.project().unwrap().pages[0].graphics().ref_drawings()[0].layers;
     assert!(layers.iter().filter(|l| r["layers"].as_array().unwrap().iter().any(|o| o["name"] == l.name)).all(|l| !l.visible), "hidden layers stay hidden");
     // The page in the plan's coordinates, for the architect to take in as an external reference.
     let out = dir.join("electrical.dxf");

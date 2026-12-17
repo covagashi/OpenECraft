@@ -49,6 +49,7 @@ fn explicit_function_articles_resolve_shared_device_and_cable_tags_without_bom_d
 }
 
 #[test]
+#[allow(deprecated)]
 fn files_without_structure_cables_and_numbers_still_load() {
     let old = r#"{"pages":[{"id":1,"name":"1","kind":"Schematic","wires":[{"id":2,"a":{"x":0,"y":0},"b":{"x":0,"y":8},"color":"","cross_section":""}]}],"next_id":3}"#;
     let prj: Project = serde_json::from_str(old).unwrap();
@@ -182,7 +183,8 @@ fn a_stored_grid_size_out_of_the_offered_sizes_gives_the_users() {
         let pg: Page = serde_json::from_str(text).unwrap();
         assert_eq!(pg.own_grid(), None, "{text}");
     }
-    let mut pg = Page { grid: f32::NAN, ..Page::default() };
+    let mut pg = Page::default();
+    pg.grid = f32::NAN;
     assert_eq!(pg.own_grid(), None);
     pg.grid = 8.0;
     assert_eq!(pg.own_grid(), Some(8.0));
@@ -194,7 +196,8 @@ fn a_stored_grid_size_out_of_the_offered_sizes_gives_the_users() {
 /// when the page is a drawing again.
 #[test]
 fn a_page_that_becomes_no_drawing_drops_its_grid_size() {
-    let mut pg = Page { grid: 8.0, ..Page::default() };
+    let mut pg = Page::default();
+    pg.grid = 8.0;
     pg.set_kind(PageKind::Graphic);
     assert_eq!(pg.own_grid(), Some(8.0));
     pg.set_kind(PageKind::Cover);
@@ -214,9 +217,70 @@ fn a_grid_size_out_of_range_never_reaches_the_next_save() {
         assert_eq!(again.grid, 0.0, "{text}");
     }
     for odd in [f32::INFINITY, f32::NAN, 3.7] {
-        let pg = Page { grid: odd, ..Page::default() };
+        let mut pg = Page::default();
+        pg.grid = odd;
         let text = serde_json::to_string(&pg).unwrap();
         assert!(!text.contains("grid"), "{text}");
         assert_eq!(serde_json::from_str::<Page>(&text).unwrap().grid, 0.0);
     }
+}
+
+/// Plan 2.20 PR 4: the numbers an older file keeps on its wires move onto points placed
+/// for them, the wires keep none; a second save writes the same.
+#[test]
+fn wire_numbers_of_an_older_file_move_onto_points() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 11, a: p(40.0, 0.0), b: p(40.0, 20.0), ..Default::default() });
+    prj.fix_next_id();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    let wires = old["pages"][0]["wires"].as_array_mut().unwrap();
+    wires[0]["number"] = "5".into();
+    (wires[1]["number"], wires[1]["number_fixed"]) = ("W7".into(), true.into());
+    let loaded = Project::from_json(&old.to_string()).unwrap();
+    let text = loaded.to_json();
+    assert!(!text.contains("number_fixed"), "{text}");
+    let points: Vec<(u64, f32, P, bool, bool, &str)> = loaded.pages[0].conn_defs.iter().map(|c| (c.line, c.t, c.pos, c.hidden, c.fixed, c.number.as_str())).collect();
+    assert_eq!(points, [(10, 0.5, p(20.0, 0.0), true, false, "5"), (11, 0.5, p(40.0, 10.0), true, true, "W7")]);
+    assert!(loaded.pages[0].conn_defs.iter().all(|c| loaded.pages[0].wires.iter().any(|w| w.id == c.line && c.lies_on(w))));
+    assert_eq!(Project::from_json(&text).unwrap().to_json(), text, "the second save is the same");
+}
+
+/// A file that kept the point placed for a wire's number and wrote a number on the wire
+/// gives that point the number: no second point to lose against the first.
+#[test]
+fn a_wire_number_beside_its_point_goes_onto_the_point() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 20, pos: p(20.0, 0.0), line: 10, t: 0.5, hidden: true, number: "4".into(), ..Default::default() });
+    prj.fix_next_id();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    (old["pages"][0]["wires"][0]["number"], old["pages"][0]["wires"][0]["number_fixed"]) = ("5".into(), true.into());
+    let loaded = Project::from_json(&old.to_string()).unwrap();
+    let points: Vec<(u64, bool, &str)> = loaded.pages[0].conn_defs.iter().map(|c| (c.id, c.fixed, c.number.as_str())).collect();
+    assert_eq!(points, [(20, true, "5")]);
+    assert!(loaded.pages[0].wires.iter().all(|w| !w.has_legacy_number()));
+}
+
+/// Regression: two computers (or two branches) that open the same older file place the same points,
+/// and the ID of a new object does not follow theirs.
+#[test]
+fn the_points_of_an_older_file_are_the_same_on_every_computer() {
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 11, a: p(0.0, 0.0), b: p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 10, a: p(40.0, 0.0), b: p(40.0, 20.0), ..Default::default() });
+    prj.fix_next_id();
+    let mut old: serde_json::Value = serde_json::from_str(&prj.to_json()).unwrap();
+    for (w, number) in old["pages"][0]["wires"].as_array_mut().unwrap().iter_mut().zip(["5", "6"]) {
+        w["number"] = number.into();
+    }
+    let mut one = Project::from_json(&old.to_string()).unwrap();
+    old["next_id"] = 900.into();
+    let other = Project::from_json(&old.to_string()).unwrap();
+    assert_eq!(one.pages[0].conn_defs, other.pages[0].conn_defs);
+    let nets = openecraft_core::netlist::Netlist::build(&one, false);
+    assert_eq!(openecraft_core::wirenum::number_of(&one, &nets.nets[nets.wire_net[&10]]), "6", "the number of the lowest wire, as before");
+    assert!(one.next_id < 1 << 40, "{}", one.next_id);
+    let id = one.new_id();
+    assert!(!one.object_ids().contains(&id));
 }

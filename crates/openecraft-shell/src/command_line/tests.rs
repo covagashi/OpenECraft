@@ -40,6 +40,14 @@ fn sec_keeps_the_second_page_and_sect_the_section_view() {
     assert_eq!(best_cmd("sect", en), Some(Cmd::ModelViewSection));
 }
 
+#[test]
+fn spl_runs_the_spline_tool_and_sp_still_the_special_text() {
+    assert_eq!(best_cmd("sp", en), Some(Cmd::SpecialText));
+    assert_eq!(best_cmd("spl", en), Some(Cmd::SplineTool));
+    assert_eq!(best_cmd("spline", en), Some(Cmd::SplineTool));
+    assert_eq!(best_cmd("split", en), Some(Cmd::SaveAsSplit));
+}
+
 /// The titles of other commands, in every language, that start with `alias`: typing
 /// the alias used to run the first of them and runs `cmd` instead.
 fn titles_taken(alias: &str, cmd: Cmd) -> Vec<String> {

@@ -139,11 +139,11 @@ pub fn read(text: &str) -> Result<Netlist, String> {
 fn node(prj: &Project, pin: crate::netlist::PinRef) -> Option<(String, String)> {
     let s = prj.pages.get(pin.page)?.symbols.get(pin.sym)?;
     let def = prj.symbol(&s.sym)?;
-    if !def.func.has_tag() || s.tag.is_empty() || matches!(def.func, Func::Overview) {
+    if !s.func(&def).has_tag() || s.tag.is_empty() || matches!(s.func(&def), Func::Overview) {
         return None;
     }
     let own = || s.pins.get(pin.pin).filter(|d| !d.trim().is_empty()).cloned().unwrap_or_else(|| (pin.pin + 1).to_string());
-    let designation = match def.func {
+    let designation = match s.func(&def) {
         Func::Terminal => s.terminal_key(),
         Func::Plug(_) => s.label.clone(),
         Func::Plc if def.plc_channel.is_none() && def.plc_channels.is_empty() => s.label.clone(),
@@ -188,7 +188,7 @@ pub fn export(prj: &Project, an: &Analysis) -> String {
     let mut symbols: BTreeMap<&str, (&str, bool)> = BTreeMap::new();
     for s in prj.pages.iter().flat_map(|pg| &pg.symbols).filter(|s| !s.tag.is_empty()) {
         let Some(def) = prj.symbol(&s.sym) else { continue };
-        let main = matches!(def.func, Func::Main { .. });
+        let main = matches!(s.func(&def), Func::Main { .. });
         let e = symbols.entry(s.tag.as_str()).or_insert((def.key, main));
         if main && !e.1 {
             *e = (def.key, true);

@@ -379,6 +379,9 @@ AG-02, AG-05, AG-06, AG-08, AG-21 and AG-26; all others are additions.
   page tree; whether it matches this registry is not checked here.)
 - **Resolution (change).** Add to object-model.md a library kind `page-types` with the flags above, extendable by a
   standard or plugin; queries consult the flags; pages without analysis never enter the net queries.
+- **Built.** Roadmap 2.38: library kind `page_type` (`crates/openecraft-model/src/model/page_types.rs`), `Page::type_key`,
+  the commands `list_page_types`, `define_page_type`, `set_page_type`; the netlist, the checks, the reports and the calculations take the pages of an `analysed` type
+  (`Project::analysed`; the page types are part of the query area `Pages`).
 
 ### AG-21 Working sections, subprojects and scoped rights (ADR)
 

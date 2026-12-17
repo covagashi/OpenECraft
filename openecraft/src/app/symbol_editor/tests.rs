@@ -275,3 +275,19 @@ fn a_symbol_with_a_measure_that_is_not_a_number_is_drawn_without_writing() {
     assert!(!app.session.has_open_ops());
     assert_eq!((app.session.prj.writes(), app.session.history.rev), (writes, rev));
 }
+
+#[test]
+fn a_copy_and_a_symbol_of_another_library_have_no_place_in_the_manual_order() {
+    let (ctx, mut app) = app_with_symbols();
+    let key = app.session.prj.symbols[0].key.clone();
+    app.session.edit(openecraft_core::engine::Origin::Editor, "order", |prj| prj.symbols[0].sort_key = "V".into());
+    app.symbol_step(&ctx, Step::Copy { index: 0, key });
+    assert!(app.session.prj.symbols.last().unwrap().sort_key.is_empty());
+    let mut u = app.session.prj.symbols[0].clone();
+    u.name = "Motor".into();
+    open_symbol(&mut app.session, 0, u.clone()).unwrap();
+    assert_eq!(app.session.prj.symbols[0].sort_key, "V", "another name keeps the place");
+    u.library = "Another library".into();
+    open_symbol(&mut app.session, 0, u).unwrap();
+    assert!(app.session.prj.symbols[0].sort_key.is_empty());
+}

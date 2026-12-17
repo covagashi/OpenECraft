@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Tillämpar en strukturmall: sidornas aspekter, dess beteckningar och koderna för dess sidaspekter (dokumentslag)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Godkänner en användare som har registrerat sig på artikelservern så att den kan logga in (endast administratörer)
 Archive file (.oecz)	Arkivfil (.oecz)
-Author of comments without one (default: the user name)	Författare till kommentarer som saknar en (standard: användarnamnet)
+Author of comments without one (default: the setting project.identity, else the user name)	Författare till kommentarer utan författare (standard: inställningen project.identity, annars användarnamnet)
 AutomationML file	AutomationML-fil
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Före en sammanslagning av en projektmapp eller ett delat projekt i git, efter git fetch eller efter en pull som stannade på klientfilen och avbröts: om den andra sidan också tog den här arbetskopians klientnummer (två kopior som tog det innan någon pushade) tar kopian ett nytt nummer och numrerar om sina opushade objekt (som sammanslagningsbasen med den angivna revisionen inte har: objekt som bara pushats till en annan gren numreras också om), med alla referenser till dem; checka in de ändrade filerna och slå sedan samman (git pull --no-rebase: en rebase spelar upp incheckningarna från före omnumreringen igen)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Inbyggd arbetsyta: schematic, panel, wiring, mounting, review, preplanning, simulation eller lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Tar bort en artikel från artikelservern
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Tar bort en av användarens mallar från mallmappen (en medföljande mall med samma namn kommer tillbaka)
 Deletes a user of the parts server (administrators only)	Tar bort en användare från artikelservern (endast administratörer)
 Descending order	Fallande ordning
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Description (default: the one the workspace has)	Beskrivning (standard: arbetsytans)
 Description of the copy (default: the one of the workspace)	Kopians beskrivning (standard: arbetsytans)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Ordlistefil i stället för systemordlistans (OPENECRAFT_DICTIONARY eller dictionary.csv i datamappen)
 Discard unsaved changes of the open project	Ignorera osparade ändringar i det öppna projektet
 Downloads a file of a part from the parts server	Laddar ned en fil för en artikel från artikelservern
 Downloads a file version from the vault	Laddar ned en filversion från valvet
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Namn på en mall 
 Name of the copy and its file (one project only), without the characters file systems refuse	Namn på kopian och dess fil (endast ett projekt), utan de tecken som filsystem inte godtar
 Name of the importer (default: chosen by the extension)	Importörens namn (standard: väljs efter filändelsen)
 Name of the knowledge vault (default Vault)	Namn på kunskapsvalvet (standard Vault)
+Name of the pane	Panelens namn
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Namn på schemat som väljs; none = symbolernas bokstäver, okontrollerat
 Name of the template (default: its template name, otherwise the project name)	Mallens namn (standard: dess mallnamn, annars projektnamnet)
 Name of the workspace	Arbetsytans namn
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projek
 The project is not a project folder or split project	Projektet är varken en projektmapp eller ett delat projekt
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Förrådet är grunt, så de pushade objekten kan inte avgöras: hämta först dess historik (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Den pågående simuleringens tillstånd: apparater med spänning, ström och effekt, potentialer och tillståndsändringarna hittills
+The table a pane of a plugin shows of the open project (the panes: plugins)	Tabellen som en panel i ett plugin visar för det öppna projektet (panelerna: plugins)
 The value; empty removes the value of the level	Värdet; tomt tar bort nivåns värde
 This command needs a project: --project <file>	Det här kommandot kräver ett projekt: --project <fil>
 This computer keeps no record of its working copies	Den här datorn för inget register över sina arbetskopior
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Okänt kommando: {}. K�
 Unknown example {}: see list_examples	Okänt exempel {}: se list_examples
 Unknown format {}: give oec, oecp or oecz	Okänt format {}: ange oec, oecp eller oecz
 Unknown letter code scheme: {}	Okänt schema för bokstavskoder: {}
+Unknown pane: {}	Okänd panel: {}
 Unknown plugin: {}	Okänt plugin: {}
 Unknown structure template: {}	Okänd strukturmall: {}
 Unknown template {}: give a built-in one ({}) or a project file	Okänd mall {}: ange en inbyggd ({}) eller en projektfil

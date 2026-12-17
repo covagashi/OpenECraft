@@ -1079,13 +1079,19 @@ impl<'a> Converter<'a> {
             wire_type: wire_type.map_or(String::new(), |t| t.name.trim().to_string()),
             // The label of a wire is its colour (BK, sw) or its number.
             color: Some(w.label.trim()).filter(|l| !l.chars().any(|c| c.is_ascii_digit())).unwrap_or("").to_string(),
-            number: Some(w.label.trim()).filter(|l| l.chars().any(|c| c.is_ascii_digit())).unwrap_or("").to_string(),
-            number_fixed: w.label.chars().any(|c| c.is_ascii_digit()),
             ..Default::default()
         };
+        let number = Some(w.label.trim()).filter(|l| l.chars().any(|c| c.is_ascii_digit())).unwrap_or("").to_string();
+        let mut numbered = number.is_empty();
         let mut add = |prj: &mut Project, a: P, b: P| {
             if !a.same(b) {
-                page.wires.push(Wire { id: prj.new_id(), a, b, ..template.clone() });
+                let id = prj.new_id();
+                page.wires.push(Wire { id, a, b, ..template.clone() });
+                // The number, set by hand, on a definition point placed for it on the first piece.
+                if !numbered {
+                    numbered = true;
+                    page.conn_defs.push(ConnDef { id: prj.new_id(), pos: a + (b - a) * 0.5, line: id, t: 0.5, hidden: true, fixed: true, number: number.clone(), ..Default::default() });
+                }
             }
         };
         for s in pts.windows(2) {

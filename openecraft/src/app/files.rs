@@ -36,6 +36,8 @@ impl App {
     pub(super) fn save(&mut self, ctx: &egui::Context, save_as: bool) {
         // A name being typed is saved too.
         self.forms_rename_typed(ctx);
+        // The project folder gets what its journal holds at once (Save folds).
+        self.session.fold_now();
         // The record of the counter before the files that hold the new ids: without it
         // the working copy is not written (a copy saved as a new file does not need it).
         if let (Err(e), false) = (self.session.keep_counter(), save_as) {
@@ -51,8 +53,15 @@ impl App {
         }
         // A project opened from the vault (and not saved locally since) goes back to it.
         if main && self.vault.origin.is_some() && self.vault.signed_in && self.session.file_name.is_none() && !save_as {
-            self.check_in_project();
+            if let Err(e) = self.check_in_project() {
+                self.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+            }
             return;
+        }
+        // A folder kept in the browser is saved with every change: Save downloads nothing.
+        if !save_as && self.kept_in_browser() {
+            let name = self.session.file_name.clone().unwrap_or_default();
+            return self.notify_ok(ctx, tr_fmt!("{} is kept in the browser and saved with every change.", io::short_name(&name)));
         }
         // Opened in the browser with a file or folder to write back to.
         if !save_as && self.web_target.is_some() {
@@ -61,15 +70,21 @@ impl App {
         let ext = self.project_ext();
         let filter = (tr("OpenECraft project"), ext);
         let result = match (&self.session.file_name, save_as) {
-            (Some(path), false) if FileIo::can_save_in_place() => io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked).map(|foreign| Some((path.clone(), foreign))),
+            (Some(path), false) if FileIo::can_save_in_place() => io::write_project(&self.io, path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer)).map(|foreign| Some((path.clone(), foreign))),
             // On the desktop the file name decides: an index file saves a split project.
             _ if FileIo::can_save_in_place() => match self.io.pick_save(&self.save_name(ext), filter) {
                 Some(path) => self.write_project_as(io::with_ext(&path, ext)).map(Some),
                 None => Ok(None),
             },
-            _ => self.io.save_as(&self.save_name(ext), filter, &self.session.prj.to_json()).map(|path| path.map(|p| (p, 0))),
+            _ => self.session.prj.checked_json().and_then(|json| self.io.save_as(&self.save_name(ext), filter, &json)).map(|path| path.map(|p| (p, 0))),
         };
         self.saved(ctx, result);
+    }
+
+    /// The project is a folder kept in the browser that takes its changes; after a failed write
+    /// Save downloads the project instead.
+    pub(super) fn kept_in_browser(&self) -> bool {
+        self.session.on_own_file_system() && self.session.saves_per_operation() && !self.session.folder_failed()
     }
 
     /// Extension Save suggests: `.oecproj` (a project folder, saved per operation) on the
@@ -86,7 +101,7 @@ impl App {
         if self.web_saving.is_some() {
             return self.notify_warning(ctx, tr("The project is being saved."));
         }
-        let reports = self.plugins.reports().cloned().collect();
+        let reports = self.plugins.reports_of(&self.session.prj);
         let archive = || {
             let opts = openecraft_core::archive::ArchiveOptions { date: openecraft_ui::io::today(), ..Default::default() };
             openecraft_core::archive::archive_with(&self.session.prj, &opts, reports)
@@ -214,7 +229,7 @@ impl App {
         } else {
             path
         };
-        io::write_project(&self.io, &path, &self.session.prj, &mut self.session.tracked).map(|foreign| (path, foreign))
+        io::write_project(&self.io, &path, &self.session.prj, &mut self.session.tracked, Some(&mut self.session.writer)).map(|foreign| (path, foreign))
     }
 
     /// The project was saved to a file (none: the user cancelled). With files of a
@@ -232,6 +247,13 @@ impl App {
                 self.session.mark_saved();
                 // A project folder takes every change from now on.
                 self.session.attach_store();
+                // Saved elsewhere: the folder kept in the browser is no longer the project's, its lock goes.
+                if self.current == crate::projects::MAIN && !self.session.on_own_file_system() {
+                    self.browser_read_only = false;
+                    if let Some(browser) = &mut self.browser {
+                        browser.close();
+                    }
+                }
                 // Saved as another file (a download in the browser): Save no longer
                 // writes back to the file or folder that was opened.
                 self.web_target = None;
@@ -327,7 +349,7 @@ impl App {
 
     /// Runs `f` with the project `project` in front; the project in front before comes
     /// back after it.
-    fn with_project<R>(&mut self, project: u32, f: impl FnOnce(&mut Self) -> R) -> R {
+    pub(super) fn with_project<R>(&mut self, project: u32, f: impl FnOnce(&mut Self) -> R) -> R {
         let before = self.current;
         self.activate(project);
         let r = f(self);
@@ -354,12 +376,12 @@ impl App {
                 // As the command line and the project database write a copy: an archive with
                 // a PDF of the reports of the plugins, the files beside a project folder kept.
                 let opts = openecraft_core::archive::ArchiveOptions { date: openecraft_ui::io::today(), pdf: Some(openecraft_pdf::pdf::document_with), ..Default::default() };
-                let reports: Vec<_> = self.plugins.reports().cloned().collect();
+                let reports = self.plugins.reports_of(&self.session.prj);
                 let file = self.session.file_name.clone();
                 let original = file.as_deref().map(|f| openecraft_core::project_copy::Original { path: std::path::Path::new(f), archive: None });
                 openecraft_core::project_copy::write_at(&copy, original.as_ref(), c.scope, std::path::Path::new(&path), &opts, &reports).map(|p| Some(p.display().to_string()))
             }
-            None => self.io.save_as(&c.file_name(io::PROJECT_EXT), (tr("OpenECraft project"), io::PROJECT_EXT), &copy.to_json()),
+            None => copy.checked_json().and_then(|json| self.io.save_as(&c.file_name(io::PROJECT_EXT), (tr("OpenECraft project"), io::PROJECT_EXT), &json)),
         };
         match result {
             Ok(Some(path)) => self.notify_ok(ctx, tr_fmt!("Copied the project to {}", io::short_name(&path))),
@@ -396,13 +418,13 @@ impl App {
         self.export_bytes(ctx, name, filter, content.as_bytes());
     }
 
-    /// Adds title blocks, report schemes and plot frames of a form library (file or
+    /// Adds title blocks, report schemes, report definitions and plot frames of a form library (file or
     /// the company library of the parts server).
     fn import_forms(&mut self, ctx: &egui::Context, text: &str) {
         match openecraft_core::forms::FormLibrary::from_json(text) {
             Ok(lib) => match step(&mut self.session, "import_forms", |prj| Ok(openecraft_core::forms::merge(prj, lib))) {
                 Ok(n) => {
-                    self.notify(ctx, tr_fmt!("Imported {} title blocks and {} report schemes", n.title_blocks, n.schemes));
+                    self.notify(ctx, tr_fmt!("Imported {} title blocks, {} report schemes and {} report definitions", n.title_blocks, n.schemes, n.report_defs));
                     self.notify_shadowed(ctx, &n.shadowed);
                 }
                 Err(e) => self.notify_error(ctx, e),
@@ -531,7 +553,7 @@ impl App {
                     if job.cancelled() {
                         return Done::Export { name, title, extension, out: Err(String::new()) };
                     }
-                    export_in(&snapshot.prj, snapshot.reports.clone(), &e, l, &args)
+                    export_in(&snapshot.prj, snapshot.reports.of(&snapshot.prj), &e, l, &args)
                 }
                 None => {
                     let an = snapshot.analyse();
@@ -565,7 +587,7 @@ impl App {
         }
         let (name, args) = self.export_args(e, lang, extra, true);
         let result = match lang {
-            Some(l) => export_in(&self.session.prj, self.plugins.reports().cloned().collect(), e, l, &args),
+            Some(l) => export_in(&self.session.prj, self.plugins.reports_of(&self.session.prj), e, l, &args),
             None => (e.run)(&self.session.prj, &self.session.analysis, &Args(&args)),
         };
         result.map(|out| (name, out.into_bytes()))
@@ -653,7 +675,11 @@ impl App {
     /// public one where the editor is no web page (`openecraft_core::share`).
     pub(super) fn copy_share_link(&mut self, ctx: &egui::Context) {
         let editor = openecraft_ui::io::page_address().unwrap_or_else(|| openecraft_core::share::PUBLIC_EDITOR.to_string());
-        let link = openecraft_core::share::link(&editor, &self.session.prj);
+        let prj = &self.session.prj;
+        let link = match openecraft_core::model::page_graphics::drawings_read(|| openecraft_core::share::link(&editor, prj)) {
+            Ok(link) => link,
+            Err(e) => return self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
+        };
         let n = link.len();
         ctx.copy_text(link);
         if n > openecraft_core::share::LONG {
@@ -772,6 +798,47 @@ impl App {
         self.file_loaded(ctx, loaded);
     }
 
+    /// The project folders on the browser's private file system: a folder opened replaces the
+    /// main project (read-only when another tab holds it), and the writes of the open one count
+    /// as saved once its worker made them. Never waits for the worker.
+    pub(super) fn poll_browser_projects(&mut self, ctx: &egui::Context) {
+        use crate::browser_projects::Event;
+        if self.browser.as_ref().is_some_and(|b| b.opening()) {
+            // The folder open now is closed when the next one opens: its last edits go there first.
+            self.fold_projects();
+        }
+        let Some((event, failures)) = self.browser.as_mut().map(|b| (b.pump(), b.take_failures())) else { return };
+        // The changes of a folder closed meanwhile that never reached the disk, a folder not removed.
+        for failure in failures {
+            self.notify_error(ctx, failure);
+        }
+        self.with_main(|app| {
+            if app.session.poll_disk() {
+                ctx.request_repaint();
+            }
+            match event {
+                Some(Event::Opened(opened)) => app.browser_opened(ctx, *opened),
+                Some(Event::Failed(why)) => app.notify_failure(ctx, tr("The project folder could not be opened in the browser."), why),
+                None => {}
+            }
+        });
+    }
+
+    /// A folder of the browser's file system was read: it replaces the main project (in front).
+    pub(super) fn browser_opened(&mut self, ctx: &egui::Context, opened: crate::browser_projects::Opened) {
+        let name = io::short_name(&opened.manifest.display().to_string()).to_string();
+        self.replace_project_in(Some(opened.fs), opened.read_only, opened.project, Some(opened.manifest.display().to_string()));
+        if opened.read_only {
+            self.notify_warning(ctx, tr_fmt!("{} is edited in another tab of the browser: it is shown read only here.", name));
+        } else {
+            // A copy, or changes of the folder open before, are saved once the worker made them.
+            if let Some(mark) = opened.written {
+                self.session.await_disk(mark);
+            }
+            self.notify_ok(ctx, tr_fmt!("Opened {}", name));
+        }
+    }
+
     /// A file read for `loaded.purpose`: opened, or imported into the open project as one undo step.
     pub(super) fn file_loaded(&mut self, ctx: &egui::Context, loaded: Loaded) {
         match loaded.purpose {
@@ -878,7 +945,9 @@ impl App {
             },
             Purpose::PdfComments => {
                 let (user, date) = (self.user_name(), self.today());
-                match step(&mut self.session, "import_pdf_comments", |prj| openecraft_pdf::pdf_comments::import(prj, &loaded.bytes, &user, &date)) {
+                match step(&mut self.session, "import_pdf_comments", |prj| {
+                    openecraft_pdf::pdf_comments::import(prj, &loaded.bytes, &user, &openecraft_core::settings::default_names(), &date)
+                }) {
                     Ok(r) => {
                         self.editor.review_layer = true;
                         let mut msg = tr_fmt!("{} comments, {} replies and {} markups imported", r.comments, r.replies, r.markups);
@@ -1036,6 +1105,19 @@ impl App {
         }
         if self.plugins.importer_for(io::short_name(&loaded.name)).is_some() {
             return self.import_project(ctx, loaded);
+        }
+        let manifest = openecraft_core::store::layout::is_manifest(std::path::Path::new(&loaded.name));
+        let to_browser = if manifest && self.browser.is_some() { loaded.folder.take() } else { None };
+        if let (Some(files), Some(browser)) = (to_browser, self.browser.as_mut()) {
+            // A project folder picked in the browser is kept on its private file system and opened there.
+            if let Err(e) = browser.copy_in(io::short_name(&loaded.name), files) {
+                self.notify_failure(ctx, tr_fmt!("{} could not be opened as an OpenECraft project.", io::short_name(&loaded.name)), e);
+            }
+            return;
+        }
+        if manifest && self.browser.is_some() && !openecraft_ui::io::has_file_system() && openecraft_ui::io::can_open_folder() {
+            self.pick_folder = Some((loaded.name.clone(), loaded.handle));
+            return;
         }
         if let Some(files) = loaded.folder.take() {
             let opened = match loaded.handle {

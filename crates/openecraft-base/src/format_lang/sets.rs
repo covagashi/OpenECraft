@@ -23,7 +23,7 @@
 //! code) to the same code, so they cannot differ. The aggregates take evaluated values and
 //! are in the function table.
 
-use super::eval::{arity, equals, grow, order, weight_of, Elem, Eval, Fail, Res, Step, WEIGHT_PER_STEP};
+use super::eval::{arity, equals, failure, grow, order, weight_of, Elem, Eval, Fail, Options, Res, Resolve, Step, WEIGHT_PER_STEP};
 use super::functions::{free, function, whole, Function};
 use super::parse::{Arg, Bin, Expr, Kind, Seg, Un};
 use super::value::Value;
@@ -156,6 +156,20 @@ pub(super) fn value<'a, B, H: Run<'a, B>>(h: &mut H, node: &Node<B>) -> Res {
     match out(h, node, false)? {
         Out::Value(v) => Ok(v),
         Out::Elems(elems) => refs(h, &elems),
+    }
+}
+
+/// The elements of the set an expression gives, read once by the tree evaluator; `None` when it gives a value,
+/// else why it failed.
+pub fn members(expr: &Expr, resolve: &mut dyn Resolve, budget: u64) -> Result<Option<Vec<Elem>>, String> {
+    let options = Options { budget, ..Options::default() };
+    let mut ev = Eval::new(resolve, &options);
+    let node = tree_node(expr, &|_| false);
+    let found = out(&mut ev, &node, true);
+    match found {
+        Ok(Out::Elems(elems)) => Ok(Some(elems)),
+        Ok(Out::Value(_)) => Ok(None),
+        Err(f) => Err(failure(f, budget).text()),
     }
 }
 

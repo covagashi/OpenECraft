@@ -87,10 +87,13 @@ pub fn apply(prj: &mut Project, json: &str) -> Result<Vec<&'static str>, String>
     let file_settings = s.settings;
     let mut settings = Vec::new();
     for (key, v) in file_settings.clone().unwrap_or_default() {
-        if let Some(d) = crate::settings::def(&key) {
+        // JSON null: no value, as in a settings file.
+        if let Some(d) = crate::settings::def(&key).filter(|_| !v.is_null()) {
             let text = crate::settings::value_text(v);
             crate::settings::check_project(&d.key, &text)?;
-            settings.push((d.key.as_str(), d.check(&text)?));
+            let checked = d.check(&text)?;
+            crate::settings::check_range(&d.key, &checked)?;
+            settings.push((d.key.as_str(), checked));
         }
     }
     let mut taken = Vec::new();

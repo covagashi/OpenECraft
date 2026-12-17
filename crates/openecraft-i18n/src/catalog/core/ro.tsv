@@ -1,5 +1,6 @@
 # English<TAB>Română – openecraft-core: project model, checks, reports, exports (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (any)	(oricare)
+(missing main function)	(lipsește funcția principală)
 // branch not to scale	// ramificație nu este la scară
 1 · First circuit: push buttons and lamps	1 · Primul circuit: butoane și lămpi
 10 · Pump room	10 · Cameră de pompe
@@ -75,6 +76,7 @@ Accuracy class	Clasă de precizie
 Activate option {} first: it hides content of these pages	Activați mai întâi opțiunea {}: aceasta ascunde conținut al acestor pagini
 Activate option {} in the subproject first	Activați mai întâi opțiunea {} în subproiect
 Activate option {} in the target project first	Activați mai întâi opțiunea {} în proiectul țintă
+Active representation types	Tipuri de reprezentare active
 Actuated by	Acționat de
 Actuation	Acționare
 Actuator type	Tip de element de acționare
@@ -316,6 +318,7 @@ Coils and contacts	Bobine și contacte
 Coils, valves, lamps, heaters and motors	Bobine, supape, lămpi, încălzitoare și motoare
 Collision	Coliziune
 Column Segment is missing	Lipsește coloana Segment
+Column of the main function	Coloana funcției principale
 Column {} cannot be changed	Coloana {} nu poate fi modificată
 Commercial kitchen	Bucătărie profesională
 Commissioning date	Data punerii în funcțiune
@@ -333,9 +336,7 @@ Conductor class	Clasa conductorului
 Conductors selected for current-carrying capacity and voltage drop	Conductoare alese după curentul admisibil și căderea de tensiune
 Conduit	Tub de protecție
 Connected	Ocupat
-Connection definition point on page {} is not applied to its connection	Punctul de definire a conexiunii de pe pagina {} nu este aplicat conexiunii sale
 Connection definition point on page {} is not on a wire	Punctul de definire a conexiunii de pe pagina {} nu se află pe un conductor
-Connection definitions	Definiții de conexiune
 Connection list	Listă de conexiuni
 Connection point descriptions	Descrieri ale punctelor de conexiune
 Connection point {} is in more than one pair the current passes through	Punctul de conexiune {} apare în mai multe perechi prin care trece curentul
@@ -344,7 +345,9 @@ Connection point {} lies on another one.	Punctul de conexiune {} se suprapune pe
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Simbolul de conexiune de pe pagina {} cablează conexiunea sa în buclă: simbolurile conexiunii îi dau mai multe fire decât au nevoie aparatele sale
 Connection symbols	Simboluri de conexiune
 Connection type	Tip de conexiune
+Connection {}	Conexiunea {}
 Connection {} has contradicting connection definition points	Conexiunea {} are puncte de definire a conexiunii contradictorii
+Connection {} is drawn: its planned definition point on page {} is not read	Conexiunea {} este desenată: punctul de definire planificat de pe pagina {} nu este citit
 Connections of the conductors	Conexiunile conductoarelor
 Connector pin-outs and flat cables	Configurația pinilor conectorilor și cabluri plate
 Connector pin-outs: mating faces and pin tables (SVG)	Configurația pinilor conectorilor: fețe de cuplare și tabele de pini (SVG)
@@ -394,6 +397,7 @@ Copper bar {}: {} segments need {} bends	Bara de cupru {}: {} segmente necesită
 Copper-bonded steel	Oțel cuprat
 Copy ({}) of the archive of {}	Copie ({}) a arhivei din {}
 Copy ({}) of the archive of {}: {}	Copie ({}) a arhivei din {}: {}
+Core {}	Fir {}
 Core {} occurs more than once on cable {}	Firul {} apare de mai multe ori pe cablul {}
 Cores used	Fire utilizate
 Cores × cross-section	Conductoare × secțiune
@@ -463,6 +467,8 @@ Daylight: no window to the sky	Lumină naturală: nicio fereastră către cer
 Daylight: the room has no window to the sky, asked for {}	Lumină naturală: încăperea nu are nicio fereastră către cer, cerut {}
 Default {} ({})	Implicit {} ({})
 Definition	Definiție
+Definition points on no line	Puncte de definire în afara unei linii
+Definition points that contradict each other	Puncte de definire care se contrazic
 Degree	Grad
 Degree Celsius	Grad Celsius
 Degree Fahrenheit	Grad Fahrenheit
@@ -633,6 +639,7 @@ Engineered	Proiectat
 Engineering unit	Unitate fizică
 Entire project	Întregul proiect
 Entire project without reports	Întregul proiect fără rapoarte
+Entries in the list of recent projects	Intrări în lista proiectelor recente
 Environment	Mediu
 Equipment accessible for operation, inspection and maintenance	Echipamente accesibile pentru exploatare, verificare și întreținere
 Equipment and protective measures suit the external influences	Echipamente și măsuri de protecție potrivite influențelor externe
@@ -744,12 +751,14 @@ Fullest stretch (mm)	Porțiunea cea mai plină (mm)
 Function and location	Funcție și loc de montare
 Function category	Categorie de funcție
 Function of the page	Funcția paginii
+Function text shown	Text de funcție afișat
 Function, installation site and location	Funcție, amplasament și loc de montare
 Functional assignment	Alocare funcțională
 Functional assignment (==)	Alocare funcțională (==)
 Functional bonding	Legătură echipotențială funcțională
 Furniture is at least 10 mm wide, deep and high	Mobilierul are cel puțin 10 mm lățime, adâncime și înălțime
 Furniture stands between the floor and the ceiling at {} mm	Mobilierul se află între podea și tavan, la {} mm
+Further placement of	Plasare suplimentară a
 Further reference designations	Alte denumiri de referință
 Fuse (NFPA)	Siguranță fuzibilă (NFPA)
 Fuse (single-line)	Siguranță fuzibilă (monofilar)
@@ -861,6 +870,7 @@ Hose	Furtun
 Hose configuration	Configurație furtunuri
 Hose defaults	Valori implicite ale furtunurilor
 Hose list	Listă de furtunuri
+Hose {}	Furtunul {}
 Hose {} – {} without length	Furtunul {} – {} nu are lungime
 Hose {} – {}: length {} m shorter than the routed {} m	Furtunul {} – {}: lungimea de {} m este mai mică decât cei {} m pozați
 Hose {}: different media on its wires ({})	Furtunul {}: medii diferite pe conductoarele sale ({})
@@ -868,6 +878,7 @@ Hose {}: different nominal sizes on its wires ({})	Furtunul {}: diametre nominal
 Hose {}: length {} m shorter than its 3D route of {} m	Furtunul {}: lungimea de {} m este mai mică decât traseul său 3D de {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Furtunul {}: conducta de presiune {} este conectată la returul / evacuarea {}
 Hose {}: rated for {} bar, operating pressure {} bar	Furtunul {}: dimensionat pentru {} bar, presiune de lucru {} bar
+Hoses	Furtunuri
 Hour	Oră
 Hour meter	Contor de ore de funcționare
 House connection box	Cutie de branșament
@@ -963,6 +974,7 @@ Inverter DC/AC	Invertor c.c./c.a.
 Inverter, DC/DC converter, charge controller	Invertor, convertor c.c./c.c., regulator de încărcare
 Is UTF-16: save the file as UTF-8	Este în UTF-16: salvați fișierul ca UTF-8
 Isolating and switching devices in the right places	Dispozitive de separare și comutare în locurile potrivite
+It holds data of a newer version of OpenECraft: open the project again	Conține date ale unei versiuni mai noi de OpenECraft: deschideți din nou proiectul
 Item	Element
 Item ID	ID articol
 Items	Elemente
@@ -1032,6 +1044,7 @@ Limit switch NO (NFPA)	Limitator de cursă ND (NFPA)
 Line reactor	Bobină de rețea
 Linear motor 3-phase	Motor liniar trifazat
 Lines of the type {} are drawn dashed.	Liniile de tipul {} sunt desenate întrerupt.
+List of values	Listă de valori
 Literal braces	Acolade literale
 Litre per minute	Litru pe minut
 Litre per second	Litru pe secundă
@@ -1097,11 +1110,13 @@ Manual switch NO, latching	Comutator manual ND, cu reținere
 Manual work	Lucru manual
 Manufacturer's table	Tabelul producătorului
 Manufacturing line (stations as levels)	Linie de fabricație (stații ca niveluri)
+Marker {}	Marcajul {}
 Marking (CSV)	Marcare (CSV)
 Marking (Excel)	Marcare (Excel)
 Mass	Masă
 Mating faces	Fețe de cuplare
 Max. pressure (bar)	Presiune max. (bar)
+Maximum	Maxim
 Maximum ambient temperature	Temperatură ambiantă maximă
 Maximum conductor cross-section	Secțiune maximă a conductorului
 Maximum installation altitude	Altitudine maximă de instalare
@@ -1139,6 +1154,7 @@ Millibar	Milibar
 Millimetre	Milimetru
 Millisecond	Milisecundă
 Millivolt	Milivolt
+Minimum	Minim
 Minimum ambient temperature	Temperatură ambiantă minimă
 Minimum bending radius	Rază minimă de curbură
 Minimum clearance	Distanță minimă
@@ -1227,12 +1243,15 @@ NO contact, on-delay KT (GOST)	Contact ND, temporizare la anclanșare KT (GOST)
 NO contact, on-delay TLR (JIS)	Contact ND, temporizare la anclanșare TLR (JIS)
 NO contact, timed closing (NFPA)	Contact ND, închidere temporizată (NFPA)
 Nailboard {}	Planșetă {}
+Name written as creator and editor	Nume scris ca autor și editor
 Names building level {}, which the files do not have	Numește nivelul {}, pe care fișierele nu îl au
 Names enclosure {}, which the files do not have	Numește carcasa {}, pe care fișierele nu o au
 Names panel item {}, which the files do not have	Numește elementul de dulap {}, pe care fișierele nu îl au
 Names section {}, which the files do not have	Numește secțiunea {}, pe care fișierele nu o au
 Names structure identifier row {}, which the files do not have	Numește rândul {} al identificatorilor de structură, pe care fișierele nu îl au
 Names {}, which the files do not have	Numește {}, pe care fișierele nu îl au
+Net {}	Rețeaua {}
+Nets	Rețele
 Network (m)	Rețea (m)
 Neutral (N)	Neutru (N)
 Neutral and protective conductors identified	Conductoare de nul și de protecție marcate
@@ -1269,6 +1288,7 @@ No subproject {}	Nu există subproiectul {}
 No such page or level	Nu există o astfel de pagină sau un astfel de nivel
 No such reference drawing on the page	Nu există un astfel de desen de referință pe pagină
 No surge protective device at the supply (IEC 60364-4-44)	Niciun dispozitiv de protecție la supratensiune la alimentare (IEC 60364-4-44)
+No symbol {} in the project	Niciun simbol {} în proiect
 No template of the user is named {}	Niciun șablon al utilizatorului nu se numește {}
 No terminal {}	Nicio bornă {}
 No window {}	Nicio fereastră {}
@@ -1307,6 +1327,7 @@ Not reached	Neatins
 Nothing required	Nimic necesar
 Number of NC contacts	Număr de contacte NÎ
 Number of NO contacts	Număr de contacte ND
+Number of auxiliary functions	Număr de funcții auxiliare
 Number of changeover contacts	Număr de contacte comutatoare
 Number of columns of the plot frame	Numărul de coloane al chenarului
 Number of cores	Număr de fire
@@ -1321,6 +1342,7 @@ Number of rows of the plot frame	Numărul de rânduri al chenarului
 Number of sheets	Număr de foi
 Number of switch positions	Număr de poziții de comutare
 Number of symbols	Număr de simboluri
+Number of undo steps	Numărul de pași de anulare
 Numbers (1, 2, 3)	Numere (1, 2, 3)
 OK, Not OK or Not applicable	OK, Neconform sau Nu se aplică
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Obiectele se copiază doar pe o pagină de schemă, de prezentare generală sau grafică; pagina {} nu este niciuna dintre acestea
@@ -1392,6 +1414,7 @@ Overvoltage relay	Releu de supratensiune
 Own item {}	Punct propriu {}
 P&ID / process (ISO 10628)	P&ID / procese (ISO 10628)
 P&ID number	Număr P&ID
+PCT loop {}	Bucla AMC {}
 PCT loop {} has no instrument in the P&ID	Bucla AMC {} nu are niciun instrument în P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Bucla AMC {} se află în P&ID, dar nu în preplanificare
 PCT loop {}: devices not in the schematic yet: {}	Bucla AMC {}: dispozitive care nu sunt încă în schemă: {}
@@ -1413,6 +1436,7 @@ PLC card 8 digital outputs	Card PLC 8 ieșiri digitale
 PLC card data of {} without PLC points	Date de card PLC pentru {} fără puncte PLC
 PLC card {} is not assigned to a station	Cardul PLC {} nu este atribuit unei stații
 PLC card {}: station {} does not exist	Cardul PLC {}: stația {} nu există
+PLC channel {}	Canalul PLC {}
 PLC connection point	Punct de conexiune PLC
 PLC data	Date PLC
 PLC device comments for Mitsubishi GX Works (CSV)	Comentarii de dispozitiv PLC pentru Mitsubishi GX Works (CSV)
@@ -1441,12 +1465,14 @@ Page numbers used more than once	Numere de pagină folosite de mai multe ori
 Page order	Ordinea paginilor
 Page property of the property database (by key)	Proprietate de pagină din baza de date de proprietăți (după cheie)
 Page structure (=A1+CAB1)	Structura paginii (=A1+CAB1)
+Page types	Tipuri de pagină
 Page {} has no single-line symbols	Pagina {} nu are simboluri monofilare
 Page {} is locked	Pagina {} este blocată
 Page {} is out in subproject {}: insert or discard the subproject first	Pagina {} este scoasă în subproiectul {}: mai întâi reinserați subproiectul sau renunțați la el
 Page {} is released: it cannot be changed	Pagina {} este aprobată: nu poate fi modificată
 Page {} is released: unlock it to rename its devices	Pagina {} este aprobată: deblocați-o pentru a-i redenumi dispozitivele
 Page {} shows an enclosure that no longer exists	Pagina {} afișează o carcasă care nu mai există
+Page {} takes no placements of functions: its symbols are graphics	Pagina {} nu acceptă plasări de funcții: simbolurile ei sunt grafică
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Pagina {}: un identificator de structură al paginii, al unei casete de structură sau al unei regiuni indică rândul {}, care lipsește din fișier: setați-l din nou
 Page {}: its enclosure no longer exists	Pagina {}: carcasa sa nu mai există
 Page {}: mounting layout pages stay in the main project	Pagina {}: paginile planului de montaj rămân în proiectul principal
@@ -1524,6 +1550,8 @@ Plug data of {} without pins	Date de conector pentru {} fără pini
 Plug female socket	Mufă mamă de conector
 Plug male pin	Pin tată de conector
 Plug pin and socket	Pin de conector și mufă
+Plug pin {}	Pin de conector {}
+Plug pins	Pini de conector
 Plug tag, e.g. -X10 (default: all plugs)	Identificatorul conectorului, de ex. -X10 (implicit: toți conectorii)
 Plug, socket outlet	Conector, priză
 Plug-in jumper	Punte de inserție
@@ -1699,7 +1727,6 @@ Redundancy	Redundanță
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Desen de referință (nume sau id): pagina care îl are, în coordonatele ei, pentru ca cealaltă specialitate să îl preia ca referință externă
 Reference to another page	Trimitere la altă pagină
 Reflected light in the average	Lumină reflectată în medie
-Region	Regiune
 Region {} and structure box {} on page {} overlap without one lying inside the other	Regiunea {} și caseta de structură {} de pe pagina {} se suprapun fără ca una să fie în cealaltă
 Region {} on page {} encloses no area	Regiunea {} de pe pagina {} nu delimitează nicio suprafață
 Region {} on page {} has a corner more than {} mm from the origin	Regiunea {} de pe pagina {} are un colț la mai mult de {} mm de origine
@@ -1734,6 +1761,7 @@ Report form	Formular de raport
 Report kind	Tip de raport
 Report pages	Pagini de raport
 Report {} is not available: the plugin that provides it is not loaded	Raportul {} nu este disponibil: pluginul care îl furnizează nu este încărcat
+Representation types	Tipuri de reprezentare
 Residual current circuit breaker 1-pole + N (RCBO)	Întrerupător automat diferențial monopolar + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Întrerupător automat diferențial bipolar (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Întrerupător automat diferențial tripolar + N (RCBO)
@@ -1879,6 +1907,8 @@ Service unit (filter, regulator, lubricator)	Unitate de preparare a aerului (fil
 Setpoint	Valoare prescrisă
 Setting range	Domeniu de reglaj
 Setting range of the motor protection switch	Domeniul de reglaj al întrerupătorului de protecție a motorului
+Setting {} takes a single value, not a list or an object: its value is left out	Setarea {} acceptă o singură valoare, nu o listă sau un obiect: valoarea ei este omisă
+Setting {} takes a whole number from {} to {}: {} is read as {}	Setarea {} acceptă un număr întreg de la {} la {}: {} se citește ca {}
 Sheath colour	Culoarea mantalei
 Sheath material	Materialul mantalei
 Shed roof	Acoperiș într-o apă
@@ -2059,6 +2089,7 @@ Switches / Sensors	Comutatoare / senzori
 Switches, pushbuttons	Comutatoare, butoane
 Switching frequency	Frecvență de comutare
 Switching output	Ieșire de comutare
+Symbol {} belongs to no device: it is no placement of a function	Simbolul {} nu aparține niciunui dispozitiv: nu este o plasare a unei funcții
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Simboluri ca linii și texte separate în loc de blocuri cu identificatorii echipamentelor și punctele de conexiune ca atribute
 Syntax error in the formula at {}	Eroare de sintaxă în formulă la {}
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	Piesa T de pe pagina {} nu se potrivește firelor sale: are nevoie de un fir în direcția ei, două transversal și niciun punct de conexiune acolo
@@ -2095,10 +2126,12 @@ Terminal parts	Articole capete
 Terminal strip data of {} without terminals	Date de șir de borne pentru {} fără borne
 Terminal strip overview	Prezentare șiruri de borne
 Terminal strips and PLC addresses	Șiruri de borne și adrese PLC
+Terminal {}	Bornă {}
 Terminal, square (CH)	Bornă, pătrată (CH)
 Termination (from)	Terminație (de la)
 Termination (to)	Terminație (la)
 Text file	Fișier text
+Texts of further placements dropped, as their functions have others: {}	Textele unor plasări suplimentare au fost eliminate, deoarece funcțiile lor au altele: {}
 Texts of symbols that show a parameter of the placed symbol	Texte ale simbolurilor care arată un parametru al simbolului plasat
 The 3D macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	Macro 3D {} provine din standardul {}: pentru a o modifica pe cea a proiectului, eliminați-o din standard sau scoateți standardul din listă
 The DXF file contains nothing that can be imported	Fișierul DXF nu conține nimic ce poate fi importat
@@ -2132,6 +2165,7 @@ The coordinates of the reference point {} are not valid	Coordonatele punctului d
 The corners of the plot boundary must be numbers	Colțurile limitei terenului trebuie să fie numere
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	Lumina naturală a terenului este setată la un moment dat, iar punctul său de referință nu are latitudine și longitudine: soarele nu poate fi poziționat
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Proiectul demonstrativ: intrări și ieșiri PLC, amplasarea în dulap cu șine, canale de cablu și aparate pe ușă, fasciculul ușii și cablul motorului.
+The drawing of page {} cannot be read: {}	Desenul paginii {} nu poate fi citit: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Desenul a {} foi este mai mare decât zona de desen a paginii: opțiunea de potrivire îl micșorează
 The embedded copy of the reference drawing is damaged	Copia încorporată a desenului de referință este deteriorată
 The embedded document {} is damaged	Documentul încorporat {} este deteriorat
@@ -2148,6 +2182,8 @@ The format ended with an error	Formatul s-a încheiat cu o eroare
 The formula ends too early	Formula se termină prea devreme
 The frame takes 0 to less than 1 of a window	Rama ocupă de la 0 la mai puțin de 1 dintr-o fereastră
 The function definition needs a key and a name	Definiția de funcție necesită o cheie și un nume
+The function shown by {} is in an inactive option or outside this subproject	Funcția afișată de {} este într-o opțiune inactivă sau în afara acestui subproiect
+The function shown by {} is not in the project	Funcția afișată de {} nu este în proiect
 The glare from the windows at the seat with the most: DGP {}, {}	Orbirea provocată de ferestre la locul cu valoarea cea mai mare: DGP {}, {}
 The illuminance outside is above 0	Iluminarea exterioară este peste 0
 The index of the project names no file layout: it was not written by OpenECraft	Indexul proiectului nu indică nicio structură a fișierelor: nu a fost scris de OpenECraft
@@ -2161,6 +2197,7 @@ The levels of multi-level terminals: terminals with the same number were put on 
 The library holds {} macros; name one	Biblioteca conține {} macro-uri; indicați unul
 The light transmittance of a glass is above 0 and at most 1	Factorul de transmisie luminoasă al unei sticle este peste 0 și cel mult 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	Iluminatul unui etaj de birouri: un birou open-space, un coridor și o sală de ședințe cu utilizările lor, panouri LED cu o distribuție luminoasă proprie și downlight-uri drept câmpurile pe care zona Iluminat le dispune pentru iluminarea cerută de fiecare utilizare; harta de lux a nivelului, raportul încăperilor cu ce cer și ce ating, corpurile de iluminat pe planul de instalare.
+The lock {} was left by a program that stopped and was taken over	Blocarea {} lăsată de un program oprit a fost preluată
 The loop does not end within a cycle	Bucla nu se încheie într-un ciclu
 The luminaire can hang 0 to {} mm below the ceiling	Corpul de iluminat poate fi suspendat de la 0 la {} mm sub tavan
 The macro box has no items left	Caseta macro nu mai are elemente
@@ -2213,6 +2250,9 @@ The record of the key {} has the ID {}	Înregistrarea cheii {} are ID-ul {}
 The record {} belongs in {}	Înregistrarea {} trebuie să fie în {}
 The reference drawing has no scale	Desenul de referință nu are scară
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Circuitul cu releu de la nivelul 2 montat într-un dulap pe două niveluri de montaj: întrerupător automat și șir de cleme pe placa de montaj, releul pe o placă pe distanțiere în fața ei, cu propria șină de montaj și propriul canal de cablu, butoane și lămpi în ușă; firele dintre cele două niveluri sunt rutate în 3D în jurul plăcii și își dau lungimile, placa are propriul plan de găurire, iar distanțierele ei sunt găurite în placa de montaj.
+The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	Definiția raportului folosește {}, pe care această versiune de OpenECraft nu îl cunoaște: poate necesita o versiune mai nouă
+The report step {} gave a row with {} values for {} columns	Pasul de raport {} a dat un rând cu {} valori pentru {} coloane
+The representation type {} is not active in this project	Tipul de reprezentare {} nu este activ în acest proiect
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	Iluminarea necesară nu poate fi negativă, uniformitatea se află între 0 și 1
 The result of a format needs at least one part	Rezultatul unui format are nevoie de cel puțin o parte
 The revision is already released	Revizia este deja aprobată
@@ -2317,7 +2357,9 @@ Tripping characteristic	Caracteristică de declanșare
 Trunking	Canal de cablu
 Tube	Tub
 Tubes	Tuburi
+Tubing	Tuburi
 Tubing / piping list	Listă de tuburi / conducte
+Tubing {}	Tubul {}
 Turned once (quarter landing)	Cu o întoarcere (podest de colț)
 Turned twice (two quarter landings)	Cu două întoarceri (două podeste de colț)
 Twin ferrule	Manșon dublu
@@ -2357,6 +2399,8 @@ Unknown letter-code class: {}	Clasă a codului de litere necunoscută: {}
 Unknown macro	Macro necunoscut
 Unknown name {} in the formula	Nume necunoscut {} în formulă
 Unknown object: {}	Obiect necunoscut: {}
+Unknown report step: {}	Pas de raport necunoscut: {}
+Unknown representation type: {}	Tip de reprezentare necunoscut: {}
 Unknown revision	Revizie necunoscută
 Unknown settings level: {}	Nivel de setări necunoscut: {}
 Unknown symbol '{}'	Simbol necunoscut '{}'
@@ -2558,7 +2602,6 @@ pink	roz
 pressure	presiune
 red	roșu
 released	aprobat
-removed	eliminat
 rerouted (frozen route no longer possible)	repozat (traseul fixat nu mai este posibil)
 resolved	rezolvat
 return	retur
@@ -2607,6 +2650,7 @@ yellow	galben
 {} from the left	{} văzut din stânga
 {} from the right	{} văzut din dreapta
 {} frozen routes changed their length	{} trasee fixate și-au modificat lungimea
+{} further placements repaired	{} plasări suplimentare reparate
 {} has neither a light distribution nor a luminous flux	{} nu are nici distribuție luminoasă, nici flux luminos
 {} has no MTTFd, B10d, PL or PFHd	{} nu are MTTFd, B10d, PL sau PFHd
 {} has no door or window {}	{} nu are ușa sau fereastra {}
@@ -2622,8 +2666,14 @@ yellow	galben
 {} is a built-in scheme	{} este o schemă integrată
 {} is a busbar machine and makes no sheets	{} este o mașină de prelucrare a barelor și nu prelucrează table
 {} is a colour code of IEC 60757	{} este un cod de culoare IEC 60757
+{} is a further placement of a function with another device tag	{} este o plasare suplimentară a unei funcții cu alt identificator de dispozitiv
+{} is a further placement of a placement, not of a function	{} este o plasare suplimentară a unei plasări, nu a unei funcții
+{} is a further placement with data of its own that is not shown	{} este o plasare suplimentară cu date proprii care nu sunt afișate
+{} is a further placement: its data is changed at its function	{} este o plasare suplimentară: datele sale se modifică la funcția sa
+{} is a further placement: its device tag is changed at its function	{} este o plasare suplimentară: identificatorul său de dispozitiv se modifică la funcția sa
 {} is a name the file system keeps for a device	{} este un nume pe care sistemul de fișiere îl rezervă unui dispozitiv
-{} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} este o setare a acestui computer: setați-o în Setări › La pornire sau cu set_setting_level
+{} is a setting of the user: only the settings file of the user holds it	{} este o setare a utilizatorului: doar fișierul de setări al utilizatorului o conține
+{} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} este o setare a acestui calculator: setați-o în fereastra de setări sau cu set_setting_level
 {} is above the last step	{} este peste ultima treaptă
 {} is at the root of a drive: no copy of the original can be kept beside it; move the project into a folder of its own first	{} se află în rădăcina unei unități: nu se poate păstra alături o copie a originalului; mutați mai întâi proiectul într-un folder propriu
 {} is damaged: {}	{} este deteriorat: {}
@@ -2646,6 +2696,7 @@ yellow	galben
 {} is not a variable for whole numbers	{} nu este o variabilă pentru numere întregi
 {} is not an approver of this project	{} nu este avizator al acestui proiect
 {} is not connected to the mains: place it without a protective device	{} nu se conectează la rețea: plasați-l fără dispozitiv de protecție
+{} is not in the library {} of {}	{} nu este în biblioteca {} a lui {}
 {} is not on the same level as {}	{} nu este pe același nivel cu {}
 {} is not placed in the plant layout	{} nu este plasat în planul de amplasare a instalației
 {} is on page {}, which is released: renaming it would change the page	{} se află pe pagina {}, care este aprobată: redenumirea ar modifica pagina
@@ -2679,12 +2730,14 @@ yellow	galben
 {} protective devices of the mains have no breaking capacity data	{} dispozitive de protecție ale rețelei nu au date despre capacitatea de rupere
 {} regions were left out: a region cannot belong to a model option	Regiuni omise: {}; o regiune nu poate aparține unei opțiuni de model
 {} report references converted to report names	{} referințe de raport convertite în nume de raport
+{} revision lines of library items could not be written to the history of the project folder and were given up	{} linii de revizie ale elementelor de bibliotecă nu au putut fi scrise în istoricul dosarului de proiect și au fost abandonate
 {} rooms, doors and devices of floor plans that found no place in the layout	{} încăperi, uși și aparate din planuri care nu și-au găsit loc în spațiul de montaj
 {} s	{} s
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} foi sunt planuri cu {} încăperi, {} uși și {} aparate
 {} single part assignments converted to part lists	{} atribuiri de articole individuale convertite în liste de articole
 {} stands outside the plot boundary	{} se află în afara limitei terenului
 {} symbols, {} wires, {} texts / graphics	{} simboluri, {} conductoare, {} texte / grafice
+{} takes a whole number from {} to {}	{} acceptă un număr întreg de la {} la {}
 {} takes {} values	{} acceptă {} valori
 {} texts are not translated into {}	{} texte nu sunt traduse în {}
 {} unused device data records removed	{} înregistrări neutilizate de date de dispozitiv eliminate
@@ -2781,6 +2834,7 @@ yellow	galben
 {}: none for this cross-section	{}: niciunul pentru această secțiune
 {}: not in the single-line diagram	{}: nu este în schema monofilară
 {}: not placed in the panel layout	{}: nu este plasat în amplasarea în tablou
+{}: only a single-line or overview symbol can be a further placement	{}: doar un simbol monofilar sau de prezentare generală poate fi o plasare suplimentară
 {}: only terminals on schematic pages have levels ({})	{}: doar bornele de pe paginile de schemă au niveluri ({})
 {}: operations per year needed for the B10d of {}	{}: sunt necesare manevrele pe an pentru B10d al lui {}
 {}: part {} is not in the project parts	{}: articolul {} nu se află în articolele proiectului
@@ -2812,6 +2866,9 @@ yellow	galben
 {}: string {} of PV array {}: {} is no device with PV input data	{}: șirul {} al câmpului fotovoltaic {}: {} nu este un dispozitiv cu date de intrare fotovoltaică
 {}: swing frame {} cannot swing out: its free edge would hit the side of the cabinet	{}: cadrul rabatabil {} nu se poate rabata în afară: marginea lui liberă ar lovi partea laterală a dulapului
 {}: swing frame {} cannot swing out: {} on its back would hit the side of the cabinet	{}: cadrul rabatabil {} nu se poate rabata în afară: {} de pe spatele lui ar lovi partea laterală a dulapului
+{}: symbol {} draws no main function; exchange the symbol first	{}: simbolul {} nu desenează o funcție principală; înlocuiți mai întâi simbolul
+{}: symbol {} has {} connection points, the symbol drawn has {}	{}: numărul de puncte de conexiune al simbolului {} este {}, al simbolului desenat este {}
+{}: symbol {} is no function of this device	{}: simbolul {} nu este o funcție a acestui dispozitiv
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: borna {} există deja; un al doilea simbol pe acel nivel ar fi aceeași bornă
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: borna {} are în fișierul proiectului un nivel care nu este de la 1 la 9; contează ca niciun nivel
 {}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: borna {} are nivelul de la șir; schimbați-l acolo (set_terminal fără id) sau setați-l întâi la 1
@@ -2825,23 +2882,34 @@ yellow	galben
 {}: the busbar {} of earth electrode {} does not exist	{}: bara {} a prizei de pământ {} nu există
 {}: the class {} has the letter code {} in {}	{}: clasa {} are codul de litere {} în {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: decupajul pentru {} trece peste îmbinarea dintre canaturile ușii și se face manual
+{}: the device has its main function at symbol {}; place that function instead	{}: funcția principală a dispozitivului este la simbolul {}; plasați acea funcție
+{}: the device has no main function to place in the panel layout; use place_panel_device	{}: dispozitivul nu are o funcție principală de plasat în amplasarea în tablou; folosiți place_panel_device
 {}: the device {} of PV array {} does not exist	{}: dispozitivul {} al câmpului fotovoltaic {} nu există
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: aparatele de pe sistemul de bare {} absorb {} A cu factorul de simultaneitate {}, peste curentul său nominal {} A
 {}: the earthing busbar {} of PV array {} does not exist	{}: bara de împământare {} a câmpului PV {} nu există
 {}: the freestanding PV array {} stands on {}	{}: câmpul PV la sol {} stă pe {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: câmpurile PV la sol {} și {} se suprapun
+{}: the function is already placed as {} in enclosure {}	{}: funcția este deja plasată ca {} în carcasa {}
+{}: the function is already placed as {} on page {}	{}: funcția este deja plasată ca {} pe pagina {}
+{}: the function is in no representation that can hold the main function	{}: funcția nu are nicio reprezentare care poate conține funcția principală
+{}: the function itself cannot be drawn on overview page {}; place it there with place_function	{}: funcția însăși nu poate fi desenată pe pagina de prezentare generală {}; plasați-o acolo cu place_function
+{}: the function texts of the two symbols differ	{}: textele de funcție ale celor două simboluri diferă
 {}: the further designation {} is not a reference designation	{}: denumirea suplimentară {} nu este o denumire de referință
 {}: the further designation {} is the tag of another device	{}: denumirea suplimentară {} este identificatorul altui dispozitiv
 {}: the generator junction box {} of PV array {} does not exist	{}: cutia de joncțiune a generatorului {} a câmpului PV {} nu există
+{}: the labels of the two symbols differ	{}: etichetele celor două simboluri diferă
 {}: the lightning protection has no earth electrode	{}: protecția contra trăsnetului nu are priză de pământ
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: protecția contra trăsnetului nu are pereți de-a lungul cărora să meargă: clădirea nu are încăperi sau acoperișuri
 {}: the module {} of PV array {} has no electrical data	{}: modulul {} al câmpului fotovoltaic {} nu are date electrice
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: perechile prin care trece curentul nu se potrivesc cu punctele de conexiune ale definiției sale de funcție, calculele se opresc acolo
+{}: the representation type {} is not active in this project	{}: tipul de reprezentare {} nu este activ în acest proiect
 {}: the station has no port {}	{}: stația nu are portul {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: șirurile câmpului fotovoltaic {} conectează {} module, câmpul are {}
+{}: the symbol is the function of further placements	{}: simbolul este funcția unor plasări suplimentare
 {}: the {} ({} x {} mm) is larger than the working area of {}	{}: {} ({} x {} mm) este mai mare decât zona de lucru a {}
 {}: the {} is {} mm thick, {} takes at most {} mm	{}: {} are grosimea de {} mm, {} acceptă cel mult {} mm
 {}: there is no letter-code class {}	{}: nu există clasa de cod de litere {}
+{}: this is the only placement of the main function; move the role with set_main_function or delete the device with delete_device	{}: aceasta este singura plasare a funcției principale; mutați rolul cu set_main_function sau ștergeți dispozitivul cu delete_device
 {}: voltage drop {} V ({} %) above {} %	{}: cădere de tensiune {} V ({} %) peste {} %
 {}: wire colour {} differs from the potential definition ({})	{}: culoarea conductorului {} diferă de definiția potențialului ({})
 {}: wire without core designation	{}: conductor fără denumire de fir

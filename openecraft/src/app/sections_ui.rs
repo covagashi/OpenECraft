@@ -69,6 +69,11 @@ impl App {
             self.section_props = Some(id);
             return;
         }
+        // It moves pages: the panes still to be drawn read the net list and the index of the order before.
+        if self.in_dock {
+            self.deferred.push(super::Deferred::Section(self.current, a));
+            return;
+        }
         let prj = &self.session.prj;
         let id_of = |prj: &Project, i: Option<usize>| i.and_then(|i| prj.pages.get(i)).map(|p| p.id);
         let (current, props) = (id_of(prj, Some(self.session.page)), id_of(prj, self.page_props));

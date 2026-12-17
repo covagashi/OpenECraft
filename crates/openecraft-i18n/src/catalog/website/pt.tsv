@@ -424,7 +424,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	As exportações também são executadas no seu navegador. Nada é enviado.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	Os primeiros exemplos são um circuito de lâmpadas, um relé com selo e uma partida estrela-triângulo de motor; os seguintes acrescentam um CLP, eletropneumática, identificadores de estrutura, revisões, painéis elétricos, salas e edifícios.
 The first {} of {} parts	As primeiras {} de {} peças
-The first {} of {} rows	As primeiras {} de {} linhas
 The full editor as a web application. Nothing to install, your projects stay on your computer.	O editor completo como aplicação web. Nada para instalar, seus projetos ficam no seu computador.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	Os itens se tornam dispositivos com identificadores em suas salas, e uma página unifilar gerada mostra cada circuito com seu dispositivo de proteção e seu cabo.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	A letra N designa objetos de cobertura, e espaços como salas têm uma classificação própria.

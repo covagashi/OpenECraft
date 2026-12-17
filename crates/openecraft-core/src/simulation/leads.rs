@@ -111,7 +111,7 @@ pub(super) fn split(prj: &Project, nl: &Netlist, nodes: &mut Vec<Node>) -> Split
         let mut through: HashMap<u64, usize> = HashMap::new();
         for (i, p) in pins.iter().enumerate() {
             let s = &prj.pages[p.page].symbols[p.sym];
-            if prj.symbol(&s.sym).is_some_and(|d| d.func.is_feedthrough()) {
+            if prj.symbol(&s.sym).is_some_and(|d| s.func(&d).is_feedthrough()) {
                 match through.get(&s.id) {
                     Some(&first) => uf.union(first, i),
                     None => {
@@ -141,7 +141,7 @@ pub(super) fn split(prj: &Project, nl: &Netlist, nodes: &mut Vec<Node>) -> Split
         let size = |root: usize| roots.iter().filter(|r| **r == root).count();
         let potential = pins.iter().position(|p| {
             let s = &prj.pages[p.page].symbols[p.sym];
-            prj.symbol(&s.sym).is_some_and(|d| d.func == Func::Potential)
+            prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == Func::Potential)
         });
         let main = match potential {
             Some(i) => roots[i],

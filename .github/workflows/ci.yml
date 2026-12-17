@@ -347,6 +347,9 @@ jobs:
         with:
           tool: trunk@0.22.1,cargo-about@0.9.3
       - run: cargo clippy -p openecraft -p openecraft-parts-manager -p openecraft-website --target wasm32-unknown-unknown --locked -- -D warnings
+      # The worker of the private file system (openecraft/opfs.js, plan 3.30) on one in
+      # memory, with the Node.js of the runner image.
+      - run: node openecraft/opfs-test.js
       - run: trunk build --release
         working-directory: openecraft
       - run: trunk build --release --public-url ./ --dist "$GITHUB_WORKSPACE/target/website-editor"

@@ -1,10 +1,14 @@
 //! The project in sections, the content of the open cache (plan 3.27, section 2): what
-//! each page file holds, and what the other files hold together, as the converted model in
-//! the store form (structure identifiers as the ids of their rows, names as rows), not as
-//! the JSON of the files. A section is decoded on its own and on any thread; the identifiers are resolved
-//! once on the assembled project, so a renamed structure row reaches every page without a
-//! change of its section.
+//! each page file holds, and what the other files hold together, in the store form
+//! (structure identifiers as the ids of their rows, names as rows). A section is decoded on
+//! its own and on any thread; the identifiers are resolved once on the assembled project, so
+//! a renamed structure row reaches every page without a change of its section.
 //!
+//! - Every section is what its own files hold, never what the project made of them
+//!   ([`of_files`]): normalising drops structure rows, ids and property values nothing uses
+//!   and fits the pins of symbols to their definitions, all by what the other files hold at
+//!   that moment, and a later open may combine the section with other files (plan 3.27,
+//!   section 3). Only a save takes them from the project it wrote into the files ([`encode`]).
 //! - A page section holds the engineering of the page ([`graphics_apart`]); its drawing
 //!   stays in its graphics file, read with the sections ([`decode`]). The cache never
 //!   holds graphics.
@@ -73,6 +77,25 @@ pub struct Encoded {
     pub documents: BTreeSet<String>,
 }
 
+/// The sections of `files`, the files `prj` was read from (library items restored into them), in
+/// JSON as the files hold them: the page files as they stand and the others together
+/// ([`super::join_rest`]). None when the sections would not give the project ([`fit`]) or the
+/// files are of an older layout or format.
+pub fn of_files(mut files: super::Files, prj: &Project) -> Option<Encoded> {
+    if !fit(&files, prj) {
+        return None;
+    }
+    let rest = super::join_rest(&files).ok()??;
+    let mut sections = vec![(REST.to_string(), rest)];
+    for pg in &prj.pages {
+        let name = page_section(pg.id);
+        let content = files.remove(&name)?;
+        sections.push((name, content));
+    }
+    let documents = sections.iter().flat_map(|(_, content)| super::named_embedded(content)).collect();
+    Some(Encoded { sections, documents })
+}
+
 /// The name of the section of a page: the name of its file.
 pub fn page_section(id: u64) -> String {
     format!("{PAGES}/{id}.json")
@@ -84,8 +107,8 @@ pub fn page_id(section: &str) -> Option<u64> {
     (page_section(id) == section).then_some(id)
 }
 
-/// The sections of `prj`, the project its files gave (a working copy's counter left out, as
-/// `storage::split` does); none for a project whose pages share an id (they stay in the
+/// The sections of `prj`, the project a save wrote into its files (a working copy's counter left
+/// out, as `storage::split` does); none for a project whose pages share an id (they stay in the
 /// index, not in files of their own). `prj` is as it was afterwards.
 pub fn encode(prj: &mut Project, codec: Codec) -> Result<Option<Encoded>, String> {
     if prj.pages.iter().map(|pg| pg.id).collect::<BTreeSet<_>>().len() != prj.pages.len() {

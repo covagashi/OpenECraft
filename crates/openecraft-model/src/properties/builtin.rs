@@ -576,4 +576,14 @@ pub(super) const ROWS: &[Row] = &[
     r("function.interruption_direction", tr_const!("Interruption direction"), Function, General, Choice, "").of(&["Incoming", "Outgoing"]),
     r("function.xref_display", tr_const!("Cross reference display"), Function, General, Choice, "").of(&["Automatic", "Never", "Always"]),
     r("device.xref_display", tr_const!("Cross reference display"), Device, General, Choice, "").of(&["Automatic", "Never", "Always"]),
+    r("project.reopen_dialogs", tr_const!("Open the dialogs again that were open at exit in the reopened project"), Project, General, Bool, "").setting(),
+    r("project.identity", tr_const!("Name written as creator and editor"), Project, General, Text, "").setting(),
+    r("project.undo_steps", tr_const!("Number of undo steps"), Project, General, Integer, "").setting(),
+    r("project.recent_projects", tr_const!("Entries in the list of recent projects"), Project, General, Integer, "").setting(),
+    // What the device list shows of a device (roadmap 3.20, E6).
+    r("device.main_function", tr_const!("Main function"), Device, General, Text, "").ro(),
+    r("device.shown_function_text", tr_const!("Function text shown"), Device, General, Text, "").ro(),
+    r("device.main_reference", tr_const!("Column of the main function"), Device, General, Text, "").ro(),
+    r("device.aux_functions", tr_const!("Number of auxiliary functions"), Device, General, Integer, "").ro(),
+    r("project.active_representation_types", tr_const!("Active representation types"), Project, General, Text, "").setting(),
 ];

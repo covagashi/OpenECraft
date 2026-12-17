@@ -35,7 +35,7 @@ fn obstacles(prj: &Project, idx: &Index, pi: usize) -> Vec<R> {
         }
     }
     result.extend(page.texts.iter().map(|t| text_bounds(prj, pi, t)));
-    result.extend(page.conn_defs.iter().map(|c| R::from_points(c.pos, c.pos).expand(1.)));
+    result.extend(page.conn_defs.iter().filter(|c| !c.hidden && c.planned().is_none()).map(|c| R::from_points(c.pos, c.pos).expand(1.)));
     result
 }
 

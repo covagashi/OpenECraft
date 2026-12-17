@@ -422,3 +422,33 @@ fn region_values_count_in_the_statistics() {
     prj.pages[0].regions.push(r);
     assert_eq!(properties::statistics(&prj).get(&ObjectClass::Function), Some(&1));
 }
+
+#[test]
+fn the_outline_distance_is_that_of_the_nearest_edge() {
+    let l = Region { polygon: vec![p(0.0, 0.0), p(10.0, 0.0), p(10.0, 5.0), p(5.0, 5.0), p(5.0, 10.0), p(0.0, 10.0)], ..Default::default() };
+    assert_eq!(l.outline_distance(p(3.0, 0.0)), 0.0);
+    assert_eq!(l.outline_distance(p(7.0, 6.0)), 1.0);
+    // Inside, the nearest edge counts too: the closing edge at x = 0.
+    assert_eq!(l.outline_distance(p(1.0, 8.0)), 1.0);
+    assert_eq!(Region::default().outline_distance(p(0.0, 0.0)), f32::INFINITY);
+}
+
+/// Regions review: the structure shown for a region was the one at its label, which a nested
+/// region touching its top left corner covers.
+#[test]
+fn the_structure_of_a_region_is_not_the_one_of_a_region_nested_at_its_label() {
+    use crate::structure::StructureBox;
+    let mut pg = Project::default().pages.remove(0);
+    let (outer, inner) = (region(1, square(0.0, 0.0, 100.0), "A"), region(2, square(0.0, 0.0, 50.0), "B"));
+    pg.regions = vec![outer.clone(), inner.clone()];
+    assert_eq!(structure::scope(&pg, outer.label_pos()).location, "B");
+    assert_eq!(structure::region_scope(&pg, &outer).location, "A");
+    assert_eq!(structure::region_scope(&pg, &inner).location, "B");
+    // A box nested at the label is left out as well; a box around the region adds its aspects.
+    pg.structure_boxes = vec![
+        StructureBox { id: 10, a: p(0.0, 0.0), b: p(20.0, 20.0), structure: Dt { location: "C".into(), ..Default::default() }, ..Default::default() },
+        StructureBox { id: 11, a: p(0.0, 0.0), b: p(200.0, 200.0), structure: Dt { function: "F".into(), location: "D".into(), ..Default::default() }, ..Default::default() },
+    ];
+    let s = structure::region_scope(&pg, &outer);
+    assert_eq!((s.function.as_str(), s.location.as_str()), ("F", "A"));
+}

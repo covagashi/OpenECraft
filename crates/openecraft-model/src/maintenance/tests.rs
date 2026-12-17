@@ -45,7 +45,8 @@ fn compress_removes_unused_parts_structures_translations_schemes() {
 #[test]
 fn compress_refuses_what_a_released_revision_needs() {
     let mut prj = cluttered();
-    let mut page = Page { location: "SPARE".into(), ..Default::default() };
+    let mut page = Page::default();
+    page.location = "SPARE".into();
     page.texts.push(TextItem { text: "Old text".into(), ..Default::default() });
     // A part only the revision names stays and is listed.
     page.texts.push(TextItem { text: "OLD-1".into(), ..Default::default() });
@@ -99,7 +100,9 @@ fn compress_keeps_the_levels_above_a_used_identifier_and_those_of_page_templates
     prj.structures.define(Aspect::Function, "A1.B", "");
     prj.structures.define(Aspect::Location, "T1", "");
     prj.structures.define(Aspect::Location, "SPARE", "");
-    prj.pages.push(Page { function: "A1.B".into(), ..Default::default() });
+    let mut pg = Page::default();
+    pg.function = "A1.B".into();
+    prj.pages.push(pg);
     prj.page_templates.push(Default::default());
     prj.page_templates[0].structure.location = "T1".into();
     assert_eq!(plan(&prj, &Opts::default()).remove.structure, ["+SPARE"]);

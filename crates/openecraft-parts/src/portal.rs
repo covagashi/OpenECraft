@@ -342,6 +342,8 @@ pub enum ChangeKind {
     Created,
     Changed,
     Deleted,
+    /// Removed on request, with its older versions.
+    Removed,
 }
 
 impl ChangeKind {
@@ -350,6 +352,7 @@ impl ChangeKind {
             ChangeKind::Created => "Created",
             ChangeKind::Changed => "Changed",
             ChangeKind::Deleted => "Deleted",
+            ChangeKind::Removed => "Removed from the server",
         }
     }
 }
@@ -363,6 +366,9 @@ pub struct HistoryEntry {
     pub time: u64,
     pub user: String,
     pub change: ChangeKind,
+    /// Why the part was removed ([`ChangeKind::Removed`]).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub reason: String,
 }
 
 /// Value of a facet with the number of matching parts.
@@ -953,6 +959,50 @@ pub fn top_group_from_key(key: &str) -> Option<TopGroup> {
 
 pub fn lifecycle_from_key(key: &str) -> Option<Lifecycle> {
     Lifecycle::ALL.into_iter().find(|l| format!("{l:?}") == key)
+}
+
+/// What a submission proposes; approved by an administrator of the server.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SubmissionKind {
+    /// A new part, which states the licence or source of its data ([`Part::licence`]).
+    #[default]
+    NewPart,
+    /// The removal of an existing part (e.g. for licence reasons).
+    Removal,
+}
+
+impl SubmissionKind {
+    pub const ALL: [SubmissionKind; 2] = [SubmissionKind::NewPart, SubmissionKind::Removal];
+
+    pub fn title(self) -> &'static str {
+        match self {
+            SubmissionKind::NewPart => "New part",
+            SubmissionKind::Removal => "Removal",
+        }
+    }
+}
+
+/// A proposal by a signed-in user, pending until an administrator approves or
+/// rejects it. An approved submission is applied as if the submitting user had
+/// written it.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Submission {
+    pub id: String,
+    pub kind: SubmissionKind,
+    /// The proposed part (without models, pictures or attachments).
+    pub part: Part,
+    /// The number of the part a removal targets.
+    pub number: String,
+    /// Why a part should be removed.
+    pub reason: String,
+    /// The submitter confirms that the data may be passed on under the stated licence
+    /// (new parts).
+    pub licence_confirmed: bool,
+    /// The user who submitted.
+    pub user: String,
+    /// Unix seconds.
+    pub time: u64,
 }
 
 /// A catalog id from a name: lower case letters, digits and `_`.

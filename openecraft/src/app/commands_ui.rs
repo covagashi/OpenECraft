@@ -5,8 +5,10 @@ use openecraft_core::arrange::Align;
 use openecraft_core::lighting::SceneKind;
 use openecraft_core::review::{MarkupKind, Pen};
 use openecraft_core::{conndef, graphics, routing};
+use openecraft_core::model::page_graphics::drawings_read;
 use openecraft_core::model::{Axis3, SectionPlane};
 use openecraft_core::spatial::SnapKind;
+use openecraft_core::symlib;
 pub(crate) use openecraft_panes::app::commands_ui::*;
 use super::plugins_ui::run_named;
 use serde_json::json;
@@ -58,6 +60,7 @@ impl App {
         }
         match cmd {
             Cmd::Undo => self.session.can_undo(),
+            Cmd::AddPluginSymbols => self.plugins.symbols().any(|s| self.session.prj.symbol(&s.key).is_none()),
             Cmd::Redo => self.session.history.can_redo(),
             // Rotate turns the symbol to place while a placing tool is active.
             Cmd::Rotate => has_sel || matches!(self.editor.tool, Tool::Place(_) | Tool::Junction(_)),
@@ -82,16 +85,17 @@ impl App {
             Cmd::PdfInLanguage => !self.session.prj.languages.targets.is_empty(),
             Cmd::UpdateReportBlocks => !self.session.prj.report_blocks.is_empty(),
             Cmd::RenameDevice | Cmd::PartSelection => self.selected_tag().is_some(),
-            Cmd::ExchangeConnectionEnds => !self.remote.viewer() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
-            Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.remote.viewer() && self.can_rename_cable(),
-            Cmd::NewTerminalStrip => !self.remote.viewer(),
-            Cmd::EditFormat => !self.remote.viewer() && format_ui::formattable(&self.session.prj).next().is_some(),
+            Cmd::EditSymbol => self.selected_symbol().is_some(),
+            Cmd::ExchangeConnectionEnds => !self.view_only() && self.plugins.command("exchange_connection_ends").is_some() && self.selected_connection().is_some(),
+            Cmd::RenameCable => self.selected_cable().is_some() && self.page_editable() && !self.view_only() && self.can_rename_cable(),
+            Cmd::NewTerminalStrip => !self.view_only(),
+            Cmd::EditFormat => !self.view_only() && format_ui::formattable(&self.session.prj).next().is_some(),
             Cmd::ShowInLayout | Cmd::ShowIn3d => self.page_pick_shown() || self.selected_tag().is_some_and(|t| openecraft_core::panel::locate(&self.session.prj, &t).is_some()),
             Cmd::ShowInSchematic => !self.panel_ui.pick().is_empty(),
             Cmd::LightingArrange => self.lighting.can_arrange(),
             Cmd::LightingFurniture | Cmd::LightingTaskArea | Cmd::LightingObserver | Cmd::LightingEscapeRoute => self.lighting.can_furnish(),
             Cmd::DeleteCompletely if self.active_doc == Pane::LayoutView => !self.panel_ui.selection.is_empty(),
-            Cmd::DeleteCompletely => has_sel && !self.remote.viewer(),
+            Cmd::DeleteCompletely => has_sel && !self.view_only(),
             Cmd::Quit | Cmd::FullScreen => FileIo::has_own_window(),
             Cmd::View3dInWindow => self.own_windows,
             Cmd::PageInWindow => {
@@ -115,7 +119,7 @@ impl App {
             Cmd::DownloadUpdate => matches!(self.updater.state(), crate::updater::State::Offered { .. } | crate::updater::State::Downloaded { .. }),
             Cmd::SkipUpdate => self.updater.skippable().is_some(),
             Cmd::InsertRefDrawing => pages > 0,
-            Cmd::ReloadRefDrawings => !openecraft_core::ref_drawing::all(&self.session.prj).is_empty(),
+            Cmd::ReloadRefDrawings => openecraft_core::ref_drawing::any(&self.session.prj),
             Cmd::PostponeUpdate => self.updater.postponable(),
             Cmd::SaveAs | Cmd::SaveAsSplit => FileIo::can_save_in_place(),
             Cmd::NewProjectId => self.session.saves_per_operation(),
@@ -143,15 +147,34 @@ impl App {
             Cmd::EnterCoordinates => self.cmd_enabled(Cmd::SetBasePoint) && self.shell.windows.find(self.active_doc).is_none() && (self.editor.tool != Tool::Select || self.editor.coords.picking_base),
             Cmd::SetBasePoint => pages > 0 && self.active_doc.is_page() && !self.closed,
             Cmd::ResetBasePoint => self.page_id().is_some_and(|id| self.editor.coords.base_on(id).is_some()),
+            // The keys reach the page of the main window, as for Enter coordinates.
+            Cmd::KeyboardCursor => self.cmd_enabled(Cmd::SetBasePoint) && self.shell.windows.find(self.active_doc).is_none(),
             _ => true,
         }
+    }
+
+    /// The project in front may only be viewed here: a viewer of a shared project, or a folder of
+    /// the browser another tab edits.
+    pub(super) fn view_only(&self) -> bool {
+        self.remote.viewer() || self.edited_in_another_tab()
+    }
+
+    /// The main project is a folder of the browser another tab edits.
+    pub(super) fn main_view_only(&self) -> bool {
+        self.remote.viewer() || self.browser_read_only
+    }
+
+    /// The project in front is the main one, a folder of the browser another tab edits; the project
+    /// of another window is not.
+    pub(super) fn edited_in_another_tab(&self) -> bool {
+        self.browser_read_only && self.current == crate::projects::MAIN
     }
 
     /// Whether the current page can be edited by this user (no page while the
     /// simulation runs).
     pub(super) fn page_editable(&self) -> bool {
         let page = self.session.page;
-        !self.simulation.sim.running() && self.session.may_edit_page(page, self.page_held_by_other(page) || self.remote.viewer())
+        !self.simulation.sim.running() && self.session.may_edit_page(page, self.page_held_by_other(page) || self.view_only())
     }
 
     /// The grid size of the session's page: its own or the user's. Worked out from the session, not
@@ -192,6 +215,7 @@ impl App {
             Cmd::SnapTangent => self.editor.snap_kinds.has(SnapKind::Tangent),
             Cmd::SnapCentre => self.editor.snap_kinds.has(SnapKind::Centre),
             Cmd::GridUnits => self.editor.coords.grid_units,
+            Cmd::KeyboardCursor => self.editor.key_cursor.active(),
             Cmd::SetBasePoint => self.editor.coords.picking_base,
             Cmd::Grid => self.editor.show_grid,
             Cmd::FreezePage => self.page_frozen(),
@@ -228,6 +252,7 @@ impl App {
             Cmd::ConnDefTool => *tool == Tool::ConnDef,
             Cmd::CableDefTool => *tool == Tool::CableDef,
             Cmd::StructureBoxTool => *tool == Tool::StructureBox,
+            Cmd::RegionTool => *tool == Tool::Region,
             Cmd::JunctionTool => *tool == Tool::Junction(JunctionKind::Tee),
             Cmd::CornerTool => *tool == Tool::Junction(JunctionKind::Corner),
             Cmd::CrossingTool => *tool == Tool::Junction(JunctionKind::Crossing),
@@ -240,6 +265,7 @@ impl App {
             Cmd::EllipseTool => *tool == Tool::Ellipse,
             Cmd::ArcTool => *tool == Tool::Arc,
             Cmd::SectorTool => *tool == Tool::Sector,
+            Cmd::SplineTool => *tool == Tool::Spline,
             Cmd::PolylineTool => *tool == Tool::Polyline,
             Cmd::PolygonTool => *tool == Tool::Polygon,
             Cmd::CommentTool => *tool == Tool::Comment,
@@ -290,6 +316,12 @@ impl App {
     pub(super) fn selected_tag(&self) -> Option<String> {
         let page = self.session.prj.pages.get(self.session.page)?;
         page.symbols.iter().find(|s| self.editor.selection.contains(&s.id) && !s.tag.is_empty()).map(|s| s.tag.clone())
+    }
+
+    /// The user symbol of the project the selection is placed with, if any: its
+    /// definition is what the symbol editor edits.
+    pub(super) fn selected_symbol(&self) -> Option<String> {
+        symlib::selected(&self.session.prj, self.session.page, &self.editor.selection)
     }
 
     /// Undoes `k` steps and refreshes the analysis: the panes drawn later in this frame
@@ -407,7 +439,11 @@ impl App {
             Cmd::CopyProject => self.copy_project = Some((self.current, files::CopyProject::new(&self.session.prj))),
             Cmd::NewProjectId => self.new_project_id(ctx),
             Cmd::ShareLink => self.copy_share_link(ctx),
-            Cmd::CheckInVault => self.check_in_project(),
+            Cmd::CheckInVault => {
+                if let Err(e) = self.check_in_project() {
+                    self.notify_error(ctx, tr_fmt!("Saving failed: {}", e));
+                }
+            }
             Cmd::ImportDrawing => self.io.open(ctx, Purpose::Drawing),
             Cmd::InsertRefDrawing => self.io.open(ctx, Purpose::RefDrawing(crate::io::RefTarget::New(openecraft_core::ref_drawing::Owner::Page(self.session.page)))),
             Cmd::ReloadRefDrawings => self.reload_ref_drawings(ctx, None),
@@ -425,8 +461,9 @@ impl App {
             Cmd::PrintAll | Cmd::PrintPage => {
                 let sel: Vec<usize> = if cmd == Cmd::PrintAll { (0..self.session.prj.pages.len()).collect() } else { vec![page] };
                 self.session.analysis_now(&self.plugins);
-                let html = openecraft_core::svg::print_document_pages(&self.session.prj, &self.session.analysis, &sel, Default::default());
-                if let Err(e) = openecraft_ui::io::print_html(&html) {
+                let (prj, an) = (&self.session.prj, &self.session.analysis);
+                let html = drawings_read(|| openecraft_core::svg::print_document_pages(prj, an, &sel, Default::default()));
+                if let Err(e) = html.and_then(|html| openecraft_ui::io::print_html(&html)) {
                     self.notify_error(ctx, tr_fmt!("Printing failed: {}", e));
                 }
             }
@@ -450,7 +487,7 @@ impl App {
             Cmd::Paste if self.active_doc == Pane::LayoutView => self.panel_ui.paste(),
             Cmd::Cut | Cmd::Copy => {
                 let items = self.editor.items(&self.session.prj, page);
-                let clip = ops::copy_with_data(&self.session.prj, page, &items);
+                let clip = if cmd == Cmd::Cut { ops::cut_with_data(&self.session.prj, page, &items) } else { ops::copy_with_data(&self.session.prj, page, &items) };
                 let text = clip.to_text();
                 ctx.copy_text(text.clone());
                 self.editor.copied(clip, text, self.session.prj.pages[page].id);
@@ -469,6 +506,10 @@ impl App {
                 }
             }
             Cmd::MultipleCopy => self.arrange_ui.show_copy = true,
+            Cmd::AddPluginSymbols => match super::plugins_ui::add_plugin_symbols(&mut self.session, &self.plugins) {
+                Ok(n) => self.notify(ctx, super::counted(n, tr("1 symbol of the plugins added to the project library"), tr_fmt!("{} symbols of the plugins added to the project library", n))),
+                Err(e) => self.notify_error(ctx, e),
+            },
             Cmd::MoveBy => self.arrange_ui.show_move = true,
             Cmd::AlignCoreLabels => self.start_core_label_alignment(),
             Cmd::NewSchematicPage => self.add_page(PageKind::Schematic),
@@ -584,6 +625,7 @@ impl App {
             Cmd::ConnDefTool => self.set_tool(Tool::ConnDef),
             Cmd::CableDefTool => self.set_tool(Tool::CableDef),
             Cmd::StructureBoxTool => self.set_tool(Tool::StructureBox),
+            Cmd::RegionTool => self.set_tool(Tool::Region),
             Cmd::JunctionTool => self.set_tool(Tool::Junction(JunctionKind::Tee)),
             Cmd::CornerTool => self.set_tool(Tool::Junction(JunctionKind::Corner)),
             Cmd::CrossingTool => self.set_tool(Tool::Junction(JunctionKind::Crossing)),
@@ -601,6 +643,7 @@ impl App {
             Cmd::EllipseTool => self.set_tool(Tool::Ellipse),
             Cmd::ArcTool => self.set_tool(Tool::Arc),
             Cmd::SectorTool => self.set_tool(Tool::Sector),
+            Cmd::SplineTool => self.set_tool(Tool::Spline),
             Cmd::PolylineTool => self.set_tool(Tool::Polyline),
             Cmd::PolygonTool => self.set_tool(Tool::Polygon),
             Cmd::InsertImage => self.io.open(ctx, Purpose::Image),
@@ -623,6 +666,7 @@ impl App {
                 self.editor.coords.picking_base = false;
             }
             Cmd::GridUnits => self.editor.coords.grid_units = !self.editor.coords.grid_units,
+            Cmd::KeyboardCursor => self.editor.key_cursor.toggle(),
             Cmd::KeepConnections => self.editor.keep_connections = !self.editor.keep_connections,
             Cmd::Route => {
                 self.editor.autoroute = !self.editor.autoroute;
@@ -675,6 +719,16 @@ impl App {
             Cmd::PartSelection => {
                 if let Some(tag) = self.selected_tag() {
                     self.parts_ui.select_for(&tag);
+                }
+            }
+            Cmd::EditSymbol => {
+                if let Some(key) = self.selected_symbol() {
+                    self.symed.stop_drag();
+                    self.symed.sel = Some(key);
+                    self.symed.hit = None;
+                    self.symed.start = None;
+                    self.symed.fit_pending = true;
+                    self.show_pane(Pane::Tool(ToolPane::SymbolEditor));
                 }
             }
             Cmd::ShowInLayout | Cmd::ShowIn3d => {
@@ -777,13 +831,7 @@ impl App {
             Cmd::FullScreen => self.toggle_full_screen(ctx),
             Cmd::MinimizeRibbon => self.shell.ribbon_minimized = !self.shell.ribbon_minimized,
             // ------------------------------------------------------------ engineering
-            Cmd::DeviceNumbering => {
-                // The run starts from the format new devices get their tags by.
-                if self.session.prj.device_tags.by_format {
-                    self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
-                }
-                self.numbering_ui.show_devices = true;
-            }
+            Cmd::DeviceNumbering => self.open_device_numbering(),
             Cmd::DeviceTags => self.settings.open_at(settings_ui::Node::DeviceTags),
             Cmd::WireNumbering => self.settings.open_at(settings_ui::Node::WireNumbering),
             Cmd::UpdateReportBlocks => self.generate_report_blocks(ctx),

@@ -133,7 +133,7 @@ pub fn used(prj: &Project, card: &str) -> (u32, u32) {
 fn point_counts(prj: &Project, card: &str) -> [(u32, u32, u32); 2] {
     let mut counts = [(0, 0, 0); 2];
     let mut seen=std::collections::HashSet::new();
-    for s in prj.pages.iter().filter(|p|p.kind==PageKind::Schematic).flat_map(|p| &p.symbols).filter(|s| s.tag == card) {
+    for s in prj.pages.iter().filter(|p|p.kind==PageKind::Schematic).flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement()) {
         if let Some(def) = prj.symbol(&s.sym) {
             if def.has_plc_channels() {
                 for (index,c) in def.plc_channels.iter().enumerate() {
@@ -225,7 +225,7 @@ pub use crate::model::plc_hw::{card_word_address, parse_word_address, word_width
 pub fn convert_addresses(prj: &mut Project) -> usize {
     let mut changes = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
-        for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| prj.symbol(&s.sym).is_some_and(|d|d.plc_channels.is_empty() && d.digital_input().is_some())) {
+        for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| !s.is_placement() && prj.symbol(&s.sym).is_some_and(|d|d.plc_channels.is_empty() && d.digital_input().is_some())) {
             let Some(a) = parse_address(&s.label) else { continue };
             let data = prj.plc_cards.get(&s.tag).cloned().unwrap_or_default();
             let start = if a.input { data.start_byte } else { data.output_byte.unwrap_or(data.start_byte) };
@@ -253,7 +253,7 @@ pub fn next_address(prj: &Project, card: &str, input: bool, analog: bool) -> Str
     let symbols = prj.symbol_table();
     let label = |&(pi, si): &(usize, usize)| prj.pages[pi].symbols[si].label.clone();
     if !analog {
-        let max = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == card)
+        let max = prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == card && !s.is_placement())
             .filter_map(|s| parse_address(&s.label))
             .filter(|a| a.input == input)
             .map(|a| if a.slot.is_some() { a.byte * 8 + a.bit } else { a.byte.saturating_sub(start) * 8 + a.bit })

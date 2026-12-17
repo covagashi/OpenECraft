@@ -1053,7 +1053,7 @@ pub fn locate<'a>(prj: &'a Project, tag: &str) -> Option<(usize, &'a PanelItem)>
 /// fallback. Ambiguous terminal positions never choose an arbitrary footprint; a strip
 /// placed whole more than once resolves to its first placement.
 pub fn locate_symbol<'a>(prj:&'a Project,s:&crate::model::SymbolInst)->Option<(usize,&'a PanelItem)> {
-    if prj.symbol(&s.sym).is_none_or(|d|d.func!=crate::symbols::Func::Terminal) {
+    if prj.symbol(&s.sym).is_none_or(|d|s.func(&d)!=crate::symbols::Func::Terminal) {
         let all:Vec<_>=prj.layout.enclosures.iter().enumerate().flat_map(|(ei,e)|e.items.iter().map(move |it|(ei,it)))
             .filter(|(_,it)|it.kind==ItemKind::Device && it.tag==s.tag).collect();
         if !all.iter().any(|(_,it)|it.single_part) {return locate(prj,&s.tag);}
@@ -1932,7 +1932,7 @@ pub fn wire_connections(prj: &Project, conns: &[Connection]) -> Wired {
         let sb = &prj.pages[c.b.page].symbols[c.b.sym];
         let from = crate::netlist::pin_designation(prj, c.a);
         let to = crate::netlist::pin_designation(prj, c.b);
-        let terminal = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| d.func == crate::symbols::Func::Terminal);
+        let terminal = |s: &crate::model::SymbolInst| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Terminal);
         let terminals = terminal(sa) && terminal(sb);
         // The same connection point, or two bridged inside the symbol: no wire. Two
         // points of one device (contacts of a contactor) are linked by a wire, once.

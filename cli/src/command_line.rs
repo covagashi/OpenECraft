@@ -66,6 +66,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     if inv.options.version {
         return Ok(version());
     }
+    session.set_author(inv.options.author.clone());
     match command {
         "help" => match inv.words.first().map(String::as_str) {
             None | Some("help") => Ok(usage(&session)),

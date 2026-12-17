@@ -176,8 +176,9 @@ pub fn path_text(prj: &Project, page_i: usize, pos: P) -> Option<&TextItem> {
 }
 
 /// Function text of a placed function: its own, or the path function text of the
-/// column it stands in.
+/// column it stands in (for a further placement those of its function).
 pub fn function_text<'a>(prj: &'a Project, page_i: usize, s: &'a SymbolInst) -> &'a str {
+    let (page_i, s) = prj.function_place(s).unwrap_or((page_i, s));
     if !s.function_text.is_empty() {
         return &s.function_text;
     }

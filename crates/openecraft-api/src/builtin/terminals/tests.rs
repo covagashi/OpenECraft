@@ -344,7 +344,7 @@ fn a_level_that_did_not_fit_shows_as_no_level() {
     let t = strips::terminals(&prj, "-X1")[0].clone();
     prj.pages[t.page].symbols[t.sym].level = Some(255);
     let symbols = prj.symbol_table();
-    assert_eq!(crate::builtin::common::symbol_json(&symbols, &prj.pages[t.page].symbols[t.sym])["level"], json!(null));
+    assert_eq!(crate::builtin::common::symbol_json(&prj, &symbols, &prj.pages[t.page].symbols[t.sym])["level"], json!(null));
 }
 
 #[test]
@@ -354,7 +354,7 @@ fn only_terminals_answer_a_level() {
     let symbols = prj.symbol_table();
     let (pi, si) = prj.pages.iter().enumerate().find_map(|(pi, p)| p.symbols.iter().position(|s| symbols.get(&s.sym).is_some_and(|d| d.func != openecraft_core::symbols::Func::Terminal)).map(|si| (pi, si))).unwrap();
     prj.pages[pi].symbols[si].level = Some(2);
-    assert_eq!(crate::builtin::common::symbol_json(&symbols, &prj.pages[pi].symbols[si])["level"], json!(null));
+    assert_eq!(crate::builtin::common::symbol_json(&prj, &symbols, &prj.pages[pi].symbols[si])["level"], json!(null));
 }
 
 #[test]

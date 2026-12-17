@@ -497,7 +497,7 @@ pub fn runs(prj: &Project, net: &Net) -> Vec<Net> {
         .iter()
         .filter_map(|p| {
             let s = &prj.pages[p.page].symbols[p.sym];
-            prj.symbol(&s.sym).filter(|d| d.func.is_interruption()).map(|d| (p.page, d.pin_world(p.pin, s.pos, s.rot, s.mirror)))
+            prj.symbol(&s.sym).filter(|d| s.func(d).is_interruption()).map(|d| (p.page, d.pin_world(p.pin, s.pos, s.rot, s.mirror)))
         })
         .collect();
     let continued: Vec<usize> = (0..wires.len()).filter(|&i| interruptions.iter().any(|&(pi, q)| pi == wires[i].0 && touches(wires[i].1, q))).collect();

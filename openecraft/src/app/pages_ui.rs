@@ -355,7 +355,7 @@ impl App {
     }
 
     pub(super) fn save_document(&mut self, ctx: &egui::Context, page: usize) {
-        let Some(doc) = self.session.prj.pages[page].document.clone() else { return };
+        let Some(doc) = self.session.prj.pages[page].graphics().document().cloned() else { return };
         match doc.bytes() {
             Ok(bytes) => {
                 let ext = doc.extension();

@@ -651,6 +651,25 @@ pub fn box_scope(page: &Page, b: &StructureBox) -> Dt {
     scope(&around, b.rect().center())
 }
 
+/// Structure inside a region (not counting the boxes and regions nested in it): the page's with
+/// the aspects of the boxes and regions enclosing it and its own, whatever lies at its label.
+pub fn region_scope(page: &Page, r: &crate::model::region::Region) -> Dt {
+    use crate::model::region::EDGE_TOL;
+    let around = |g: &Giver| match *g {
+        Giver::Region(id) => id == r.id || page.regions.iter().any(|o| o.id == id && o.encloses(&r.polygon)),
+        Giver::Box(id) => page.structure_boxes.iter().any(|b| b.id == id && r.polygon.iter().all(|q| b.rect().expand(EDGE_TOL).contains(*q))),
+    };
+    let mut scope = Dt::of_page(page);
+    for (_, given) in givers_at(page, r.label_pos()).iter().rev().filter(|(g, _)| around(g)) {
+        for a in Aspect::ALL {
+            if !given.get(a).is_empty() {
+                *scope.get_mut(a) = given.get(a).to_string();
+            }
+        }
+    }
+    scope
+}
+
 /// Structure around a box: [`box_scope`] without the box's own aspects.
 pub fn around_box(page: &Page, b: &StructureBox) -> Dt {
     let mut around = with_regions_around(page, b);

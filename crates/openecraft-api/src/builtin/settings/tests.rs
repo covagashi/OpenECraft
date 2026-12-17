@@ -41,9 +41,11 @@ fn a_setting_of_this_computer_is_not_set_for_the_project() {
     let mut s = demo_session();
     let e = run(&mut s, "set_setting", json!({ "key": "reopen_last_project", "value": "true" })).unwrap_err();
     assert!(e.contains("set_setting_level"), "{e}");
-    // Nor as a value for the whole project: skipped and named, the other values are set.
+    // Nor as a value for the whole project: skipped and named with the reason, the other values are set.
     let out = run(&mut s, "set_project_defaults", json!({ "values": { "project.reopen_last_project": "false", "project.reopen_last_page": "true", "device.rated_power": "5.5" } })).unwrap();
-    assert_eq!(out["skipped"], json!(["project.reopen_last_page", "project.reopen_last_project"]));
+    let skipped: Vec<&str> = out["skipped"].as_array().unwrap().iter().map(|v| v["key"].as_str().unwrap()).collect();
+    assert_eq!(skipped, ["project.reopen_last_page", "project.reopen_last_project"]);
+    assert!(out["skipped"][0]["reason"].as_str().unwrap().contains("set_setting_level"), "{out}");
     assert_eq!(out["defaults"]["device.rated_power"], "5.5");
     assert!(out["defaults"].get("project.reopen_last_project").is_none());
     // One stored by hand (an older build) gives the project no value either.

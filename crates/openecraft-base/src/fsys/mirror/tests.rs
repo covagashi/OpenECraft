@@ -417,15 +417,138 @@ fn a_load_gives_the_mirror_a_new_id() {
     assert_eq!(mirror.read(&root.join("hashes.json")).unwrap(), b"theirs");
 }
 
+/// The page's clock of the tests below, in milliseconds since 1970.
+static PAGE_CLOCK: AtomicU64 = AtomicU64::new(1_765_000_000_000);
+
+fn page_clock() -> u64 {
+    PAGE_CLOCK.load(Ordering::Relaxed)
+}
+
+fn at_ms(ms: u64) -> std::time::SystemTime {
+    std::time::UNIX_EPOCH + std::time::Duration::from_millis(ms)
+}
+
 #[test]
-fn the_mirror_reports_no_change_times() {
-    // The times of the memory restart with every load of the page: a stamp saved by an
-    // earlier load must not hold for a file another tab changed meanwhile.
+fn the_mirror_reports_the_times_of_the_snapshot_and_of_its_writes() {
+    // The times of the files as the worker read them (`File.lastModified`): a stamp saved
+    // by an earlier load holds for a file no one changed, and not for one another tab
+    // changed meanwhile, which has a new time on the disk.
+    let root = Path::new("/d");
+    let mirror = MirrorFs::new(1).with_clock(page_clock);
+    let entries = vec![(root.to_path_buf(), None), (root.join("a"), Some(b"a".to_vec())), (root.join("b"), Some(b"b".to_vec())), (root.join("sub"), None)];
+    let loaded = at_ms(page_clock() + 60_000);
+    let times = Times::from([(root.join("a"), loaded)]);
+    mirror.load_with_times(mirror.id(), 0, entries, &times).unwrap();
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(loaded));
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, None, "a file the snapshot gives no time is hashed at every check");
+    let listed: BTreeMap<String, Option<std::time::SystemTime>> = mirror.list(root).unwrap().into_iter().map(|e| (e.name, e.stat.modified)).collect();
+    assert_eq!(listed["a"], Some(loaded));
+    assert_eq!(listed["sub"], None);
+    // A write takes the page's clock, never a time before a file loaded (the page's clock
+    // behind the disk's): a stamp of a file loaded never holds for its new content.
+    mirror.write(&root.join("a"), b"A").unwrap();
+    let written = mirror.stat(&root.join("a")).unwrap().modified.unwrap();
+    assert!(written > loaded, "after every time loaded: {written:?}");
+    PAGE_CLOCK.fetch_add(120_000, Ordering::Relaxed);
+    mirror.write(&root.join("b"), b"B").unwrap();
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, Some(at_ms(page_clock())), "the page's clock");
+    // The clock set back: the times never go back.
+    PAGE_CLOCK.fetch_sub(30_000, Ordering::Relaxed);
+    mirror.create_new(&root.join("c"), b"c").unwrap();
+    assert_eq!(mirror.stat(&root.join("c")).unwrap().modified, Some(at_ms(page_clock() + 30_000)));
+    PAGE_CLOCK.fetch_add(40_000, Ordering::Relaxed);
+    mirror.append(&root.join("c"), b"+").unwrap();
+    assert_eq!(mirror.stat(&root.join("c")).unwrap().modified, Some(at_ms(page_clock())), "an append dates the file");
+    // A rename keeps the time of the file, as on a disk.
+    let before = mirror.stat(&root.join("b")).unwrap().modified;
+    PAGE_CLOCK.fetch_add(1_000, Ordering::Relaxed);
+    mirror.rename(&root.join("b"), &root.join("sub").join("b")).unwrap();
+    assert_eq!(mirror.stat(&root.join("sub").join("b")).unwrap().modified, before);
+}
+
+#[test]
+fn writes_after_a_disk_ahead_of_the_page_clock_share_one_time() {
+    // The files' times an hour ahead of the page's clock (the clock corrected back after the
+    // worker wrote): every write is dated just after the newest time loaded until the clock
+    // catches up, never later, so that no stamp of the page runs ahead of the times the
+    // worker records for the same writes. The stamps stay racy meanwhile (plan 3.30).
+    fn stopped() -> u64 {
+        1_765_000_000_000
+    }
+    let root = Path::new("/d");
+    let mirror = MirrorFs::new(1).with_clock(stopped);
+    let loaded = at_ms(stopped() + 3_600_000);
+    let entries = vec![(root.to_path_buf(), None), (root.join("a"), Some(b"a".to_vec()))];
+    mirror.load_with_times(mirror.id(), 0, entries, &Times::from([(root.join("a"), loaded)])).unwrap();
+    mirror.write(&root.join("a"), b"A").unwrap();
+    mirror.write(&root.join("b"), b"B").unwrap();
+    let after = loaded + std::time::Duration::from_millis(1);
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(after));
+    assert_eq!(mirror.stat(&root.join("b")).unwrap().modified, Some(after), "the same time, not one running ahead");
+    assert_eq!(mirror.now(), at_ms(stopped()), "the page's clock itself is not moved");
+}
+
+#[test]
+fn a_snapshot_with_times_is_of_version_3_and_one_without_stays_readable() {
+    let root = Path::new("/opfs/s");
+    let disk = MemoryFs::new();
+    disk.advance(std::time::Duration::from_secs(1_765_000_000));
+    work(&disk, root);
+    let entries = snapshot(&disk, root).unwrap();
+    let times = times(&disk, root).unwrap();
+    assert_eq!(times.len(), entries.iter().filter(|(_, bytes)| bytes.is_some()).count(), "a time for every file, none for a folder");
+    let data = encode_timed_snapshot(7, &entries, &times).unwrap();
+    assert_eq!(data[4], 3);
+    let (mirror, read, read_times) = decode_snapshot(&data).unwrap();
+    assert_eq!((mirror, &read), (7, &entries));
+    // The times go in whole milliseconds, as `File.lastModified` gives them.
+    let whole = |t: &std::time::SystemTime| at_ms(u64::try_from(t.duration_since(std::time::UNIX_EPOCH).unwrap().as_millis()).unwrap());
+    assert_eq!(read_times, times.iter().map(|(path, t)| (path.clone(), whole(t))).collect::<Times>());
+    assert_eq!(Batch::decode(&data).unwrap_err().kind(), ErrorKind::InvalidData, "no batch of the worker");
+    // A snapshot of an earlier worker (version 1) has no times.
+    let plain = encode_snapshot(7, &entries).unwrap();
+    assert_eq!(plain[4], 1);
+    assert_eq!(decode_snapshot(&plain).unwrap(), (7, entries.clone(), Times::new()));
+    // A file without a time goes as in version 1, within a snapshot of version 3.
+    let some: Times = times.iter().take(1).map(|(p, t)| (p.clone(), *t)).collect();
+    assert_eq!(decode_snapshot(&encode_timed_snapshot(7, &entries, &some).unwrap()).unwrap().2.len(), 1);
+    // The file with its time only in version 3; a later version is refused.
+    let mut old = data.clone();
+    old[4] = 1;
+    assert_eq!(decode_snapshot(&old).unwrap_err().kind(), ErrorKind::InvalidData);
+    let mut newer = data.clone();
+    newer[4] = 4;
+    assert_eq!(decode_snapshot(&newer).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
+    // The bytes `opfs.js` writes: the head, then per file its tag 8, path, time and content.
+    let mut js = b"OECM\x03".to_vec();
+    js.extend_from_slice(&9u64.to_le_bytes());
+    js.extend_from_slice(&1u64.to_le_bytes());
+    js.extend_from_slice(&2u32.to_le_bytes());
+    js.extend_from_slice(&[5, 2, 0, 0, 0, b'/', b'x']);
+    js.extend_from_slice(&[8, 4, 0, 0, 0, b'/', b'x', b'/', b'a']);
+    js.extend_from_slice(&1_765_000_000_123u64.to_le_bytes());
+    js.extend_from_slice(&2u64.to_le_bytes());
+    js.extend_from_slice(b"hi");
+    let entries = vec![(PathBuf::from("/x"), None), (PathBuf::from("/x/a"), Some(b"hi".to_vec()))];
+    let times = Times::from([(PathBuf::from("/x/a"), at_ms(1_765_000_000_123))]);
+    assert_eq!(decode_snapshot(&js).unwrap(), (9, entries.clone(), times.clone()));
+    assert_eq!(encode_timed_snapshot(9, &entries, &times).unwrap(), js);
+}
+
+#[test]
+fn a_load_answered_with_times_dates_the_files() {
+    let root = Path::new("/opfs/t");
+    let disk = MemoryFs::new();
+    disk.advance(std::time::Duration::from_secs(1_765_000_000));
+    disk.create_dir_all(root).unwrap();
+    disk.write(&root.join("a"), b"a").unwrap();
     let mirror = MirrorFs::new(1);
-    mirror.create_dir_all(Path::new("/d")).unwrap();
-    mirror.write(Path::new("/d/a"), b"a").unwrap();
-    assert_eq!(mirror.stat(Path::new("/d/a")).unwrap().modified, None);
-    assert!(mirror.list(Path::new("/d")).unwrap().iter().all(|e| e.stat.modified.is_none() && e.stat.len == 1));
+    let id = mirror.id();
+    let snapshot = encode_timed_snapshot(id, &snapshot(&disk, root).unwrap(), &times(&disk, root).unwrap()).unwrap();
+    mirror.answer(Answer::Loaded { mirror: id, path: root.into(), as_of: 0, snapshot }).unwrap().1.unwrap();
+    let ms = disk.stat(&root.join("a")).unwrap().modified.unwrap().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis();
+    assert_eq!(mirror.stat(&root.join("a")).unwrap().modified, Some(at_ms(u64::try_from(ms).unwrap())));
 }
 
 #[test]
@@ -473,4 +596,169 @@ fn locks_hold_on_a_mirror_with_the_nonce_of_the_page() {
     let disk = MemoryFs::new();
     replay(&mirror.take(), &disk);
     assert!(!disk.exists(Path::new("/l/.lock")), "the removal of the lock reaches the disk");
+}
+
+#[test]
+fn a_snapshot_goes_to_the_page_as_a_batch_of_its_folders_and_files() {
+    let disk = MemoryFs::new();
+    work(&disk, Path::new("/opfs/s"));
+    let entries = snapshot(&disk, Path::new("/opfs/s")).unwrap();
+    let data = encode_snapshot(u64::MAX - 3, &entries).unwrap();
+    let batch = Batch::decode(&data).unwrap();
+    assert_eq!((batch.mirror, batch.first), (u64::MAX - 3, 1), "the batch format, the mirror beyond the numbers of JavaScript");
+    assert!(batch.changes.iter().all(|c| matches!(c, Change::CreateDir { .. } | Change::Write { .. })));
+    assert_eq!(decode_snapshot(&data).unwrap(), (u64::MAX - 3, entries, Times::new()));
+    let other = Batch { mirror: 1, first: 1, changes: vec![Change::CreateDir { path: "/opfs/s".into() }, Change::RemoveFile { path: "/opfs/s/a".into() }] };
+    assert_eq!(decode_snapshot(&other.encode().unwrap()).unwrap_err().kind(), ErrorKind::InvalidData, "a snapshot holds folders and files only");
+    assert_eq!(decode_snapshot(&data[..data.len() - 1]).unwrap_err().kind(), ErrorKind::InvalidData);
+    assert_eq!(encode_snapshot(1, &[(PathBuf::from("relative"), None)]).unwrap_err().kind(), ErrorKind::InvalidInput);
+}
+
+#[test]
+fn the_answers_of_the_worker_confirm_and_load() {
+    let root = Path::new("/opfs/p");
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(root).unwrap();
+    work(&mirror, root);
+    let batch = mirror.take();
+    let disk = MemoryFs::new();
+    replay(&batch, &disk);
+    assert!(mirror.answer(Answer::Done { mirror: batch.mirror, last: batch.last() }).is_none());
+    assert_eq!(mirror.confirmed(), batch.last());
+    // Another tab's change behind the mirror, seen when the folder is read again.
+    disk.write(&root.join("other.json"), b"tab").unwrap();
+    let id = mirror.id();
+    let snapshot_of = |as_of| Answer::Loaded { mirror: id, path: root.into(), as_of, snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+    let (path, loaded) = mirror.answer(snapshot_of(batch.last())).unwrap();
+    assert_eq!(path, root);
+    loaded.unwrap();
+    assert_eq!(mirror.read(&root.join("other.json")).unwrap(), b"tab");
+    assert_ne!(mirror.id(), id, "a load gives a new id");
+    assert!(mirror.answer(snapshot_of(batch.last())).is_none(), "a second answer for the old id is not this mirror's");
+    let elsewhere = Answer::Loaded { mirror: mirror.id(), path: "/opfs/q".into(), as_of: batch.last(), snapshot: encode_snapshot(mirror.id(), &snapshot(&disk, root).unwrap()).unwrap() };
+    assert_eq!(mirror.answer(elsewhere).unwrap().1.unwrap_err().kind(), ErrorKind::InvalidData, "a snapshot of another folder than asked for");
+    let damaged = Answer::Loaded { mirror: mirror.id(), path: root.into(), as_of: batch.last(), snapshot: b"OECM".to_vec() };
+    assert_eq!(mirror.answer(damaged).unwrap().1.unwrap_err().kind(), ErrorKind::InvalidData);
+    let (path, missing) = mirror.answer(Answer::NotLoaded { mirror: mirror.id(), path: "/opfs/q".into(), message: "NotFoundError".into() }).unwrap();
+    assert_eq!((path, missing.unwrap_err().to_string()), (PathBuf::from("/opfs/q"), "NotFoundError".to_string()));
+}
+
+/// The answer of a load asked for by the mirror of a project closed meanwhile is not
+/// taken by the mirror of the project opened next: neither its snapshot nor its error.
+#[test]
+fn a_load_answer_for_another_mirror_is_ignored() {
+    let root = Path::new("/opfs/p");
+    let closed = MirrorFs::new(1);
+    let open = MirrorFs::new(2);
+    let disk = MemoryFs::new();
+    disk.create_dir_all(root).unwrap();
+    disk.write(&root.join("a"), b"old").unwrap();
+    let stale = Answer::Loaded { mirror: closed.id(), path: root.into(), as_of: 0, snapshot: encode_snapshot(closed.id(), &snapshot(&disk, root).unwrap()).unwrap() };
+    assert!(open.answer(stale).is_none(), "a snapshot for another mirror");
+    assert!(open.answer(Answer::NotLoaded { mirror: closed.id(), path: root.into(), message: "NotFoundError".into() }).is_none(), "an error for another mirror");
+    assert!(!open.exists(&root.join("a")));
+    let id = open.id();
+    let own = Answer::Loaded { mirror: id, path: root.into(), as_of: 0, snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+    assert!(open.answer(own).unwrap().1.is_ok(), "its own answer is still taken");
+}
+
+/// A load gives the mirror a new id; the next load answers with the last change handed
+/// out ([`MirrorFs::handed`]), which the worker made before it read the folder.
+#[test]
+fn a_second_load_of_a_mirror_is_taken_as_of_the_changes_handed_out() {
+    let root = Path::new("/opfs/p");
+    let mirror = MirrorFs::new(1);
+    let disk = MemoryFs::new();
+    mirror.create_dir_all(root).unwrap();
+    assert_eq!(mirror.handed(), 0);
+    replay(&mirror.take(), &disk);
+    assert_eq!(mirror.handed(), 1);
+    for _ in 0..2 {
+        let id = mirror.id();
+        let loaded = Answer::Loaded { mirror: id, path: root.into(), as_of: mirror.handed(), snapshot: encode_snapshot(id, &snapshot(&disk, root).unwrap()).unwrap() };
+        assert!(mirror.answer(loaded).unwrap().1.is_ok());
+        assert_ne!(mirror.id(), id);
+    }
+    mirror.write(&root.join("a"), b"a").unwrap();
+    assert_eq!(mirror.handed(), 1, "a change not taken is not handed out");
+}
+
+#[test]
+fn a_failure_answer_refuses_later_changes() {
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/opfs/f")).unwrap();
+    mirror.write(Path::new("/opfs/f/a"), b"a").unwrap();
+    let batch = mirror.take();
+    assert!(mirror.answer(Answer::Failed { mirror: batch.mirror, number: 2, message: "QuotaExceededError".into() }).is_none());
+    assert_eq!((mirror.confirmed(), mirror.failure()), (1, Some("QuotaExceededError".to_string())));
+    assert!(mirror.write(Path::new("/opfs/f/b"), b"b").is_err());
+    assert!(mirror.answer(Answer::Done { mirror: batch.mirror, last: 2 }).is_none());
+    assert_eq!(mirror.confirmed(), 1, "no answer after the failure");
+}
+
+#[test]
+fn an_append_goes_to_the_worker_as_the_bytes_it_adds() {
+    let mirror = MirrorFs::new(1);
+    let (dir, file) = (Path::new("/opfs/j"), Path::new("/opfs/j/segment.jsonl"));
+    mirror.create_dir_all(dir).unwrap();
+    let disk = MemoryFs::new();
+    replay(&mirror.take(), &disk);
+    mirror.append(file, b"one\n").unwrap();
+    mirror.append(file, b"two\n").unwrap();
+    assert_eq!(mirror.read(file).unwrap(), b"one\ntwo\n");
+    let batch = mirror.take();
+    assert_eq!(batch.changes, vec![Change::Append { path: file.into(), bytes: b"one\n".to_vec() }, Change::Append { path: file.into(), bytes: b"two\n".to_vec() }], "not the whole file again");
+    replay(&batch, &disk);
+    assert_eq!(disk.read(file).unwrap(), b"one\ntwo\n");
+    assert_eq!(snapshot(&disk, dir).unwrap(), snapshot(&mirror, dir).unwrap());
+    assert!(mirror.append(Path::new("/opfs/missing/x"), b"x").is_err() && mirror.take().changes.is_empty(), "a failed append is not logged");
+}
+
+#[test]
+fn a_batch_with_an_append_is_of_version_2_and_one_without_stays_version_1() {
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/v")).unwrap();
+    mirror.write(Path::new("/v/a"), b"a").unwrap();
+    let plain = mirror.take().encode().unwrap();
+    assert_eq!(plain[4], 1, "a worker of version 1 still takes it");
+    mirror.append(Path::new("/v/a"), b"b").unwrap();
+    let appended = mirror.take().encode().unwrap();
+    assert_eq!(appended[4], 2);
+    assert!(Batch::decode(&plain).is_ok() && Batch::decode(&appended).is_ok());
+    let mut old = appended.clone();
+    old[4] = 1;
+    assert_eq!(Batch::decode(&old).unwrap_err().kind(), ErrorKind::InvalidData, "version 1 has no append");
+}
+
+#[test]
+fn a_mirror_tells_the_time_the_page_gives() {
+    let mirror = MirrorFs::new(1).with_clock(|| 1_796_126_400_123);
+    assert_eq!(mirror.now(), std::time::UNIX_EPOCH + std::time::Duration::from_millis(1_796_126_400_123));
+    let system = MirrorFs::new(1).now();
+    assert!(system > std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000), "without one, the system's (native tests)");
+}
+
+#[test]
+fn a_barrier_is_durable_once_the_worker_confirmed_it_and_never_after_a_failure() {
+    let mirror = MirrorFs::new(1);
+    let root = Path::new("/p");
+    load(&mirror, vec![(root.to_path_buf(), None)]).unwrap();
+    assert!(MemoryFs::new().durable(MemoryFs::new().barrier()).unwrap(), "a flush in memory waits for nothing");
+    mirror.write(&root.join("a"), b"a").unwrap();
+    mirror.flush(&root.join("a")).unwrap();
+    let mark = mirror.barrier();
+    assert_eq!(mark, 2, "the write and its barrier");
+    assert!(!mirror.durable(mark).unwrap(), "logged, not yet made by the worker");
+    let batch = mirror.take();
+    assert!(!mirror.durable(mark).unwrap(), "handed out, not yet confirmed");
+    assert!(mirror.confirm(batch.mirror, batch.last()));
+    assert!(mirror.durable(mark).unwrap());
+    // A change the worker could not make: the barrier after it is never reached.
+    mirror.write(&root.join("b"), b"b").unwrap();
+    mirror.flush(&root.join("b")).unwrap();
+    let later = mirror.barrier();
+    let batch = mirror.take();
+    assert!(mirror.fail(batch.mirror, batch.first, "quota"));
+    assert!(mirror.durable(mark).unwrap(), "what was confirmed before stays durable");
+    assert_eq!(mirror.durable(later).unwrap_err().to_string(), "quota");
 }

@@ -224,7 +224,12 @@ A project export of EPLAN (`.epj`, the PXF format, root type `Project`) is opene
 project of its own through the same commands as above (*File › Import › Import project
 of another program…*, also *File › Open* in the editor, and `import_project` on the command line). The file is not loaded as a tree: the pages and
 the symbol definitions they need are read from its text, so exports of hundreds of
-megabytes are possible. This first step brings the pages of the drawing; one way only.
+megabytes are possible. This first step brings the pages of the drawing; one way only. The
+parts the project uses are imported too, with their data and their function templates, and
+each device gets the parts its functions name. A function of the terminal category is a
+terminal of its strip, labelled with the designation the export gives it there, so the
+strip keeps its terminals in the order of their designations; the cable definition lines
+become cables, while potentials follow in a later step.
 
 | In the export | In the project |
 | --- | --- |
@@ -232,21 +237,22 @@ megabytes are possible. This first step brings the pages of the drawing; one way
 | Form and drawing scale of a page | the sheet of the page: the size of its form times its scale, as a built-in or a custom plot frame; a page without a form gets the smallest standard sheet from A3 up that holds its content |
 | Function placement | a symbol of its own, drawn with the symbol the export defines, tagged by the designation of its device (`-K11`), with the `=` and `+` texts of the structure box its place lies in, if any (`=A+B-K11`); the same tag on two pages is one device, its first function the main function and the others auxiliary functions; a function without a numbered designation has no tag |
 | Lines, polygons, circles and texts drawn on the page | lines, polygons, circles and texts of the page |
+| Cable definition line (a `SPECIAL/4` function with a line across wires) | a cable definition: the wires it crosses become the cores of its cable, which its designation names (`-W1`) and which takes the `=` and `+` texts of the structure box its line lies in; a line without a length stays a connection marker; a cable drawn on a further page keeps the cores of the first one and gets one for every wire it has left; a connection definition point where the line crosses a wire names the core by its number or colour; the cable takes its part and cross-section from the line and its spare cores from the part |
+| Object ID of a page, a placed function or a cable definition line (`A1`) | a foreign key of the system `eplan` |
 | Overview, cable overview, panel layout and model view pages | left out: the export holds no drawing for the overview pages, they are generated from the project; the panel layout follows in a later step |
 
 The wires of a page are the automatic connections between connection points that meet;
-the wires of the export are not read. The import says what it left out: the pages of
-each kind and those it could not read (one broken page does not stop the import), the
+the wires and wire numbers of the export are not read. The import says what it left out:
+the pages of each kind and those it could not read (one broken page does not stop the import), the
 placements whose symbol it cannot draw, connection markers, placeholders and transfers,
-and the records it did not understand. Parts, terminals, cables and potentials are not
-imported yet.
+and the records it did not understand. Potentials are not imported yet.
 
 The numbers in front of the page number of a page identifier (`1 2:5`) are not structure
 texts, and the export holds no link from them to the texts, so the structure of the pages
-is not imported: pages keep their numbers and devices their plain tags. Only a device in a
-structure box of the page takes the box's `=` and `+` texts. A tag under two different
+is not imported: pages keep their numbers and devices their plain tags. Only a device or a
+cable in a structure box of the page takes the box's `=` and `+` texts. A tag under two different
 structure numbers cannot be told apart: the first keeps it, the later ones are left without
-a tag, and the import counts them. Wires are not drawn across an autoconnect break point of
+a tag, and the import counts them. A cable among them is not imported at all. Wires are not drawn across an autoconnect break point of
 the export.
 
 ## Autodesk Vault

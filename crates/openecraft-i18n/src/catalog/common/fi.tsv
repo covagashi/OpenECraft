@@ -42,6 +42,7 @@ At rest	Lepotilassa
 Automatic	Automaattinen
 Automation	Automaatio
 Aux	Apu
+Average	Keskiarvo
 Average illuminance	Keskimääräinen valaistusvoimakkuus
 Barrier	Suojus
 Below	Alapuolella
@@ -120,6 +121,7 @@ Connecting…	Yhdistetään…
 Connection class	Yhteysluokka
 Connection class {} already exists	Yhteysluokka {} on jo olemassa
 Connection point	Liitäntäpiste
+Connection point {}	Liitäntäpiste {}
 Connection points	Liitäntäpisteet
 Connections	Yhteydet
 Connector	Liitin
@@ -184,6 +186,7 @@ Diode	Diodi
 Direction	Suunta
 Discard	Hylkää
 Discard changes	Hylkää muutokset
+Discard the unsaved changes of {}?	Hylätäänkö kohteen {} tallentamattomat muutokset?
 Disconnector, main switch	Erotin, pääkytkin
 Display	Esitys
 Document	Dokumentti
@@ -337,6 +340,7 @@ Length	Pituus
 Letter-code class	Kirjaintunnuksen luokka
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Kirjaimet A:sta Z:aan, muut hyväksytyt tunnukset |-merkin jälkeen (QA|FC); tyhjä: symbolien kirjaimet
 Level	Pinnankorkeus
+Library items	Kirjaston kohteet
 Lifecycle	Elinkaari
 Light	Vaalea
 Light distribution	Valonjako
@@ -375,6 +379,7 @@ Maintenance factor	Huoltokerroin
 Manufacturer	Valmistaja
 Manufacturers	Valmistajat
 Manufacturing	Valmistus
+Markers	Merkinnät
 Marking	Merkinnät
 Match case	Sama kirjainkoko
 Material	Materiaali
@@ -497,7 +502,9 @@ OK	OK
 Off	Pois
 On	Päällä
 Only rows containing this text	Vain rivit, jotka sisältävät tämän tekstin
+Only the items of this kind, e.g. part, symbol or title_block	Vain tämän lajin kohteet, esim. part, symbol tai title_block
 Only web and e-mail addresses (http, https, mailto) are links	Vain verkko- ja sähköpostiosoitteet (http, https, mailto) ovat linkkejä
+Open the dialogs again that were open at exit in the reopened project	Avaa uudelleen avatussa projektissa lopetettaessa auki olleet valintaikkunat uudelleen
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft toimitetaan ilman takuuta. Sen laskelmat ja tarkistukset tukevat suunnittelua; pätevän henkilön on varmistettava tulokset sovellettavien standardien ja määräysten mukaan.
 Operating pressure	Käyttöpaine
@@ -520,6 +527,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC-osoitetta {} käytetään useissa korteissa: {}
 PLC address {} used {} times on card {}	PLC-osoitetta {} käytetään {} kertaa kortilla {}
 PLC card	PLC-kortti
+PLC channels	PLC-kanavat
 PV array	Aurinkopaneelikenttä
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakkauskoko
@@ -805,6 +813,7 @@ Texts	Tekstit
 The PLC plugin is switched off	PLC-laajennus on poistettu käytöstä
 The change could not be made an undo step and was not made	Muutoksesta ei voitu tehdä kumoamisvaihetta, eikä sitä tehty
 The doors shown closed (otherwise they are left out and the inside shows)	Ovet näytetään suljettuina (muuten ne jätetään pois ja sisäpuoli näkyy)
+The first {} of {} rows	Ensimmäiset {} riviä {} rivistä
 The freestanding PV array {} stands outside the plot boundary	Maa-asennettu aurinkopaneelikenttä {} on tontin rajan ulkopuolella
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Häikäisyä arvioidaan oletetuilla istumapaikoilla: ruudukossa, istuen, tilan molempia akseleita pitkin katsoen
 The glare rating UGR {} is above its limit of {}	Häikäisyluku UGR {} ylittää rajansa {}
@@ -860,6 +869,7 @@ Unknown face: {}	Tuntematon pinta: {}
 Unknown field: {}	Tuntematon kenttä: {}
 Unknown format: {}	Tuntematon muoto: {}
 Unknown function definition: {}	Tuntematon toimintomäärittely: {}
+Unknown kind of library item: {} (kinds: {})	Tuntematon kirjaston kohteen laji: {} (lajit: {})
 Unknown language: {}	Tuntematon kieli: {}
 Unknown macro box	Tuntematon makrolaatikko
 Unknown node: {}	Tuntematon solmu: {}
@@ -932,6 +942,7 @@ page {}	sivu {}
 pcs	kpl
 portrait	pysty
 rejected	hylätty
+removed	poistettu
 right	oikealle
 spare	vara
 strip {} mm, {}	kuori {} mm, {}
@@ -950,6 +961,7 @@ yes	kyllä
 {} is missing at this revision	{} puuttuu tästä revisiosta
 {} is not a PNG or JPEG image	{} ei ole PNG- tai JPEG-kuva
 {} is not defined	{} ei ole määritetty
+{} is used by: {}	Kohdetta {} käyttää: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, tasaisuus {}
 {} mm	{} mm

@@ -130,14 +130,17 @@ pub fn settings_file(level: SettingLevel) -> Option<PathBuf> {
 /// left out. The system dictionary is put in place too ([`dictionary_file`]); one that cannot be
 /// read gives a note.
 pub fn install_settings() -> Vec<String> {
-    let (mut levels, mut notes) = (Levels::default(), Vec::new());
+    let (mut levels, mut notes, mut all_read) = (Levels::default(), Vec::new(), true);
     for level in SettingLevel::OUTER {
         let Some(path) = settings_file(level) else { continue };
-        if let Some(values) = read_level(level, &path, &mut notes) {
-            levels = with_level(levels, level, values);
+        let before = notes.len();
+        match read_level(level, &path, &mut notes) {
+            Some(values) => levels = with_level(levels, level, values),
+            None => all_read &= notes.len() == before,
         }
     }
     settings::install(levels);
+    settings::set_all_read(all_read);
     match read_system_dictionary() {
         Ok(dict) => openecraft_core::translation::install_system(dict),
         Err(e) => notes.push(e),
@@ -161,7 +164,7 @@ fn read_level(level: SettingLevel, path: &Path, notes: &mut Vec<String>) -> Opti
             return None;
         }
     };
-    match settings::parse(&text) {
+    match settings::parse(&text, level) {
         Ok((values, skipped)) => {
             notes.extend(skipped.into_iter().map(|n| format!("{}: {n}", path.display())));
             Some(values)
@@ -193,13 +196,14 @@ fn with_level(mut levels: Levels, level: SettingLevel, values: Values) -> Levels
 /// Sets a setting in the settings file `path` ("" removes it), checked as the setting checks
 /// it; what else the file holds stays, also keys this version does not know. An entry of
 /// the setting under its short name is replaced too. Returns the settings of the file.
-pub fn write_settings_file(path: &Path, key: &str, value: &str) -> Result<Values, String> {
+pub fn write_settings_file(path: &Path, level: SettingLevel, key: &str, value: &str) -> Result<Values, String> {
     let mut raw: BTreeMap<String, serde_json::Value> = match std::fs::read_to_string(path) {
         Ok(text) => serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| tr_fmt!("Not a settings file: {}", e))?,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
         Err(e) => return Err(tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e))),
     };
     let mut checked = Values::new();
+    settings::check_level(level, key, value)?;
     let key = settings::set_in(&mut checked, key, value)?;
     raw.retain(|k, _| settings::def(k).is_none_or(|d| d.key != key));
     if let Some(v) = checked.remove(key) {
@@ -208,7 +212,7 @@ pub fn write_settings_file(path: &Path, key: &str, value: &str) -> Result<Values
     let text = serde_json::to_string_pretty(&raw).unwrap_or_default();
     let written = path.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(path, &text));
     written.map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
-    Ok(settings::parse(&text)?.0)
+    Ok(settings::parse(&text, level)?.0)
 }
 
 /// Writes a setting to the file of a level of this computer and puts the new values in
@@ -216,7 +220,7 @@ pub fn write_settings_file(path: &Path, key: &str, value: &str) -> Result<Values
 pub fn set_setting_level(level: SettingLevel, key: &str, value: &str) -> Result<PathBuf, String> {
     let path = settings_file(level).ok_or_else(|| tr_fmt!("No settings file for the level {}", level.key()))?;
     usable(level, &path)?;
-    let values = write_settings_file(&path, key, value)?;
+    let values = write_settings_file(&path, level, key, value)?;
     settings::install(with_level(settings::installed(), level, values));
     Ok(path)
 }

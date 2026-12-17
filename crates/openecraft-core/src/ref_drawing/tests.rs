@@ -73,7 +73,7 @@ fn the_first_drawing_on_a_page_fits_at_a_standard_scale_and_the_next_shares_its_
     assert_eq!((read.elements, read.layers), (4, 2));
     let scale = prj.pages[0].scale;
     assert!(SCALES.contains(&scale) && scale > 1.0, "the page takes a scale: {scale}");
-    let r = &prj.pages[0].ref_drawings[0];
+    let r = &prj.pages[0].graphics().ref_drawings()[0];
     assert_eq!((r.id, r.name.as_str(), r.path.as_str(), r.scale), (id, "Ground floor", "../architect/Ground floor.dwg", scale));
     // The middle of the drawing lies in the middle of the drawing area.
     let area = crate::frame::of_page(&prj, 0).area();
@@ -83,9 +83,9 @@ fn the_first_drawing_on_a_page_fits_at_a_standard_scale_and_the_next_shares_its_
     for q in [p(0.0, 0.0), p(10000.0, 6000.0)] {
         assert!(area.contains(r.place(q)), "{q:?} at {:?}", r.place(q));
     }
-    prj.pages[0].ref_drawings[0].at = p(30.0, 40.0);
+    prj.pages[0].graphics_mut().ref_drawings_mut()[0].at = p(30.0, 40.0);
     let (other, _) = add(&mut prj, Owner::Page(0), "hvac.dxf", &plan()).unwrap();
-    let r2 = prj.pages[0].ref_drawings.iter().find(|r| r.id == other).unwrap();
+    let r2 = prj.pages[0].graphics().ref_drawings().iter().find(|r| r.id == other).unwrap();
     assert_eq!((r2.at, r2.scale, r2.name.as_str()), (p(30.0, 40.0), scale, "hvac"));
 }
 
@@ -94,7 +94,7 @@ fn a_page_with_a_scale_keeps_it() {
     let mut prj = project();
     prj.pages[0].scale = 20.0;
     add(&mut prj, Owner::Page(0), "plan.dxf", &plan()).unwrap();
-    assert_eq!((prj.pages[0].scale, prj.pages[0].ref_drawings[0].scale), (20.0, 20.0));
+    assert_eq!((prj.pages[0].scale, prj.pages[0].graphics().ref_drawings()[0].scale), (20.0, 20.0));
 }
 
 #[test]

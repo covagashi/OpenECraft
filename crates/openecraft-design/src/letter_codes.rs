@@ -565,10 +565,10 @@ fn classify(prj: &Project, only: Option<&str>) -> BTreeMap<String, Classified> {
         for s in pg.symbols.iter().filter(|s| wanted(&s.tag)) {
             first.entry(&s.tag).or_insert((pi, s.id));
             let Some(def) = prj.symbol(&s.sym) else { continue };
-            if def.func == Func::Aux(ContactKind::MainNo) {
+            if s.func(&def) == Func::Aux(ContactKind::MainNo) {
                 main_contacts.insert(&s.tag);
             }
-            let rank = match def.func {
+            let rank = match s.func(&def) {
                 Func::Main { .. } => 0,
                 Func::Plc | Func::Terminal | Func::Plug(_) => 1,
                 Func::Overview => 2,

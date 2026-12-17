@@ -16,3 +16,8 @@ serde_json = { version = "1", features = ["raw_value"] }
 [features]
 # The setup of tests in other crates: `Prj::test_edit` and `Session::edit` (enabled by dev-dependencies only).
 test-support = []
+
+[[test]]
+# Edits through `Session::edit`, the setup of tests.
+name = "history"
+required-features = ["test-support"]

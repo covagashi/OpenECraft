@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_core::symbols::Func;
 use openecraft_core::geom::p;
 use openecraft_core::sample::demo_project;
 

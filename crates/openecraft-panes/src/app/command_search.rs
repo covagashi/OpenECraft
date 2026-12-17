@@ -16,6 +16,9 @@ pub struct SearchUi {
     pub query: String,
     pub selected: usize,
     pub focus: bool,
+    /// The list scrolls to the selected entry with the next frame: after it was opened,
+    /// an arrow key or a change of the query, not while the wheel scrolls it.
+    pub reveal: bool,
     /// The menu command whose entries are shown in a window.
     pub menu: Option<Cmd>,
     /// The text of the command line in the status bar.
@@ -30,6 +33,7 @@ impl SearchUi {
         self.query.clear();
         self.selected = 0;
         self.focus = true;
+        self.reveal = true;
     }
 
     /// The search or a menu opened from it is shown.

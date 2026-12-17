@@ -71,8 +71,8 @@ pub fn layer_combo(ui: &mut egui::Ui, id_source: &str, layer: &mut String, names
 
 /// Sizes of a shape at the drawing scale `scale` of its page: width and height of
 /// rectangles and ellipses, the length of lines and the radius of circles, arcs and
-/// sectors can be changed; the outline length of arcs, sectors, polylines and polygons
-/// is shown.
+/// sectors can be changed; the outline length of arcs, sectors, polylines, polygons and
+/// splines is shown.
 pub fn shape_size_rows(ui: &mut egui::Ui, s: &mut Shape, scale: f32) {
     use openecraft_core::geom::{p, R};
     let size = |ui: &mut egui::Ui, v: &mut f32| ui.add(egui::DragValue::new(v).range(0.01..=1_000_000.0).clamp_existing_to_range(false).speed(0.5 * scale).suffix(" mm")).changed();
@@ -122,7 +122,7 @@ pub fn shape_size_rows(ui: &mut egui::Ui, s: &mut Shape, scale: f32) {
             ui.label(format!("{:.1} mm", length * scale));
             ui.end_row();
         }
-        ShapeKind::Polyline | ShapeKind::Polygon => {
+        ShapeKind::Polyline | ShapeKind::Polygon | ShapeKind::Other(_) => {
             ui.label(tr("Size"));
             ui.label(format!("{:.1} × {:.1} mm", extent.x * scale, extent.y * scale));
             ui.end_row();
@@ -310,8 +310,10 @@ pub fn shape_title(s: &Shape) -> &'static str {
         ShapeKind::Ellipse => tr("Ellipse"),
         ShapeKind::Arc if s.pie => tr("Sector"),
         ShapeKind::Arc => tr("Arc"),
+        ShapeKind::Polyline | ShapeKind::Polygon if s.spline => tr("Spline"),
         ShapeKind::Polyline => tr("Polyline"),
         ShapeKind::Polygon => tr("Polygon"),
+        ShapeKind::Other(_) => tr("Shape"),
     }
 }
 

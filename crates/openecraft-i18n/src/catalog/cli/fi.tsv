@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Käyttää rakennemallia: sivujen aspektit, sen tunnukset ja sen sivuaspektien koodit (dokumenttilajit)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Hyväksyy osapalvelimelle rekisteröityneen käyttäjän, jotta hän voi kirjautua (vain järjestelmänvalvojat)
 Archive file (.oecz)	Arkistotiedosto (.oecz)
-Author of comments without one (default: the user name)	Niiden kommenttien tekijä, joilta tekijä puuttuu (oletus: käyttäjänimi)
+Author of comments without one (default: the setting project.identity, else the user name)	Kommenttien kirjoittaja, jos sitä ei ole (oletus: asetus project.identity, muuten käyttäjänimi)
 AutomationML file	AutomationML-tiedosto
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Ennen projektikansion tai jaetun projektin yhdistämistä gitissä, git fetchin jälkeen tai asiakastiedostoon pysähtyneen ja keskeytetyn pullin jälkeen: jos toinen puoli otti myös tämän työkopion asiakasnumeron (kaksi kopiota otti sen ennen kuin kumpikaan lähetti), kopio ottaa uuden numeron ja numeroi uudelleen lähettämättömät objektinsa (joita yhdistämiskannassa annetun revision kanssa ei ole: vain toiseen haaraan lähetetyt objektit numeroidaan myös uudelleen) kaikkine viittauksineen; tee commit muuttuneista tiedostoista ja yhdistä sitten (git pull --no-rebase: rebase toistaa uudelleennumerointia edeltävät commitit)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Sisäänrakennettu työtila: schematic, panel, wiring, mounting, review, preplanning, simulation tai lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Poistaa osan osapalvelimelta
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Poistaa käyttäjän mallin mallikansiosta (samanniminen mukana tuleva malli palaa käyttöön)
 Deletes a user of the parts server (administrators only)	Poistaa osapalvelimen käyttäjän (vain järjestelmänvalvojat)
 Descending order	Laskeva järjestys
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sanastotiedosto järjestelmäsanaston tiedoston sijaan (OPENECRAFT_DICTIONARY tai dictionary.csv datakansiossa)
 Description (default: the one the workspace has)	Kuvaus (oletus: työtilan kuvaus)
 Description of the copy (default: the one of the workspace)	Kopion kuvaus (oletus: työtilan kuvaus)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sanastotiedosto järjestelmäsanaston tiedoston sijaan (OPENECRAFT_DICTIONARY tai dictionary.csv datakansiossa)
 Discard unsaved changes of the open project	Hylkää avoimen projektin tallentamattomat muutokset
 Downloads a file of a part from the parts server	Lataa osan tiedoston osapalvelimelta
 Downloads a file version from the vault	Lataa tiedostoversion Vaultista
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Mallin nimi (list
 Name of the copy and its file (one project only), without the characters file systems refuse	Kopion ja sen tiedoston nimi (vain yksi projekti) ilman merkkejä, joita tiedostojärjestelmät eivät hyväksy
 Name of the importer (default: chosen by the extension)	Tuojan nimi (oletus: valitaan tiedostopäätteen mukaan)
 Name of the knowledge vault (default Vault)	Vaultin nimi (oletus Vault)
+Name of the pane	Ruudun nimi
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Valittavan järjestelmän nimi; none = symbolien kirjaimet, tarkistamatta
 Name of the template (default: its template name, otherwise the project name)	Mallin nimi (oletus: sen mallinimi, muuten projektin nimi)
 Name of the workspace	Työtilan nimi
@@ -323,6 +324,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projek
 The project is not a project folder or split project	Projekti ei ole projektikansio eikä jaettu projekti
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Tietovarasto on matala, joten lähetettyjä objekteja ei voi tunnistaa: hae ensin sen historia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Käynnissä olevan simulaation tila: laitteet jännitteineen, virtoineen ja tehoineen, potentiaalit ja tähänastiset tilanmuutokset
+The table a pane of a plugin shows of the open project (the panes: plugins)	Taulukko, jonka laajennuksen ruutu näyttää avoimesta projektista (ruudut: plugins)
 The value; empty removes the value of the level	Arvo; tyhjä poistaa tason arvon
 This command needs a project: --project <file>	Tämä komento vaatii projektin: --project <tiedosto>
 This computer keeps no record of its working copies	Tämä tietokone ei pidä kirjaa työkopioistaan
@@ -331,6 +333,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Tuntematon komento: {}.
 Unknown example {}: see list_examples	Tuntematon esimerkki {}: katso list_examples
 Unknown format {}: give oec, oecp or oecz	Tuntematon muoto {}: anna oec, oecp tai oecz
 Unknown letter code scheme: {}	Tuntematon kirjaintunnusskeema: {}
+Unknown pane: {}	Tuntematon ruutu: {}
 Unknown plugin: {}	Tuntematon laajennus: {}
 Unknown structure template: {}	Tuntematon rakennemalli: {}
 Unknown template {}: give a built-in one ({}) or a project file	Tuntematon malli {}: anna sisäänrakennettu malli ({}) tai projektitiedosto

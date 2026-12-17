@@ -120,3 +120,13 @@ fn ids_that_repeat_are_refused_without_a_change_until_they_are_repaired() {
     assert!(!openecraft_core::verify::repair(&mut prj).is_empty());
     assert!(matches!(txn(&prj, "generate_meter_cabinet", answers), (Ok(()), false, 1)));
 }
+
+#[test]
+fn a_generated_project_is_created_by_the_identity_as_in_the_editor() {
+    use openecraft_core::settings::{with_levels, Levels, IDENTITY};
+    let mut s = demo_session();
+    let answers = json!({ "building": "two_family", "units": 2, "operator": "de-bs-netz", "site": { "street": "Bohlweg 1", "postcode": "38100", "town": "Braunschweig" }, "makers": { "protection": "Siemens" } });
+    let levels = Levels { user: [(IDENTITY.to_string(), "J. Doe".to_string())].into_iter().collect(), ..Levels::default() };
+    with_levels(levels, || run(&mut s, "generate_meter_cabinet", json!({ "wizard": answers }))).unwrap();
+    assert_eq!(s.project().unwrap().info.creator, "J. Doe");
+}

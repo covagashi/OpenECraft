@@ -157,7 +157,9 @@ fn typed_ops_give_the_keys_of_the_objects_they_touch() {
     let sym = prj.pages[i].symbols[0].id;
     let of = |op: TypedOp| ChangeSet::of_ops(&[Op::Typed(op)]);
     let new_sym = Object::Symbol(Box::new(openecraft_core::model::SymbolInst { id: 9_000_001, ..Default::default() }));
-    let new_page = Object::Page(Box::new(openecraft_core::model::Page { id: 9_000_002, ..Default::default() }));
+    let mut new_page = openecraft_core::model::Page::default();
+    new_page.id = 9_000_002;
+    let new_page = Object::Page(Box::new(new_page));
     assert_eq!(of(TypedOp::Create { at: Place { parent: page, index: 0 }, object: new_sym.clone() }), set(&[Input::Page(page)]));
     assert_eq!(of(TypedOp::Delete { at: Place { parent: page, index: 0 }, object: new_sym }), set(&[Input::Page(page)]));
     assert_eq!(of(TypedOp::Create { at: Place { parent: PROJECT, index: 0 }, object: new_page }), set(&[Input::Pages, Input::Page(9_000_002)]));

@@ -161,9 +161,25 @@ ordonnés.
 Un point de définition de liaison sur un fil fixe
 le numéro, la couleur et la section de toute la liaison et le conducteur de son fil ; une
 ligne de définition de câble tracée à travers des fils en fait des conducteurs d'un câble
-(nouveau câble à conducteurs numérotés, ou un câble choisi). La vérification signale les
-points à côté des fils, les points contradictoires ou non appliqués, et les lignes de
-câbles inconnus.
+(nouveau câble à conducteurs numérotés, ou un câble choisi). Un point reste sur son
+morceau de fil quand le fil est déplacé, étiré, courbé, retracé, coupé par un symbole inséré ou
+joint à un fil aligné. Le numéro est lu sur le point et tient donc à travers ces
+modifications ; un numéro saisi pour la liaison devient aussi celui du point, et les
+numéros automatiques qui remplacent ceux saisis à la main les retirent des points. Les fils ne
+portent pas de numéro : numéroter une liaison sans point en place un pour son numéro,
+dessiné seulement comme numéro de fil et déplacé avec son fil, et les numéros de fil d'un
+projet plus ancien passent sur de tels points à l'ouverture. Quand deux points d'une
+liaison donnent des valeurs différentes, comme après la jonction de deux fils, le point le
+plus près de la source de la liaison compte ; la vérification *Points de définition
+contradictoires* (`conflicting_definition_points`) signale la liaison une fois. Les
+propriétés du fil montrent d'où viennent le numéro et les
+valeurs des points. Un point placé sur aucune ligne par la
+commande `place_definition_point` planifie une liaison entre deux points de raccordement
+avant qu'elle soit dessinée ; la commande `list_connections` la liste avec les valeurs du point. Une fois la liaison dessinée, la
+vérification signale le point planifié, qu'elle ne lit plus. La
+vérification signale les lignes de câbles inconnus ; la
+vérification *Points de définition sur aucun fil* (`orphan_definition_point`) signale
+les points à côté des fils.
 
 ## Symboles de liaison : pièces en T, coins, croisements et ponts
 
@@ -282,7 +298,8 @@ borne sont des liaisons distinctes). Numérotation automatique : séquentielle,
 page/colonne (`3.4.1`) ou par nom de potentiel (`L1`, `+24V`), avec préfixe et valeur de
 départ ; les numéros fixés à la main sont conservés. Montrés sur le schéma, dans la liste
 des liaisons et la liste de fils de l'armoire ; vérifications des numéros contradictoires
-et en double.
+et en double. Un projet avec des numéros de liaison est écrit au format de fichier 11,
+que la version 0.1.6 et les plus anciennes refusent d'ouvrir.
 
 Pour des fils précoupés, le projet peut plutôt numéroter chaque fil (*Un numéro par
 fil* dans la numérotation des fils, `set_wire_numbering --per wire`) : une liaison est

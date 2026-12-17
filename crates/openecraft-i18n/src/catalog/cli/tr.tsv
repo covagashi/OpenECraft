@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Bir yapı şablonunu uygular: sayfaların yönleri, şablonun tanımlayıcıları ve sayfa yönlerinin kodları (belge türleri)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Parça sunucusuna kayıt olan bir kullanıcıyı oturum açabilmesi için onaylar (yalnızca yöneticiler)
 Archive file (.oecz)	Arşiv dosyası (.oecz)
-Author of comments without one (default: the user name)	Yazarı olmayan yorumların yazarı (varsayılan: kullanıcı adı)
+Author of comments without one (default: the setting project.identity, else the user name)	Yazarı olmayan yorumların yazarı (varsayılan: project.identity ayarı, yoksa kullanıcı adı)
 AutomationML file	AutomationML dosyası
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Git'te bir proje klasörünün veya bölünmüş projenin birleştirilmesinden önce, git fetch'ten sonra ya da istemci dosyasında durup iptal edilen bir pull'dan sonra: diğer taraf da bu çalışma kopyasının istemci numarasını aldıysa (ikisi de push etmeden önce onu alan iki kopya), bu kopya yeni bir numara alır ve gönderilmemiş nesnelerini (verilen revizyonla birleştirme tabanında olmayanları: yalnızca başka bir dala gönderilen nesneler de yeniden numaralandırılır) onlara yapılan tüm başvurularla birlikte yeniden numaralandırır; değişen dosyaları commit edin, sonra birleştirin (git pull --no-rebase: rebase, yeniden numaralandırmadan önceki commit'leri yeniden oynatır)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Yerleşik çalışma alanı: schematic, panel, wiring, mounting, review, preplanning, simulation veya lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Parça sunucusundan bir parçayı siler
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Kullanıcının bir şablonunu şablon klasöründen siler (aynı adlı birlikte gelen şablon geri gelir)
 Deletes a user of the parts server (administrators only)	Parça sunucusunun bir kullanıcısını siler (yalnızca yöneticiler)
 Descending order	Azalan sıra
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sistem sözlüğününki yerine sözlük dosyası (OPENECRAFT_DICTIONARY veya veri klasöründe dictionary.csv)
 Description (default: the one the workspace has)	Açıklama (varsayılan: çalışma alanının açıklaması)
 Description of the copy (default: the one of the workspace)	Kopyanın açıklaması (varsayılan: çalışma alanının açıklaması)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Sistem sözlüğününki yerine sözlük dosyası (OPENECRAFT_DICTIONARY veya veri klasöründe dictionary.csv)
 Discard unsaved changes of the open project	Açık projenin kaydedilmemiş değişikliklerini at
 Downloads a file of a part from the parts server	Bir parçanın dosyasını parça sunucusundan indirir
 Downloads a file version from the vault	Kasadan bir dosya sürümünü indirir
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Bir şablonun ad�
 Name of the copy and its file (one project only), without the characters file systems refuse	Kopyanın ve dosyasının adı (yalnızca tek proje), dosya sistemlerinin reddettiği karakterler olmadan
 Name of the importer (default: chosen by the extension)	İçe aktarıcının adı (varsayılan: uzantıya göre seçilir)
 Name of the knowledge vault (default Vault)	Bilgi kasasının adı (varsayılan Vault)
+Name of the pane	Panelin adı
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Seçilecek düzenin adı; none = sembollerin harfleri, denetlenmez
 Name of the template (default: its template name, otherwise the project name)	Şablonun adı (varsayılan: şablon adı, yoksa proje adı)
 Name of the workspace	Çalışma alanı adı
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projen
 The project is not a project folder or split project	Proje bir proje klasörü veya bölünmüş proje değil
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Depo sığ olduğundan gönderilen nesneler ayırt edilemiyor: önce geçmişini getirin (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Çalışan simülasyonun durumu: gerilim, akım ve güçleriyle cihazlar, potansiyeller ve şimdiye kadarki durum değişiklikleri
+The table a pane of a plugin shows of the open project (the panes: plugins)	Bir eklenti panelinin açık projeden gösterdiği tablo (paneller: plugins)
 The value; empty removes the value of the level	Değer; boş bırakılırsa düzeyin değeri kaldırılır
 This command needs a project: --project <file>	Bu komut bir proje gerektirir: --project <dosya>
 This computer keeps no record of its working copies	Bu bilgisayar çalışma kopyalarının kaydını tutmuyor
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Bilinmeyen komut: {}. L
 Unknown example {}: see list_examples	Bilinmeyen örnek {}: bkz. list_examples
 Unknown format {}: give oec, oecp or oecz	Bilinmeyen biçim {}: oec, oecp veya oecz verin
 Unknown letter code scheme: {}	Bilinmeyen harf kodu düzeni: {}
+Unknown pane: {}	Bilinmeyen panel: {}
 Unknown plugin: {}	Bilinmeyen eklenti: {}
 Unknown structure template: {}	Bilinmeyen yapı şablonu: {}
 Unknown template {}: give a built-in one ({}) or a project file	Bilinmeyen şablon {}: yerleşik bir şablon ({}) veya bir proje dosyası belirtin

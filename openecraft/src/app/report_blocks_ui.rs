@@ -37,6 +37,7 @@ impl App {
         if self.session.has_open_ops() {
             self.session.commit(true);
         }
+        self.session.analysis_now(&self.plugins);
         match generate_all(&mut self.session) {
             Ok(n) => self.notify(ctx, tr_fmt!("Report blocks updated: {} pages", n)),
             Err(e) => self.notify_error(ctx, e),

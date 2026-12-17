@@ -1,6 +1,7 @@
 use super::*;
 use openecraft_core::device_boxes;
 use openecraft_core::model::{ConnectionEnd, PinLabel};
+use openecraft_core::placements;
 use openecraft_core::symbols::Anchor;
 pub(crate) use openecraft_panes::app::properties_panel::*;
 use openecraft_panes::app::properties_panel::steps::{self, BoxEdit, Edits, Open, PageRef, Step, SymbolFields, WireFields};
@@ -99,14 +100,17 @@ impl App {
         ui.label(tr_fmt!("{} symbols", syms.len()));
         let page = &self.session.prj.pages[pi];
         let (page_id, ids): (PageRef, Vec<u64>) = (PageRef { index: pi, id: page.id }, syms.iter().map(|&i| page.symbols[i].id).collect());
-        let first = page.symbols[syms[0]].function_text.clone();
-        let same = syms.iter().all(|&i| page.symbols[i].function_text == first);
+        let text_of = |i: usize| &self.session.prj.function_of(&page.symbols[i]).function_text;
+        let first = text_of(syms[0]).clone();
+        let same = syms.iter().all(|&i| *text_of(i) == first);
         let key = ui.scope_id().with("common_function_text");
         let mut text: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| if same { first.clone() } else { String::new() });
         let mirror_all = syms.iter().all(|&i| page.symbols[i].mirror);
+        let held = syms.iter().find_map(|&i| self.function_held(&page.symbols[i]));
         egui::Grid::new("common_props").num_columns(2).show(ui, |ui| {
             ui.label(tr("Function text"));
-            let r = ui.add(egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(160.0).hint_text(if same { "" } else { tr("(several)") }));
+            let field = egui::TextEdit::multiline(&mut text).desired_rows(2).desired_width(160.0).hint_text(if same { "" } else { tr("(several)") });
+            let r = ui.add_enabled(held.is_none(), field).on_disabled_hover_text(held.unwrap_or_default());
             if r.changed() {
                 out.opens.push(Open::FunctionText { page: page_id, symbols: ids.clone(), text: text.clone() });
             }
@@ -294,6 +298,9 @@ impl App {
             let open_net = self.session.analysis.open.wire_net.get(&id).map(|&n| self.session.analysis.open.nets[n].clone());
             let numbered = wirenum::unit_of_wire(&self.session.prj, &self.session.analysis.open, id);
             let number_now = numbered.as_ref().map(|n| wirenum::number_of(&self.session.prj, n)).unwrap_or_default();
+            let manual = numbered.as_ref().is_some_and(|n| wirenum::fixed_in(&self.session.prj, &openecraft_core::conndef::Index::new(&self.session.prj, n.wires.iter().map(|w| w.0)), n));
+            let number_from = numbered.as_ref().and_then(|n| number_source(&self.session.prj, n));
+            let given = open_net.as_ref().map(|n| point_values(&self.session.prj, n, id)).unwrap_or_default();
             let mut number = number_now.clone();
             let here = Dt::of_page(&self.session.prj.pages[pi]);
             let cables: Vec<(String, Vec<String>)> = self.session.prj.cables.iter().map(|c| (c.tag.clone(), c.core_list())).collect();
@@ -332,8 +339,11 @@ impl App {
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut number).hint_text(tr("not numbered")).desired_width(90.0))
                         .on_hover_text(tr("Applies to all wires of this connection; automatic numbering keeps manual numbers"));
-                    if w.number_fixed {
+                    if manual {
                         ui.weak(tr("manual"));
+                    }
+                    if let Some(from) = &number_from {
+                        ui.weak(from.as_str());
                     }
                 });
                 ui.end_row();
@@ -381,6 +391,13 @@ impl App {
                 ui.text_edit_singleline(&mut w.wire_type);
                 ui.end_row();
                 potentials_ui::class_field(ui, &mut w.class, &self.session.prj.connection_classes);
+                for (name, value) in [(openecraft_i18n::tr_const!("Colour"), &given.color), (openecraft_i18n::tr_const!("Cross-section"), &given.cross_section), (openecraft_i18n::tr_const!("Connection class"), &given.class), (openecraft_i18n::tr_const!("Cable"), &given.cable), (openecraft_i18n::tr_const!("Core"), &given.core)] {
+                    if let Some(from) = open_net.as_ref().and_then(|n| point_source(&self.session.prj, n, value.source)) {
+                        ui.label(tr(name));
+                        ui.weak(from);
+                        ui.end_row();
+                    }
+                }
                 ui.label(tr("From"));
                 ui.label(format!("{:.0} / {:.0}", w.a.x, w.a.y));
                 ui.end_row();
@@ -581,6 +598,39 @@ impl App {
         edited.pin_label = label;
     }
 
+    /// Why the label and the text of a further placement cannot be edited here: its function is
+    /// not found, or its page is released or locked by another user.
+    pub(super) fn function_held(&self, s: &SymbolInst) -> Option<String> {
+        if !s.is_placement() {
+            return None;
+        }
+        if let Err(refusal) = self.session.prj.editable_function(s.id) {
+            return Some(refusal);
+        }
+        let (page, _) = self.session.prj.function_place(s)?;
+        self.page_holder(page).map(|user| tr_fmt!("Locked by {} – read only", user))
+    }
+
+    /// Of a further placement: where its function is drawn, as a link to it.
+    fn placement_of(&mut self, ui: &mut egui::Ui, s: &SymbolInst) {
+        if !s.is_placement() {
+            return;
+        }
+        let Some((page, function)) = self.session.prj.function_place(s).map(|(page, f)| (page, f.id)) else {
+            match placements::link_fault(&self.session.prj, s) {
+                // Nothing is wrong: the function is hidden with its option or left out with its page.
+                Some(fault @ placements::Fault::Away) => ui.weak(fault.message(&s.tag)),
+                Some(fault) => ui.colored_label(crate::style::warning(), fault.message(&s.tag)),
+                None => return,
+            };
+            return;
+        };
+        let name = structure::page_full_name(&self.session.prj.pages[page]);
+        if ui.link(tr_fmt!("Further placement of the function on page {}", name)).on_hover_text(tr("Its label, function text and properties are those of the function; editing them here changes the function.")).clicked() {
+            self.goto(page, function);
+        }
+    }
+
     #[allow(clippy::too_many_lines)]
     pub(super) fn symbol_properties(&mut self, ui: &mut egui::Ui, idx: &Index, pi: usize, si: usize, out: &mut Edits) {
         let s = self.session.prj.pages[pi].symbols[si].clone();
@@ -594,6 +644,15 @@ impl App {
         let tab = self.props_tab_bar(ui, device, !def.pins.is_empty(), def.show_tag || intr);
         let page_id = PageRef::of(&self.session.prj, pi);
         let mut edited = s.clone();
+        // The label and the text of a further placement are those of its function.
+        let fields_before = SymbolFields::shown(&self.session.prj, &s);
+        edited.label.clone_from(&fields_before.label);
+        edited.function_text.clone_from(&fields_before.function_text);
+        self.placement_of(ui, &s);
+        // A further placement has the tag of its function; one whose link does not hold can be given it.
+        let linked = self.session.prj.function_place(&s).is_some();
+        let held = self.function_held(&s);
+        let why = held.clone().unwrap_or_default();
         let mut scale = None;
         // Terminals: the level of the symbol (that of the strip where it has none).
         // Not for a terminal outside the schematic: it has no level.
@@ -650,6 +709,7 @@ impl App {
                     let key = ui.scope_id().with(("device_tag", s.id));
                     let now = here.relative(&edited.tag);
                     let mut typed: String = ui.data_mut(|d| d.get_temp(key)).unwrap_or_else(|| now.clone());
+                    ui.add_enabled_ui(!linked, |ui| {
                     let r = ui
                         .add(egui::TextEdit::singleline(&mut typed).id(key.with("edit")).desired_width(90.0).font(egui::TextStyle::Monospace))
                         .on_hover_text(tr_fmt!("Complete tag: {}\nAspects missing here are taken from the page (=function +location) or the structure box the symbol lies in.", edited.tag));
@@ -681,6 +741,7 @@ impl App {
                     })
                     .response
                     .on_hover_text(tr("Assign to existing device"));
+                    });
                 });
                 ui.end_row();
                 if let Some((text, error)) = tag_note.take() {
@@ -715,12 +776,14 @@ impl App {
             };
             if let Some(name) = label_name {
                 ui.label(name);
+                ui.add_enabled_ui(held.is_none(), |ui| {
                 if def.func == Func::Terminal {
                     // The key of the terminal (`3`, `3@2`); one with `@` waits for Enter.
-                    typed = super::engineering::number_field(ui, egui::Id::unique("terminal_number"), s.id, &s.terminal_key(), 120.0);
+                    typed = super::engineering::number_field(ui, egui::Id::unique("terminal_number"), s.id, &self.session.prj.function_of(&s).terminal_key(), 120.0);
                 } else {
-                    ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0));
+                    ui.add(egui::TextEdit::singleline(&mut edited.label).desired_width(120.0)).on_disabled_hover_text(&why);
                 }
+                });
                 ui.end_row();
             }
             if let Some(now) = level_now {
@@ -730,7 +793,7 @@ impl App {
             }
             if def.func.has_tag() {
                 ui.label(tr("Function text"));
-                ui.add(egui::TextEdit::multiline(&mut edited.function_text).desired_rows(2).desired_width(160.0));
+                ui.add_enabled(held.is_none(), egui::TextEdit::multiline(&mut edited.function_text).desired_rows(2).desired_width(160.0)).on_disabled_hover_text(&why);
                 ui.end_row();
             }
             if def.show_pin_labels {
@@ -844,7 +907,7 @@ impl App {
         if edited.mirror != s.mirror {
             out.opens.push(Open::Orient { page: page_id, symbol: s.id, mirror: edited.mirror });
         }
-        let (fields_before, fields_after) = (SymbolFields::of(&s), SymbolFields::of(&edited));
+        let fields_after = SymbolFields::of(&edited);
         if !fields_before.same(&fields_after) {
             out.opens.push(Open::Symbol { page: page_id, symbol: s.id, before: Box::new(fields_before), after: Box::new(fields_after) });
         }
@@ -1004,12 +1067,12 @@ impl App {
                 ui.separator();
                 ui.label(RichText::new(tr("Cross references")).strong());
                 let mut jump = None;
-                for (kind, locs) in [(tr("Main"), &dev.mains), (tr("Aux"), &dev.auxs), ("", &dev.others)] {
+                for (kind, locs) in [(tr("Main"), &dev.mains), (tr("Aux"), &dev.auxs), ("", &dev.others), ("", &dev.overviews)] {
                     for loc in locs {
                         let inst = self.session.prj.pages[loc.page].symbols.iter().find(|x| x.id == loc.sym_id);
                         let Some(inst) = inst else { continue };
                         let dname = self.session.prj.symbol(&inst.sym).map(|d| tr(d.name)).unwrap_or("?");
-                        let extra = if inst.label.is_empty() { inst.pins.join("-") } else { inst.label.clone() };
+                        let extra = function_name(&self.session.prj, inst);
                         let me = if loc.sym_id == s.id { " ◀" } else { "" };
                         if ui.link(format!("{} {kind} {dname} {extra}{me}", loc.reference(&self.session.prj))).clicked() {
                             jump = Some((loc.page, loc.sym_id));
@@ -1060,6 +1123,33 @@ impl App {
     }
 }
 
+/// Where the number of the connection `unit` comes from, when not from the points placed
+/// for it: a definition point placed by hand (with its page) or a wire of an older file.
+fn number_source(prj: &Project, unit: &openecraft_core::netlist::Net) -> Option<String> {
+    let index = openecraft_core::conndef::Index::new(prj, unit.wires.iter().map(|w| w.0));
+    match wirenum::number_value_in(prj, &index, unit).source {
+        openecraft_core::conndef::Source::Wire => Some(tr("from the wire").to_string()),
+        source => point_source(prj, unit, source),
+    }
+}
+
+/// The values the definition points placed by hand give the connection `net`: the one
+/// nearer the source where several give one; the cable and core of those on the wire `id`.
+fn point_values(prj: &Project, net: &openecraft_core::netlist::Net, id: u64) -> openecraft_core::conndef::Values {
+    let index = openecraft_core::conndef::Index::new(prj, net.wires.iter().map(|w| w.0));
+    let points: Vec<&ConnDef> = wirenum::points_in(prj, &index, net).into_iter().filter(|c| !c.hidden).collect();
+    let on_wire: Vec<&ConnDef> = points.iter().copied().filter(|c| c.line == id).collect();
+    let wire = openecraft_core::conndef::values_of(&on_wire);
+    openecraft_core::conndef::Values { cable: wire.cable, core: wire.core, ..openecraft_core::conndef::values_of(&points) }
+}
+
+/// "from the definition point on page …" for a value of the connection `net` given by a
+/// point placed by hand.
+fn point_source(prj: &Project, net: &openecraft_core::netlist::Net, source: openecraft_core::conndef::Source) -> Option<String> {
+    let openecraft_core::conndef::Source::Point(id) = source else { return None };
+    net.wires.iter().map(|w| &prj.pages[w.0]).find(|pg| pg.conn_defs.iter().any(|c| c.id == id && !c.hidden)).map(|pg| tr_fmt!("from the definition point on page {}", pg.name))
+}
+
 /// The open edits for what the user did in a property grid.
 fn grid_edits(object: &properties::Object, edits: Vec<properties_ui::GridEdit>) -> Vec<Open> {
     edits
@@ -1095,6 +1185,14 @@ fn pin_ends_field(ui: &mut egui::Ui, id: u64, pins: &[String], ends: &mut std::c
             };
         }
     });
+}
+
+/// What names a function in the list of its device: its label (of a further placement the one of its function), else
+/// its connection points (of a further placement those it shows, else those of its function).
+fn function_name(prj: &Project, s: &SymbolInst) -> String {
+    let f = prj.function_of(s);
+    let pins = if s.pins.iter().all(String::is_empty) { &f.pins } else { &s.pins };
+    if f.label.is_empty() { pins.join("-") } else { f.label.clone() }
 }
 
 #[cfg(test)]

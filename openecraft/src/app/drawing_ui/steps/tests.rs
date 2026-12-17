@@ -467,3 +467,26 @@ fn a_device_whose_tag_has_spaces_is_renamed() {
     one_step(&mut session, "rename_device", |s| run(s, Step::RenameDevice(format!("{old} "), new.clone())));
     assert!(session.prj.all_tags().contains(&new));
 }
+
+#[test]
+fn a_region_value_is_one_step_of_update_region_and_checked_by_it() {
+    use openecraft_core::model::properties::{ObjectClass, PropDef};
+    use openecraft_core::model::region::Region;
+    let mut session = session();
+    let page = session.prj.pages.iter().position(|pg| pg.kind == PageKind::Schematic).expect("a schematic page");
+    let id = 987_654_000;
+    edit(&mut session, |prj| {
+        openecraft_core::properties::define(prj, PropDef { key: "user.zone".into(), name: "Zone".into(), class: ObjectClass::Function, inherit_from_region: true, ..Default::default() }).unwrap();
+        let polygon = vec![openecraft_core::geom::p(10.0, 10.0), openecraft_core::geom::p(60.0, 10.0), openecraft_core::geom::p(60.0, 50.0)];
+        prj.pages[page].regions.push(Region { id, polygon, ..Default::default() });
+    });
+    let value = |s: &Session| s.prj.pages[page].regions.iter().find(|r| r.id == id).unwrap().values.get("user.zone").cloned();
+    one_step(&mut session, "update_region", |s| run(s, Step::RegionValue { page, id, key: "user.zone".into(), value: "Z1".into() }));
+    assert_eq!(value(&session).as_deref(), Some("Z1"));
+    // A key that is no property taking region values, and a region that is gone, change nothing.
+    refused(&mut session, Step::RegionValue { page, id, key: "user.nothing".into(), value: "x".into() });
+    refused(&mut session, Step::RegionValue { page, id: id + 1, key: "user.zone".into(), value: "x".into() });
+    // An empty value removes it.
+    one_step(&mut session, "update_region", |s| run(s, Step::RegionValue { page, id, key: "user.zone".into(), value: String::new() }));
+    assert_eq!(value(&session), None);
+}

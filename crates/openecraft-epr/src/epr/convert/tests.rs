@@ -247,12 +247,12 @@ fn a_drawing_larger_than_the_page_is_scaled_down_on_request() {
     assert!((over[0].over - 108.0 / 282.0).abs() < 0.001, "{}", over[0].over);
     let (prj, page) = (&fitted.project, &fitted.project.pages[0]);
     let area = crate::frame::of_page(prj, 0).area();
-    for q in page.wires.iter().flat_map(|w| [w.a, w.b]).chain(page.shapes.iter().flat_map(|s| [s.a, s.b])) {
+    for q in page.wires.iter().flat_map(|w| [w.a, w.b]).chain(page.graphics().shapes().iter().flat_map(|s| [s.a, s.b])) {
         assert!(q.x >= area.min.x - 0.01 && q.x <= area.max.x + 0.01 && q.y >= area.min.y - 0.01 && q.y <= area.max.y + 0.01, "{q:?} {area:?}");
     }
     // The symbol is as much smaller as the sheet, and the wire still ends on it.
     let lamp = &page.symbols[0];
-    let factor = (page.shapes[0].b.x - page.shapes[0].a.x) / 380.0;
+    let factor = (page.graphics().shapes()[0].b.x - page.graphics().shapes()[0].a.x) / 380.0;
     assert!(factor < 0.8 && lamp.sym == crate::symlib::scaled_key("user:epr_leuchte", 1.5 * factor), "{factor} {}", lamp.sym);
     assert!(prj.symbol(&lamp.sym).unwrap().pin_world(0, lamp.pos, lamp.rot, lamp.mirror).same(page.wires[0].a));
 }

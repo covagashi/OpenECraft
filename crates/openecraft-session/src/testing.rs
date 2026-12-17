@@ -28,7 +28,7 @@ pub fn with_errors() -> Project {
 /// were found on.
 pub fn found_here(prj: &Project, plugins: &Plugins, lang: openecraft_i18n::Lang) -> (Vec<Issue>, QueryDb) {
     let mut cache = QueryDb::default();
-    let an = openecraft_i18n::with_lang(lang, || analyse(prj, &mut cache, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
+    let an = openecraft_i18n::with_lang(lang, || analyse(prj, &mut cache, None, plugins.reports_of(prj), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
     (an.issues, cache)
 }
 

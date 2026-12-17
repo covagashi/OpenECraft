@@ -1,5 +1,6 @@
 # English<TAB>Italiano – openecraft-core: project model, checks, reports, exports (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (any)	(qualsiasi)
+(missing main function)	(funzione principale mancante)
 // branch not to scale	// diramazione non in scala
 1 · First circuit: push buttons and lamps	1 · Primo circuito: pulsanti e spie
 10 · Pump room	10 · Locale pompe
@@ -75,6 +76,7 @@ Accuracy class	Classe di precisione
 Activate option {} first: it hides content of these pages	Attiva prima l'opzione {}: nasconde il contenuto di queste pagine
 Activate option {} in the subproject first	Attiva prima l'opzione {} nel sottoprogetto
 Activate option {} in the target project first	Attiva prima l'opzione {} nel progetto di destinazione
+Active representation types	Tipi di rappresentazione attivi
 Actuated by	Azionato da
 Actuation	Attuazione
 Actuator type	Tipo di attuatore
@@ -316,6 +318,7 @@ Coils and contacts	Bobine e contatti
 Coils, valves, lamps, heaters and motors	Bobine, valvole, lampade, riscaldatori e motori
 Collision	Collisione
 Column Segment is missing	Manca la colonna Segment
+Column of the main function	Colonna della funzione principale
 Column {} cannot be changed	La colonna {} non può essere modificata
 Commercial kitchen	Cucina professionale
 Commissioning date	Data di messa in servizio
@@ -333,9 +336,7 @@ Conductor class	Classe del conduttore
 Conductors selected for current-carrying capacity and voltage drop	Conduttori scelti per portata e caduta di tensione
 Conduit	Tubo protettivo
 Connected	Collegato
-Connection definition point on page {} is not applied to its connection	Il punto di definizione collegamento a pagina {} non è applicato al suo collegamento
 Connection definition point on page {} is not on a wire	Il punto di definizione collegamento a pagina {} non si trova su un conduttore
-Connection definitions	Definizioni di collegamento
 Connection list	Lista collegamenti
 Connection point descriptions	Descrizioni dei punti di connessione
 Connection point {} is in more than one pair the current passes through	Il punto di connessione {} compare in più di una coppia attraversata dalla corrente
@@ -344,7 +345,9 @@ Connection point {} lies on another one.	Il punto di connessione {} si trova su 
 Connection symbol on page {} wires its connection in a loop: the symbols of the connection give it more wires than its devices need	Il simbolo di collegamento a pagina {} cabla il suo collegamento ad anello: i simboli del collegamento gli danno più fili di quanti ne servano ai suoi dispositivi
 Connection symbols	Simboli di collegamento
 Connection type	Tipo di connessione
+Connection {}	Collegamento {}
 Connection {} has contradicting connection definition points	Il collegamento {} ha punti di definizione collegamento in contraddizione
+Connection {} is drawn: its planned definition point on page {} is not read	Il collegamento {} è disegnato: il suo punto di definizione pianificato a pagina {} non viene letto
 Connections of the conductors	Connessioni dei conduttori
 Connector pin-outs and flat cables	Piedinature dei connettori e cavi piatti
 Connector pin-outs: mating faces and pin tables (SVG)	Piedinature dei connettori: facce di accoppiamento e tabelle dei pin (SVG)
@@ -394,6 +397,7 @@ Copper bar {}: {} segments need {} bends	Barra di rame {}: {} tratti richiedono 
 Copper-bonded steel	Acciaio ramato
 Copy ({}) of the archive of {}	Copia ({}) dell'archivio del {}
 Copy ({}) of the archive of {}: {}	Copia ({}) dell'archivio del {}: {}
+Core {}	Anima {}
 Core {} occurs more than once on cable {}	L'anima {} compare più di una volta sul cavo {}
 Cores used	Anime utilizzate
 Cores × cross-section	Anime × sezione
@@ -463,6 +467,8 @@ Daylight: no window to the sky	Luce diurna: nessuna finestra verso il cielo
 Daylight: the room has no window to the sky, asked for {}	Luce diurna: il locale non ha finestre verso il cielo, richiesto {}
 Default {} ({})	Predefinito {} ({})
 Definition	Definizione
+Definition points on no line	Punti di definizione su nessuna linea
+Definition points that contradict each other	Punti di definizione in contraddizione
 Degree	Grado
 Degree Celsius	Grado Celsius
 Degree Fahrenheit	Grado Fahrenheit
@@ -633,6 +639,7 @@ Engineered	Progettato
 Engineering unit	Unità fisica
 Entire project	Progetto intero
 Entire project without reports	Progetto intero senza report
+Entries in the list of recent projects	Voci nell'elenco dei progetti recenti
 Environment	Ambiente
 Equipment accessible for operation, inspection and maintenance	Apparecchiature accessibili per esercizio, verifica e manutenzione
 Equipment and protective measures suit the external influences	Apparecchiature e misure di protezione adatte alle influenze esterne
@@ -744,12 +751,14 @@ Fullest stretch (mm)	Tratto più pieno (mm)
 Function and location	Funzione e luogo
 Function category	Categoria di funzione
 Function of the page	Funzione della pagina
+Function text shown	Testo funzione mostrato
 Function, installation site and location	Funzione, sito di installazione e luogo
 Functional assignment	Assegnazione funzionale
 Functional assignment (==)	Assegnazione funzionale (==)
 Functional bonding	Collegamento equipotenziale funzionale
 Furniture is at least 10 mm wide, deep and high	Un arredo è largo, profondo e alto almeno 10 mm
 Furniture stands between the floor and the ceiling at {} mm	Un arredo si trova tra il pavimento e il soffitto a {} mm
+Further placement of	Ulteriore posizionamento di
 Further reference designations	Altre designazioni di riferimento
 Fuse (NFPA)	Fusibile (NFPA)
 Fuse (single-line)	Fusibile (unifilare)
@@ -861,6 +870,7 @@ Hose	Tubo flessibile
 Hose configuration	Configurazione tubi flessibili
 Hose defaults	Valori predefiniti dei tubi flessibili
 Hose list	Lista tubi flessibili
+Hose {}	Tubo flessibile {}
 Hose {} – {} without length	Tubo flessibile {} – {} senza lunghezza
 Hose {} – {}: length {} m shorter than the routed {} m	Tubo flessibile {} – {}: lunghezza {} m inferiore ai {} m instradati
 Hose {}: different media on its wires ({})	Tubo flessibile {}: fluidi diversi sui suoi conduttori ({})
@@ -868,6 +878,7 @@ Hose {}: different nominal sizes on its wires ({})	Tubo flessibile {}: diametri 
 Hose {}: length {} m shorter than its 3D route of {} m	Tubo flessibile {}: lunghezza {} m inferiore al suo percorso 3D di {} m
 Hose {}: pressure line {} connected to return / exhaust {}	Tubo flessibile {}: linea di pressione {} collegata a ritorno / scarico {}
 Hose {}: rated for {} bar, operating pressure {} bar	Tubo flessibile {}: dimensionato per {} bar, pressione di esercizio {} bar
+Hoses	Tubi flessibili
 Hour	Ora
 Hour meter	Contaore
 House connection box	Cassetta di allacciamento
@@ -963,6 +974,7 @@ Inverter DC/AC	Inverter DC/AC
 Inverter, DC/DC converter, charge controller	Inverter, convertitore DC/DC, regolatore di carica
 Is UTF-16: save the file as UTF-8	È in UTF-16: salva il file come UTF-8
 Isolating and switching devices in the right places	Dispositivi di sezionamento e comando nei punti giusti
+It holds data of a newer version of OpenECraft: open the project again	Contiene dati di una versione più recente di OpenECraft: riaprire il progetto
 Item	Elemento
 Item ID	ID elemento
 Items	Elementi
@@ -1032,6 +1044,7 @@ Limit switch NO (NFPA)	Finecorsa NA (NFPA)
 Line reactor	Reattanza di rete
 Linear motor 3-phase	Motore lineare trifase
 Lines of the type {} are drawn dashed.	Le linee del tipo {} vengono disegnate tratteggiate.
+List of values	Elenco di valori
 Literal braces	Parentesi graffe letterali
 Litre per minute	Litro al minuto
 Litre per second	Litro al secondo
@@ -1097,11 +1110,13 @@ Manual switch NO, latching	Interruttore manuale NA, con ritenuta
 Manual work	Lavorazione manuale
 Manufacturer's table	Tabella del produttore
 Manufacturing line (stations as levels)	Linea di produzione (stazioni come livelli)
+Marker {}	Marcatore {}
 Marking (CSV)	Marcatura (CSV)
 Marking (Excel)	Marcatura (Excel)
 Mass	Massa
 Mating faces	Facce di accoppiamento
 Max. pressure (bar)	Pressione max. (bar)
+Maximum	Massimo
 Maximum ambient temperature	Temperatura ambiente massima
 Maximum conductor cross-section	Sezione massima del conduttore
 Maximum installation altitude	Altitudine d'installazione massima
@@ -1139,6 +1154,7 @@ Millibar	Millibar
 Millimetre	Millimetro
 Millisecond	Millisecondo
 Millivolt	Millivolt
+Minimum	Minimo
 Minimum ambient temperature	Temperatura ambiente minima
 Minimum bending radius	Raggio di curvatura minimo
 Minimum clearance	Distanza minima
@@ -1227,12 +1243,15 @@ NO contact, on-delay KT (GOST)	Contatto NA, ritardato all'eccitazione KT (GOST)
 NO contact, on-delay TLR (JIS)	Contatto NA, ritardato all'eccitazione TLR (JIS)
 NO contact, timed closing (NFPA)	Contatto NA, chiusura ritardata (NFPA)
 Nailboard {}	Tavola chiodata {}
+Name written as creator and editor	Nome scritto come autore e redattore
 Names building level {}, which the files do not have	Nomina il piano {}, che i file non hanno
 Names enclosure {}, which the files do not have	Nomina l'armadio {}, che i file non hanno
 Names panel item {}, which the files do not have	Nomina l'elemento del quadro {}, che i file non hanno
 Names section {}, which the files do not have	Nomina la sezione {}, che i file non hanno
 Names structure identifier row {}, which the files do not have	Nomina la riga {} degli identificatori di struttura, che i file non hanno
 Names {}, which the files do not have	Nomina {}, che i file non hanno
+Net {}	Rete {}
+Nets	Reti
 Network (m)	Rete (m)
 Neutral (N)	Neutro (N)
 Neutral and protective conductors identified	Conduttori di neutro e di protezione identificati
@@ -1269,6 +1288,7 @@ No subproject {}	Nessun sottoprogetto {}
 No such page or level	Pagina o piano inesistente
 No such reference drawing on the page	Nessun disegno di riferimento di questo tipo nella pagina
 No surge protective device at the supply (IEC 60364-4-44)	Nessun limitatore di sovratensione sull'alimentazione (IEC 60364-4-44)
+No symbol {} in the project	Nessun simbolo {} nel progetto
 No template of the user is named {}	Nessun modello dell'utente si chiama {}
 No terminal {}	Nessun morsetto {}
 No window {}	Nessuna finestra {}
@@ -1307,6 +1327,7 @@ Not reached	Non raggiunto
 Nothing required	Nulla di richiesto
 Number of NC contacts	Numero di contatti NC
 Number of NO contacts	Numero di contatti NA
+Number of auxiliary functions	Numero di funzioni ausiliarie
 Number of changeover contacts	Numero di contatti di scambio
 Number of columns of the plot frame	Numero di colonne della cornice
 Number of cores	Numero di anime
@@ -1321,6 +1342,7 @@ Number of rows of the plot frame	Numero di righe della cornice
 Number of sheets	Numero di fogli
 Number of switch positions	Numero di posizioni di commutazione
 Number of symbols	Numero di simboli
+Number of undo steps	Numero di passi di annullamento
 Numbers (1, 2, 3)	Numeri (1, 2, 3)
 OK, Not OK or Not applicable	OK, Non conforme o Non applicabile
 Objects are copied onto a schematic, overview or graphics page only; page {} is none of them	Gli oggetti vengono copiati solo su una pagina di schema, panoramica o grafica; la pagina {} non è nessuna di queste
@@ -1392,6 +1414,7 @@ Overvoltage relay	Relè di massima tensione
 Own item {}	Voce propria {}
 P&ID / process (ISO 10628)	P&ID / processo (ISO 10628)
 P&ID number	Numero P&ID
+PCT loop {}	Loop PCT {}
 PCT loop {} has no instrument in the P&ID	Il loop PCT {} non ha strumenti nel P&ID
 PCT loop {} is in the P&ID but not in the pre-planning	Il loop PCT {} è nel P&ID ma non nella preprogettazione
 PCT loop {}: devices not in the schematic yet: {}	Loop PCT {}: dispositivi non ancora nello schema: {}
@@ -1413,6 +1436,7 @@ PLC card 8 digital outputs	Scheda PLC 8 uscite digitali
 PLC card data of {} without PLC points	Dati della scheda PLC di {} senza punti PLC
 PLC card {} is not assigned to a station	La scheda PLC {} non è assegnata a una stazione
 PLC card {}: station {} does not exist	Scheda PLC {}: la stazione {} non esiste
+PLC channel {}	Canale PLC {}
 PLC connection point	Punto di connessione PLC
 PLC data	Dati PLC
 PLC device comments for Mitsubishi GX Works (CSV)	Commenti dei dispositivi PLC per Mitsubishi GX Works (CSV)
@@ -1441,12 +1465,14 @@ Page numbers used more than once	Numeri di pagina usati più volte
 Page order	Ordine delle pagine
 Page property of the property database (by key)	Proprietà di pagina del database delle proprietà (tramite la chiave)
 Page structure (=A1+CAB1)	Struttura pagina (=A1+CAB1)
+Page types	Tipi di pagina
 Page {} has no single-line symbols	La pagina {} non ha simboli unifilari
 Page {} is locked	La pagina {} è bloccata
 Page {} is out in subproject {}: insert or discard the subproject first	La pagina {} è fuori nel sottoprogetto {}: reinserisci o scarta prima il sottoprogetto
 Page {} is released: it cannot be changed	La pagina {} è rilasciata: non può essere modificata
 Page {} is released: unlock it to rename its devices	La pagina {} è rilasciata: sbloccala per rinominarne i dispositivi
 Page {} shows an enclosure that no longer exists	La pagina {} mostra un armadio che non esiste più
+Page {} takes no placements of functions: its symbols are graphics	La pagina {} non accetta posizionamenti di funzioni: i suoi simboli sono grafica
 Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again	Pagina {}: un identificatore di struttura della pagina, di un riquadro di struttura o di una regione indica la riga {}, che manca nel file: impostarlo di nuovo
 Page {}: its enclosure no longer exists	Pagina {}: il relativo armadio non esiste più
 Page {}: mounting layout pages stay in the main project	Pagina {}: le pagine del layout di montaggio restano nel progetto principale
@@ -1524,6 +1550,8 @@ Plug data of {} without pins	Dati del connettore di {} senza pin
 Plug female socket	Pin connettore femmina
 Plug male pin	Pin connettore maschio
 Plug pin and socket	Pin connettore maschio e femmina
+Plug pin {}	Pin del connettore {}
+Plug pins	Pin dei connettori
 Plug tag, e.g. -X10 (default: all plugs)	Sigla del connettore, ad es. -X10 (predefinito: tutti i connettori)
 Plug, socket outlet	Spina, presa
 Plug-in jumper	Ponticello a innesto
@@ -1699,7 +1727,6 @@ Redundancy	Ridondanza
 Reference drawing (name or id): the page that has it in its coordinates, for the other trade to take in as an external reference	Disegno di riferimento (nome o id): la pagina che lo contiene, nelle sue coordinate, perché l'altro settore lo acquisisca come riferimento esterno
 Reference to another page	Rimando a un'altra pagina
 Reflected light in the average	Luce riflessa nella media
-Region	Regione
 Region {} and structure box {} on page {} overlap without one lying inside the other	La regione {} e il riquadro di struttura {} nella pagina {} si sovrappongono senza che uno sia dentro l'altro
 Region {} on page {} encloses no area	La regione {} nella pagina {} non racchiude alcuna area
 Region {} on page {} has a corner more than {} mm from the origin	La regione {} nella pagina {} ha un vertice a più di {} mm dall'origine
@@ -1734,6 +1761,7 @@ Report form	Modulo di report
 Report kind	Tipo di report
 Report pages	Pagine di report
 Report {} is not available: the plugin that provides it is not loaded	Il report {} non è disponibile: il plugin che lo fornisce non è caricato
+Representation types	Tipi di rappresentazione
 Residual current circuit breaker 1-pole + N (RCBO)	Interruttore magnetotermico differenziale unipolare + N (RCBO)
 Residual current circuit breaker 2-pole (RCBO)	Interruttore magnetotermico differenziale bipolare (RCBO)
 Residual current circuit breaker 3-pole + N (RCBO)	Interruttore magnetotermico differenziale tripolare + N (RCBO)
@@ -1879,6 +1907,8 @@ Service unit (filter, regulator, lubricator)	Gruppo di trattamento aria (filtro,
 Setpoint	Valore nominale
 Setting range	Campo di regolazione
 Setting range of the motor protection switch	Campo di regolazione del salvamotore
+Setting {} takes a single value, not a list or an object: its value is left out	L'impostazione {} accetta un solo valore, non un elenco né un oggetto: il valore viene omesso
+Setting {} takes a whole number from {} to {}: {} is read as {}	L'impostazione {} accetta un numero intero da {} a {}: {} viene letto come {}
 Sheath colour	Colore della guaina
 Sheath material	Materiale della guaina
 Shed roof	Tetto a una falda
@@ -2059,6 +2089,7 @@ Switches / Sensors	Interruttori / sensori
 Switches, pushbuttons	Interruttori, pulsanti
 Switching frequency	Frequenza di manovra
 Switching output	Uscita di commutazione
+Symbol {} belongs to no device: it is no placement of a function	Il simbolo {} non appartiene a nessun dispositivo: non è un posizionamento di una funzione
 Symbols as single lines and texts instead of blocks with their device tags and connection points as attributes	Simboli come linee e testi singoli invece di blocchi con le sigle dei dispositivi e i punti di connessione come attributi
 Syntax error in the formula at {}	Errore di sintassi nella formula in corrispondenza di {}
 T-junction on page {} does not fit its wires: it needs one wire in its direction, two across and no connection point there	Il pezzo a T a pagina {} non corrisponde ai suoi conduttori: serve un conduttore nella sua direzione, due trasversali e nessun punto di collegamento lì
@@ -2095,10 +2126,12 @@ Terminal parts	Articoli delle estremità
 Terminal strip data of {} without terminals	Dati della morsettiera di {} senza morsetti
 Terminal strip overview	Panoramica morsettiere
 Terminal strips and PLC addresses	Morsettiere e indirizzi PLC
+Terminal {}	Morsetto {}
 Terminal, square (CH)	Morsetto, quadrato (CH)
 Termination (from)	Terminazione (da)
 Termination (to)	Terminazione (a)
 Text file	File di testo
+Texts of further placements dropped, as their functions have others: {}	Testi di ulteriori posizionamenti eliminati, perché le loro funzioni ne hanno altri: {}
 Texts of symbols that show a parameter of the placed symbol	Testi di simboli che mostrano un parametro del simbolo posizionato
 The 3D macro {} comes from the standard {}: to change the project's own, remove it from the standard or take the standard out of the list	La macro 3D {} viene dalla norma {}: per modificare quella del progetto, rimuovila dalla norma o togli la norma dall'elenco
 The DXF file contains nothing that can be imported	Il file DXF non contiene nulla che possa essere importato
@@ -2132,6 +2165,7 @@ The coordinates of the reference point {} are not valid	Le coordinate del punto 
 The corners of the plot boundary must be numbers	I vertici del confine del lotto devono essere numeri
 The daylight of the plot is set to a moment, and its reference point has no latitude and longitude: the sun cannot be placed	La luce diurna del lotto è impostata su un momento e il suo punto di riferimento non ha latitudine e longitudine: il sole non può essere collocato
 The demo project: PLC inputs and outputs, panel layout of the enclosure with rails, ducts and door devices, door harness and motor cable.	Il progetto dimostrativo: ingressi e uscite del PLC, layout del quadro con guide, canaline e apparecchi sulla porta, cablaggio della porta e cavo motore.
+The drawing of page {} cannot be read: {}	Impossibile leggere il disegno della pagina {}: {}
 The drawing of {} sheets is larger than the drawing area of the page: the option to fit scales it down	Il disegno di {} fogli è più grande dell'area di disegno della pagina: l'opzione di adattamento lo riduce
 The embedded copy of the reference drawing is damaged	La copia incorporata del disegno di riferimento è danneggiata
 The embedded document {} is damaged	Il documento incorporato {} è danneggiato
@@ -2148,6 +2182,8 @@ The format ended with an error	Il formato è terminato con un errore
 The formula ends too early	La formula termina troppo presto
 The frame takes 0 to less than 1 of a window	Il telaio occupa da 0 a meno di 1 di una finestra
 The function definition needs a key and a name	La definizione di funzione richiede una chiave e un nome
+The function shown by {} is in an inactive option or outside this subproject	La funzione mostrata da {} è in un'opzione inattiva o fuori da questo sottoprogetto
+The function shown by {} is not in the project	La funzione mostrata da {} non è nel progetto
 The glare from the windows at the seat with the most: DGP {}, {}	L'abbagliamento dalle finestre nel posto con il valore più alto: DGP {}, {}
 The illuminance outside is above 0	L'illuminamento esterno è superiore a 0
 The index of the project names no file layout: it was not written by OpenECraft	L'indice del progetto non indica alcuna struttura dei file: non è stato scritto da OpenECraft
@@ -2161,6 +2197,7 @@ The levels of multi-level terminals: terminals with the same number were put on 
 The library holds {} macros; name one	La libreria contiene {} macro; indicarne una
 The light transmittance of a glass is above 0 and at most 1	La trasmittanza luminosa di un vetro è superiore a 0 e al massimo 1
 The lighting of an office floor: an open-plan office, a corridor and a meeting room with their uses, LED panels with a light distribution of their own and downlights as the fields the Lighting area arranges for the illuminance each use asks for; the lux map of the level, the report of the rooms with what they ask for and reach, the luminaires on the installation plan.	L'illuminazione di un piano di uffici: un ufficio open space, un corridoio e una sala riunioni con i loro usi, pannelli LED con una distribuzione luminosa propria e downlight come i campi che l'area Illuminazione dispone per l'illuminamento richiesto da ciascun uso; la mappa dei lux del livello, il report dei locali con ciò che richiedono e raggiungono, gli apparecchi di illuminazione sul piano di installazione.
+The lock {} was left by a program that stopped and was taken over	Il blocco {} lasciato da un programma terminato è stato rilevato
 The loop does not end within a cycle	Il loop non termina entro un ciclo
 The luminaire can hang 0 to {} mm below the ceiling	L'apparecchio di illuminazione può essere sospeso da 0 a {} mm sotto il soffitto
 The macro box has no items left	Il riquadro macro non ha più elementi
@@ -2213,6 +2250,9 @@ The record of the key {} has the ID {}	Il record della chiave {} ha l'ID {}
 The record {} belongs in {}	Il record {} va in {}
 The reference drawing has no scale	Il disegno di riferimento non ha una scala
 The relay circuit of level 2 built into a cabinet on two mounting levels: circuit breaker and terminal strip on the mounting plate, the relay on a plate on stand-offs in front of it with its own mounting rail and cable duct, push buttons and lamps in the door; the wires between the two levels are routed in 3D round the plate and give their lengths, the plate has its own drilling pattern and its stand-offs are drilled into the mounting plate.	Il circuito a relè del livello 2 montato in un armadio su due livelli di montaggio: interruttore automatico e morsettiera sulla piastra di montaggio, il relè su una piastra su distanziali davanti ad essa con la propria guida di montaggio e la propria canalina, pulsanti e lampade nella porta; i fili tra i due livelli sono instradati in 3D attorno alla piastra e forniscono le loro lunghezze, la piastra ha il proprio schema di foratura e i suoi distanziali sono forati nella piastra di montaggio.
+The report definition uses {}, which this version of OpenECraft does not know: it may need a newer version	La definizione di report usa {}, che questa versione di OpenECraft non conosce: potrebbe richiedere una versione più recente
+The report step {} gave a row with {} values for {} columns	Il passo di report {} ha dato una riga con {} valori per {} colonne
+The representation type {} is not active in this project	Il tipo di rappresentazione {} non è attivo in questo progetto
 The required illuminance cannot be negative, the uniformity lies between 0 and 1	L'illuminamento richiesto non può essere negativo, l'uniformità è compresa tra 0 e 1
 The result of a format needs at least one part	Il risultato di un formato richiede almeno una parte
 The revision is already released	La revisione è già rilasciata
@@ -2317,7 +2357,9 @@ Tripping characteristic	Caratteristica di intervento
 Trunking	Canalina
 Tube	Tubo
 Tubes	Tubi
+Tubing	Tubi
 Tubing / piping list	Lista tubi / tubazioni
+Tubing {}	Tubo {}
 Turned once (quarter landing)	Con una svolta (pianerottolo d'angolo)
 Turned twice (two quarter landings)	Con due svolte (due pianerottoli d'angolo)
 Twin ferrule	Puntalino doppio
@@ -2357,6 +2399,8 @@ Unknown letter-code class: {}	Classe del codice letterale sconosciuta: {}
 Unknown macro	Macro sconosciuta
 Unknown name {} in the formula	Nome {} sconosciuto nella formula
 Unknown object: {}	Oggetto sconosciuto: {}
+Unknown report step: {}	Passo di report sconosciuto: {}
+Unknown representation type: {}	Tipo di rappresentazione sconosciuto: {}
 Unknown revision	Revisione sconosciuta
 Unknown settings level: {}	Livello di impostazioni sconosciuto: {}
 Unknown symbol '{}'	Simbolo sconosciuto '{}'
@@ -2558,7 +2602,6 @@ pink	rosa
 pressure	pressione
 red	rosso
 released	rilasciato
-removed	rimosso
 rerouted (frozen route no longer possible)	reinstradato (percorso congelato non più possibile)
 resolved	risolto
 return	ritorno
@@ -2607,6 +2650,7 @@ yellow	giallo
 {} from the left	{} visto da sinistra
 {} from the right	{} visto da destra
 {} frozen routes changed their length	{} percorsi congelati hanno cambiato lunghezza
+{} further placements repaired	{} ulteriori posizionamenti riparati
 {} has neither a light distribution nor a luminous flux	{} non ha né distribuzione luminosa né flusso luminoso
 {} has no MTTFd, B10d, PL or PFHd	{} non ha né MTTFd, né B10d, né PL, né PFHd
 {} has no door or window {}	{} non ha porta né finestra {}
@@ -2622,8 +2666,14 @@ yellow	giallo
 {} is a built-in scheme	{} è uno schema predefinito
 {} is a busbar machine and makes no sheets	{} è una macchina per la lavorazione delle barre e non produce lamiere
 {} is a colour code of IEC 60757	{} è un codice colore della IEC 60757
+{} is a further placement of a function with another device tag	{} è un ulteriore posizionamento di una funzione con un'altra sigla dispositivo
+{} is a further placement of a placement, not of a function	{} è un ulteriore posizionamento di un posizionamento, non di una funzione
+{} is a further placement with data of its own that is not shown	{} è un ulteriore posizionamento con dati propri che non vengono mostrati
+{} is a further placement: its data is changed at its function	{} è un ulteriore posizionamento: i suoi dati si modificano nella sua funzione
+{} is a further placement: its device tag is changed at its function	{} è un ulteriore posizionamento: la sua sigla dispositivo si modifica nella sua funzione
 {} is a name the file system keeps for a device	{} è un nome che il file system riserva a un dispositivo
-{} is a setting of this computer: set it in Settings › On startup or with set_setting_level	{} è un'impostazione di questo computer: impostala in Impostazioni › All'avvio o con set_setting_level
+{} is a setting of the user: only the settings file of the user holds it	{} è un'impostazione dell'utente: solo il file di impostazioni dell'utente la contiene
+{} is a setting of this computer: set it in the settings dialog or with set_setting_level	{} è un'impostazione di questo computer: impostala nella finestra delle impostazioni o con set_setting_level
 {} is above the last step	{} è oltre l'ultimo gradino
 {} is at the root of a drive: no copy of the original can be kept beside it; move the project into a folder of its own first	{} è nella radice di un'unità: accanto non si può conservare alcuna copia dell'originale; sposta prima il progetto in una cartella propria
 {} is damaged: {}	{} è danneggiato: {}
@@ -2646,6 +2696,7 @@ yellow	giallo
 {} is not a variable for whole numbers	{} non è una variabile per numeri interi
 {} is not an approver of this project	{} non è un approvatore di questo progetto
 {} is not connected to the mains: place it without a protective device	{} non è collegato alla rete: posizionarlo senza dispositivo di protezione
+{} is not in the library {} of {}	{} non è nella libreria {} di {}
 {} is not on the same level as {}	{} non è allo stesso livello di {}
 {} is not placed in the plant layout	{} non è posizionato nel layout dell'impianto
 {} is on page {}, which is released: renaming it would change the page	{} si trova sulla pagina {}, che è rilasciata: rinominarlo modificherebbe la pagina
@@ -2679,12 +2730,14 @@ yellow	giallo
 {} protective devices of the mains have no breaking capacity data	{} dispositivi di protezione della rete non hanno dati sul potere di interruzione
 {} regions were left out: a region cannot belong to a model option	{} regioni sono state tralasciate: una regione non può appartenere a un'opzione di modello
 {} report references converted to report names	{} riferimenti ai report convertiti in nomi di report
+{} revision lines of library items could not be written to the history of the project folder and were given up	{} righe di revisione di elementi della libreria non sono state scritte nella cronologia della cartella del progetto e sono state scartate
 {} rooms, doors and devices of floor plans that found no place in the layout	{} locali, porte e apparecchi di piante che non hanno trovato posto nello spazio di montaggio
 {} s	{} s
 {} sheets are floor plans with {} rooms, {} doors and {} devices in them	{} fogli sono piante con {} locali, {} porte e {} apparecchi
 {} single part assignments converted to part lists	{} assegnazioni di singoli articoli convertite in elenchi di articoli
 {} stands outside the plot boundary	{} si trova fuori dal confine del lotto
 {} symbols, {} wires, {} texts / graphics	{} simboli, {} conduttori, {} testi / grafiche
+{} takes a whole number from {} to {}	{} accetta un numero intero da {} a {}
 {} takes {} values	{} accetta {} valori
 {} texts are not translated into {}	{} testi non sono tradotti in {}
 {} unused device data records removed	{} record di dati dei dispositivi inutilizzati rimossi
@@ -2781,6 +2834,7 @@ yellow	giallo
 {}: none for this cross-section	{}: nessuno per questa sezione
 {}: not in the single-line diagram	{}: non nello schema unifilare
 {}: not placed in the panel layout	{}: non posizionato nel layout quadro
+{}: only a single-line or overview symbol can be a further placement	{}: solo un simbolo unifilare o panoramico può essere un ulteriore posizionamento
 {}: only terminals on schematic pages have levels ({})	{}: solo i morsetti sulle pagine di schema hanno livelli ({})
 {}: operations per year needed for the B10d of {}	{}: manovre all'anno necessarie per il B10d di {}
 {}: part {} is not in the project parts	{}: l'articolo {} non è negli articoli del progetto
@@ -2812,6 +2866,9 @@ yellow	giallo
 {}: string {} of PV array {}: {} is no device with PV input data	{}: stringa {} del campo fotovoltaico {}: {} non è un dispositivo con dati di ingresso FV
 {}: swing frame {} cannot swing out: its free edge would hit the side of the cabinet	{}: il telaio girevole {} non può ruotare verso l'esterno: il suo bordo libero urterebbe il fianco dell'armadio
 {}: swing frame {} cannot swing out: {} on its back would hit the side of the cabinet	{}: il telaio girevole {} non può ruotare verso l'esterno: {} sul suo retro urterebbe il fianco dell'armadio
+{}: symbol {} draws no main function; exchange the symbol first	{}: il simbolo {} non disegna una funzione principale; sostituire prima il simbolo
+{}: symbol {} has {} connection points, the symbol drawn has {}	{}: il simbolo {} ha {} punti di connessione, il simbolo disegnato ne ha {}
+{}: symbol {} is no function of this device	{}: il simbolo {} non è una funzione di questo dispositivo
 {}: terminal {} exists already; a second symbol on that level would be the same terminal	{}: il morsetto {} esiste già; un secondo simbolo su quel livello sarebbe lo stesso morsetto
 {}: terminal {} has a level in the project file that is not 1 to 9; it counts as no level	{}: il morsetto {} ha nel file del progetto un livello che non è da 1 a 9; conta come nessun livello
 {}: terminal {} has its level from the strip; change it there (set_terminal without id), or set it to 1 first	{}: il morsetto {} prende il livello dalla morsettiera; cambialo lì (set_terminal senza id) o prima mettilo a 1
@@ -2825,23 +2882,34 @@ yellow	giallo
 {}: the busbar {} of earth electrode {} does not exist	{}: la barra {} del dispersore {} non esiste
 {}: the class {} has the letter code {} in {}	{}: la classe {} ha il codice letterale {} in {}
 {}: the cutout for {} reaches over the joint between the door leaves and is cut by hand	{}: il taglio per {} supera la fessura tra le ante della porta e viene eseguito a mano
+{}: the device has its main function at symbol {}; place that function instead	{}: la funzione principale del dispositivo è nel simbolo {}; posizionare quella funzione
+{}: the device has no main function to place in the panel layout; use place_panel_device	{}: il dispositivo non ha una funzione principale da posizionare nel layout del quadro; usare place_panel_device
 {}: the device {} of PV array {} does not exist	{}: il dispositivo {} del campo fotovoltaico {} non esiste
 {}: the devices on the busbar system {} take {} A with the diversity factor {}, above its rated current {} A	{}: i dispositivi sul sistema di sbarre {} assorbono {} A con il fattore di contemporaneità {}, sopra la sua corrente nominale {} A
 {}: the earthing busbar {} of PV array {} does not exist	{}: la barra di terra {} del campo FV {} non esiste
 {}: the freestanding PV array {} stands on {}	{}: il campo FV a terra {} si trova su {}
 {}: the freestanding PV arrays {} and {} stand on each other	{}: i campi FV a terra {} e {} si sovrappongono
+{}: the function is already placed as {} in enclosure {}	{}: la funzione è già posizionata come {} nell'armadio {}
+{}: the function is already placed as {} on page {}	{}: la funzione è già posizionata come {} sulla pagina {}
+{}: the function is in no representation that can hold the main function	{}: la funzione non è in nessuna rappresentazione che possa contenere la funzione principale
+{}: the function itself cannot be drawn on overview page {}; place it there with place_function	{}: la funzione stessa non può essere disegnata sulla pagina di panoramica {}; posizionarla lì con place_function
+{}: the function texts of the two symbols differ	{}: i testi di funzione dei due simboli sono diversi
 {}: the further designation {} is not a reference designation	{}: la designazione aggiuntiva {} non è una designazione di riferimento
 {}: the further designation {} is the tag of another device	{}: la designazione aggiuntiva {} è la sigla di un altro dispositivo
 {}: the generator junction box {} of PV array {} does not exist	{}: il quadro di campo {} del campo FV {} non esiste
+{}: the labels of the two symbols differ	{}: le etichette dei due simboli sono diverse
 {}: the lightning protection has no earth electrode	{}: la protezione contro i fulmini non ha dispersore
 {}: the lightning protection has no walls to run along: the building has no rooms or roofs	{}: la protezione contro i fulmini non ha muri da seguire: l'edificio non ha locali né tetti
 {}: the module {} of PV array {} has no electrical data	{}: il modulo {} del campo fotovoltaico {} non ha dati elettrici
 {}: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there	{}: le coppie attraversate dalla corrente non corrispondono ai punti di connessione della sua definizione di funzione, i calcoli si fermano lì
+{}: the representation type {} is not active in this project	{}: il tipo di rappresentazione {} non è attivo in questo progetto
 {}: the station has no port {}	{}: la stazione non ha la porta {}
 {}: the strings of PV array {} connect {} modules, the array has {}	{}: le stringhe del campo fotovoltaico {} collegano {} moduli, il campo ne ha {}
+{}: the symbol is the function of further placements	{}: il simbolo è la funzione di ulteriori posizionamenti
 {}: the {} ({} x {} mm) is larger than the working area of {}	{}: {} ({} x {} mm) è più grande dell'area di lavoro di {}
 {}: the {} is {} mm thick, {} takes at most {} mm	{}: {} ha uno spessore di {} mm, {} accetta al massimo {} mm
 {}: there is no letter-code class {}	{}: non esiste la classe di codice letterale {}
+{}: this is the only placement of the main function; move the role with set_main_function or delete the device with delete_device	{}: questo è l'unico posizionamento della funzione principale; trasferire il ruolo con set_main_function o eliminare il dispositivo con delete_device
 {}: voltage drop {} V ({} %) above {} %	{}: caduta di tensione {} V ({} %) superiore al {} %
 {}: wire colour {} differs from the potential definition ({})	{}: il colore del conduttore {} differisce dalla definizione del potenziale ({})
 {}: wire without core designation	{}: conduttore senza designazione dell'anima

@@ -25,6 +25,10 @@ openecraft-api = { path = "../openecraft-api" }
 openecraft-edz = { path = "../openecraft-edz" }
 openecraft-session = { path = "../openecraft-session" }
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+# Compiling the crate's tests or benches standalone on Linux pulls winit through eframe.
+eframe = { version = "0.37", default-features = false, features = ["wayland", "x11"] }
+
 # Frame budgets of the page editor (docs/architecture.md, "Benchmarks").
 [[bench]]
 name = "frame"

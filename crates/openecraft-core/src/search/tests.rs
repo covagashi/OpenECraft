@@ -129,3 +129,14 @@ fn an_unknown_property_or_a_comparison_without_one_is_refused() {
     // A refused property finds nothing.
     assert!(find(&prj, &Query { kinds: vec![Kind::Property], property: "no_such".into(), ..Query::new("x") }).is_empty());
 }
+
+#[test]
+fn finds_the_wire_number_of_a_definition_point() {
+    use crate::geom::p;
+    use crate::model::{ConnDef, Project, Wire};
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 10, a: p(40., 40.), b: p(80., 40.), ..Default::default() });
+    prj.pages[0].conn_defs.push(ConnDef { id: 11, line: 10, t: 0.5, pos: p(60., 40.), number: "W7".into(), ..Default::default() });
+    let hits = find(&prj, &Query { kinds: vec![Kind::WireNumber], ..Query::new("W7") });
+    assert_eq!(hits.iter().map(|h| (h.item, h.text.as_str())).collect::<Vec<_>>(), [(10, "W7")]);
+}

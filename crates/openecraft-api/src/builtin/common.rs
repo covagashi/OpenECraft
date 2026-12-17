@@ -25,10 +25,26 @@ pub fn snake(debug: impl std::fmt::Debug) -> String {
     out
 }
 
-/// A report of the registry (built-in or of a plugin) by name.
-pub fn report_id(plugins: &Plugins, name: &str) -> Result<ReportId, String> {
-    let name = name.trim().to_ascii_lowercase().replace('-', "_");
-    plugins.report(&name).map(|r| ReportId::new(&r.name)).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name)))
+/// A report of the registry (built-in or of a plugin) by name, or one of the project
+/// ([`Plugins::reports_of`]).
+pub fn report_id(plugins: &Plugins, prj: Option<&Project>, name: &str) -> Result<ReportId, String> {
+    let name = report_key(name);
+    let known = plugins.report(&name).map(|r| r.name.clone()).or_else(|| prj.and_then(|p| plugins.report_of(p, &name)).map(|r| r.name));
+    known.map(|n| ReportId::new(&n)).ok_or_else(|| unknown_report(&name))
+}
+
+/// The report of `reports` ([`Plugins::reports_of`]) by its name as [`report_id`] takes it.
+pub fn report_named<'a>(reports: &'a [crate::Report], name: &str) -> Result<&'a crate::Report, String> {
+    let name = report_key(name);
+    reports.iter().find(|r| r.name == name).ok_or_else(|| unknown_report(&name))
+}
+
+fn report_key(name: &str) -> String {
+    name.trim().to_ascii_lowercase().replace('-', "_")
+}
+
+fn unknown_report(name: &str) -> String {
+    crate::coded(crate::ErrorKind::NotFound, tr_fmt!("Unknown report: {}", name))
 }
 
 pub fn kind_name(kind: PageKind) -> String {
@@ -163,22 +179,29 @@ pub fn pins_of(symbols: &Symbols, s: &SymbolInst) -> Vec<(String, P)> {
         .collect()
 }
 
-pub fn symbol_json(symbols: &Symbols, s: &SymbolInst) -> Value {
+/// A placed symbol; a further placement of a function has the label and the text of its function
+/// and names it (`placement_of`, its item id).
+pub fn symbol_json(prj: &Project, symbols: &Symbols, s: &SymbolInst) -> Value {
+    let f = prj.function_of(s);
     let pins: Vec<Value> = pins_of(symbols, s).into_iter().map(|(label, q)| json!({ "pin": label, "x": q.x, "y": q.y })).collect();
-    json!({
+    let mut v = json!({
         "id": s.id,
         "symbol": s.sym,
         "tag": s.tag,
-        "label": s.label,
-        "level": symbols.get(&s.sym).filter(|d| d.func == openecraft_core::symbols::Func::Terminal).and(s.own_level()),
-        "function_text": s.function_text,
+        "label": f.label,
+        "level": symbols.get(&s.sym).filter(|d| s.func(d) == openecraft_core::symbols::Func::Terminal).and(s.own_level()),
+        "function_text": f.function_text,
         "x": s.pos.x,
         "y": s.pos.y,
         "rotation": s.rot as u32 * 90,
         "mirror": s.mirror,
         "scale": openecraft_core::symlib::scale_of(&s.sym).1,
         "pins": pins,
-    })
+    });
+    if s.is_placement() {
+        v["placement_of"] = s.function.into();
+    }
+    v
 }
 
 pub fn page_json(pg: &Page) -> Value {

@@ -42,6 +42,7 @@ At rest	I hvile
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjælpe
+Average	Middel
 Average illuminance	Middelbelysningsstyrke
 Barrier	Afskærmning
 Below	Under
@@ -120,6 +121,7 @@ Connecting…	Opretter forbindelse…
 Connection class	Forbindelsesklasse
 Connection class {} already exists	Forbindelsesklassen {} findes allerede
 Connection point	Tilslutningspunkt
+Connection point {}	Tilslutningspunkt {}
 Connection points	Tilslutningspunkter
 Connections	Forbindelser
 Connector	Stikforbinder
@@ -184,6 +186,7 @@ Diode	Diode
 Direction	Retning
 Discard	Kassér
 Discard changes	Kassér ændringerne
+Discard the unsaved changes of {}?	Vil du kassere de ikke-gemte ændringer af {}?
 Disconnector, main switch	Adskiller, hovedafbryder
 Display	Visning
 Document	Dokument
@@ -337,6 +340,7 @@ Length	Længde
 Letter-code class	Bogstavkodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bogstaverne A til Z, yderligere tilladte koder efter | (QA|FC); tom: symbolernes bogstaver
 Level	Niveau
+Library items	Bibliotekselementer
 Lifecycle	Livscyklus
 Light	Lys
 Light distribution	Lysfordeling
@@ -375,6 +379,7 @@ Maintenance factor	Vedligeholdelsesfaktor
 Manufacturer	Producent
 Manufacturers	Producenter
 Manufacturing	Produktion
+Markers	Mærkater
 Marking	Mærkater
 Match case	Forskel på store og små bogstaver
 Material	Materiale
@@ -497,7 +502,9 @@ OK	OK
 Off	Fra
 On	Til
 Only rows containing this text	Kun rækker, der indeholder denne tekst
+Only the items of this kind, e.g. part, symbol or title_block	Kun elementerne af denne type, f.eks. part, symbol eller title_block
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
+Open the dialogs again that were open at exit in the reopened project	Åbn de dialogbokse, der var åbne ved afslutning, igen i det genåbnede projekt
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft leveres uden garanti. Dets beregninger og kontroller understøtter projekteringen; en kvalificeret person skal kontrollere resultaterne mod de gældende standarder og forskrifter.
 Operating pressure	Driftstryk
@@ -520,6 +527,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC-adressen {} bruges på flere kort: {}
 PLC address {} used {} times on card {}	PLC-adressen {} bruges {} gange på kort {}
 PLC card	PLC-kort
+PLC channels	PLC-kanaler
 PV array	Solcelleanlæg
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakningsstørrelse
@@ -805,6 +813,7 @@ Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
+The first {} of {} rows	De første {} af {} rækker
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Blændingen vurderes på antagne siddepladser: i et gitter, siddende, med blik langs rummets to akser
 The glare rating UGR {} is above its limit of {}	Blændingsvurderingen UGR {} ligger over sin grænse på {}
@@ -858,6 +867,7 @@ Unknown face: {}	Ukendt flade: {}
 Unknown field: {}	Ukendt felt: {}
 Unknown format: {}	Ukendt format: {}
 Unknown function definition: {}	Ukendt funktionsdefinition: {}
+Unknown kind of library item: {} (kinds: {})	Ukendt type bibliotekselement: {} (typer: {})
 Unknown language: {}	Ukendt sprog: {}
 Unknown macro box	Ukendt makroboks
 Unknown node: {}	Ukendt knude: {}
@@ -930,6 +940,7 @@ page {}	side {}
 pcs	stk.
 portrait	stående
 rejected	afvist
+removed	fjernet
 right	højre
 spare	reserve
 strip {} mm, {}	afisoler {} mm, {}
@@ -948,6 +959,7 @@ yes	ja
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} is not defined	{} er ikke defineret
+{} is used by: {}	{} bruges af: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, jævnhed {}
 {} mm	{} mm

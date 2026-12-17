@@ -256,7 +256,20 @@ a la página, la compilación de versión también `THIRD-PARTY-LICENSES.html`
 la compilación); conserve estos archivos al alojar la página.
 
 En el navegador, «Guardar» descarga el archivo de proyecto y «Abrir» usa el selector de
-archivos.
+archivos. El proyecto de la sesión se conserva como carpeta de proyecto en el sistema de
+archivos privado del navegador (OPFS), que el worker `opfs.js` escribe archivo por
+archivo; un proyecto que una versión anterior guardaba en IndexedDB se traslada allí una
+vez. Una segunda pestaña del editor empieza con el proyecto de la carpeta y, como un
+navegador sin ese sistema de archivos o que no puede mover sus archivos, conserva sus
+copias en IndexedDB; el siguiente inicio restaura la copia modificada en último lugar, y
+una carpeta que la página no pudo leer conserva su proyecto. *Archivo › Abrir* de una carpeta
+de proyecto (`.oecproj`) pide su carpeta y guarda una copia en ese sistema de archivos, donde
+se guarda con cada cambio como en el escritorio y se escribe su diario de operaciones;
+*Archivo › Abrir proyecto* lista las carpetas guardadas, para volver a abrirlas. Una carpeta
+que otra pestaña edita se abre allí en solo lectura. La carpeta de su equipo queda como está:
+*Archivo › Guardar como…* descarga el proyecto con los cambios hechos en el navegador, y abrir
+la carpeta otra vez crea una copia nueva sin ellos. La lista también quita una copia con sus
+cambios, lo que no se puede deshacer; hágalo en un equipo que otros también usan.
 
 ### Aviso legal de un editor web
 
@@ -332,7 +345,8 @@ archivo para cada visitante. Ponga delante un proxy inverso TLS para otras máqu
 como para los servidores. Junto a la página están `worker.js`, workers que buscan el
 tendido 3D de un proyecto abierto y comprueban el proyecto después de abrirlo, editarlo o
 mostrarlo en otro idioma, para que la página siga respondiendo mientras tanto (*Cancelar* en la barra de estado detiene una comprobación),
-`routing/`, los tendidos de los ejemplos procedentes de la compilación, para que un
+`opfs.js`, el worker que guarda los archivos del sistema de archivos privado del navegador
+y sus bloqueos, para que dos pestañas nunca escriban una carpeta, `routing/`, los tendidos de los ejemplos procedentes de la compilación, para que un
 ejemplo se abra de inmediato, e `i18n/`, los textos de los idiomas distintos del inglés,
 el alemán, el francés y el español (`<code>.tsv`): la página obtiene el archivo de un
 idioma cuando se usa en lugar de llevarlos todos, y muestra el idioma en inglés si falta

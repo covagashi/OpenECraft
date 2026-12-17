@@ -51,7 +51,7 @@ fn a_new_page_and_a_reorder_become_creates_and_reorders() {
     after.pages.reverse();
     // The counter of ids is a field besides the pages, so it stays.
     let id = before.next_id + 500;
-    after.pages.insert(1, Page { id, name: "New".into(), ..Default::default() });
+    after.pages.insert(1, Page::new(id, "New", "", PageKind::Schematic));
     let ops = project_ops(&before, &after).unwrap();
     assert!(ops.iter().any(|o| matches!(o, TypedOp::Reorder { .. })));
     assert!(ops.iter().any(|o| matches!(o, TypedOp::Create { object: Object::Page(p), .. } if p.id == id)));
@@ -190,7 +190,7 @@ fn set_create_and_delete_apply_to_the_project_and_record_ops() {
     assert!(ctx.delete(other).is_err());
     assert!(ctx.set(other, PropRef::PageName, Value::Text("x".into())).is_err());
     let id = ctx.project().next_id + 1000;
-    ctx.create(PROJECT, Object::Page(Box::new(Page { id, ..Default::default() }))).unwrap();
+    ctx.create(PROJECT, Object::Page(Box::new(Page::new(id, "1", "", PageKind::Schematic)))).unwrap();
     assert_eq!(ctx.ops().len(), 3);
     assert_eq!((prj.pages[0].name.as_str(), prj.pages.len(), prj.pages.last().unwrap().id), ("N", 3, id));
 }

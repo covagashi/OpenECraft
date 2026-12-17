@@ -269,7 +269,7 @@ pub fn single_line_conductors(prj: &Project) -> Vec<(DevicePin, DevicePin, (usiz
 /// Net of each connection point of the devices in the schematic.
 fn device_pin_nets(prj: &Project, nl: &Netlist) -> HashMap<DevicePin, usize> {
     let mut nets = HashMap::new();
-    for s in prj.pages.iter().filter(|pg| pg.kind == PageKind::Schematic).flat_map(|pg| &pg.symbols).filter(|s| !s.tag.is_empty()) {
+    for s in prj.pages.iter().filter(|pg| prj.analysed(pg)).flat_map(|pg| &pg.symbols).filter(|s| !s.tag.is_empty()) {
         for (i, d) in s.pins.iter().enumerate().filter(|(_, d)| !d.is_empty()) {
             if let Some(&n) = nl.pin_net.get(&(s.id, i)) {
                 nets.entry((s.tag.clone(), d.clone())).or_insert(n);
@@ -351,7 +351,12 @@ pub fn synchronize(prj: &mut Project) -> usize {
     let mut copies = Vec::new();
     for d in devices(prj, &idx) {
         let (Some((_, at)), Some(text)) = (d.single, text_loc(prj, &idx.devices[&d.tag])) else { continue };
-        let single = prj.pages[at.0].symbols.iter().find(|s| s.id == at.1).map(|s| s.function_text.clone()).unwrap_or_default();
+        let Some(symbol) = prj.pages[at.0].symbols.iter().find(|s| s.id == at.1) else { continue };
+        // A further placement shows the text of its function already.
+        if symbol.is_placement() {
+            continue;
+        }
+        let single = symbol.function_text.clone();
         let multi = sym_at(prj, &text).map(|s| s.function_text.clone()).unwrap_or_default();
         match (single.is_empty(), multi.is_empty()) {
             (true, false) => copies.push((at, multi)),
@@ -482,7 +487,8 @@ pub fn to_multiline(prj: &mut Project, from: usize) -> Result<Generated, String>
     for (s, multi, extra) in &todo {
         let Some(def) = prj.symbol(multi) else { continue };
         let pos = place(s.pos);
-        let inst = new_inst(prj, &def, pos, s.rot, s.mirror, &s.tag, &s.function_text);
+        let text = prj.function_of(s).function_text.clone();
+        let inst = new_inst(prj, &def, pos, s.rot, s.mirror, &s.tag, &text);
         prj.pages[at].symbols.push(inst);
         placed.insert(s.id, (def, pos, s.rot, s.mirror));
         out.symbols += 1;

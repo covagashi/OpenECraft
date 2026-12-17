@@ -6,7 +6,7 @@
 //! system as a [`Batch`] (one buffer, [`Batch::encode`]), and the worker applies it
 //! change by change as [`apply`] does and confirms it. The worker reads a folder back as
 //! a [`snapshot`], which [`MirrorFs::load`] takes. Nothing here knows the browser: the
-//! glue of the page will be in `openecraft_ui::io` (slice 2 of the plan).
+//! worker is `openecraft/opfs.js`, the glue of the page `openecraft_ui::io::OpfsWorker`.
 //!
 //! Changes are never merged or reordered: a page killed at any time leaves on the disk
 //! the changes up to some point of the log, as a disk does after a crash, which the
@@ -15,16 +15,21 @@
 //! every later batch are dropped) and the mirror hands nothing more out, so the disk keeps
 //! a prefix of the log.
 //!
-//! The change times of the mirror count from its load and would repeat on the next load
-//! of the page, so [`MirrorFs`] reports none (every stamp of a file is checked by its
-//! hash) until the snapshot carries the times of the files (slice 3).
+//! The change times of the files are those of the disk: the snapshot carries the time
+//! the worker read of each file (`File.lastModified`, wire version 3), and a write of the
+//! mirror dates the file by the page's clock ([`MirrorFs::with_clock`]), never before a
+//! time loaded or written before, so that the stamps of a folder hold without hashing and
+//! a stamp never holds for a file changed since. A file the snapshot gives no time (a
+//! worker of an earlier version) has none: every stamp of it is checked by its hash. An
+//! append goes to the worker as the bytes it adds ([`Change::Append`], wire version 2).
 
 use super::{Entry, FileSystem, MemoryFs, Stat};
+use std::collections::{BTreeMap, HashSet};
 use std::io::{self, ErrorKind};
 use std::path::{Component, Path, PathBuf};
-use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// One change of a [`MirrorFs`], to be made on the disk in the order of the log.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,6 +45,9 @@ pub enum Change {
     /// The changes before it are durable (flushed) before the worker confirms it; a
     /// change confirmed without a later barrier is made, not necessarily durable.
     Flush { path: PathBuf },
+    /// Adds `bytes` to the end of the file, made if missing (the journal's lines): only
+    /// the bytes added go to the worker, not the whole file again. Wire version 2.
+    Append { path: PathBuf, bytes: Vec<u8> },
 }
 
 /// The changes logged since the last batch; `first` is the number of the first one
@@ -53,9 +61,16 @@ pub struct Batch {
     pub changes: Vec<Change>,
 }
 
-/// The mark and version of an encoded [`Batch`]; another version is refused.
+/// The mark and version of an encoded [`Batch`]; another version is refused. Version 2
+/// adds [`Change::Append`]; a batch without one is written as version 1, which a worker of
+/// version 1 still takes, and version 1 is read as before.
 const MAGIC: &[u8; 4] = b"OECM";
-const VERSION: u8 = 1;
+const VERSION: u8 = 2;
+/// The version without [`Change::Append`].
+const PLAIN: u8 = 1;
+/// The version of a snapshot with the times of its files ([`encode_timed_snapshot`]): a
+/// file with its time (tag 8). Never a batch.
+const TIMED: u8 = 3;
 
 /// The length of the head of an encoded batch: mark, version, mirror, first and count.
 const HEADER: usize = 4 + 1 + 8 + 8 + 4;
@@ -70,12 +85,12 @@ impl Batch {
     /// and the count, then per change a tag, its paths (length `u32`, UTF-8, as [`wire`]
     /// spells them) and its content (length `u64`), little endian.
     pub fn encode(&self) -> io::Result<Vec<u8>> {
-        let mut out = Vec::with_capacity(HEADER + self.changes.iter().map(|c| 32 + if let Change::Write { bytes, .. } = c { bytes.len() } else { 0 }).sum::<usize>());
-        out.extend_from_slice(MAGIC);
-        out.push(VERSION);
-        out.extend_from_slice(&self.mirror.to_le_bytes());
-        out.extend_from_slice(&self.first.to_le_bytes());
-        out.extend_from_slice(&u32::try_from(self.changes.len()).map_err(|_| invalid("too many changes"))?.to_le_bytes());
+        let content = |c: &Change| match c {
+            Change::Write { bytes, .. } | Change::Append { bytes, .. } => bytes.len(),
+            _ => 0,
+        };
+        let version = if self.changes.iter().any(|c| matches!(c, Change::Append { .. })) { VERSION } else { PLAIN };
+        let mut out = head(version, self.mirror, self.first, self.changes.len(), self.changes.iter().map(|c| 32 + content(c)).sum())?;
         for change in &self.changes {
             let (tag, paths): (u8, [Option<&Path>; 2]) = match change {
                 Change::Write { path, .. } => (1, [Some(path), None]),
@@ -84,16 +99,14 @@ impl Batch {
                 Change::RemoveDir { path } => (4, [Some(path), None]),
                 Change::CreateDir { path } => (5, [Some(path), None]),
                 Change::Flush { path } => (6, [Some(path), None]),
+                Change::Append { path, .. } => (7, [Some(path), None]),
             };
             out.push(tag);
             for path in paths.into_iter().flatten() {
-                let text = wire(path)?;
-                out.extend_from_slice(&u32::try_from(text.len()).map_err(|_| invalid("path too long"))?.to_le_bytes());
-                out.extend_from_slice(text.as_bytes());
+                put_path(&mut out, path)?;
             }
-            if let Change::Write { bytes, .. } = change {
-                out.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
-                out.extend_from_slice(bytes);
+            if let Change::Write { bytes, .. } | Change::Append { bytes, .. } = change {
+                put_bytes(&mut out, bytes);
             }
         }
         Ok(out)
@@ -103,7 +116,11 @@ impl Batch {
     /// as do numbers no mirror gives (a first change 0, a last one past `u64::MAX`).
     pub fn decode(data: &[u8]) -> io::Result<Batch> {
         let mut at = Reader(data);
-        if at.take(4)? != MAGIC || at.take(1)?[0] != VERSION {
+        if at.take(4)? != MAGIC {
+            return Err(invalid("no batch of this version"));
+        }
+        let version = at.take(1)?[0];
+        if !(PLAIN..=VERSION).contains(&version) {
             return Err(invalid("no batch of this version"));
         }
         let mirror = at.u64()?;
@@ -121,6 +138,7 @@ impl Batch {
                 4 => Change::RemoveDir { path: at.path()? },
                 5 => Change::CreateDir { path: at.path()? },
                 6 => Change::Flush { path: at.path()? },
+                7 if version >= 2 => Change::Append { path: at.path()?, bytes: at.bytes()? },
                 tag => return Err(invalid(&format!("unknown change {tag}"))),
             };
             changes.push(change);
@@ -134,6 +152,34 @@ impl Batch {
 
 fn invalid(what: &str) -> io::Error {
     io::Error::new(ErrorKind::InvalidData, what.to_string())
+}
+
+/// The head of an encoded batch or snapshot of `count` changes, with room for `rest` bytes.
+fn head(version: u8, mirror: u64, first: u64, count: usize, rest: usize) -> io::Result<Vec<u8>> {
+    let mut out = Vec::with_capacity(HEADER + rest);
+    out.extend_from_slice(MAGIC);
+    out.push(version);
+    out.extend_from_slice(&mirror.to_le_bytes());
+    out.extend_from_slice(&first.to_le_bytes());
+    out.extend_from_slice(&u32::try_from(count).map_err(|_| invalid("too many changes"))?.to_le_bytes());
+    Ok(out)
+}
+
+fn put_path(out: &mut Vec<u8>, path: &Path) -> io::Result<()> {
+    let text = wire(path)?;
+    out.extend_from_slice(&u32::try_from(text.len()).map_err(|_| invalid("path too long"))?.to_le_bytes());
+    out.extend_from_slice(text.as_bytes());
+    Ok(())
+}
+
+fn put_bytes(out: &mut Vec<u8>, bytes: &[u8]) {
+    out.extend_from_slice(&(bytes.len() as u64).to_le_bytes());
+    out.extend_from_slice(bytes);
+}
+
+/// `time` in whole milliseconds since 1970, as `File.lastModified` gives it; none before 1970.
+fn millis(time: SystemTime) -> Option<u64> {
+    time.duration_since(UNIX_EPOCH).ok().and_then(|d| u64::try_from(d.as_millis()).ok())
 }
 
 /// `path` as the worker takes it: a `/` and its names joined by `/`, so that every
@@ -200,6 +246,111 @@ impl<'a> Reader<'a> {
     }
 }
 
+/// A folder as the worker read it ([`snapshot`]): each path with its content, none for a folder.
+pub type Snapshot = Vec<(PathBuf, Option<Vec<u8>>)>;
+
+/// The change times of the files of a snapshot, by their paths ([`times`]; the worker's
+/// `File.lastModified`).
+pub type Times = BTreeMap<PathBuf, SystemTime>;
+
+/// A [`snapshot`] as a worker of version 1 sends it to the page: a [`Batch`] of the
+/// mirror `mirror` numbered from 1 that creates each folder and writes each file, in the
+/// order of the snapshot, without their times.
+pub fn encode_snapshot(mirror: u64, entries: &[(PathBuf, Option<Vec<u8>>)]) -> io::Result<Vec<u8>> {
+    let changes = entries
+        .iter()
+        .map(|(path, bytes)| match bytes {
+            None => Change::CreateDir { path: path.clone() },
+            Some(bytes) => Change::Write { path: path.clone(), bytes: bytes.clone() },
+        })
+        .collect();
+    Batch { mirror, first: 1, changes }.encode()
+}
+
+/// A [`snapshot`] with the change times of its files as the worker sends it (version 3):
+/// as [`encode_snapshot`], but a file with a time in `times` (in whole milliseconds since
+/// 1970) has the tag 8, its path, the time (`u64`) and its content.
+pub fn encode_timed_snapshot(mirror: u64, entries: &[(PathBuf, Option<Vec<u8>>)], times: &Times) -> io::Result<Vec<u8>> {
+    let mut out = head(TIMED, mirror, 1, entries.len(), entries.iter().map(|(_, bytes)| 40 + bytes.as_ref().map_or(0, Vec::len)).sum())?;
+    for (path, bytes) in entries {
+        let time = bytes.as_ref().and(times.get(path)).copied().and_then(millis);
+        out.push(match (bytes, time) {
+            (None, _) => 5,
+            (Some(_), None) => 1,
+            (Some(_), Some(_)) => 8,
+        });
+        put_path(&mut out, path)?;
+        if let Some(ms) = time {
+            out.extend_from_slice(&ms.to_le_bytes());
+        }
+        if let Some(bytes) = bytes {
+            put_bytes(&mut out, bytes);
+        }
+    }
+    Ok(out)
+}
+
+/// The mirror, the snapshot and the times of its files of [`encode_timed_snapshot`], or of
+/// [`encode_snapshot`] (no times); anything else than folders and files fails with
+/// `InvalidData`.
+pub fn decode_snapshot(data: &[u8]) -> io::Result<(u64, Snapshot, Times)> {
+    if data.get(4) != Some(&TIMED) {
+        let batch = Batch::decode(data)?;
+        let entries = batch
+            .changes
+            .into_iter()
+            .map(|change| match change {
+                Change::CreateDir { path } => Ok((path, None)),
+                Change::Write { path, bytes } => Ok((path, Some(bytes))),
+                _ => Err(invalid("a snapshot holds folders and files only")),
+            })
+            .collect::<io::Result<_>>()?;
+        return Ok((batch.mirror, entries, Times::new()));
+    }
+    let mut at = Reader(data);
+    if at.take(4)? != MAGIC {
+        return Err(invalid("no snapshot of this version"));
+    }
+    at.take(1)?;
+    let mirror = at.u64()?;
+    if at.u64()? != 1 {
+        return Err(invalid("a snapshot is numbered from 1"));
+    }
+    let count = at.u32()?;
+    let (mut entries, mut times) = (Vec::with_capacity(count.min(1 << 16) as usize), Times::new());
+    for _ in 0..count {
+        match at.take(1)?[0] {
+            1 => entries.push((at.path()?, Some(at.bytes()?))),
+            5 => entries.push((at.path()?, None)),
+            8 => {
+                let path = at.path()?;
+                let time = UNIX_EPOCH.checked_add(Duration::from_millis(at.u64()?)).ok_or_else(|| invalid("no time"))?;
+                entries.push((path.clone(), Some(at.bytes()?)));
+                times.insert(path, time);
+            }
+            _ => return Err(invalid("a snapshot holds folders and files only")),
+        }
+    }
+    if !at.0.is_empty() {
+        return Err(invalid("data after the last change"));
+    }
+    Ok((mirror, entries, times))
+}
+
+/// An answer of the worker, with the id of the mirror of the batch or load it answers.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Answer {
+    /// The changes up to `last` are made.
+    Done { mirror: u64, last: u64 },
+    /// Change `number` could not be made, nor anything of the mirror after it.
+    Failed { mirror: u64, number: u64, message: String },
+    /// The folder `path` as the worker read it ([`encode_timed_snapshot`]) after the changes of
+    /// the mirror up to `as_of`.
+    Loaded { mirror: u64, path: PathBuf, as_of: u64, snapshot: Vec<u8> },
+    /// The folder `path` could not be read.
+    NotLoaded { mirror: u64, path: PathBuf, message: String },
+}
+
 /// Makes `change` on `fs`, as the worker makes it on the private file system.
 pub fn apply(fs: &dyn FileSystem, change: &Change) -> io::Result<()> {
     match change {
@@ -209,6 +360,7 @@ pub fn apply(fs: &dyn FileSystem, change: &Change) -> io::Result<()> {
         Change::RemoveDir { path } => fs.remove_dir(path),
         Change::CreateDir { path } => fs.create_dir_all(path),
         Change::Flush { path } => fs.flush(path),
+        Change::Append { path, bytes } => fs.append(path, bytes),
     }
 }
 
@@ -217,6 +369,18 @@ pub fn apply(fs: &dyn FileSystem, change: &Change) -> io::Result<()> {
 /// (the private file system has none).
 pub fn snapshot(fs: &dyn FileSystem, root: &Path) -> io::Result<Vec<(PathBuf, Option<Vec<u8>>)>> {
     tree(fs, root)?.into_iter().map(|(path, is_dir)| Ok(if is_dir { (path, None) } else { (path.clone(), Some(fs.read(&path)?)) })).collect()
+}
+
+/// The change times of the files of [`snapshot`] `root` that have one, as the worker
+/// sends them with it ([`encode_timed_snapshot`]).
+pub fn times(fs: &dyn FileSystem, root: &Path) -> io::Result<Times> {
+    let mut out = Times::new();
+    for (path, is_dir) in tree(fs, root)? {
+        if let Some(time) = (!is_dir).then(|| fs.stat(&path)).transpose()?.and_then(|stat| stat.modified) {
+            out.insert(path, time);
+        }
+    }
+    Ok(out)
 }
 
 /// The paths of [`snapshot`], each with whether it is a folder.
@@ -252,6 +416,9 @@ struct Log {
     /// Why the worker could not make a change: later changes are refused, none is handed
     /// out and no answer is taken any more.
     failed: Option<String>,
+    /// No change is dated before this: the time of the last change, or just after the
+    /// latest time a load gave a file.
+    earliest: Option<SystemTime>,
 }
 
 /// Files in memory whose changes are logged for the disk (see the module). Reads never
@@ -261,6 +428,8 @@ struct Log {
 pub struct MirrorFs {
     mem: MemoryFs,
     log: Mutex<Log>,
+    /// Milliseconds since 1970 by the clock of the page; none: the system's (native tests).
+    clock: Option<fn() -> u64>,
     nonce: u64,
     /// The [`FileSystem::id`], new with every [`MirrorFs::load`].
     id: AtomicU64,
@@ -273,7 +442,20 @@ impl MirrorFs {
     /// An empty mirror. `nonce` is drawn by the page (`crypto.getRandomValues`): the hash
     /// seeds of std are the same in every browser.
     pub fn new(nonce: u64) -> MirrorFs {
-        MirrorFs { mem: MemoryFs::new(), log: Mutex::new(Log { next: 1, ..Log::default() }), nonce, id: AtomicU64::new(MIRROR_IDS.fetch_add(1, Ordering::Relaxed)) }
+        MirrorFs { mem: MemoryFs::new(), log: Mutex::new(Log { next: 1, ..Log::default() }), nonce, clock: None, id: AtomicU64::new(MIRROR_IDS.fetch_add(1, Ordering::Relaxed)) }
+    }
+
+    /// The mirror tells the time of `clock` (milliseconds since 1970: `Date.now()` of the
+    /// page) as [`FileSystem::now`] and dates its writes by it: std has no clock in the
+    /// browser.
+    pub fn with_clock(self, clock: fn() -> u64) -> MirrorFs {
+        MirrorFs { clock: Some(clock), ..self }
+    }
+
+    /// [`MirrorFs::load_with_times`] of a snapshot without times (a worker of version 1):
+    /// its files have none.
+    pub fn load(&self, mirror: u64, as_of: u64, entries: impl IntoIterator<Item = (PathBuf, Option<Vec<u8>>)>) -> io::Result<()> {
+        self.load_with_times(mirror, as_of, entries, &Times::new())
     }
 
     /// Takes a folder as the disk holds it (a [`snapshot`] of the worker for the mirror
@@ -285,8 +467,9 @@ impl MirrorFs {
     /// knew of its files. Refused with `ResourceBusy` when the snapshot is older than a
     /// change logged (`as_of < logged`), with `InvalidInput` for another mirror, and after
     /// [`MirrorFs::fail`] with its message for good: a new mirror (a load of the page) is
-    /// needed.
-    pub fn load(&self, mirror: u64, as_of: u64, entries: impl IntoIterator<Item = (PathBuf, Option<Vec<u8>>)>) -> io::Result<()> {
+    /// needed. Each file takes its time of `times` (none when it has no time there), and
+    /// later writes are dated after all of them.
+    pub fn load_with_times(&self, mirror: u64, as_of: u64, entries: impl IntoIterator<Item = (PathBuf, Option<Vec<u8>>)>, times: &Times) -> io::Result<()> {
         let mut log = self.log();
         if let Some(message) = &log.failed {
             return Err(io::Error::other(message.clone()));
@@ -328,7 +511,14 @@ impl MirrorFs {
         for (path, bytes) in entries {
             match bytes {
                 None => self.mem.create_dir_all(&path)?,
-                Some(bytes) => self.mem.write(&path, &bytes)?,
+                Some(bytes) => {
+                    self.mem.write(&path, &bytes)?;
+                    let time = times.get(&path).copied();
+                    self.mem.set_modified(&path, time)?;
+                    if let Some(after) = time.and_then(|t| t.checked_add(Duration::from_millis(1))) {
+                        log.earliest = log.earliest.max(Some(after));
+                    }
+                }
             }
         }
         log.confirmed = log.confirmed.max(as_of);
@@ -379,6 +569,37 @@ impl MirrorFs {
         true
     }
 
+    /// Takes an answer of the worker: a confirmation or failure as [`MirrorFs::confirm`]
+    /// and [`MirrorFs::fail`] do, a snapshot as [`MirrorFs::load`] does. A load answers with
+    /// its folder and whether the mirror took it: a snapshot of another folder than the
+    /// answer names, or a damaged one, fails with `InvalidData` and changes nothing. Like
+    /// every answer, a load's answer for another mirror (the mirror of a project closed
+    /// meanwhile, or this one before its last load) is ignored: none.
+    pub fn answer(&self, answer: Answer) -> Option<(PathBuf, io::Result<()>)> {
+        match answer {
+            Answer::Loaded { mirror, .. } | Answer::NotLoaded { mirror, .. } if mirror != self.id() => None,
+            Answer::Done { mirror, last } => {
+                self.confirm(mirror, last);
+                None
+            }
+            Answer::Failed { mirror, number, message } => {
+                self.fail(mirror, number, &message);
+                None
+            }
+            Answer::Loaded { mirror, path, as_of, snapshot } => {
+                let loaded = decode_snapshot(&snapshot).and_then(|(of, entries, times)| {
+                    let root = entries.first().map(|(root, _)| wire(root)).transpose()?;
+                    if of != mirror || root.is_none() || root != Some(wire(&path)?) {
+                        return Err(invalid("a snapshot of another folder or mirror than the answer names"));
+                    }
+                    self.load_with_times(mirror, as_of, entries, &times)
+                });
+                Some((path, loaded))
+            }
+            Answer::NotLoaded { path, message, .. } => Some((path, Err(io::Error::other(message)))),
+        }
+    }
+
     /// Why changes are refused, after [`MirrorFs::fail`].
     pub fn failure(&self) -> Option<String> {
         self.log().failed.clone()
@@ -387,6 +608,13 @@ impl MirrorFs {
     /// The number of the last change logged.
     pub fn logged(&self) -> u64 {
         self.log().next - 1
+    }
+
+    /// The number of the last change handed out ([`MirrorFs::take`]): a load asked for
+    /// after it reads the folder as of this change, since the worker makes the changes and
+    /// the loads in the order they were sent (a failure arrives before the load's answer).
+    pub fn handed(&self) -> u64 {
+        self.log().handed
     }
 
     /// The number of the last change the worker confirmed: every change up to it is made
@@ -401,6 +629,12 @@ impl MirrorFs {
     /// has the order of the memory. A path the worker could not make ([`wire`]) is
     /// refused before the memory changes.
     fn change(&self, paths: &[&Path], make: impl FnOnce(&MemoryFs) -> io::Result<bool>, change: impl FnOnce() -> Change) -> io::Result<()> {
+        self.change_at(paths, |m, _| make(m), change)
+    }
+
+    /// [`MirrorFs::change`] whose `make` dates the files it writes by the time it is given:
+    /// the page's clock, never before the time of the change before or of a file loaded.
+    fn change_at(&self, paths: &[&Path], make: impl FnOnce(&MemoryFs, SystemTime) -> io::Result<bool>, change: impl FnOnce() -> Change) -> io::Result<()> {
         let mut log = self.log();
         if let Some(message) = &log.failed {
             return Err(io::Error::other(message.clone()));
@@ -408,7 +642,9 @@ impl MirrorFs {
         for path in paths {
             wire(path)?;
         }
-        if make(&self.mem)? {
+        let at = self.now().max(log.earliest.unwrap_or(UNIX_EPOCH));
+        if make(&self.mem, at)? {
+            log.earliest = Some(at);
             log.pending.push(change());
             log.next += 1;
         }
@@ -416,9 +652,11 @@ impl MirrorFs {
     }
 }
 
-/// `stat` without its change time (see the module).
-fn timeless(stat: Stat) -> Stat {
-    Stat { modified: None, ..stat }
+/// The file `path` `written` is dated `at` (see the module); a change: true.
+fn dated(mem: &MemoryFs, path: &Path, at: SystemTime, written: io::Result<()>) -> io::Result<bool> {
+    written?;
+    mem.set_modified(path, Some(at))?;
+    Ok(true)
 }
 
 impl FileSystem for MirrorFs {
@@ -427,11 +665,11 @@ impl FileSystem for MirrorFs {
     }
 
     fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        self.change(&[path], |m| m.write(path, bytes).map(|_| true), || Change::Write { path: path.to_path_buf(), bytes: bytes.to_vec() })
+        self.change_at(&[path], |m, at| dated(m, path, at, m.write(path, bytes)), || Change::Write { path: path.to_path_buf(), bytes: bytes.to_vec() })
     }
 
     fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
-        self.change(&[path], |m| m.create_new(path, bytes).map(|_| true), || Change::Write { path: path.to_path_buf(), bytes: bytes.to_vec() })
+        self.change_at(&[path], |m, at| dated(m, path, at, m.create_new(path, bytes)), || Change::Write { path: path.to_path_buf(), bytes: bytes.to_vec() })
     }
 
     fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
@@ -454,11 +692,11 @@ impl FileSystem for MirrorFs {
     }
 
     fn list(&self, dir: &Path) -> io::Result<Vec<Entry>> {
-        Ok(self.mem.list(dir)?.into_iter().map(|e| Entry { stat: timeless(e.stat), ..e }).collect())
+        self.mem.list(dir)
     }
 
     fn stat(&self, path: &Path) -> io::Result<Stat> {
-        self.mem.stat(path).map(timeless)
+        self.mem.stat(path)
     }
 
     /// Logs a barrier and returns at once: the page cannot wait for the worker. Once
@@ -477,6 +715,36 @@ impl FileSystem for MirrorFs {
 
     fn nonce(&self) -> u64 {
         self.nonce
+    }
+
+    fn now(&self) -> SystemTime {
+        match self.clock {
+            Some(clock) => UNIX_EPOCH + Duration::from_millis(clock()),
+            None => SystemTime::now(),
+        }
+    }
+
+    /// The number of the last change logged.
+    fn barrier(&self) -> u64 {
+        self.logged()
+    }
+
+    /// The worker confirmed the changes up to `mark`: with a barrier among them, what came
+    /// before it is durable. Refused for good once the worker could not make a change.
+    fn durable(&self, mark: u64) -> io::Result<bool> {
+        let log = self.log();
+        if log.confirmed >= mark {
+            return Ok(true);
+        }
+        match &log.failed {
+            Some(message) => Err(io::Error::other(message.clone())),
+            None => Ok(false),
+        }
+    }
+
+    /// Logs the bytes added ([`Change::Append`]), not the whole file.
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.change_at(&[path], |m, at| dated(m, path, at, m.append(path, bytes)), || Change::Append { path: path.to_path_buf(), bytes: bytes.to_vec() })
     }
 }
 

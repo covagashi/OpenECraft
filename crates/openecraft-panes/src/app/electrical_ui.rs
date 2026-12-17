@@ -34,30 +34,33 @@ pub fn table_grid(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usi
         ui.weak(tr("Nothing to show."));
         return;
     }
-    egui::ScrollArea::both().id_salt(id).max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
-        egui::Grid::new(id).striped(true).spacing([10.0, 3.0]).show(ui, |ui| {
-            ui.label("");
-            for h in t.header_texts() {
-                ui.label(RichText::new(h).strong());
+    egui::ScrollArea::both().id_salt(id).max_height(260.0).auto_shrink([false, true]).show(ui, |ui| table_rows(ui, id, t, jump));
+}
+
+/// The header and the rows of [`table_grid`], without a scroll area of their own.
+pub fn table_rows(ui: &mut egui::Ui, id: &str, t: &Table, jump: &mut Option<(usize, u64)>) {
+    egui::Grid::new(id).striped(true).spacing([10.0, 3.0]).show(ui, |ui| {
+        ui.label("");
+        for h in t.header_texts() {
+            ui.label(RichText::new(h).strong());
+        }
+        ui.end_row();
+        for (row, target) in t.rows.iter().zip(&t.targets) {
+            match target {
+                Some(tg) => {
+                    if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
+                        *jump = Some(*tg);
+                    }
+                }
+                None => {
+                    ui.label("");
+                }
+            }
+            for c in row {
+                ui.label(c);
             }
             ui.end_row();
-            for (row, target) in t.rows.iter().zip(&t.targets) {
-                match target {
-                    Some(tg) => {
-                        if icons::button(ui, Icon::Next, tr("Click to show")).clicked() {
-                            *jump = Some(*tg);
-                        }
-                    }
-                    None => {
-                        ui.label("");
-                    }
-                }
-                for c in row {
-                    ui.label(c);
-                }
-                ui.end_row();
-            }
-        });
+        }
     });
 }
 

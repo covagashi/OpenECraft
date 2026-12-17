@@ -261,7 +261,7 @@ pub fn find(prj: &Project, q: &Query) -> Vec<Hit> {
             out.push(Hit { kind: Kind::Page, page: Some(pi), item: 0, text: format!("{} {}", pg.name, pg.description).trim().to_string() });
         }
         for s in &pg.symbols {
-            let func = prj.symbol(&s.sym).map(|d| d.func);
+            let func = prj.symbol(&s.sym).map(|d| s.func(&d));
             if func == Some(Func::Terminal) || matches!(func, Some(Func::Plug(_))) {
                 let t = format!("{}:{}", s.tag, if func == Some(Func::Terminal) { s.terminal_key() } else { s.label.clone() });
                 if q.wants(Kind::Terminal) && q.matches(&t) {
@@ -270,7 +270,7 @@ pub fn find(prj: &Project, q: &Query) -> Vec<Hit> {
             } else if q.wants(Kind::Device) && !s.tag.is_empty() && q.matches(&s.tag) && devices.insert(s.tag.clone()) {
                 out.push(Hit { kind: Kind::Device, page: Some(pi), item: s.id, text: s.tag.clone() });
             }
-            if q.wants(Kind::FunctionText) && q.matches(&s.function_text) {
+            if !s.is_placement() && q.wants(Kind::FunctionText) && q.matches(&s.function_text) {
                 out.push(Hit { kind: Kind::FunctionText, page: Some(pi), item: s.id, text: s.function_text.replace('\n', " ") });
             }
         }
@@ -279,9 +279,12 @@ pub fn find(prj: &Project, q: &Query) -> Vec<Hit> {
                 out.push(Hit { kind: Kind::Text, page: Some(pi), item: t.id, text: t.text.replace('\n', " ") });
             }
         }
-        for w in &pg.wires {
-            if q.wants(Kind::WireNumber) && !w.number.is_empty() && q.matches(&w.number) && numbers.insert(w.number.clone()) {
-                out.push(Hit { kind: Kind::WireNumber, page: Some(pi), item: w.id, text: w.number.clone() });
+        if q.wants(Kind::WireNumber) {
+            // The number of a connection is on its definition points; the hit is their wire.
+            for c in pg.conn_defs.iter().filter(|c| !c.number.is_empty() && q.matches(&c.number)) {
+                if pg.wires.iter().any(|w| w.id == c.line && c.lies_on(w)) && numbers.insert(c.number.clone()) {
+                    out.push(Hit { kind: Kind::WireNumber, page: Some(pi), item: c.line, text: c.number.clone() });
+                }
             }
         }
     }

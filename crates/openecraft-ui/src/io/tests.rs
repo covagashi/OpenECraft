@@ -1,4 +1,5 @@
 use super::*;
+use openecraft_base::fsys::{FileSystem, MemoryFs};
 
 #[test]
 fn short_names_and_mime_types() {
@@ -73,6 +74,26 @@ fn the_store_keeps_values_by_key() {
     again.load(&ctx, "project");
     assert_eq!(again.poll().and_then(|(_, v)| v), Some(b"two".to_vec()));
     assert!(data_dir("OpenECraft").ends_with(std::path::Path::new("OpenECraft").join("data")));
+}
+
+#[test]
+fn a_value_stored_after_another_is_written_only_when_that_one_was() {
+    let dir = std::env::temp_dir().join(format!("openecraft-ui-store-after-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let store = Store::at(dir.display().to_string());
+    let ctx = egui::Context::default();
+    store.store("where", b"old".to_vec());
+    // The project cannot be written (the quota): the mark that names it newer is not either.
+    std::fs::create_dir_all(dir.join("project").join("blocked")).unwrap();
+    store.store("project", b"new".to_vec());
+    store.store_after("where", b"new".to_vec(), "project");
+    store.load(&ctx, "where");
+    assert_eq!(store.poll(), Some(("where".into(), Some(b"old".to_vec()))));
+    std::fs::remove_dir_all(dir.join("project")).unwrap();
+    store.store("project", b"new".to_vec());
+    store.store_after("where", b"new".to_vec(), "project");
+    store.load(&ctx, "where");
+    assert_eq!(store.poll(), Some(("where".into(), Some(b"new".to_vec()))));
 }
 
 #[test]
@@ -210,4 +231,160 @@ fn a_job_of_another_project_stops_the_one_running() {
     assert!(!jobs.knows(1));
     jobs.submit(job(3), false);
     assert!(jobs.next().is_none(), "then jobs wait again");
+}
+
+/// The worker of the private file system as `opfs.js` answers, on a disk in memory.
+fn worker(state: &Arc<Mutex<Opfs>>, disk: &dyn FileSystem, data: &[u8]) {
+    let batch = mirror::Batch::decode(data).unwrap();
+    for change in &batch.changes {
+        mirror::apply(disk, change).unwrap();
+    }
+    state.lock().unwrap().answers.push(mirror::Answer::Done { mirror: batch.mirror, last: batch.last() });
+}
+
+#[test]
+fn the_glue_hands_batches_to_the_worker_and_its_answers_to_the_mirror() {
+    let state = Arc::new(Mutex::new(Opfs::default()));
+    let mirror = MirrorFs::new(1);
+    let disk = MemoryFs::new();
+    assert!(state.lock().unwrap().batch(&mirror).is_none(), "nothing to send");
+    mirror.create_dir_all(Path::new("/p")).unwrap();
+    mirror.write(Path::new("/p/a"), b"a").unwrap();
+    mirror.flush(Path::new("/p/a")).unwrap();
+    let data = state.lock().unwrap().batch(&mirror).unwrap();
+    worker(&state, &disk, &data);
+    assert!(state.lock().unwrap().deliver(&mirror).is_empty(), "no load answered");
+    assert_eq!(mirror.confirmed(), 3);
+    assert_eq!(disk.read(Path::new("/p/a")).unwrap(), b"a");
+    // A second mirror loads what the worker made.
+    let fresh = MirrorFs::new(2);
+    let snapshot = mirror::encode_snapshot(fresh.id(), &mirror::snapshot(&disk, Path::new("/p")).unwrap()).unwrap();
+    state.lock().unwrap().answers.push(mirror::Answer::Loaded { mirror: fresh.id(), path: "/p".into(), as_of: 0, snapshot });
+    let loads = state.lock().unwrap().deliver(&fresh);
+    assert_eq!(loads.len(), 1);
+    assert_eq!(loads[0].0, Path::new("/p"));
+    assert!(loads[0].1.is_ok());
+    assert_eq!(fresh.read(Path::new("/p/a")).unwrap(), b"a");
+}
+
+#[test]
+fn a_stopped_worker_fails_the_mirror_so_that_nothing_is_lost_silently() {
+    let state = Arc::new(Mutex::new(Opfs::default()));
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/p")).unwrap();
+    let handed = state.lock().unwrap().batch(&mirror).unwrap();
+    state.lock().unwrap().stopped = Some("the worker stopped".into());
+    state.lock().unwrap().deliver(&mirror);
+    assert_eq!(mirror.failure().as_deref(), Some("the worker stopped"), "the change handed out is not made");
+    assert!(mirror.write(Path::new("/p/a"), b"a").is_err());
+    assert!(!handed.is_empty());
+
+    let later = MirrorFs::new(2);
+    later.create_dir_all(Path::new("/q")).unwrap();
+    assert!(state.lock().unwrap().batch(&later).is_none(), "nothing is sent to a stopped worker");
+    assert_eq!(later.failure().as_deref(), Some("the worker stopped"));
+}
+
+/// The worker answers a load as of the last change handed out before it, which the page
+/// sends along: after a load gave the mirror a new id, a second load is still taken.
+#[test]
+fn a_mirror_loads_again_after_a_load() {
+    let state = Arc::new(Mutex::new(Opfs::default()));
+    let mirror = MirrorFs::new(1);
+    let disk = MemoryFs::new();
+    mirror.create_dir_all(Path::new("/p")).unwrap();
+    let data = state.lock().unwrap().batch(&mirror).unwrap();
+    worker(&state, &disk, &data);
+    state.lock().unwrap().deliver(&mirror);
+    for folder in ["/p", "/p", "/q"] {
+        disk.create_dir_all(Path::new(folder)).unwrap();
+        let request = state.lock().unwrap().load(&mirror, Path::new(folder)).unwrap();
+        assert_eq!((request.mirror, request.path.as_str(), request.handed), (mirror.id(), folder, 1));
+        let snapshot = mirror::encode_snapshot(request.mirror, &mirror::snapshot(&disk, Path::new(folder)).unwrap()).unwrap();
+        state.lock().unwrap().answers.push(mirror::Answer::Loaded { mirror: request.mirror, path: folder.into(), as_of: request.handed, snapshot });
+        let loads = state.lock().unwrap().deliver(&mirror);
+        assert!(loads[0].1.is_ok(), "{folder}: {:?}", loads[0].1);
+    }
+}
+
+/// The page has the worker of the private file system beside it (trunk copies it), and
+/// the worker reads the fields the glue sends.
+#[test]
+fn the_page_ships_the_worker_of_the_private_file_system() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../openecraft");
+    let read = |path: &str| std::fs::read_to_string(dir.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert!(read("index.html").contains("rel=\"copy-file\" href=\"opfs.js\""));
+    let worker = read("opfs.js");
+    assert!(worker.contains("load(message.mirror, message.load, message.handed, message.timed === true)"));
+    assert!(worker.contains("else if (message.end) self.close();"), "the glue ends the worker with a message");
+    assert!(std::fs::read_to_string(dir.join("../installer/docker/check-editor-web.sh")).unwrap().contains("worker.js opfs.js"));
+}
+
+/// A batch refused because the worker stopped fails the mirror at the first change not
+/// confirmed, not at its own first: a barrier handed out before is not passed.
+#[test]
+fn a_batch_for_a_stopped_worker_fails_at_the_first_change_not_confirmed() {
+    let state = Arc::new(Mutex::new(Opfs::default()));
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/p")).unwrap();
+    mirror.write(Path::new("/p/a"), b"a").unwrap();
+    mirror.flush(Path::new("/p/a")).unwrap();
+    let handed = mirror.handed();
+    assert!(state.lock().unwrap().batch(&mirror).is_some());
+    assert_eq!(mirror.handed(), 3);
+    assert_eq!(handed, 0);
+    state.lock().unwrap().stopped = Some("the worker stopped".into());
+    mirror.write(Path::new("/p/b"), b"b").unwrap();
+    assert!(state.lock().unwrap().batch(&mirror).is_none());
+    state.lock().unwrap().deliver(&mirror);
+    assert_eq!(mirror.failure().as_deref(), Some("the worker stopped"));
+    assert_eq!(mirror.confirmed(), 0, "the barrier sent before is not confirmed");
+}
+
+/// The answer of a lock given back meanwhile says nothing of the folder: it is not held
+/// until the worker answered every lock and unlock.
+#[test]
+fn a_lock_counts_only_once_every_answer_arrived() {
+    let mut state = Opfs::default();
+    assert_eq!(state.held("/p"), None, "never asked for");
+    state.ask("/p".into());
+    state.ask("/p".into());
+    state.locked("/p".into(), true);
+    assert_eq!(state.held("/p"), None, "locked and given back: the answer of the lock comes late");
+    state.ask("/p".into());
+    state.locked("/p".into(), false);
+    assert_eq!(state.held("/p"), None, "the second lock is not answered");
+    state.locked("/p".into(), false);
+    assert_eq!(state.held("/p"), Some(false), "another tab has it");
+    // Locked twice and unlocked once, the worker still holds it.
+    for _ in 0..3 {
+        state.ask("/q".into());
+    }
+    for _ in 0..3 {
+        state.locked("/q".into(), true);
+    }
+    assert_eq!(state.held("/q"), Some(true));
+}
+
+/// After the worker stopped a load is refused and fails the mirror: changes handed out
+/// may never have reached it, and a snapshot without them would drop them unnoticed.
+#[test]
+fn a_load_after_the_worker_stopped_is_refused() {
+    let state = Arc::new(Mutex::new(Opfs::default()));
+    let mirror = MirrorFs::new(1);
+    mirror.create_dir_all(Path::new("/p")).unwrap();
+    assert!(state.lock().unwrap().batch(&mirror).is_some());
+    state.lock().unwrap().stopped = Some("the worker stopped".into());
+    assert!(state.lock().unwrap().load(&mirror, Path::new("/p")).is_err());
+    assert_eq!(mirror.failure().as_deref(), Some("the worker stopped"));
+    assert_eq!(mirror.confirmed(), 0);
+}
+
+#[test]
+fn the_worker_of_the_private_file_system_is_asked_for_by_the_build() {
+    // A cache in between keeps no worker of another build for a page with a build ID.
+    assert_eq!(opfs_script(Some("4f2a9c1")), "opfs.js?build=4f2a9c1");
+    assert_eq!(opfs_script(Some(" v1.2 +local/x ")), "opfs.js?build=v1.2%20%2Blocal%2Fx");
+    assert_eq!(opfs_script(Some(" ")), "opfs.js");
+    assert_eq!(opfs_script(None), "opfs.js");
 }

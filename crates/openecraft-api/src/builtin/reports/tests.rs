@@ -112,6 +112,106 @@ fn the_context_commands_of_the_area_are_typed() {
     }
 }
 
+#[test]
+fn run_report_definition_lists_the_objects_a_definition_keeps_without_storing_it() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "page", "filter": "page.symbols > 0", "columns": [{ "header": "Page", "format": "page.name" }] }).to_string();
+    let mut after = prj.clone();
+    let out = p.run(p.command("run_report_definition").unwrap(), &mut after, json!({ "definition": def }).as_object().unwrap()).unwrap();
+    assert_eq!(out["headers"], json!(["Page"]));
+    let names: Vec<&str> = out["rows"].as_array().unwrap().iter().map(|r| r[0].as_str().unwrap()).collect();
+    let expected: Vec<&str> = prj.pages.iter().filter(|pg| !pg.symbols.is_empty()).map(|pg| pg.name.as_str()).collect();
+    assert_eq!(names, expected);
+    assert_eq!(after, prj);
+    let def = json!({ "root": "page", "groups": ["page.type"], "columns": [{ "header": "Pages", "aggregate": "count" }], "total": true }).to_string();
+    let out = p.run(p.command("run_report_definition").unwrap(), &mut after, json!({ "definition": def }).as_object().unwrap()).unwrap();
+    assert_eq!(out["rows"].as_array().unwrap().last(), Some(&json!([prj.pages.len().to_string()])));
+    let bad = json!({ "definition": "{\"root\": \"nothing\"}" });
+    assert!(p.run(p.command("run_report_definition").unwrap(), &mut after, bad.as_object().unwrap()).is_err());
+}
+
+#[test]
+fn run_report_definition_lists_the_nets_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "net", "filter": "named", "columns": [{ "header": "Potential", "format": "name" }, { "header": "Pages", "format": "pages" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|r| !r[0].as_str().unwrap().is_empty() && !r[1].as_str().unwrap().is_empty()), "{rows:?}");
+}
+
+#[test]
+fn run_report_definition_lists_the_plc_channels_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "plc_channel", "columns": [{ "header": "Address", "format": "address" }, { "header": "Type", "format": "plc.type" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows.iter().all(|r| ["DI", "DO", "AI", "AO", "IO"].contains(&r[1].as_str().unwrap())), "{rows:?}");
+}
+
+#[test]
+fn run_report_definition_lists_the_hoses_and_the_tubing_of_the_analysis() {
+    let (p, _) = setup();
+    let prj = openecraft_core::sample::example("pneumatic_press").unwrap();
+    let def = json!({ "root": "hose", "columns": [{ "header": "Hose no.", "format": "number" }, { "header": "Length", "format": "hose.length", "aggregate": "sum" }], "total": true }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(rows.len() > 1, "{rows:?}");
+    assert!(rows[..rows.len() - 1].iter().all(|r| !r[0].as_str().unwrap().is_empty()), "{rows:?}");
+    let def = json!({ "root": "tubing", "columns": [{ "header": "Pieces", "format": "pieces" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let pieces: usize = out["rows"].as_array().unwrap().iter().map(|r| r[0].as_str().unwrap().parse::<usize>().unwrap()).sum();
+    assert_eq!(pieces, rows.len() - 1, "every hose is a piece of tubing");
+}
+
+#[test]
+fn run_report_definition_lists_the_pct_loops_of_the_analysis() {
+    let (p, _) = setup();
+    let prj = openecraft_core::sample::example("building_services").unwrap();
+    let def = json!({ "root": "pct_loop", "columns": [{ "header": "Loop", "format": "loop.name" }, { "header": "Functions", "format": "functions" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty(), "{rows:?}");
+    assert!(rows.iter().all(|r| !r[0].as_str().unwrap().is_empty()), "{rows:?}");
+    assert!(rows.iter().any(|r| r[1].as_str().unwrap().contains("TIC")), "{rows:?}");
+}
+
+#[test]
+fn run_report_definition_lists_the_markers_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "marker", "filter": "category_code = \"device\"", "columns": [{ "header": "Text", "format": "marker.text" }, { "header": "Count", "format": "count", "aggregate": "sum" }], "groups": ["category_code"] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert!(rows[0][1].as_str().unwrap().parse::<u32>().unwrap() > 1, "{rows:?}");
+}
+
+#[test]
+fn run_report_definition_lists_the_connections_of_the_analysis() {
+    let (p, prj) = setup();
+    let def = json!({ "root": "connection", "filter": "cable", "columns": [{ "header": "Key", "format": "connection.key" }, { "header": "Cable", "format": "cable" }] }).to_string();
+    let out = read_answer(&p, &prj, "run_report_definition", json!({ "definition": def }));
+    let rows = out["rows"].as_array().unwrap();
+    assert!(!rows.is_empty(), "{rows:?}");
+    assert!(rows.iter().all(|r| r[0].as_str().unwrap().contains('-') && !r[1].as_str().unwrap().is_empty()), "{rows:?}");
+}
+
+#[test]
+fn run_report_definition_lists_the_reserve_cores_and_open_connection_points() {
+    let (p, mut prj) = setup();
+    // Terminal 3 without its wires is open, and its core a reserve.
+    prj.pages[1].wires.retain(|w| w.a.x != 76.0 || w.a.y < 116.0);
+    let run = |def: serde_json::Value| read_answer(&p, &prj, "run_report_definition", json!({ "definition": def.to_string() }))["rows"].as_array().unwrap().clone();
+    let cores = run(json!({ "root": "cable_core", "columns": [{ "header": "Cable", "format": "cable_core.cable" }, { "header": "Core", "format": "core" }, { "header": "Reserve", "format": "reserve" }, { "header": "Source", "format": "source" }] }));
+    assert!(!cores.is_empty() && cores.iter().all(|r| !r[0].as_str().unwrap().is_empty() && (r[2] == "true") == r[3].as_str().unwrap().is_empty()), "{cores:?}");
+    assert!(cores.contains(&json!(["-W1", "GY", "true", ""])), "{cores:?}");
+    let open = run(json!({ "root": "terminal", "filter": "if(terminal.target, \"\", \"open\")", "columns": [{ "header": "Strip", "format": "strip" }, { "header": "Terminal", "format": "terminal.terminal" }] }));
+    let wired = run(json!({ "root": "terminal", "filter": "target", "columns": [{ "header": "Strip", "format": "strip" }, { "header": "Side", "format": "side" }] }));
+    assert!(!wired.is_empty() && wired.iter().all(|r| ["External", "Internal"].contains(&r[1].as_str().unwrap())), "{wired:?}");
+    assert_eq!(open, vec![json!(["-X1", "3"])]);
+}
+
 /// The demo project with terminal diagram blocks at =A1, =A1.P2, =A10 and =B1+CAB1, their pages
 /// generated (one step, undone exactly).
 fn blocks_at_levels() -> (crate::Plugins, Project) {
@@ -233,4 +333,230 @@ fn frozen_page(prj: &mut Project, block: &str, function: &str) -> u64 {
     pg.function = function.into();
     pg.report = Some(ReportPart { block: block.into(), frozen: Some(PageTable { source: "Other".into(), ..Default::default() }), ..Default::default() });
     pg.id
+}
+
+/// A user-defined parts list: devices with a part, a row per part number with how many use it.
+fn parts_by_number() -> Value {
+    json!({
+        "name": "parts_by_number",
+        "title": "Parts by number",
+        "root": "device",
+        "filter": "device.parts != \"\"",
+        "groups": ["device.parts"],
+        "sorts": [{ "format": "device.parts" }],
+        "columns": [{ "header": "Part", "format": "device.parts" }, { "header": "Qty", "format": "device.parts", "aggregate": "count" }],
+        "total": true,
+    })
+}
+
+#[test]
+fn a_defined_report_is_stored_listed_by_every_front_end_and_placed_by_a_report_block() {
+    use openecraft_core::model::ReportId;
+    let (p, prj) = setup();
+    let def = parts_by_number().to_string();
+    let stored = step(&p, &prj, "define_report", json!({ "definition": def }), true, &[]);
+    assert_eq!(stored.forms.report_defs.len(), 1);
+    assert_eq!(read_answer(&p, &stored, "list_report_definitions", json!({}))[0]["name"], "parts_by_number");
+    // The project's report is listed with the fixed ones and runs as its definition does.
+    let reports = p.reports_of(&stored);
+    let r = reports.iter().find(|r| r.name == "parts_by_number").expect("listed");
+    assert_eq!(crate::params::text(&r.title), "Parts by number");
+    assert!(p.reports_of(&prj).iter().all(|r| r.name != "parts_by_number"), "only in the project that defines it");
+    let mut an = openecraft_core::analysis::Analysis::build(&stored);
+    an.set_reports(reports.clone());
+    let table = an.report(&stored, ReportId::new("parts_by_number")).expect("a table");
+    let ran = read_answer(&p, &stored, "run_report_definition", json!({ "definition": def }));
+    assert_eq!(json!(table.rows), ran["rows"]);
+    assert!(table.rows.len() > 1 && table.sum_rows == 1, "{:?}", table.rows);
+    let devices: usize = table.rows[..table.rows.len() - 1].iter().map(|r| r[1].parse::<usize>().unwrap()).sum();
+    assert_eq!(table.rows.last().unwrap()[1], devices.to_string(), "the total counts every device of the rows");
+    // A report block places it on report pages.
+    let mut placed = stored.clone();
+    placed.report_blocks.push(ReportBlock { name: "Parts".into(), kind: ReportId::new("parts_by_number"), ..Default::default() });
+    let pages = report_blocks::generate_all_with(&mut placed, reports).unwrap();
+    assert!(pages > 0);
+    assert!(placed.pages.iter().any(|pg| pg.report.as_ref().is_some_and(|r| r.block == "Parts")));
+}
+
+#[test]
+fn a_definition_that_a_report_block_or_page_uses_is_not_deleted() {
+    use openecraft_core::model::{PageKind, ReportId};
+    let (p, prj) = setup();
+    let stored = step(&p, &prj, "define_report", json!({ "definition": parts_by_number().to_string() }), true, &[]);
+    let id = ReportId::new("parts_by_number");
+    let mut used = stored.clone();
+    used.report_blocks.push(ReportBlock { name: "Parts".into(), kind: id, ..Default::default() });
+    let page = used.new_id();
+    used.pages.push(openecraft_core::model::Page::new(page, "S77", "Parts", PageKind::Report(id)));
+    let delete = |prj: &Project| crate::builtin::step_testing::attempt(&p, prj, "delete_report", json!({ "name": "parts_by_number" })).0;
+    let error = delete(&used).unwrap_err();
+    assert!(error.contains("Parts") && error.contains("S77"), "{error}");
+    assert!(delete(&stored).is_ok());
+    // Nor does it get another name, which would leave the block and the page without it; a new title is no matter.
+    let mut def = stored.forms.report_defs[0].clone();
+    def.name = "parts".into();
+    assert_eq!(store_definition(&mut used, "parts_by_number", def.clone()).unwrap_err(), error);
+    store_definition(&mut stored.clone(), "parts_by_number", def.clone()).unwrap();
+    (def.name, def.title) = ("parts_by_number".into(), "Other".into());
+    store_definition(&mut used, "parts_by_number", def).unwrap();
+    assert_eq!(used.forms.report_defs[0].title, "Other");
+}
+
+#[test]
+fn a_definition_is_replaced_by_its_name_deleted_and_refused_when_it_cannot_run() {
+    let (p, prj) = setup();
+    let def = parts_by_number();
+    let once = step(&p, &prj, "define_report", json!({ "definition": def.to_string() }), true, &[]);
+    let mut renamed = def.clone();
+    renamed["title"] = json!("Parts");
+    let twice = step(&p, &once, "define_report", json!({ "definition": renamed.to_string() }), true, &[]);
+    assert_eq!(twice.forms.report_defs.len(), 1);
+    assert_eq!(twice.forms.report_defs[0].title, "Parts");
+    let refused = |d: Value| crate::builtin::step_testing::attempt(&p, &once, "define_report", json!({ "definition": d.to_string() })).0.unwrap_err();
+    let mut bad = def.clone();
+    bad["filter"] = json!("device.parts &");
+    refused(bad);
+    let mut builtin = def.clone();
+    builtin["name"] = json!("device_list");
+    assert!(refused(builtin).contains("device_list"));
+    let mut statistics = def.clone();
+    statistics["name"] = json!("project_statistics");
+    assert!(refused(statistics).contains("project_statistics"), "a report of another built-in plugin");
+    let mut spaced = def.clone();
+    spaced["name"] = json!("Parts List");
+    refused(spaced);
+    assert!(crate::builtin::step_testing::attempt(&p, &once, "define_report", json!({ "definition": "{" })).0.is_err());
+    let gone = step(&p, &twice, "delete_report", json!({ "name": "parts_by_number" }), true, &[]);
+    assert!(gone.forms.report_defs.is_empty());
+    assert!(crate::builtin::step_testing::attempt(&p, &gone, "delete_report", json!({ "name": "parts_by_number" })).0.is_err());
+}
+
+/// A plugin with a code step that adds a row counting the rows of the table it gets.
+struct Stepper;
+
+impl crate::Plugin for Stepper {
+    fn info(&self) -> crate::Info {
+        crate::Info { id: "stepper".into(), name: crate::Text::Borrowed("Stepper"), version: "1".into(), description: crate::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut crate::Registry) -> Result<(), String> {
+        reg.report_step("count_rows", "Count rows", |_, _, mut t| {
+            let n = t.rows.len();
+            t.push(vec!["Rows".into(), n.to_string()], None);
+            Ok(t)
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_code_step_of_a_plugin_changes_the_table_of_a_definition_everywhere_it_runs() {
+    use openecraft_core::model::ReportId;
+    let (mut p, prj) = setup();
+    p.add(&Stepper, crate::Origin::BuiltIn).unwrap();
+    let tool = crate::output::find("list_report_steps").unwrap();
+    let listed = (tool.run)(&p, None, &crate::Args(&serde_json::Map::new()), &mut crate::output::NoFiles).unwrap();
+    assert_eq!(listed, json!([{ "name": "count_rows", "title": "Count rows" }]));
+    let mut def = parts_by_number();
+    def["code"] = json!("count_rows");
+    let stored = step(&p, &prj, "define_report", json!({ "definition": def.to_string() }), true, &[]);
+    assert_eq!(stored.forms.report_defs[0].code, "count_rows");
+    let plain = openecraft_analysis::report_def::run_alone(&stored, &stored.forms.report_defs[0]).unwrap();
+    let mut an = openecraft_core::analysis::Analysis::build(&stored);
+    an.set_reports(p.reports_of(&stored));
+    let table = an.report(&stored, ReportId::new("parts_by_number")).expect("a table");
+    assert_eq!(table.rows.len(), plain.rows.len() + 1);
+    assert_eq!(table.rows.last().unwrap(), &vec!["Rows".to_string(), plain.rows.len().to_string()]);
+    let r = p.report_of(&stored, "parts_by_number").unwrap();
+    assert_eq!((r.run)(&stored, &an).unwrap().rows, table.rows);
+    // Without the plugin, and in the analysis without plugins, the report names the missing step: never the table without it.
+    let (bare, _) = setup();
+    for reports in [bare.reports_of(&stored), openecraft_analysis::builtin_reports(&stored)] {
+        let r = reports.iter().find(|r| r.name == "parts_by_number").expect("listed");
+        let t = (r.run)(&stored, &an).unwrap();
+        assert!(t.failed && t.rows.len() == 1 && t.rows[0][0].contains("count_rows"), "{:?}", t.rows);
+    }
+    let report = crate::output::find("report").unwrap();
+    let asked = serde_json::Map::from_iter([("kind".to_string(), json!("parts_by_number"))]);
+    let error = (report.run)(&bare, Some(&mut stored.clone()), &crate::Args(&asked), &mut crate::output::NoFiles).unwrap_err();
+    assert!(error.contains("count_rows"), "{error}");
+    def["code"] = json!("Not a name");
+    assert!(crate::builtin::step_testing::attempt(&p, &prj, "define_report", json!({ "definition": def.to_string() })).0.is_err());
+    // A command that generates report blocks without the plugins keeps the pages of such a block.
+    let mut placed = stored.clone();
+    placed.report_blocks.push(ReportBlock { name: "Parts".into(), kind: ReportId::new("parts_by_number"), ..Default::default() });
+    let reports = p.reports_of(&placed);
+    report_blocks::generate_all_with(&mut placed, reports).unwrap();
+    let done = read_answer(&p, &placed, "update_report_level", json!({}));
+    assert_eq!(done["skipped"], json!(["Parts"]), "{done}");
+}
+
+/// A plugin with a code step that declares it reads the printing area: it adds a row with the number of revisions.
+struct Revisions;
+
+impl crate::Plugin for Revisions {
+    fn info(&self) -> crate::Info {
+        crate::Info { id: "revisions".into(), name: crate::Text::Borrowed("Revisions"), version: "1".into(), description: crate::Text::Borrowed("") }
+    }
+
+    fn register(&self, reg: &mut crate::Registry) -> Result<(), String> {
+        use openecraft_core::report_queries::Area;
+        reg.report_step_reads("count_revisions", "Count revisions", &[Area::Printing], |rd, mut t| {
+            let n = rd.view(&[Area::Printing]).revisions.len();
+            t.push(vec!["Revisions".into(), n.to_string()], None);
+            Ok(t)
+        });
+        Ok(())
+    }
+}
+
+#[test]
+fn a_definition_with_a_declared_step_is_kept_by_an_unrelated_edit_and_computed_again_by_a_read_one() {
+    use openecraft_core::analysis::{Analysis, QueryDb};
+    use openecraft_core::model::ReportId;
+    let (mut p, prj) = setup();
+    p.add(&Revisions, crate::Origin::BuiltIn).unwrap();
+    p.add(&Stepper, crate::Origin::BuiltIn).unwrap();
+    let tool = crate::output::find("list_report_steps").unwrap();
+    let listed = (tool.run)(&p, None, &crate::Args(&serde_json::Map::new()), &mut crate::output::NoFiles).unwrap();
+    assert_eq!(listed, json!([{ "name": "count_revisions", "title": "Count revisions", "reads": ["printing"] }, { "name": "count_rows", "title": "Count rows" }]));
+
+    let mut declared = parts_by_number();
+    declared["code"] = json!("count_revisions");
+    let mut undeclared = parts_by_number();
+    undeclared["name"] = json!("parts_counted");
+    undeclared["code"] = json!("count_rows");
+    let prj = step(&p, &prj, "define_report", json!({ "definition": declared.to_string() }), true, &[]);
+    let mut prj = step(&p, &prj, "define_report", json!({ "definition": undeclared.to_string() }), true, &[]);
+    let reports = p.reports_of(&prj);
+    let of = |name: &str| reports.iter().find(|r| r.name == name).unwrap();
+    assert!(of("parts_by_number").reads.is_some() && of("parts_by_number").areas.contains(&openecraft_core::report_queries::Area::Printing));
+    assert!(of("parts_counted").reads.is_none() && of("parts_counted").key.is_none(), "an undeclared step keeps the definition reading everything");
+    assert_eq!(p.reports_of(&prj).iter().map(|r| r.key).collect::<Vec<_>>(), reports.iter().map(|r| r.key).collect::<Vec<_>>());
+
+    let analyse = |prj: &openecraft_core::model::Project, cache: &mut QueryDb| -> Analysis {
+        let mut an = cache.analyse(prj);
+        an.set_reports(p.reports_of(prj));
+        an
+    };
+    let id = ReportId::new("parts_by_number");
+    let mut cache = QueryDb::default();
+    let first = analyse(&prj, &mut cache);
+    let before = first.report(&prj, id).unwrap();
+    assert_eq!(before.rows.last().unwrap(), &vec!["Revisions".to_string(), prj.revisions.len().to_string()]);
+    assert_eq!(first.reports_computed(), 1);
+
+    prj.report_blocks.push(Default::default());
+    let an = analyse(&prj, &mut cache);
+    assert!(std::sync::Arc::ptr_eq(&before, &an.report(&prj, id).unwrap()), "kept after an unrelated edit");
+    assert_eq!(an.reports_computed(), 1);
+    assert!(an.reports_undeclared().is_empty(), "{:?}", an.reports_undeclared());
+
+    prj.revisions.push(Default::default());
+    let an = analyse(&prj, &mut cache);
+    let after = an.report(&prj, id).unwrap();
+    assert_eq!(after.rows.last().unwrap(), &vec!["Revisions".to_string(), prj.revisions.len().to_string()], "computed again: the step reads the revisions");
+    assert_eq!(an.reports_computed(), 2);
+    assert!(an.reports_undeclared().is_empty(), "{:?}", an.reports_undeclared());
+    assert_eq!(*after, (p.report_of(&prj, "parts_by_number").unwrap().run)(&prj, &an).unwrap(), "the same table as its run");
 }

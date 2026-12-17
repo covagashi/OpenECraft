@@ -136,11 +136,11 @@ pub fn side_places(def: &SymbolDef, s: &SymbolInst, side: TextSide) -> (TextPlac
     }
 }
 
-/// The counterparts a cross reference names: the text of each and its page.
-pub type XrefTargets = Vec<(String, usize)>;
+/// The counterparts a cross reference names: the text of each, its page and its symbol.
+pub type XrefTargets = Vec<(String, usize, u64)>;
 
 /// The cross reference of an interruption point: its text, ink and one entry per
-/// counterpart, the text that names it and its page (None for a point without name,
+/// counterpart, the text that names it, its page and its symbol (None for a point without name,
 /// or whose reference property field shows the references).
 pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &SymbolDef, s: &SymbolInst) -> Option<(String, Ink, XrefTargets)> {
     let key = s.interruption_key();
@@ -151,7 +151,7 @@ pub fn interruption_xref(prj: &Project, idx: &Index, page_i: usize, def: &Symbol
     if others.is_empty() {
         return Some(("?".to_string(), Ink::Error, Vec::new()));
     }
-    let targets: Vec<(String, usize)> = others.iter().map(|l| (references::interruption_text(prj, idx, page_i, s, l), l.page)).collect();
+    let targets: XrefTargets = others.iter().map(|l| (references::interruption_text(prj, idx, page_i, s, l), l.page, l.sym_id)).collect();
     let txt = targets.iter().map(|t| t.0.as_str()).collect::<Vec<_>>().join(" ");
     Some((txt, Ink::CrossRef, targets))
 }
@@ -186,33 +186,30 @@ pub(super) fn draw_xref(d: &mut dyn Draw, prj: &Project, idx: &Index, page_i: us
     let (_, xref) = interruption_places(def, s);
     let q = s.pos + xref.offset;
     put_text(d, q, &txt, SMALL_SIZE, xref, ink);
-    match targets.as_slice() {
-        [] => {}
-        [(_, page)] => {
-            if xref.angle == 0.0 {
-                link_text(d, q, &txt, SMALL_SIZE, xref.anchor, *page);
-            } else {
-                let area = place_area(q, &txt, SMALL_SIZE, xref);
-                d.link(area.min, area.max, *page);
-            }
+    if let [(_, page, id)] = targets[..] {
+        d.link_symbol(id);
+        if xref.angle == 0.0 {
+            link_text(d, q, &txt, SMALL_SIZE, xref.anchor, page);
+        } else {
+            let area = place_area(q, &txt, SMALL_SIZE, xref);
+            d.link(area.min, area.max, page);
         }
-        targets => {
-            let space = name_width(" ", SMALL_SIZE);
-            let widths: Vec<f32> = targets.iter().map(|t| name_width(&t.0, SMALL_SIZE)).collect();
-            let total: f32 = widths.iter().sum::<f32>() + space * (targets.len() - 1) as f32;
-            let mut x = match xref.anchor {
-                Anchor::Left => q.x,
-                Anchor::Center => q.x - total / 2.0,
-                Anchor::Right => q.x - total,
-            };
-            for (i, ((_, page), w)) in targets.iter().zip(&widths).enumerate() {
-                let end = x + w + if i + 1 < targets.len() { space } else { 0.0 };
-                let area = R::from_points(p(x, q.y - SMALL_SIZE * 0.7), p(end, q.y + SMALL_SIZE * 0.7));
-                let area = turned_area(q, area, xref.angle);
-                d.link(area.min, area.max, *page);
-                x = end;
-            }
-        }
+        return;
+    }
+    let total = d.measure(&txt, &txt, SMALL_SIZE);
+    let left = match xref.anchor {
+        Anchor::Left => q.x,
+        Anchor::Center => q.x - total / 2.0,
+        Anchor::Right => q.x - total,
+    };
+    let mut start = 0;
+    for (part, page, id) in &targets {
+        let x0 = left + d.measure(&txt[..start], &txt, SMALL_SIZE);
+        let x1 = x0 + d.measure(part, &txt, SMALL_SIZE);
+        let area = turned_area(q, R::from_points(p(x0, q.y - SMALL_SIZE * 0.7), p(x1, q.y + SMALL_SIZE * 0.7)), xref.angle);
+        d.link_symbol(*id);
+        d.link(area.min, area.max, *page);
+        start += part.len() + 1;
     }
 }
 

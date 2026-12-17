@@ -1,0 +1,59 @@
+# Uses of the function data of a placed symbol (`.function_text`, `.function_def`, and `.values` of holders named s, sym,
+# symbol, inst, edited or symbols[..]) outside tests, per file. A further placement of a function (roadmap 2.19) keeps none of
+# it: read through `Project::function_of(s)`, write to the symbol `Project::editable_function(id)` names. Holders with other
+# names are not seen for `.values`. Row types with fields of these names (strips, plugs, PLC points) are counted too.
+# Checked by openecraft/src/conventions/tests.rs; the counts may only fall.
+crates/openecraft-analysis/src/checks.rs 1
+crates/openecraft-analysis/src/reports.rs 3
+crates/openecraft-api/src/builtin/common.rs 1
+crates/openecraft-api/src/builtin/device_boxes.rs 2
+crates/openecraft-api/src/builtin/drawing.rs 1
+crates/openecraft-api/src/builtin/plc.rs 1
+crates/openecraft-api/src/builtin/plugs.rs 2
+crates/openecraft-api/src/builtin/properties.rs 1
+crates/openecraft-api/src/builtin/terminals.rs 1
+crates/openecraft-core/src/cross_select.rs 1
+crates/openecraft-core/src/inspection.rs 1
+crates/openecraft-core/src/pinout.rs 2
+crates/openecraft-core/src/render.rs 5
+crates/openecraft-core/src/revision.rs 4
+crates/openecraft-core/src/search.rs 3
+crates/openecraft-core/src/simulation/devices.rs 2
+crates/openecraft-core/src/singleline.rs 6
+crates/openecraft-core/src/tables.rs 10
+crates/openecraft-core/src/transfer.rs 2
+crates/openecraft-design/src/device_boxes.rs 2
+crates/openecraft-design/src/electrofluid.rs 2
+crates/openecraft-design/src/installation.rs 4
+crates/openecraft-design/src/macros.rs 3
+crates/openecraft-design/src/netlist.rs 1
+crates/openecraft-design/src/ops.rs 21
+crates/openecraft-design/src/plc.rs 11
+crates/openecraft-design/src/plc/channels.rs 6
+crates/openecraft-design/src/potentials.rs 1
+crates/openecraft-design/src/references.rs 3
+crates/openecraft-design/src/strips.rs 1
+crates/openecraft-dxf/src/dxf_import/symbols.rs 1
+crates/openecraft-kicad/src/kicad/board.rs 1
+crates/openecraft-model/src/engine/object.rs 2
+crates/openecraft-model/src/functions.rs 5
+crates/openecraft-model/src/identity.rs 1
+crates/openecraft-model/src/model/ops.rs 2
+crates/openecraft-model/src/model/plc_hw/bindings.rs 5
+crates/openecraft-model/src/parts.rs 3
+crates/openecraft-model/src/placements.rs 21
+crates/openecraft-model/src/properties.rs 16
+crates/openecraft-model/src/schema.rs 2
+crates/openecraft-model/src/structure/tag_fields.rs 2
+crates/openecraft-model/src/symlib.rs 1
+crates/openecraft-model/src/symlib/ema.rs 3
+crates/openecraft-model/src/text.rs 2
+crates/openecraft-model/src/translation.rs 2
+crates/openecraft-panes/src/app/plugs_ui.rs 2
+crates/openecraft-panes/src/app/properties_panel/steps.rs 9
+crates/openecraft-panes/src/app/symbol_editor.rs 1
+openecraft/src/app/drawing_ui.rs 4
+openecraft/src/app/engineering.rs 3
+openecraft/src/app/navigator.rs 2
+openecraft/src/app/properties_panel.rs 4
+openecraft/src/app/templates_ui.rs 3

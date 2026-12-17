@@ -11,7 +11,8 @@ impl App {
         let (mut number, mut remove) = (false, false);
         let units = wirenum::units(&self.session.prj, &self.session.analysis.open);
         let nets: Vec<&openecraft_core::netlist::Net> = units.iter().map(|n| &**n).filter(|n| !n.wires.is_empty() && !n.pins.is_empty()).collect();
-        let numbered = nets.iter().filter(|n| !wirenum::number_of(&self.session.prj, n).is_empty()).count();
+        let points = openecraft_core::conndef::Index::all(&self.session.prj);
+        let numbered = nets.iter().filter(|n| !wirenum::number_in(&self.session.prj, &points, n).is_empty()).count();
         let total = nets.len();
         let mut settings = self.session.prj.wire_numbering.clone();
         let can_number = self.plugins.command("renumber_wires").is_some();

@@ -53,6 +53,8 @@ IEC terminals in strips, numbering and reports. Own symbols are drawn in the sym
 (lines, rectangles, circles, texts, tag / label fields, connection points on the 4 mm
 grid, function such as main function, contact, terminal, PLC point), or copied from a
 built-in symbol; they are stored in the project and exchanged as library files.
+**Edit symbol** in the right-click menu of a placed symbol, or *Master data › Symbols* for
+the selected one, opens the symbol editor on its definition: a change there shows on every placement of the symbol in the project.
 **From image…** makes a symbol of a picture (PNG, JPEG) or an SVG drawing, named after
 the file: a picture becomes an image 40 mm wide at its aspect ratio, an SVG drawing its
 lines, shapes and texts; the top left corner is the insertion point, and the connection

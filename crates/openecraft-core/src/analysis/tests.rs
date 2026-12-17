@@ -165,6 +165,7 @@ fn counting_connections() -> Report {
         reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.connections().len().to_string()]], ..Default::default() }))),
         areas: vec![crate::report_queries::Area::Connections],
         stamp: None,
+        key: None,
     }
 }
 
@@ -214,4 +215,114 @@ fn a_removed_wire_changes_the_connections_and_the_report_that_reads_them() {
     let after = an.report(&prj, ReportId::new("counting")).unwrap();
     assert_eq!(an.reports_computed(), 2);
     assert_ne!(before.rows, after.rows);
+}
+
+/// A report counting the pages, its functions made anew (as a report source makes them) with `key`.
+fn counting_pages(key: u64) -> Report {
+    Report {
+        name: "pages".into(),
+        title: crate::params::Text::Borrowed("Pages"),
+        keywords: Vec::new(),
+        run: Arc::new(|prj, _| Ok(Table { rows: vec![vec![prj.pages.len().to_string()]], ..Default::default() })),
+        reads: Some(Arc::new(|rd| Ok(Table { rows: vec![vec![rd.view(&[crate::report_queries::Area::Pages]).pages.len().to_string()]], ..Default::default() }))),
+        areas: vec![crate::report_queries::Area::Pages],
+        stamp: None,
+        key: Some(key),
+    }
+}
+
+#[test]
+fn a_report_made_for_the_window_keeps_its_reads_and_leaves_the_queries_free() {
+    use crate::report_queries::Area;
+    let mut prj = crate::sample::demo_project();
+    let mut cache = QueryDb::default();
+    let shown = Arc::new(analysed(&prj, &mut cache, &Report { name: "other".into(), ..counting_pages(7) }));
+    let other = shown.report(&prj, ReportId::new("other")).unwrap();
+    // While the report is made the queries still give the tables they hold.
+    let (from, copy, held) = (shown.clone(), prj.clone(), other.clone());
+    let slow = Report {
+        reads: Some(Arc::new(move |rd| {
+            assert!(Arc::ptr_eq(&held, &from.report(&copy, ReportId::new("other")).unwrap()));
+            Ok(Table { rows: vec![vec![rd.view(&[Area::Pages]).pages.len().to_string()]], ..Default::default() })
+        })),
+        ..counting_pages(1)
+    };
+    let id = ReportId::new("pages");
+    let mut an = analysed(&prj, &mut cache, &slow);
+    an.make_report(&prj, id);
+    let first = an.report(&prj, id).unwrap();
+    assert_eq!(first.rows, [[prj.pages.len().to_string()]]);
+
+    // An edit it does not read keeps the table, one it reads does not, whatever was asked for in between.
+    prj.revisions.push(Default::default());
+    let mut kept = analysed(&prj, &mut cache, &counting_pages(1));
+    let computed = kept.reports_computed();
+    kept.make_report(&prj, id);
+    assert_eq!((kept.report(&prj, id).unwrap(), kept.reports_computed()), (first.clone(), computed));
+
+    // Asked for in another language, the table stays until the next analysis, which makes its own.
+    openecraft_i18n::with_lang(openecraft_i18n::Lang::De, || assert_eq!(*kept.report(&prj, id).unwrap(), *first));
+    prj.pages.push(Default::default());
+    let mut next = analysed(&prj, &mut cache, &counting_pages(1));
+    next.make_report(&prj, id);
+    assert_eq!(next.report(&prj, id).unwrap().rows, [[prj.pages.len().to_string()]]);
+}
+
+#[test]
+fn a_failed_table_and_one_with_an_undeclared_read_are_made_again_by_the_next_analysis() {
+    use crate::report_queries::Area;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let prj = crate::sample::demo_project();
+    let id = ReportId::new("pages");
+    for (case, apart) in [("failed", false), ("failed", true), ("error", false), ("error", true), ("undeclared", true)] {
+        let made = Arc::new(AtomicUsize::new(0));
+        let tally = made.clone();
+        let report = Report {
+            reads: Some(Arc::new(move |rd| {
+                let n = tally.fetch_add(1, Ordering::Relaxed);
+                match case {
+                    "undeclared" => _ = rd.view(&[Area::Parts]),
+                    "error" if n == 0 => return Err("no answer".into()),
+                    _ => _ = rd.view(&[Area::Pages]),
+                }
+                Ok(Table { failed: case == "failed" && n == 0, rows: vec![vec![n.to_string()]], ..Default::default() })
+            })),
+            ..counting_pages(1)
+        };
+        let mut cache = QueryDb::default();
+        let mut ask = || {
+            let mut an = analysed(&prj, &mut cache, &report);
+            if apart {
+                an.make_report(&prj, id);
+            }
+            let table = an.report(&prj, id).unwrap();
+            assert!(Arc::ptr_eq(&table, &an.report(&prj, id).unwrap()), "{case}: once for an analysis");
+            assert_eq!(an.reports_undeclared().is_empty(), case != "undeclared");
+            table
+        };
+        ask();
+        assert_eq!((ask().rows.clone(), made.load(Ordering::Relaxed)), (vec![vec!["1".to_string()]], 2), "{case}, {apart}: asked again");
+        ask();
+        assert_eq!(made.load(Ordering::Relaxed), if case == "undeclared" { 3 } else { 2 }, "{case}, {apart}: a good table is kept");
+    }
+}
+
+#[test]
+fn a_report_with_a_key_is_kept_although_its_functions_are_made_again() {
+    let mut prj = crate::sample::demo_project();
+    let mut cache = QueryDb::default();
+    let first = analysed(&prj, &mut cache, &counting_pages(1));
+    let table = first.report(&prj, ReportId::new("pages")).unwrap();
+    assert_eq!(first.reports_computed(), 1);
+
+    // New functions with the same key and an edit it does not read: kept.
+    prj.revisions.push(Default::default());
+    let again = analysed(&prj, &mut cache, &counting_pages(1));
+    assert!(Arc::ptr_eq(&table, &again.report(&prj, ReportId::new("pages")).unwrap()));
+    assert_eq!(again.reports_computed(), 1);
+
+    // Another key is another function: computed again.
+    let other = analysed(&prj, &mut cache, &counting_pages(2));
+    assert_eq!(*other.report(&prj, ReportId::new("pages")).unwrap(), *table);
+    assert_eq!(other.reports_computed(), 2);
 }

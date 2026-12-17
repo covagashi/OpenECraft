@@ -66,11 +66,16 @@ impl App {
     }
 
     /// Asks for the name, creator and date of a project started from `t`: today where the
-    /// user is, by the template's creator, without one by the user (of the project server,
-    /// otherwise of the computer; never the creator of the project open).
+    /// user is, by the template's creator, without one by `settings::signer` (a name the
+    /// project server knows, else the override identity, else the account name; never the
+    /// creator of the project open). A creator the user clears stays cleared.
     pub(super) fn ask_start(&mut self, t: Project) {
         let values = t.template.parameters.iter().map(|p| (p.name.clone(), p.default.clone())).collect();
-        let creator = if t.info.creator.trim().is_empty() { self.remote.user.trim().to_string() } else { t.info.creator.clone() };
+        let creator = if t.info.creator.trim().is_empty() {
+            openecraft_core::settings::signer(&self.remote.known_names(), &openecraft_core::settings::account_name())
+        } else {
+            t.info.creator.clone()
+        };
         self.templates_ui.start = Some(Start { template: t, values, name: String::new(), creator, date: openecraft_ui::io::local_today() });
     }
 
@@ -241,7 +246,10 @@ impl App {
             }
         } else if export {
             let file = templates::file_name(&s.name);
-            self.export(ctx, file, (tr("OpenECraft project template"), "oec"), t.to_json());
+            match t.checked_json() {
+                Ok(json) => self.export(ctx, file, (tr("OpenECraft project template"), "oec"), json),
+                Err(e) => self.notify_error(ctx, tr_fmt!("Export failed: {}", e)),
+            }
         } else if open && !cancel {
             self.templates_ui.save = Some(s);
         }

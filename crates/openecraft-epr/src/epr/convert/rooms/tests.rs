@@ -112,16 +112,16 @@ fn floor_plans_become_levels_with_rooms_doors_and_devices() {
     // The sheets are the installation plans of their levels, drawn from the rooms.
     assert_eq!(prj.pages[0].kind, PageKind::InstallationPlan(building.levels[0].id));
     assert_eq!(prj.pages[1].kind, PageKind::InstallationPlan(building.levels[1].id));
-    assert!(prj.pages[0].scale == 50.0 && prj.pages[0].symbols.is_empty() && prj.pages[0].shapes.is_empty());
+    assert!(prj.pages[0].scale == 50.0 && prj.pages[0].symbols.is_empty() && prj.pages[0].graphics().shapes().is_empty());
     // A sheet with wires is a circuit, whatever it draws.
-    assert!(prj.pages[2].kind == PageKind::Schematic && prj.pages[2].symbols.len() == 1 && !prj.pages[2].shapes.is_empty());
+    assert!(prj.pages[2].kind == PageKind::Schematic && prj.pages[2].symbols.len() == 1 && !prj.pages[2].graphics().shapes().is_empty());
 }
 
 #[test]
 fn floor_plans_stay_drawings_without_the_option_and_take_a_scale() {
     let plain = convert(&house()).project;
     assert!(plain.layout.buildings.is_empty() && plain.layout.enclosures.is_empty());
-    assert!(plain.pages[0].kind == PageKind::Schematic && plain.pages[0].symbols.len() == 6 && !plain.pages[0].shapes.is_empty());
+    assert!(plain.pages[0].kind == PageKind::Schematic && plain.pages[0].symbols.len() == 6 && !plain.pages[0].graphics().shapes().is_empty());
 
     // 1 : 100 makes the rooms twice as large; the page keeps the scale it is told.
     let large = convert_with(&house(), Options { rooms: true, plan_scale: 100.0, ..Default::default() }).project;

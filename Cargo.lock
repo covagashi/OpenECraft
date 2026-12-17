@@ -4221,6 +4221,7 @@ dependencies = [
  "image",
  "js-sys",
  "log",
+ "openecraft-base",
  "openecraft-client",
  "openecraft-fonts",
  "openecraft-i18n",

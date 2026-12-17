@@ -20,8 +20,16 @@ impl App {
                 ui.label(tr("Row"));
                 ui.checkbox(&mut x.row, tr("Show the row after the column"));
                 ui.end_row();
+                ui.label(tr("Row separator"));
+                let mut row_sep = x.effective_row_separator().to_string();
+                let resp = ui.add_enabled(x.row, egui::TextEdit::singleline(&mut row_sep).desired_width(40.0))
+                    .on_hover_text(tr("Leave empty to join column and row without a separator (/3.4B)"));
+                if resp.changed() {
+                    x.row_separator = if row_sep == x.separator { None } else { Some(row_sep) };
+                }
+                ui.end_row();
             });
-            let sample = format!("{}3{}4{}", x.prefix, x.separator, if x.row { format!("{}B", x.separator) } else { String::new() });
+            let sample = format!("{}3{}4{}", x.prefix, x.separator, if x.row { format!("{}B", x.effective_row_separator()) } else { String::new() });
             ui.label(RichText::new(tr_fmt!("Example: {}", sample)).monospace());
             ui.checkbox(&mut x.first_only, tr("Show only the first cross reference to each representation type"))
                 .on_hover_text(tr("The first main function and device box, not a list of all; the auxiliary contacts of a main function are always listed"));
@@ -54,7 +62,7 @@ impl App {
                     .on_hover_text(tr("An interruption point can have its own in its property Cross reference text"));
             });
             ui.label(RichText::new(tr("Placeholders: {ref}, {page}, {column}, {device}, {device.short}, {pin}, {label}")).small());
-            let reference = format!("{}3{}2", x.prefix, x.separator);
+            let reference = format!("{}3{}2{}", x.prefix, x.separator, if x.row { format!("{}B", x.effective_row_separator()) } else { String::new() });
             let sample = |name: &str| {
                 Some(match name {
                     "ref" => format!("=DIS+C1{reference}"),

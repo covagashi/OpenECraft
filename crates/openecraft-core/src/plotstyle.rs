@@ -268,6 +268,10 @@ impl Draw for PlotDraw<'_> {
         let (ink, _) = self.map(ink, 0.0);
         self.inner.fan(c, pts, ink);
     }
+    fn curve(&mut self, pieces: &[crate::geom::Cubic], closed: bool, width: f32, ink: Ink, fill: bool) {
+        let (ink, width) = self.map(ink, width);
+        self.inner.curve(pieces, closed, width, ink, fill);
+    }
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
         let (ink, width) = self.map(ink, width);
         self.inner.circle(c, r, width, ink, fill);

@@ -193,7 +193,7 @@ fn deleting_an_object_drops_its_rows_when_the_project_is_written() {
     assert_eq!(back.property_rows.get(10, note, 0), None);
     assert_eq!(back.property_rows.get(20, cable_note, 0), None);
     assert!(back.property_rows.get(11, note, 0).is_some());
-    let files = openecraft_core::archive::archive_with(&prj, &openecraft_core::archive::ArchiveOptions::default(), Vec::new());
+    let files = openecraft_core::archive::archive_with(&prj, &openecraft_core::archive::ArchiveOptions::default(), Vec::new()).unwrap();
     assert_eq!(openecraft_core::archive::restore(&files).unwrap().0.property_rows.len(), 1);
 }
 

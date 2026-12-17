@@ -1,19 +1,27 @@
 //! What is only drawn of a page behind accessors (plan 3.27 / 3.3, section 6): the document,
 //! shapes, dimensions, images and reference drawings. Readers go through [`Page::graphics`]
-//! and the other accessors, so that the drawn fields can later stay on disk until a page is
-//! shown. Until the last part of PR 7 they stay public fields of [`Page`], always loaded, and
-//! the accessors borrow them; the calls (`pg.graphics().shapes()`,
-//! `pg.graphics_mut().shapes_mut()`) stay the same when they move into `PageGraphics`. Direct
-//! uses of the fields are counted by `graphics_fields.txt` of the conventions tests; the reader
-//! list is in `docs/architecture/storage.md`.
+//! and the other accessors, so that the drawn fields can stay on disk until a page is shown.
+//! Only this module and `model` itself name the fields (`graphics_fields.txt` of the
+//! conventions tests counts them); the reader list is in `docs/architecture/storage.md`.
+//!
+//! A page is loaded (the private fields hold its drawing) or on disk (PR 8): a [`DiskCell`]
+//! names its graphics file through a [`GraphicsSource`], with the stamp's hash and a
+//! [`Summary`] (the IDs and counts of the drawn items, read at the open). The cell is shared
+//! by every clone of the page (undo steps, the history's base, the query inputs), so loading
+//! through any clone loads it for all of them, and two clones are equal without loading. An
+//! edit (`graphics_mut`) takes the drawing into the fields; a file that cannot be read keeps
+//! the cell as a mark that its graphics file is never written (`graphics_failed`).
 
 use super::document::Document;
 use super::{Dimension, ImageItem, Page, RefDrawing, Shape};
+use serde::{Deserialize, Serialize};
+use std::cell::{Cell, RefCell};
+use std::sync::{Arc, OnceLock};
 
 /// The drawn fields of a page, for reading.
 #[derive(Clone, Copy)]
 pub struct PageGraphics<'a> {
-    pg: &'a Page,
+    parts: Parts<'a>,
 }
 
 /// The drawn fields of a page, all at once: the one list of them that comparison, `Debug`,
@@ -42,30 +50,29 @@ impl<'a> PageGraphics<'a> {
 
     /// The drawn fields, in the order of [`Self::FIELDS`].
     pub fn parts(&self) -> Parts<'a> {
-        let Page { document, shapes, dimensions, images, ref_drawings, .. } = self.pg;
-        (document.as_ref(), shapes, dimensions, images, ref_drawings)
+        self.parts
     }
 
     /// File of a document page.
     pub fn document(&self) -> Option<&'a Document> {
-        self.parts().0
+        self.parts.0
     }
 
     pub fn shapes(&self) -> &'a [Shape] {
-        self.parts().1
+        self.parts.1
     }
 
     pub fn dimensions(&self) -> &'a [Dimension] {
-        self.parts().2
+        self.parts.2
     }
 
     pub fn images(&self) -> &'a [ImageItem] {
-        self.parts().3
+        self.parts.3
     }
 
     /// Reference drawings under the page.
     pub fn ref_drawings(&self) -> &'a [RefDrawing] {
-        self.parts().4
+        self.parts.4
     }
 
     /// No drawn content: no document and no drawn object.
@@ -73,6 +80,254 @@ impl<'a> PageGraphics<'a> {
         let (document, shapes, dimensions, images, ref_drawings) = self.parts();
         document.is_none() && shapes.is_empty() && dimensions.is_empty() && images.is_empty() && ref_drawings.is_empty()
     }
+
+    /// What a page on disk knows of these graphics without loading them.
+    pub fn summary(&self) -> Summary {
+        let (document, shapes, dimensions, images, ref_drawings) = self.parts();
+        let mut ids: Vec<u64> = shapes.iter().map(|x| x.id).collect();
+        ids.extend(dimensions.iter().map(|x| x.id));
+        ids.extend(images.iter().map(|x| x.id));
+        ids.extend(ref_drawings.iter().map(|x| x.id));
+        let layers = [layers_of(shapes.iter().map(|x| &x.layer)), layers_of(dimensions.iter().map(|x| &x.layer)), layers_of(images.iter().map(|x| &x.layer))];
+        Summary { ids, counts: [shapes.len(), dimensions.len(), images.len(), ref_drawings.len()], document: document.is_some(), layers, unread: false }
+    }
+
+    /// The layers of the shapes, dimensions and images ([`Summary::layers`]).
+    pub fn layers(&self) -> [Vec<(String, usize)>; 3] {
+        [layers_of(self.shapes().iter().map(|x| &x.layer)), layers_of(self.dimensions().iter().map(|x| &x.layer)), layers_of(self.images().iter().map(|x| &x.layer))]
+    }
+
+    /// A copy of the drawn fields.
+    pub fn to_drawing(&self) -> Drawing {
+        let (document, shapes, dimensions, images, ref_drawings) = self.parts();
+        Drawing { document: document.cloned(), shapes: shapes.to_vec(), dimensions: dimensions.to_vec(), images: images.to_vec(), ref_drawings: ref_drawings.to_vec() }
+    }
+}
+
+/// The drawn fields of a page, owned: what a [`GraphicsSource`] reads from a graphics file.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Drawing {
+    pub document: Option<Document>,
+    pub shapes: Vec<Shape>,
+    pub dimensions: Vec<Dimension>,
+    pub images: Vec<ImageItem>,
+    pub ref_drawings: Vec<RefDrawing>,
+}
+
+impl Drawing {
+    pub fn graphics(&self) -> PageGraphics<'_> {
+        PageGraphics { parts: (self.document.as_ref(), &self.shapes, &self.dimensions, &self.images, &self.ref_drawings) }
+    }
+}
+
+/// What is known of the drawing of a page on disk without loading it: read from its graphics
+/// file at the open (`storage::graphics::summary`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Summary {
+    /// The IDs of the drawn items: shapes, dimensions, images and reference drawings, in this
+    /// order (that of `options::item_ids`).
+    pub ids: Vec<u64>,
+    /// How many shapes, dimensions, images and reference drawings.
+    pub counts: [usize; 4],
+    /// Whether it holds the document of a document page.
+    pub document: bool,
+    /// The layers of the shapes, dimensions and images, each with how many items use it, in
+    /// the order of their first use: what the layer lists read without loading.
+    pub layers: [Vec<(String, usize)>; 3],
+    /// The file could not be read at the open: what it holds is not known (not empty).
+    pub unread: bool,
+}
+
+impl Summary {
+    /// What is known of a graphics file that cannot be read.
+    pub fn unread() -> Summary {
+        Summary { unread: true, ..Default::default() }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        !self.unread && !self.document && self.counts.iter().all(|n| *n == 0)
+    }
+}
+
+/// The layers of `layers` with how many use each, in the order of their first use.
+pub fn layers_of<'a>(layers: impl Iterator<Item = &'a String>) -> Vec<(String, usize)> {
+    let mut out: Vec<(String, usize)> = Vec::new();
+    for layer in layers {
+        match out.iter_mut().find(|(l, _)| l == layer) {
+            Some((_, n)) => *n += 1,
+            None => out.push((layer.clone(), 1)),
+        }
+    }
+    out
+}
+
+/// Where the graphics of pages on disk come from: the folder a project was read from.
+pub trait GraphicsSource: Send + Sync {
+    /// Reads the drawing of page `page`, whose graphics file had the hash `hash` when the page
+    /// was put on disk. Gives the drawing and the hash of the file read: another hash when a
+    /// program changed the file since (the source reports it), an empty one when there is no
+    /// file (no file is no drawing). An error: the file cannot be read or is damaged.
+    fn load(&self, page: u64, hash: &str) -> Result<(Drawing, String), String>;
+
+    /// A page is put on disk with `cell` (by the open, or unloaded again): the cell it takes,
+    /// `cell` or one of the same file not loaded yet, so that the copies of a page (the project,
+    /// its history, the copy of the folder) read the file once and hold the same drawing.
+    fn register(&self, cell: Arc<DiskCell>) -> Arc<DiskCell> {
+        cell
+    }
+
+    /// The hash its graphics files would have with the drawing `g` (that of a stamp): what a page
+    /// on disk is compared with without loading it. None: not known, the drawings are compared.
+    fn file_hash(&self, _g: PageGraphics<'_>) -> Option<String> {
+        None
+    }
+
+    /// Whether the graphics file of page `page` is still the one of hash `hash` as far as the
+    /// source knows (what it last read or wrote of it): a drawing loaded from it can be dropped
+    /// and read again. False after a save wrote another drawing (an undo then holds the older one).
+    fn holds(&self, _page: u64, _hash: &str) -> bool {
+        true
+    }
+}
+
+/// The drawing of a page on disk: its file and, once loaded, its content. Shared by the clones
+/// of the page.
+pub struct DiskCell {
+    source: Arc<dyn GraphicsSource>,
+    page: u64,
+    hash: String,
+    summary: Summary,
+    state: OnceLock<Result<(Drawing, String), String>>,
+}
+
+impl std::fmt::Debug for DiskCell {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("DiskCell").field("page", &self.page).field("hash", &self.hash).field("loaded", &self.state.get().map(|s| s.is_ok())).finish()
+    }
+}
+
+impl DiskCell {
+    /// The cell of a page put on disk, not loaded ([`GraphicsSource::register`]).
+    fn new(source: Arc<dyn GraphicsSource>, page: u64, hash: String, summary: Summary) -> Arc<DiskCell> {
+        let cell = Arc::new(DiskCell { source: source.clone(), page, hash, summary, state: OnceLock::new() });
+        source.register(cell)
+    }
+
+    /// The page whose graphics file it reads (the ID the page had when it was put on disk).
+    pub fn page(&self) -> u64 {
+        self.page
+    }
+
+    pub fn is_loaded(&self) -> bool {
+        self.state.get().is_some()
+    }
+
+    /// Loads the drawing once, for every clone of the page.
+    pub fn load(&self) {
+        self.loaded();
+    }
+
+    fn loaded(&self) -> &Result<(Drawing, String), String> {
+        self.state.get_or_init(|| self.source.load(self.page, &self.hash))
+    }
+
+    fn drawing(&self) -> Option<&Drawing> {
+        self.loaded().as_ref().ok().map(|(drawing, _)| drawing)
+    }
+
+    /// The hash of the graphics file the drawing is: that of the file read, or the stamp's
+    /// while it is not loaded (empty: no file).
+    pub fn file_hash(&self) -> &str {
+        match self.state.get() {
+            Some(Ok((_, hash))) => hash,
+            _ => &self.hash,
+        }
+    }
+
+    /// Why the file could not be read, once a load failed.
+    pub fn failed(&self) -> Option<&str> {
+        match self.state.get() {
+            Some(Err(e)) => Some(e),
+            _ => None,
+        }
+    }
+
+    pub fn summary(&self) -> &Summary {
+        &self.summary
+    }
+
+    /// Whether `source` reads it.
+    pub fn is_of(&self, source: &Arc<dyn GraphicsSource>) -> bool {
+        address(&self.source) == address(source)
+    }
+
+    /// The hash the graphics file of drawing `g` would have in this cell's source
+    /// ([`GraphicsSource::file_hash`]).
+    pub fn hash_of(&self, g: PageGraphics<'_>) -> Option<String> {
+        self.source.file_hash(g)
+    }
+
+    /// The same graphics file with the same content: equal without loading.
+    fn same_file(&self, other: &DiskCell) -> bool {
+        std::ptr::eq(self, other) || (address(&self.source) == address(&other.source) && self.page == other.page && self.file_hash() == other.file_hash())
+    }
+}
+
+fn address(source: &Arc<dyn GraphicsSource>) -> usize {
+    Arc::as_ptr(source) as *const () as usize
+}
+
+thread_local! {
+    /// The source whose pages on disk keep their graphics files ([`graphics_left_on`]).
+    static LEFT_ON: Cell<usize> = const { Cell::new(0) };
+    /// While [`drawings_read`] runs: the first page whose drawing was read and could not be.
+    static UNREADABLE: RefCell<Option<Option<String>>> = const { RefCell::new(None) };
+}
+
+/// Runs `work` (an export) and fails, naming the page, when it read a drawing whose graphics
+/// file cannot be read: it would have written the page without its drawing.
+pub fn drawings_read<R>(work: impl FnOnce() -> R) -> Result<R, String> {
+    struct Restore(Option<Option<String>>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            let before = self.0.take();
+            UNREADABLE.with(|u| *u.borrow_mut() = before);
+        }
+    }
+    let restore = Restore(UNREADABLE.with(|u| u.replace(Some(None))));
+    let r = work();
+    let found = UNREADABLE.with(|u| u.borrow_mut().take()).flatten();
+    drop(restore);
+    match found {
+        Some(e) => {
+            note_unreadable(|| e.clone());
+            Err(e)
+        }
+        None => Ok(r),
+    }
+}
+
+fn note_unreadable(e: impl FnOnce() -> String) {
+    UNREADABLE.with(|u| {
+        if let Some(slot @ None) = &mut *u.borrow_mut() {
+            *slot = Some(e());
+        }
+    });
+}
+
+/// Runs `work` (the save of the split files of a folder) with the graphics of the pages on disk
+/// of `source` left as their files are: [`Page::graphics_stay`]. Without it a save loads every
+/// drawing it writes (Save as, `.oec`, `.oecp`, archives).
+pub fn graphics_left_on<R>(source: &Arc<dyn GraphicsSource>, work: impl FnOnce() -> R) -> R {
+    struct Restore(usize);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            LEFT_ON.with(|f| f.set(self.0));
+        }
+    }
+    let _restore = Restore(LEFT_ON.with(|f| f.replace(address(source))));
+    work()
 }
 
 /// The drawn fields of a page, for an edit. Each `…_mut` hands out one field; take
@@ -104,45 +359,433 @@ impl<'a> PageGraphicsMut<'a> {
 
     /// Replaces every drawn field with a copy of those of `from`.
     pub fn assign(self, from: PageGraphics<'_>) {
-        let (document, shapes, dimensions, images, ref_drawings) = from.parts();
-        let Page { document: d, shapes: s, dimensions: m, images: i, ref_drawings: r, .. } = self.pg;
-        (*d, *s, *m, *i, *r) = (document.cloned(), shapes.to_vec(), dimensions.to_vec(), images.to_vec(), ref_drawings.to_vec());
+        self.pg.set_fields(from.to_drawing());
+    }
+}
+
+impl Serialize for Page {
+    /// The form of `Page::serialize`; a page on disk is written with its drawing (loaded for
+    /// the call, [`Page::with_graphics`]) unless the drawing is left out (`graphics_apart`). One
+    /// whose file cannot be read is not written: an error names it ([`Page::try_with_graphics`]).
+    fn serialize<S: serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        match self.disk.as_deref() {
+            Some(_) if !super::apart() => {
+                let drawing = self.try_with_graphics(|g| g.to_drawing()).map_err(serde::ser::Error::custom)?;
+                let mut whole = self.clone();
+                whole.disk = None;
+                whole.set_fields(drawing);
+                Page::serialize(&whole, s)
+            }
+            _ => Page::serialize(self, s),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for Page {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Page, D::Error> {
+        Page::deserialize(d)
+    }
+}
+
+impl PartialEq for Page {
+    fn eq(&self, other: &Page) -> bool {
+        self.same_engineering(other) && self.same_graphics(other)
     }
 }
 
 impl Page {
-    /// The drawn fields; for jobs, commands and exports (they load once they can be on disk).
-    pub fn graphics(&self) -> PageGraphics<'_> {
-        PageGraphics { pg: self }
+    /// The drawn fields as the page holds them (empty while on disk).
+    fn fields(&self) -> PageGraphics<'_> {
+        let Page { document, shapes, dimensions, images, ref_drawings, .. } = self;
+        PageGraphics { parts: (document.as_ref(), shapes, dimensions, images, ref_drawings) }
     }
 
-    /// The drawn fields for an edit (they load, and are copied when shared, once they can be
-    /// on disk).
+    fn set_fields(&mut self, drawing: Drawing) {
+        let Drawing { document, shapes, dimensions, images, ref_drawings } = drawing;
+        (self.document, self.shapes, self.dimensions, self.images, self.ref_drawings) = (document, shapes, dimensions, images, ref_drawings);
+    }
+
+    /// The drawn fields of a page not on disk or loaded (its fields after a failed load), for the
+    /// accessors that never load: nothing is noted for [`drawings_read`].
+    fn held(&self) -> PageGraphics<'_> {
+        match self.disk.as_deref().and_then(|cell| cell.state.get()) {
+            Some(Ok((drawing, _))) => drawing.graphics(),
+            _ => self.fields(),
+        }
+    }
+
+    /// The cell of a page on disk whose drawing is not loaded.
+    fn unloaded(&self) -> Option<&DiskCell> {
+        self.disk.as_deref().filter(|cell| !cell.is_loaded())
+    }
+
+    /// The drawn fields; for jobs, commands and exports: a page on disk loads them (once, for
+    /// every clone of the page). One whose file cannot be read gives its fields (the edits)
+    /// and fails a [`drawings_read`] around the call.
+    pub fn graphics(&self) -> PageGraphics<'_> {
+        match self.disk.as_deref().map(DiskCell::loaded) {
+            Some(Ok((drawing, _))) => drawing.graphics(),
+            Some(Err(e)) => {
+                note_unreadable(|| self.unreadable(e));
+                self.fields()
+            }
+            None => self.fields(),
+        }
+    }
+
+    /// The drawn fields for an edit: a page on disk loads them and holds them from then on.
     pub fn graphics_mut(&mut self) -> PageGraphicsMut<'_> {
+        self.hold_graphics();
         PageGraphicsMut { pg: self }
     }
 
+    /// Takes the drawing of a page on disk into the page. One whose file could not be read
+    /// keeps its cell: the fields are edited, the file is not written over.
+    fn hold_graphics(&mut self) {
+        let Some(drawing) = self.disk.as_deref().and_then(DiskCell::drawing).cloned() else { return };
+        self.set_fields(drawing);
+        self.disk = None;
+    }
+
     /// The drawn fields if they are loaded, else none and a load requested, after which the
-    /// front end repaints: what drawing uses, so that it never waits on the disk. Always
-    /// loaded for now.
+    /// front end repaints: what drawing uses. For now it loads at once (one graphics file; the
+    /// load in the background comes with the browser's file system, plan 3.27 PR 12).
     pub fn graphics_ready(&self) -> Option<PageGraphics<'_>> {
         Some(self.graphics())
     }
 
-    /// The drawn fields if they are loaded, without requesting a load. Always loaded for now.
+    /// The drawn fields if they are loaded, without loading them; none for a page on disk not
+    /// loaded or whose file could not be read.
     pub fn graphics_if_loaded(&self) -> Option<PageGraphics<'_>> {
-        Some(self.graphics())
+        match self.disk.as_deref() {
+            None => Some(self.fields()),
+            Some(cell) => match cell.state.get() {
+                Some(Ok((drawing, _))) => Some(drawing.graphics()),
+                _ => None,
+            },
+        }
+    }
+
+    /// The drawn fields for a writer of the whole page (another folder, a file, an archive):
+    /// [`Page::graphics`], or an error naming the page when its file cannot be read, so that
+    /// nothing writes it without its drawing.
+    pub fn graphics_checked(&self) -> Result<PageGraphics<'_>, String> {
+        let g = self.graphics();
+        match self.graphics_failed() {
+            Some(e) => Err(self.unreadable(e)),
+            None => Ok(g),
+        }
+    }
+
+    fn unreadable(&self, e: &str) -> String {
+        openecraft_i18n::tr_fmt!("The drawing of page {} cannot be read: {}", self.name, e)
+    }
+
+    /// Whether the drawing on disk is not known: its file could not be read, at the open or
+    /// since ([`Summary::unread`]).
+    pub fn drawn_unread(&self) -> bool {
+        self.disk.as_deref().is_some_and(|cell| cell.failed().is_some() || (!cell.is_loaded() && cell.summary.unread))
     }
 
     /// Whether the page has drawn content, without loading it.
     pub fn has_graphics(&self) -> bool {
-        !self.graphics().is_empty()
+        if self.drawn_unread() {
+            return true;
+        }
+        match self.unloaded() {
+            Some(cell) => !cell.summary.is_empty(),
+            None => !self.held().is_empty(),
+        }
     }
 
     /// Runs `f` with the drawn fields; what was not loaded before is not kept loaded after
-    /// (whole-project readers: exports, archives, comparisons).
+    /// (whole-project readers: exports, archives, comparisons). A file that cannot be read marks
+    /// the drawing failed, as [`Page::graphics`] does.
     pub fn with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> R {
-        f(self.graphics())
+        match self.unloaded() {
+            Some(cell) => match cell.source.load(cell.page, &cell.hash) {
+                Ok((drawing, _)) => f(drawing.graphics()),
+                Err(e) => {
+                    note_unreadable(|| self.unreadable(&e));
+                    let _ = cell.state.set(Err(e));
+                    f(self.fields())
+                }
+            },
+            None => f(self.graphics()),
+        }
+    }
+
+    /// [`Page::with_graphics`] for a writer of the whole page: an error naming the page when its
+    /// file cannot be read ([`Page::graphics_checked`]), which also fails a [`drawings_read`]
+    /// around the call.
+    pub fn try_with_graphics<R>(&self, f: impl FnOnce(PageGraphics<'_>) -> R) -> Result<R, String> {
+        if let Some(e) = self.graphics_failed() {
+            note_unreadable(|| self.unreadable(e));
+            return Err(self.unreadable(e));
+        }
+        match self.unloaded() {
+            Some(cell) => match cell.source.load(cell.page, &cell.hash) {
+                Ok((drawing, _)) => Ok(f(drawing.graphics())),
+                Err(e) => {
+                    let unreadable = self.unreadable(&e);
+                    note_unreadable(|| unreadable.clone());
+                    let _ = cell.state.set(Err(e));
+                    Err(unreadable)
+                }
+            },
+            None => Ok(f(self.graphics())),
+        }
+    }
+
+    /// The layers of the drawn shapes, dimensions and images with how many items use each
+    /// ([`Summary::layers`]), without loading.
+    pub fn drawn_layers(&self) -> [Vec<(String, usize)>; 3] {
+        match self.unloaded() {
+            Some(cell) => cell.summary.layers.clone(),
+            None => self.held().layers(),
+        }
+    }
+
+    /// The IDs of the drawn items (in the order of [`PageGraphics::summary`]), without loading.
+    pub fn drawn_ids(&self) -> Vec<u64> {
+        match self.unloaded() {
+            Some(cell) => cell.summary.ids.clone(),
+            None => self.held().summary().ids,
+        }
+    }
+
+    /// How many shapes, dimensions, images and reference drawings, without loading.
+    pub fn drawn_counts(&self) -> [usize; 4] {
+        match self.unloaded() {
+            Some(cell) => cell.summary.counts,
+            None => {
+                let g = self.held();
+                [g.shapes().len(), g.dimensions().len(), g.images().len(), g.ref_drawings().len()]
+            }
+        }
+    }
+
+    /// Whether a drawn item of the page may have the ID `id`: false only for a page on disk
+    /// whose drawing has none, which a search by ID skips without loading.
+    pub fn may_hold_drawn(&self, id: u64) -> bool {
+        self.unloaded().is_none_or(|cell| cell.summary.ids.contains(&id))
+    }
+
+    /// Puts the drawing of the page on disk: the graphics file of the page that `source`
+    /// reads, of the hash `hash` (empty: none), holding what `summary` says. The fields are
+    /// emptied.
+    pub fn put_on_disk(&mut self, source: Arc<dyn GraphicsSource>, hash: String, summary: Summary) {
+        self.set_fields(Drawing::default());
+        self.disk = Some(DiskCell::new(source, self.id, hash, summary));
+    }
+
+    /// Forgets that the drawing of the page could not be read, so that the next reader tries its
+    /// file again (a network drive that is back, a file repaired). A page whose fields hold edits
+    /// keeps them and the error. Returns whether it forgot one.
+    pub fn retry_graphics(&mut self) -> bool {
+        let Some(cell) = self.disk.as_deref().filter(|cell| cell.failed().is_some()) else { return false };
+        if !self.fields().is_empty() {
+            return false;
+        }
+        let (source, page, hash, summary) = (cell.source.clone(), cell.page, cell.hash.clone(), cell.summary.clone());
+        self.disk = Some(DiskCell::new(source, page, hash, summary));
+        true
+    }
+
+    /// Drops the drawing of a page on disk of `of` (the folder the project is saved to) that is
+    /// loaded and still that of its file (not edited, and the file not written with another
+    /// drawing since: [`GraphicsSource::holds`]): the page is on disk again, unloaded. Clones
+    /// that hold the loaded cell (undo steps) keep it. A drawing of another folder (one saved
+    /// as, or a page copied from another project) stays loaded: that folder may change or go.
+    /// Returns whether it was dropped.
+    pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>) -> bool {
+        let Some(cell) = self.disk.as_deref().filter(|cell| cell.is_of(of)) else { return false };
+        let Some(Ok((drawing, hash))) = cell.state.get() else { return false };
+        if !cell.source.holds(cell.page, hash) {
+            return false;
+        }
+        let (source, hash, summary) = (cell.source.clone(), hash.clone(), drawing.graphics().summary());
+        let page = cell.page;
+        self.disk = Some(DiskCell::new(source, page, hash, summary));
+        true
+    }
+
+    /// The cell of a page on disk, loaded or not.
+    pub fn graphics_on_disk(&self) -> Option<&DiskCell> {
+        self.disk.as_deref()
+    }
+
+    /// Why the drawing of the page could not be read (its graphics file is never written).
+    pub fn graphics_failed(&self) -> Option<&str> {
+        self.disk.as_deref().and_then(DiskCell::failed)
+    }
+
+    /// Whether a save of the split files leaves the graphics file of the page as it is: the
+    /// page is on disk, not loaded or its file damaged, under its own ID, in the folder being saved
+    /// ([`graphics_left_on`]).
+    pub fn graphics_stay(&self) -> bool {
+        let kept = self.disk.as_deref().filter(|cell| !cell.is_loaded() || cell.failed().is_some());
+        kept.is_some_and(|cell| cell.page == self.id && LEFT_ON.with(|f| f.get()) == address(&cell.source))
+    }
+
+    /// Whether two pages hold the drawing of the same graphics file, known without loading.
+    pub fn same_drawing_on_disk(&self, other: &Page) -> bool {
+        matches!((self.disk.as_deref(), other.disk.as_deref()), (Some(a), Some(b)) if a.same_file(b) && a.failed().is_none() && b.failed().is_none())
+    }
+
+    /// The same drawing: by the cell when both are the same file, else by content (the edits of
+    /// a page whose file failed are in its fields, on either side).
+    fn same_graphics(&self, other: &Page) -> bool {
+        if let (Some(a), Some(b)) = (self.disk.as_deref(), other.disk.as_deref()) {
+            if a.same_file(b) {
+                return (a.failed().is_none() && b.failed().is_none()) || self.fields() == other.fields();
+            }
+        }
+        self.graphics() == other.graphics()
+    }
+
+    /// Whether everything but the drawn fields is the same: the engineering of two pages (the
+    /// engineering file of the split files, `storage::graphics`). Every field is named, so a
+    /// new field of [`Page`] does not compile here until it has a side: drawn (one of
+    /// [`PageGraphics::FIELDS`], left out) or engineering (compared); `disk`, where the drawn
+    /// ones are, is left out with them.
+    pub fn same_engineering(&self, other: &Page) -> bool {
+        let Page {
+            id,
+            name,
+            description,
+            section,
+            assignment,
+            function,
+            installation,
+            location,
+            other: other_aspect,
+            product,
+            designation,
+            locked,
+            generated,
+            condition,
+            title_block,
+            frame,
+            scale,
+            grid,
+            document: _,
+            kind,
+            type_key,
+            plan,
+            model,
+            report,
+            symbols,
+            wires,
+            texts,
+            shapes: _,
+            dimensions: _,
+            images: _,
+            ref_drawings: _,
+            conn_defs,
+            cable_defs,
+            junctions,
+            values,
+            macro_boxes,
+            structure_boxes,
+            regions,
+            moved_lines,
+            extra,
+            disk: _,
+        } = self;
+        *id == other.id
+            && *name == other.name
+            && *description == other.description
+            && *section == other.section
+            && *assignment == other.assignment
+            && *function == other.function
+            && *installation == other.installation
+            && *location == other.location
+            && *other_aspect == other.other
+            && *product == other.product
+            && *designation == other.designation
+            && *locked == other.locked
+            && *generated == other.generated
+            && *condition == other.condition
+            && *title_block == other.title_block
+            && *frame == other.frame
+            && *scale == other.scale
+            && *grid == other.grid
+            && *kind == other.kind
+            && *type_key == other.type_key
+            && *plan == other.plan
+            && *model == other.model
+            && *report == other.report
+            && *symbols == other.symbols
+            && *wires == other.wires
+            && *texts == other.texts
+            && *conn_defs == other.conn_defs
+            && *cable_defs == other.cable_defs
+            && *junctions == other.junctions
+            && *values == other.values
+            && *macro_boxes == other.macro_boxes
+            && *structure_boxes == other.structure_boxes
+            && *regions == other.regions
+            && *moved_lines == other.moved_lines
+            && *extra == other.extra
+    }
+}
+
+impl super::Project {
+    /// Drops the loaded drawings of the pages on disk for which `keep` is false
+    /// ([`Page::unload_graphics`]); returns how many.
+    pub fn unload_graphics(&mut self, of: &Arc<dyn GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.pages.iter_mut().filter(|pg| !keep(pg.id)).map(|pg| usize::from(pg.unload_graphics(of))).sum()
+    }
+
+    /// [`Page::retry_graphics`] of the page `id`.
+    pub fn retry_graphics(&mut self, id: u64) -> bool {
+        self.pages.iter_mut().find(|pg| pg.id == id).is_some_and(Page::retry_graphics)
+    }
+}
+
+/// The pages shown last, most recent first: those whose drawings stay loaded (plan 3.27,
+/// section 6, question 5: 32 on desktops).
+#[derive(Clone, Debug)]
+pub struct RecentPages {
+    pages: std::collections::VecDeque<u64>,
+    limit: usize,
+}
+
+impl Default for RecentPages {
+    fn default() -> Self {
+        RecentPages::new(RecentPages::DESKTOP)
+    }
+}
+
+impl RecentPages {
+    /// How many pages keep their drawings on desktops.
+    pub const DESKTOP: usize = 32;
+
+    pub fn new(limit: usize) -> RecentPages {
+        RecentPages { pages: Default::default(), limit: limit.max(1) }
+    }
+
+    /// The page `page` is shown; true when another page left the list (its drawing can go).
+    pub fn show(&mut self, page: u64) -> bool {
+        if self.pages.front() == Some(&page) {
+            return false;
+        }
+        self.pages.retain(|p| *p != page);
+        self.pages.push_front(page);
+        let dropped = self.pages.len() > self.limit;
+        self.pages.truncate(self.limit);
+        dropped
+    }
+
+    /// The page shown last.
+    pub fn last(&self) -> Option<u64> {
+        self.pages.front().copied()
+    }
+
+    /// Whether `page` is among the pages shown last.
+    pub fn holds(&self, page: u64) -> bool {
+        self.pages.contains(&page)
     }
 }
 

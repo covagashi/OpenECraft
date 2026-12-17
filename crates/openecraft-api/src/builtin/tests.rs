@@ -12,7 +12,7 @@ fn a_title_block_taller_than_its_frame_keeps_is_reported_once() {
     let run = |prj: &mut openecraft_core::model::Project, name: &str, args: serde_json::Value| p.run(p.command(name).unwrap(), prj, args.as_object().unwrap());
     run(&mut prj, "set_frame", serde_json::json!({ "name": "Low", "title_height": 16.0 })).unwrap();
     run(&mut prj, "set_default_frame", serde_json::json!({ "name": "Low" })).unwrap();
-    prj.pages.push(openecraft_core::model::Page { id: 99, name: "2".into(), ..Default::default() });
+    prj.pages.push(openecraft_core::model::Page::new(99, "2", "", openecraft_core::model::PageKind::Schematic));
     // The standard title block is 32 mm high: one message for both pages.
     let issues: Vec<String> = p.check(&prj, &Analysis::build(&prj)).into_iter().map(|i| i.message()).filter(|m| m.contains("keeps")).collect();
     assert_eq!(issues.len(), 1, "{issues:?}");
@@ -499,7 +499,8 @@ fn report_pages_show_groups_columns_tags_and_continue() {
     // The groups of a block page are the block's, kept by the next generate.
     run(&mut prj, "set_report_page", serde_json::json!({ "page": "K9", "groups": "-X2" })).unwrap();
     assert_eq!(prj.report_blocks.iter().find(|b| b.name == "K9").unwrap().groups, "-X2");
-    openecraft_core::report_blocks::generate_all_with(&mut prj, openecraft_analysis::builtin_reports()).unwrap();
+    let reports = openecraft_analysis::builtin_reports(&prj);
+    openecraft_core::report_blocks::generate_all_with(&mut prj, reports).unwrap();
     let i = prj.pages.iter().position(|pg| pg.name == "K9").unwrap();
     assert_eq!(prj.pages[i].report.as_ref().unwrap().groups, "-X2");
     // A report of a plugin: its columns are not known here, their names are kept.

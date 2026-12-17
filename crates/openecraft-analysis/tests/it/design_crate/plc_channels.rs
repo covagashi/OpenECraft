@@ -196,7 +196,8 @@ fn split_electrical_views_keep_card_channel_numbers_when_sheets_are_reordered() 
             plc_channels:vec![PlcChannelDef {key:"point".into(),input:Some(true),data_type:"Bool".into(),designation:"0".into(),pins:vec![0],signal_pin:Some(0),..Default::default()}],
             pins:vec![UserPin {pos:p(0.,0.),label:"1".into(),internal:false}],..Default::default()};
         prj.symbols.push(point);
-        let mut physical=Page {id:200,name:"2".into(),..Default::default()};
+        let mut physical=Page::default();
+        (physical.id,physical.name)=(200,"2".into());
         for i in 0..8 {
             let binding=|primary|openecraft_core::model::plc_hw::ChannelBinding {group:format!("ch{i}"),primary,index:explicit_index.then_some(i as u16)};
             prj.pages[0].symbols[0].plc_bindings.insert(i,binding(false));

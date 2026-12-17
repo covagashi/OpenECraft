@@ -27,7 +27,7 @@ fn the_sections_of_every_example_decode_to_its_project_in_both_codecs() {
     let mut with_files = demo_project();
     let id = with_files.new_id();
     let mut doc = Page::new(id, "8", "Data sheet", crate::model::PageKind::Document);
-    doc.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
     with_files.pages.push(doc);
     for prj in [demo_project(), with_files].into_iter().chain(EXAMPLES.iter().map(|e| (e.build)())) {
         let files = split(&prj).unwrap();
@@ -82,7 +82,7 @@ fn a_section_that_does_not_decode_or_a_missing_document_is_an_error() {
     let mut prj = demo_project();
     let id = prj.new_id();
     let mut sheet = Page::new(id, "8", "Data sheet", crate::model::PageKind::Document);
-    sheet.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    *sheet.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
     prj.pages.push(sheet);
     let files = split(&prj).unwrap();
     let (prj, _) = join(&files).unwrap();

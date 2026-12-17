@@ -80,7 +80,10 @@ pub fn revisions_pane(session: &mut Session, st: &mut RevisionsUi, user: &str, m
         if r.name.is_empty() {
             r.name = revision::next_name(&session.prj);
             r.date = session.prj.info.date.clone();
-            r.author = session.prj.info.creator.clone();
+            r.author = match user.trim() {
+                "" => openecraft_core::settings::signer(&[], &session.prj.info.creator),
+                user => user.to_string(),
+            };
         }
         let mut wf = session.prj.workflow.clone();
         let mut page_locked = session.prj.pages[session.page].locked;

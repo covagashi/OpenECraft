@@ -214,6 +214,16 @@ fn merge_adds_and_replaces() {
 }
 
 #[test]
+fn merge_keeps_the_manual_order_of_a_library_and_takes_that_of_a_new_one() {
+    let sym = |key: &str, library: &str, sort_key: &str| UserSymbol { library: library.into(), sort_key: sort_key.into(), ..box_symbol(key) };
+    let mut list = vec![sym("user:a", "Mine", "k"), sym("user:b", "Mine", "V")];
+    let read = vec![sym("user:a", "Mine", ""), sym("user:b", "Mine", "z"), sym("user:c", "Mine", "1"), sym("user:d", "New", "5")];
+    assert_eq!(merge(&mut list, SymbolLibrary { symbols: read }), (2, 2));
+    let keys: Vec<&str> = list.iter().map(|u| u.sort_key.as_str()).collect();
+    assert_eq!(keys, ["k", "V", "", "5"]);
+}
+
+#[test]
 fn placed_user_symbols_work_like_built_in_ones() {
     let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic)], next_id: 10, ..Default::default() };
     prj.symbols.push(box_symbol("user:test_placed"));
@@ -316,6 +326,24 @@ fn wires_follow_the_connection_points_of_a_scaled_symbol() {
     // Built-in symbols are not scaled.
     prj.pages[0].symbols.push(openecraft_core::model::SymbolInst { id: 4, sym: "coil".into(), ..Default::default() });
     assert!(openecraft_core::ops::set_symbol_scale(&mut prj, 0, 4, 2.0).is_err());
+}
+
+/// Regression: a connection definition point near the end of a wire that a scaled
+/// symbol shortens stays on its line, at the same share of it.
+#[test]
+fn a_definition_point_follows_the_wire_of_a_scaled_symbol() {
+    let mut prj = scaled_project();
+    let mut cd = openecraft_core::model::ConnDef { id: 5, pos: p(100.0, 90.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[0].wires);
+    let t = cd.t;
+    prj.pages[0].conn_defs.push(cd);
+    openecraft_core::ops::set_symbol_scale(&mut prj, 0, 1, 2.0).unwrap();
+    let pg = &prj.pages[0];
+    let cd = &pg.conn_defs[0];
+    assert!(pg.wires.iter().any(|w| w.id == cd.line && cd.lies_on(w)), "{cd:?}");
+    assert_eq!((cd.line, cd.t), (2, t));
+    let open = openecraft_core::netlist::Netlist::build(&prj, false);
+    assert_eq!(openecraft_core::wirenum::number_of(&prj, &open.nets[open.wire_net[&2]]), "W7");
 }
 
 #[test]

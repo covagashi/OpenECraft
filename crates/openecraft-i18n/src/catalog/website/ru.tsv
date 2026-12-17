@@ -424,7 +424,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	Экспорт тоже выполняется в вашем браузере. Ничего не загружается на сервер.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	Первые примеры: цепь ламп, реле с самоподхватом и пуск двигателя звезда-треугольник; последующие добавляют ПЛК, электропневматику, идентификаторы структуры, ревизии, шкафы управления, помещения и здания.
 The first {} of {} parts	Первые {} из {} изделий
-The first {} of {} rows	Первые {} из {} строк
 The full editor as a web application. Nothing to install, your projects stay on your computer.	Полный редактор как веб-приложение. Ничего не нужно устанавливать, ваши проекты остаются на вашем компьютере.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	Элементы становятся устройствами с обозначениями в своих помещениях, а создаваемая однолинейная страница показывает каждую цепь с её защитным устройством и кабелем.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	Буква N обозначает ограждающие объекты, а у пространств, например помещений, есть собственная классификация.

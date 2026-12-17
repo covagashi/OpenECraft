@@ -26,3 +26,18 @@ fn a_guid_keeps_the_object_id_for_its_project_only() {
         assert_eq!(object_of_guid(project, other), None, "{other}");
     }
 }
+
+/// The id of the point placed for the number of a wire follows from that of the wire, on every
+/// computer alike, and the next free id does not follow it.
+#[test]
+fn a_derived_id_is_the_same_everywhere_and_is_not_counted() {
+    for id in [make(0, 7), make(3, 42)] {
+        let own = derived(id).unwrap();
+        assert_eq!((derived(id), client_of(own)), (Some(own), client_of(id)));
+        assert_ne!(own, id);
+        assert_eq!((given_counter(id), given_counter(own)), (Some(counter_of(id)), None));
+        assert_eq!(derived(own), None, "no object of its own");
+    }
+    assert_ne!(derived(make(0, 7)), derived(make(0, 8)));
+    assert_eq!(derived(0), None);
+}

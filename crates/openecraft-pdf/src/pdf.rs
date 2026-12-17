@@ -439,6 +439,29 @@ impl Draw for PdfDraw {
         self.ops.push('\n');
     }
 
+    fn curve(&mut self, pieces: &[openecraft_core::geom::Cubic], closed: bool, width: f32, ink: Ink, fill: bool) {
+        let Some(first) = pieces.first() else { return };
+        self.enter(Some(ink));
+        if fill {
+            self.fill(ink);
+        }
+        if !fill || width > 0.0 {
+            self.stroke(width, ink, false);
+        }
+        let _ = write!(self.ops, "{:.2} {:.2} m ", x(first[0].x), self.y(first[0].y));
+        for c in pieces {
+            let _ = write!(self.ops, "{:.2} {:.2} {:.2} {:.2} {:.2} {:.2} c ", x(c[1].x), self.y(c[1].y), x(c[2].x), self.y(c[2].y), x(c[3].x), self.y(c[3].y));
+        }
+        let op = match (fill, width > 0.0, closed) {
+            (true, true, _) => "b",
+            (true, false, _) => "f",
+            (false, _, true) => "s",
+            (false, _, false) => "S",
+        };
+        self.ops.push_str(op);
+        self.ops.push('\n');
+    }
+
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
         self.enter(Some(ink));
         // Four Bézier arcs.

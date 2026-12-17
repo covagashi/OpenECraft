@@ -21,7 +21,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	应用结构模板：页的方面、其标识符及其页方面的代码（文档类型）
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	批准在部件服务器上注册的用户，使其可以登录（仅限管理员）
 Archive file (.oecz)	归档文件 (.oecz)
-Author of comments without one (default: the user name)	无作者批注的作者（默认：用户名）
+Author of comments without one (default: the setting project.identity, else the user name)	无作者批注的作者（默认：设置 project.identity，否则为用户名）
 AutomationML file	AutomationML 文件
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	内置工作区：schematic、panel、wiring、mounting、review、preplanning、simulation 或 lighting
 CSV content instead of a file	CSV 内容（代替文件）
@@ -64,9 +64,9 @@ Deletes a part from the parts server	从部件服务器删除部件
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	从模板文件夹中删除用户模板（同名的内置模板会恢复）
 Deletes a user of the parts server (administrators only)	删除部件服务器的用户（仅限管理员）
 Descending order	降序
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
 Description (default: the one the workspace has)	说明（默认：工作区原有的说明）
 Description of the copy (default: the one of the workspace)	副本说明（默认：工作区的说明）
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	使用此词典文件而不是系统词典的文件（OPENECRAFT_DICTIONARY 或数据文件夹中的 dictionary.csv）
 Discard unsaved changes of the open project	放弃已打开项目中未保存的更改
 Downloads a file of a part from the parts server	从部件服务器下载部件的文件
 Downloads a file version from the vault	从 Vault 下载文件版本
@@ -159,6 +159,7 @@ Name of a template (list_project_templates) or a template file	模板名称 (lis
 Name of the copy and its file (one project only), without the characters file systems refuse	副本及其文件的名称（仅限单个项目），不含文件系统拒绝的字符
 Name of the importer (default: chosen by the extension)	导入器的名称（默认：按扩展名选择）
 Name of the knowledge vault (default Vault)	知识库名称（默认 Vault）
+Name of the pane	窗格名称
 Name of the scheme to choose; none = the letters of the symbols, unchecked	要选择的方案名称；none = 使用符号的字母，不检查
 Name of the template (default: its template name, otherwise the project name)	模板名称（默认：其模板名称，否则为项目名称）
 Name of the workspace	工作区名称
@@ -304,6 +305,7 @@ The parts server has no form library yet	零件服务器上还没有表单库
 The project has no file yet: pass a path	项目尚无文件：请传递路径
 The project has no title blocks, report schemes or plot frames of its own	项目没有自有的标题栏、报表方案或图框
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	正在运行的仿真的状态：设备及其电压、电流和功率，电位以及到目前为止的状态变化
+The table a pane of a plugin shows of the open project (the panes: plugins)	插件窗格显示的打开项目的表格（窗格：plugins）
 The value; empty removes the value of the level	值；留空则删除该级别的值
 This command needs a project: --project <file>	此命令需要一个项目：--project <文件>
 Trims the history of all parts on the parts server, removes the files nothing uses any more and compacts the database (administrators only)	精简部件服务器上所有部件的历史记录，删除不再使用的文件并压缩数据库（仅限管理员）
@@ -311,6 +313,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	未知命令：{}。运
 Unknown example {}: see list_examples	未知示例 {}：请参阅 list_examples
 Unknown format {}: give oec, oecp or oecz	未知格式 {}：请指定 oec、oecp 或 oecz
 Unknown letter code scheme: {}	未知字母代码方案：{}
+Unknown pane: {}	未知窗格：{}
 Unknown plugin: {}	未知插件：{}
 Unknown structure template: {}	未知结构模板：{}
 Unknown template {}: give a built-in one ({}) or a project file	未知模板 {}：请指定内置模板（{}）或项目文件

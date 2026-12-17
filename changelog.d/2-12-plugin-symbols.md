@@ -1,0 +1,1 @@
+- **Symbols of plugins:** a plugin can bring user symbols (`Registry::symbol`, `symbols` in the answer to `describe`); placing one puts its definition into the project library in the same step, and Add plugin symbols in the Plugins tab adds all of them, so the project draws them without the plugin.

@@ -496,6 +496,38 @@ fn what_was_placed_goes_into_the_schematic() {
 }
 
 #[test]
+fn a_redrawn_installation_page_keeps_its_functions_and_their_further_placements() {
+    let (mut prj, ri) = room();
+    let f2 = f2(&prj);
+    let walls = [0, 1, 2].map(|n| before_wall(&prj, ri, n, 200.0));
+    let first = add_device(&mut prj, &f2, "GEN.SOCKET-F-UP", ri, walls[0], &Options::default()).unwrap();
+    let page = prj.pages.iter().position(|pg| pg.symbols.iter().any(|s| s.tag == first)).unwrap();
+    let place = |prj: &Project| prj.pages[page].symbols.iter().position(|s| s.tag == first).unwrap();
+    let at = place(&prj);
+    let function = prj.pages[page].symbols[at].id;
+    prj.pages[page].symbols[at].function_text = "Desk".into();
+    let (page_id, id) = (prj.new_id(), prj.new_id());
+    let mut overview = Page::new(page_id, "77", "Overview", PageKind::Schematic);
+    overview.symbols.push(SymbolInst { id, sym: "sl_contactor".into(), tag: first.clone(), function, ..Default::default() });
+    prj.pages.push(overview);
+    // A second device of the circuit draws the page again.
+    add_device(&mut prj, &f2, "GEN.SOCKET-F-UP", ri, walls[1], &Options::default()).unwrap();
+    assert_eq!(prj.pages[page].symbols[place(&prj)].id, function);
+    let shown = prj.pages.iter().flat_map(|pg| &pg.symbols).find(|s| s.id == id).unwrap();
+    assert_eq!(prj.function_of(shown).function_text, "Desk");
+    // A placement on the page itself stays one, without a text of its own.
+    let home = prj.pages[page].symbols[place(&prj)].clone();
+    let other = prj.new_id();
+    let k = place(&prj);
+    prj.pages[page].symbols[k] = SymbolInst { function: other, function_text: String::new(), ..home.clone() };
+    let last = prj.pages.len() - 1;
+    prj.pages[last].symbols[0] = SymbolInst { id: other, ..home };
+    add_device(&mut prj, &f2, "GEN.SOCKET-F-UP", ri, walls[2], &Options::default()).unwrap();
+    let s = &prj.pages[page].symbols[place(&prj)];
+    assert_eq!((s.function, s.function_text.as_str()), (other, ""));
+}
+
+#[test]
 fn a_junction_box_of_a_maker_hangs_on_the_wall_as_an_enclosure_with_a_connector() {
     let (mut prj, ri) = room();
     let f2 = f2(&prj);

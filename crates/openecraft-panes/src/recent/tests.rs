@@ -1,5 +1,14 @@
 use super::*;
 
+/// `remember` reads whether every settings file was read, a flag of the process that
+/// `a_settings_file_not_read_cuts_no_recent_project` clears: the tests that remember hold
+/// this lock.
+static SETTINGS_READ: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn settings_read() -> std::sync::MutexGuard<'static, ()> {
+    SETTINGS_READ.lock().unwrap_or_else(|e| e.into_inner())
+}
+
 fn paths(list: &[Recent]) -> Vec<&str> {
     list.iter().map(|r| r.path.as_str()).collect()
 }
@@ -16,6 +25,7 @@ fn a_list_of_an_older_version_is_read() {
 
 #[test]
 fn pinned_projects_stay_at_the_top_and_are_never_pushed_out() {
+    let _read = settings_read();
     let mut list = Vec::new();
     remember(&mut list, "a.oec", "2026-12-01");
     remember(&mut list, "b.oec", "2026-12-02");
@@ -78,6 +88,7 @@ fn an_older_version_keeps_its_list_of_paths() {
 
 #[test]
 fn a_project_an_older_version_opened_lately_stays_in_a_full_list() {
+    let _read = settings_read();
     let mut list = Vec::new();
     for i in 0..KEPT {
         remember(&mut list, &format!("p{i}.oec"), "2026-12-01");
@@ -91,4 +102,35 @@ fn a_project_an_older_version_opened_lately_stays_in_a_full_list() {
     let mut back = back;
     remember(&mut back, "new.oec", "2026-12-08");
     assert!(paths(&back).contains(&"z.oec"), "{:?}", paths(&back));
+}
+
+#[test]
+fn the_setting_of_the_recent_projects_limits_the_unpinned_ones() {
+    let _read = settings_read();
+    use openecraft_core::settings::{with_levels, Levels, RECENT_PROJECTS};
+    let levels = Levels { user: [(RECENT_PROJECTS.to_string(), "2".to_string())].into_iter().collect(), ..Levels::default() };
+    let mut list = Vec::new();
+    remember(&mut list, "pinned.oec", "2026-12-01");
+    pin(&mut list, "pinned.oec", true);
+    with_levels(levels, || {
+        for i in 0..5 {
+            remember(&mut list, &format!("p{i}.oec"), "2026-12-02");
+        }
+    });
+    assert_eq!(list.iter().map(|r| r.path.as_str()).collect::<Vec<_>>(), ["pinned.oec", "p4.oec", "p3.oec"]);
+    keep(&mut list, 0);
+    assert_eq!(list.len(), 1, "pinned projects stay");
+}
+
+#[test]
+fn a_settings_file_not_read_cuts_no_recent_project() {
+    let _read = settings_read();
+    let list: Vec<Recent> = (0..30).map(|i| Recent { path: format!("p{i}.oec"), date: "2026-12-01".into(), pinned: false }).collect();
+    assert_eq!(load(Some(list.clone()), None).len(), 30, "loading cuts nothing");
+    assert_eq!(shown(&list).count(), KEPT);
+    openecraft_core::settings::set_all_read(false);
+    let mut kept = list.clone();
+    remember(&mut kept, "new.oec", "2026-12-02");
+    openecraft_core::settings::set_all_read(true);
+    assert_eq!(kept.len(), 31);
 }

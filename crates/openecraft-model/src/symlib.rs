@@ -14,10 +14,10 @@ use crate::geom::{dist_to_segment, p, P, GRID};
 use crate::model::Project;
 use crate::symbols::{self, Anchor, Category, FieldKind, Func, PinDef, Prim, SymbolDef, SymbolRef, SymbolDomain};
 use serde::{Deserialize, Serialize};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
 use std::sync::{Arc, Mutex, OnceLock};
-pub use crate::model::symlib::{UserPin, UserSymbol};
+pub use crate::model::symlib::{order_cmp, UserPin, UserSymbol};
 pub mod ema;
 mod front_view;
 
@@ -92,6 +92,7 @@ impl Default for UserSymbol {
             plc_channels: Vec::new(),
             name: "New symbol".into(),
             library: "User".into(),
+            sort_key: String::new(),
             letter: "A".into(),
             class: String::new(),
             func: Func::Main { mirror: false },
@@ -433,6 +434,7 @@ pub fn from_def(def: &SymbolDef, existing: &[UserSymbol]) -> UserSymbol {
         source_data: None,
         name,
         library: "User".into(),
+        sort_key: String::new(),
         letter: def.letter.into(),
         class: existing.iter().find(|u| u.key == def.key).map(|u| u.class.clone()).unwrap_or_default(),
         func: def.func,
@@ -466,16 +468,31 @@ pub fn usage(prj: &Project, key: &str) -> usize {
     prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| scale_of(&s.sym).0 == key).count()
 }
 
-/// Adds or replaces symbols of a library file; returns (added, replaced).
+/// The key of the user symbol of `prj` that a symbol selected on page `page` is placed
+/// with, if any: the first selected symbol of the page decides, and a placed key with a
+/// scale (`user:di@0.5`) gives the key of its definition. A built-in symbol and a user
+/// symbol that is gone from the project give `None`.
+pub fn selected(prj: &Project, page: usize, selection: &BTreeSet<u64>) -> Option<String> {
+    let s = prj.pages.get(page)?.symbols.iter().find(|s| selection.contains(&s.id))?;
+    let key = scale_of(&s.sym).0;
+    prj.symbols.iter().any(|u| u.key == key).then(|| key.to_string())
+}
+
+/// Adds or replaces symbols of a library file; returns (added, replaced). A library `list` has
+/// keeps its manual order, the new symbols follow by name; a new library brings its own order.
 pub fn merge(list: &mut Vec<UserSymbol>, lib: SymbolLibrary) -> (usize, usize) {
     let (mut added, mut replaced) = (0, 0);
+    let own: HashSet<String> = list.iter().map(|u| u.library.clone()).collect();
     for mut u in lib.symbols {
+        if own.contains(&u.library) {
+            u.sort_key.clear();
+        }
         if !u.key.starts_with(PREFIX) {
             u.key = new_key(list, &u.name);
         }
         match list.iter_mut().find(|x| x.key == u.key) {
             Some(x) => {
-                *x = u;
+                x.replace_with(u);
                 replaced += 1;
             }
             None => {
@@ -647,3 +664,6 @@ pub fn next_pin_label(u: &UserSymbol) -> String {
 pub fn snap(q: P, step: f32) -> P {
     p((q.x / step).round() * step, (q.y / step).round() * step)
 }
+
+#[cfg(test)]
+mod tests;

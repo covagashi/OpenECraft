@@ -30,7 +30,15 @@ fn parallel_core_routes_reach_connections_and_regenerated_cable_reports_without_
     assert_eq!(by_core["WH"].wires,[(0,8),(0,11),(0,12),(0,13),(0,9)]);
     assert_eq!(by_core["OG"].color,"OG");assert_eq!(by_core["WH"].color,"WH");
     assert!(connections.iter().all(|c|c.route_traced && c.cable=="-W1"));
+    // Two cores between the same connection points share the key; wires without a core are one connection.
+    assert_eq!(connections[0].key,ConnectionKey::new((1,0),(2,0)));assert_eq!(connections[0].key,connections[1].key);
+    let mut plain=prj.clone();
+    for w in &mut plain.pages[0].wires {w.cable.clear();w.core.clear();}
+    let (nl,open)=(Netlist::build(&plain,true),Netlist::build(&plain,false));
+    let one=openecraft_core::netlist::connections(&plain,&nl,&open);
+    assert_eq!(one.iter().map(|c|c.key).collect::<Vec<_>>(),[connections[0].key]);
     let analysis=openecraft_analysis::builtin_analysis(&prj);
+    assert_eq!(analysis.connection(&connections[0].key),Some(&connections[0]),"the first of them");
     let report=analysis.report(&prj,openecraft_core::model::ReportKind::CableConnections).unwrap();
     for core in ["OG","WH"] {
         assert!(report.rows.iter().any(|row|row[0]=="-W1" && row[4]==core && !row[3].is_empty() && !row[5].is_empty()));

@@ -1,5 +1,6 @@
-//! Data of the portal: parts, catalogs, history, accounts, favorites, files and
-//! libraries (JSON documents shared by all projects, e.g. the company's forms).
+//! Data of the portal: parts, catalogs, history, accounts, favorites, files,
+//! libraries (JSON documents shared by all projects, e.g. the company's forms) and
+//! submissions (part proposals awaiting approval).
 //! [`Store`] holds the rules (revisions, history, attachments); a [`Backend`] only
 //! persists them: SQLite (default) or JSON files.
 
@@ -10,9 +11,9 @@ use crate::auth::{sha256_hex, Account};
 use crate::bundled::{self, Bundle};
 use openecraft_parts::accessory::{accessories_of, mains_of};
 use openecraft_parts::api::{Accessories, ExportInfo, HistoryRetention, Installed, PartQuery};
-use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult};
+use openecraft_parts::portal::{brief, content, Attachment, AttachmentKind, Has, Catalog, ChangeKind, HistoryEntry, SearchResult, Submission};
 use openecraft_parts::{default_catalog, ConnectionPoint, Mesh3d, Model2d, Part, Photometry, Shared};
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io;
 use std::path::Path;
 
@@ -99,6 +100,8 @@ pub struct Change {
     pub revision: u64,
     pub parts: Vec<Part>,
     pub deleted: Vec<String>,
+    /// Parts whose history so far is dropped, before `history` is added.
+    pub purged: Vec<String>,
     pub history: Vec<Snapshot>,
     pub catalogs: Vec<Catalog>,
     pub deleted_catalogs: Vec<String>,
@@ -107,6 +110,9 @@ pub struct Change {
     pub favorites: Vec<(String, Vec<String>)>,
     /// Libraries by name (JSON text).
     pub libraries: Vec<(String, String)>,
+    /// Submissions awaiting approval.
+    pub submissions: Vec<Submission>,
+    pub deleted_submissions: Vec<String>,
     pub files: Vec<StoredFile>,
     /// Ids of files no part or history entry refers to any more.
     pub deleted_files: Vec<String>,
@@ -155,6 +161,8 @@ pub trait Backend: Send {
     fn favorites(&self, user: &str) -> io::Result<Vec<String>>;
     /// A library (JSON text) by name.
     fn library(&self, name: &str) -> io::Result<Option<String>>;
+    /// Submissions awaiting approval, oldest first.
+    fn submissions(&self) -> io::Result<Vec<Submission>>;
     fn file(&self, id: &str) -> io::Result<Option<StoredFile>>;
     /// Ids of all stored files.
     fn file_ids(&self) -> io::Result<Vec<String>>;
@@ -810,7 +818,7 @@ impl Store {
             let kind = if old.is_some() { ChangeKind::Changed } else { ChangeKind::Created };
             change.history.push(Snapshot {
                 number: stored.number.clone(),
-                entry: HistoryEntry { revision, time, user: user.into(), change: kind },
+                entry: HistoryEntry { revision, time, user: user.into(), change: kind, ..Default::default() },
                 part: Some(stored.clone()),
             });
             match seen.get(&stored.number) {
@@ -831,10 +839,35 @@ impl Store {
     /// Removes a part. Returns false if it did not exist.
     pub fn delete(&mut self, user: &str, number: &str) -> io::Result<bool> {
         let Some(old) = self.backend.part(number)? else { return Ok(false) };
-        let entry = HistoryEntry { revision: self.revision + 1, time: now(), user: user.into(), change: ChangeKind::Deleted };
+        let entry = HistoryEntry { revision: self.revision + 1, time: now(), user: user.into(), change: ChangeKind::Deleted, ..Default::default() };
         let change = Change { deleted: vec![number.into()], history: vec![Snapshot { number: number.into(), entry, part: Some(old) }], ..Default::default() };
         self.commit(change, true)?;
         Ok(true)
+    }
+
+    /// Removes a part on request with its older versions and the files only they use: what
+    /// stays is who removed it, when and why. Returns false if the part did not exist.
+    pub fn remove(&mut self, user: &str, number: &str, reason: &str) -> io::Result<bool> {
+        if self.backend.part(number)?.is_none() {
+            return Ok(false);
+        }
+        let entry = HistoryEntry { revision: self.revision + 1, time: now(), user: user.into(), change: ChangeKind::Removed, reason: reason.into() };
+        let history = vec![Snapshot { number: number.into(), entry, part: None }];
+        self.commit(Change { deleted: vec![number.into()], purged: vec![number.into()], history, ..Default::default() }, true)?;
+        Ok(true)
+    }
+
+    /// Whether a part was removed on request and not added again since.
+    pub fn removed(&self, number: &str) -> io::Result<bool> {
+        Ok(self.backend.history(number)?.first().is_some_and(|s| s.entry.change == ChangeKind::Removed))
+    }
+
+    /// The manufacturers of the stored parts and catalogs as they are spelled, sorted.
+    pub fn manufacturers(&self) -> io::Result<Vec<String>> {
+        let mut names: BTreeSet<String> = self.with_slim(|parts| parts.iter().map(|p| p.manufacturer.clone()).collect())?;
+        names.extend(self.catalogs()?.into_iter().map(|c| c.manufacturer));
+        names.remove("");
+        Ok(names.into_iter().collect())
     }
 
     pub fn history(&self, number: &str) -> io::Result<Vec<HistoryEntry>> {
@@ -936,9 +969,9 @@ impl Store {
     }
 
     /// A copy of the whole database (parts with history and files, catalogs, accounts,
-    /// favorites) as one SQLite file, which the server opens with `--data` or copies
-    /// with `--migrate-from`. Its `meta` table keeps the fields of `info` (the version
-    /// of the server, `export.` before their names).
+    /// favorites, submissions) as one SQLite file, which the server opens with `--data`
+    /// or copies with `--migrate-from`. Its `meta` table keeps the fields of `info`
+    /// (the version of the server, `export.` before their names).
     pub fn backup(&self, info: &ExportInfo) -> io::Result<Vec<u8>> {
         let dir = std::env::temp_dir().join(format!("openecraft-backup-{}-{}", std::process::id(), now_nanos()));
         // The copy holds the password hashes: only this user may read it.
@@ -995,6 +1028,24 @@ impl Store {
         self.commit(Change { libraries: vec![(name.into(), json)], ..Default::default() }, false)
     }
 
+    /// Submissions awaiting approval, oldest first.
+    pub fn submissions(&self) -> io::Result<Vec<Submission>> {
+        self.backend.submissions()
+    }
+
+    pub fn put_submission(&mut self, submission: Submission) -> io::Result<()> {
+        self.commit(Change { submissions: vec![submission], ..Default::default() }, false)
+    }
+
+    /// Removes a submission (approved or rejected); false if it did not exist.
+    pub fn delete_submission(&mut self, id: &str) -> io::Result<bool> {
+        if !self.submissions()?.iter().any(|s| s.id == id) {
+            return Ok(false);
+        }
+        self.commit(Change { deleted_submissions: vec![id.into()], ..Default::default() }, false)?;
+        Ok(true)
+    }
+
     /// Stores a file and attaches it to a part (a file of the same name is replaced).
     /// `None` if the part does not exist.
     pub fn attach(&mut self, user: &str, number: &str, name: &str, kind: Option<AttachmentKind>, data: Vec<u8>) -> io::Result<Option<Part>> {
@@ -1022,7 +1073,7 @@ impl Store {
         let revision = self.revision + 1;
         let time = now();
         let stored = Part { revision, modified: time, ..part };
-        let entry = HistoryEntry { revision, time, user: user.into(), change: ChangeKind::Changed };
+        let entry = HistoryEntry { revision, time, user: user.into(), change: ChangeKind::Changed, ..Default::default() };
         let change = Change {
             parts: vec![stored.clone()],
             history: vec![Snapshot { number: stored.number.clone(), entry, part: Some(stored.clone()) }],
@@ -1115,6 +1166,7 @@ pub fn migrate(from: &dyn Backend, to: &mut dyn Backend) -> io::Result<usize> {
     }
     let n = parts.len();
     change.parts = parts;
+    change.submissions = from.submissions()?;
     to.commit(change)?;
     Ok(n)
 }

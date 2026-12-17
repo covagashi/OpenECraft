@@ -1,0 +1,1 @@
+- **Panes of plugins:** a plugin can add a pane, a table of the open project that View › Panes › Plugin panes shows and makes again after every change (`Registry::pane`, `panes` in the answer to `describe`, answered by `pane`); `plugin_pane` reads it on the command line and in MCP.

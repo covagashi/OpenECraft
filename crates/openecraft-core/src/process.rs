@@ -58,10 +58,10 @@ pub fn variable(letters: &str) -> &'static str {
 /// Instruments of all schematic pages, in page order.
 pub fn instruments(prj: &Project) -> Vec<Instrument> {
     let mut v = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| pg.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, pg)| prj.analysed(pg)) {
         for s in &pg.symbols {
             let Some(def) = prj.symbol(&s.sym) else { continue };
-            if def.category != symbols::Category::Process || def.func != Func::Overview {
+            if def.category != symbols::Category::Process || s.func(&def) != Func::Overview {
                 continue;
             }
             let (letters, loop_name) = parse_label(&s.label).unwrap_or_default();
@@ -87,6 +87,15 @@ impl Status {
             Status::Planned => tr("Planned"),
             Status::InProgress => tr("In engineering"),
             Status::Engineered => tr("Engineered"),
+        }
+    }
+
+    /// Name in reports and on the command line, the same in every language.
+    pub fn code(self) -> &'static str {
+        match self {
+            Status::Planned => "planned",
+            Status::InProgress => "in_engineering",
+            Status::Engineered => "engineered",
         }
     }
 }

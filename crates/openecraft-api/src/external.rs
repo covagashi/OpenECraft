@@ -29,6 +29,14 @@ pub const MANIFEST: &str = "plugin.json";
 /// Longest a plugin program may take for one request; then it is stopped.
 pub const TIMEOUT: Duration = Duration::from_secs(300);
 
+/// Longest it may take for an event, which comes with every change and has no result to wait for.
+const EVENT_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// The time a program gets for `request`, with `longest` for a command.
+fn time_for(request: &Value, longest: Duration) -> Duration {
+    if request["method"] == "event" { longest.min(EVENT_TIMEOUT) } else { longest }
+}
+
 /// Sends a request to the plugin and returns its answer.
 pub type Transport = Arc<dyn Fn(&Value) -> Result<Value, String> + Send + Sync>;
 
@@ -61,6 +69,47 @@ struct Description {
     prompts: Vec<PromptDesc>,
     /// Data only: what symbols are in the simulation, no requests.
     device_models: Vec<crate::DeclaredDeviceModel>,
+    /// The plugin answers `list_reports` with the reports it offers for the project asked
+    /// about ([`Registry::report_source`]).
+    report_source: bool,
+    /// Data only: buttons in the ribbon for commands of the plugin.
+    ribbon: Vec<RibbonDesc>,
+    /// Answered by `pane`, a table like a report's.
+    panes: Vec<PaneDesc>,
+    /// Data only: user symbols as a project file stores them.
+    symbols: Vec<openecraft_core::model::symlib::UserSymbol>,
+    /// The events the plugin is told of with an `event` request: `changed`.
+    events: Vec<String>,
+    /// Code steps of report definitions: answered by `report_step` with the table.
+    report_steps: Vec<StepDesc>,
+}
+
+#[derive(Deserialize)]
+struct StepDesc {
+    name: String,
+    #[serde(default)]
+    title: String,
+    /// The parts of the project the step reads, as those of a report ([`ReportDesc::reads`]).
+    #[serde(default)]
+    reads: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct PaneDesc {
+    name: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    help: String,
+}
+
+#[derive(Deserialize)]
+struct RibbonDesc {
+    command: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default)]
+    group: String,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +134,40 @@ struct ReportDesc {
     /// name the host does not know, it reads everything.
     #[serde(default)]
     reads: Vec<String>,
+}
+
+/// A report of the plugin, run by the request `report` with its name.
+fn add_report(reg: &mut Registry, transport: &Transport, r: ReportDesc) {
+    let (t, name) = (transport.clone(), r.name.clone());
+    reg.report(r.name.clone(), text(r.title, &r.name), move |prj, _| report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(prj)? }))?, prj.pages.len()))
+        .keywords(r.keywords);
+    // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
+    if let Some(areas) = project_areas(&r.reads) {
+        let (t, name, declared) = (transport.clone(), r.name.clone(), areas.clone());
+        reg.reads(&areas, None, move |rd| {
+            let view = rd.view(&declared);
+            report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(&view)? }))?, view.pages.len())
+        });
+    }
+}
+
+/// The reports the plugin offers for a project (`list_reports`), each run like a fixed one;
+/// none when the plugin fails to answer, so that the other reports stay listed. Names that
+/// are not snake_case are left out.
+fn project_reports(transport: &Transport, prj: &Project) -> Vec<crate::Report> {
+    #[derive(Deserialize)]
+    struct Answer {
+        reports: Vec<ReportDesc>,
+    }
+    let answer = project_value(prj).and_then(|project| ask(transport, json!({ "method": "list_reports", "project": project })));
+    let Some(answer) = answer.ok().and_then(|a| serde_json::from_value::<Answer>(a).ok()) else {
+        return Vec::new();
+    };
+    let mut reg = Registry::default();
+    for r in answer.reports.into_iter().filter(|r| crate::is_snake_case(&r.name)) {
+        add_report(&mut reg, transport, r);
+    }
+    reg.reports
 }
 
 /// The areas of `names`, when every one is a part of the project the host sends.
@@ -123,6 +206,29 @@ fn report_table(answer: Value, pages: usize) -> Result<Table, String> {
         table.push(row, target);
     }
     Ok(table)
+}
+
+/// The table of a `report_step` answer. The widths, the total rows, the columns they do not sum and those of device
+/// tags are those the answer gives, else those of the table `sent` as long as the columns are the same.
+fn step_table(sent: &Table, answer: Value, pages: usize) -> Result<Table, String> {
+    fn given<T: for<'a> Deserialize<'a>>(answer: &Value, key: &str) -> Result<Option<T>, String> {
+        answer.get(key).filter(|v| !v.is_null()).cloned().map(decode).transpose()
+    }
+    let widths: Option<Vec<f32>> = given(&answer, "widths")?;
+    let sum_rows: Option<usize> = given(&answer, "sum_rows")?;
+    let columns = |key: &str| given::<Vec<usize>>(&answer, key);
+    let (not_summed, tags, links) = (columns("not_summed")?, columns("tag_columns")?, columns("device_link_columns")?);
+    let mut t = report_table(answer, pages)?;
+    let same = t.header_texts() == sent.header_texts();
+    if let Some(widths) = widths.or_else(|| same.then(|| sent.widths.clone())) {
+        t.widths = widths;
+    }
+    t.sum_rows = sum_rows.unwrap_or(if same { sent.sum_rows } else { 0 });
+    let kept = |given: Option<Vec<usize>>, sent: &[usize]| given.unwrap_or_else(|| if same { sent.to_vec() } else { Vec::new() });
+    t.not_summed = kept(not_summed, &sent.not_summed);
+    t.tag_columns = kept(tags, &sent.tag_columns);
+    t.device_link_columns = kept(links, &sent.device_link_columns);
+    Ok(t)
 }
 
 #[derive(Deserialize)]
@@ -240,9 +346,10 @@ fn alternative(program: &Path) -> Option<PathBuf> {
     (program.as_os_str() == "python3").then(|| PathBuf::from("python"))
 }
 
-/// Runs the program once per request; stops it after `timeout`.
+/// Runs the program once per request; stops it after `timeout` (an event sooner: [`time_for`]).
 fn process(dir: PathBuf, run: Vec<String>, timeout: Duration) -> Transport {
     Arc::new(move |request: &Value| {
+        let timeout = time_for(request, timeout);
         // A program given by path is found in the plugin folder.
         let program = if run[0].contains(['/', '\\']) && dir.join(&run[0]).exists() { dir.join(&run[0]) } else { PathBuf::from(&run[0]) };
         let started = match command(&dir, &program, &run[1..]).spawn() {
@@ -358,9 +465,10 @@ fn ask(transport: &Transport, mut request: Value) -> Result<Value, String> {
 }
 
 /// The project as plugins get it: the structures in the text form (the defined identifiers,
-/// `entries`), without the hidden ids, which stay with the host.
-fn project_value(prj: &Project) -> Value {
-    let mut v = serde_json::to_value(prj).unwrap_or_default();
+/// `entries`), without the hidden ids, which stay with the host. An error for a project with a
+/// drawing that cannot be read: the plugin would work on one without it.
+fn project_value(prj: &Project) -> Result<Value, String> {
+    let mut v = serde_json::to_value(prj).map_err(|e| e.to_string())?;
     if let Some(map) = v.as_object_mut() {
         if prj.structures.is_default() {
             map.remove("structures");
@@ -368,18 +476,87 @@ fn project_value(prj: &Project) -> Value {
             map.insert("structures".into(), serde_json::to_value(prj.structures.template()).unwrap_or_default());
         }
     }
-    v
+    let numbers = wire_numbers(prj);
+    for (pg, page) in prj.pages.iter().zip(pages_mut(&mut v)) {
+        for w in wires_mut(page) {
+            if let Some((number, fixed)) = w["id"].as_u64().and_then(|id| numbers.get(&(pg.id, id))) {
+                w["number"] = json!(number);
+                if *fixed {
+                    w["number_fixed"] = json!(true);
+                }
+            }
+        }
+    }
+    Ok(v)
+}
+
+/// The number of every numbered wire and whether it is set by hand, by (page ID, wire ID):
+/// plugins read it on `wires[].number` / `number_fixed` as before plan 2.20, a mirror of
+/// the number of its connection (`conn_defs[].number`).
+fn wire_numbers(prj: &Project) -> std::collections::HashMap<(u64, u64), (String, bool)> {
+    use openecraft_core::{conndef, wirenum};
+    let mut out = std::collections::HashMap::new();
+    if !prj.pages.iter().any(|pg| pg.conn_defs.iter().any(|c| !c.number.is_empty()) || pg.wires.iter().any(|w| w.has_legacy_number())) {
+        return out;
+    }
+    let open = openecraft_core::netlist::Netlist::build(prj, false);
+    let index = conndef::Index::new(prj, 0..prj.pages.len());
+    for unit in open.nets.iter().flat_map(|n| wirenum::units_of(prj, n)) {
+        let number = wirenum::number_in(prj, &index, &unit);
+        if !number.is_empty() {
+            let fixed = wirenum::fixed_in(prj, &index, &unit);
+            out.extend(unit.wires.iter().map(|&(pi, id)| ((prj.pages[pi].id, id), (number.clone(), fixed))));
+        }
+    }
+    out
+}
+
+fn pages_mut(v: &mut Value) -> impl Iterator<Item = &mut Value> {
+    v.get_mut("pages").and_then(Value::as_array_mut).into_iter().flatten()
+}
+
+fn wires_mut(page: &mut Value) -> impl Iterator<Item = &mut Value> {
+    page.get_mut("wires").and_then(Value::as_array_mut).into_iter().flatten()
 }
 
 /// The project a command answered with: the hidden ids of the structure identifiers come
 /// from the project that was sent, by aspect and identifier, and it goes on as the
-/// working copy that was sent (`openecraft_core::working_copy`).
-fn answered_project(sent: &Project, text: &str) -> Result<Project, String> {
-    let mut prj = Project::read_json(text).map_err(|e| tr_fmt!("Invalid answer of the plugin: {}", e))?;
+/// working copy that was sent (`openecraft_core::working_copy`). A wire number the plugin
+/// changed ([`project_value`]) becomes the number of the wire's connection (of several
+/// wires of one connection, the last); an empty one takes none away.
+fn answered_project(sent: &Project, mut answer: Value) -> Result<Project, String> {
+    let numbers = wire_numbers(sent);
+    // A number a wire of the sent project still carries (a project not normalized) is set again, not stripped away.
+    let legacy: std::collections::HashSet<(u64, u64)> = sent.pages.iter().flat_map(|pg| pg.wires.iter().filter(|w| w.has_legacy_number()).map(move |w| (pg.id, w.id))).collect();
+    let mut changed = Vec::new();
+    for page in pages_mut(&mut answer) {
+        let pid = page["id"].as_u64().unwrap_or_default();
+        for w in wires_mut(page) {
+            let id = w["id"].as_u64().unwrap_or_default();
+            let got = numbers.get(&(pid, id)).map_or(("", false), |(n, f)| (n.as_str(), *f));
+            let given = (w["number"].as_str().unwrap_or_default(), w["number_fixed"].as_bool().unwrap_or_default());
+            if !given.0.is_empty() && (given != got || legacy.contains(&(pid, id))) {
+                changed.push((pid, id, given.0.to_string(), given.1));
+            }
+            if let Some(w) = w.as_object_mut() {
+                w.remove("number");
+                w.remove("number_fixed");
+            }
+        }
+    }
+    let mut prj = Project::read_json(&answer.to_string()).map_err(|e| tr_fmt!("Invalid answer of the plugin: {}", e))?;
     prj.structures.carry_ids(&sent.structures);
     prj.fix_next_id();
     prj.go_on_as(&sent.working_copy());
     prj.normalize();
+    if !changed.is_empty() {
+        let open = openecraft_core::netlist::Netlist::build(&prj, false);
+        for (pid, id, number, fixed) in changed {
+            let Some(pi) = prj.pages.iter().position(|pg| pg.id == pid) else { continue };
+            let wires = openecraft_core::wirenum::unit_of_wire(&prj, &open, id).map_or_else(|| vec![(pi, id)], |u| u.wires);
+            openecraft_core::conndef::set_number(&mut prj, &wires, &number, fixed);
+        }
+    }
     Ok(prj)
 }
 
@@ -389,6 +566,23 @@ fn decode<T: for<'a> Deserialize<'a>>(v: Value) -> Result<T, String> {
 
 fn text(s: String, name: &str) -> Text {
     Text::Owned(if s.is_empty() { name.to_string() } else { s })
+}
+
+/// The targets of the rows of a table as the plugin answers them (`report_table`).
+fn table_targets(table: &Table) -> Vec<Value> {
+    table.targets.iter().map(|t| t.map_or(Value::Null, |(page, item)| json!({ "page": page, "item": item }))).collect()
+}
+
+/// The answer of the plugin to `report_step` for the table of a definition, sent with `prj`: the whole project or a
+/// view of it, which may hold none of its `pages`.
+fn ask_step(t: &Transport, name: &str, table: &Table, prj: &Project, pages: usize) -> Result<Table, String> {
+    let headers: Vec<&str> = table.headers.iter().map(crate::params::text).collect();
+    let request = json!({
+        "method": "report_step", "name": name, "headers": headers, "rows": table.rows, "targets": table_targets(table),
+        "widths": table.widths, "sum_rows": table.sum_rows, "not_summed": table.not_summed,
+        "tag_columns": table.tag_columns, "device_link_columns": table.device_link_columns, "project": project_value(prj)?
+    });
+    step_table(table, ask(t, request)?, pages)
 }
 
 /// Where a row of a report leads: a page (index in `pages`) and an item on it.
@@ -426,11 +620,11 @@ impl Plugin for External {
         for c in desc.commands {
             let (t, name) = (self.transport.clone(), c.name.clone());
             reg.command_ctx(c.name.clone(), text(c.help, &c.name), c.params, move |ctx, args| {
-                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project_value(ctx.project()) }))?;
+                let mut answer = ask(&t, json!({ "method": "command", "name": name, "params": args.0, "project": project_value(ctx.project())? }))?;
                 if let Some(changed) = answer.get_mut("project").map(Value::take) {
                     // The project the plugin answers is the typed ops of what differs (set whole where old files repeat ids).
                     crate::host::edit_copy(ctx, |p| {
-                        *p = answered_project(p, &changed.to_string())?;
+                        *p = answered_project(p, changed)?;
                         Ok(())
                     })?;
                 }
@@ -443,12 +637,12 @@ impl Plugin for External {
         }
         for c in desc.checks {
             let (t, name) = (self.transport.clone(), c.name.clone());
-            reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
+            reg.check(c.name.clone(), text(c.title, &c.name), move |prj, _| check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj)? }))?, prj.pages.len()))
                 .scope(c.scope);
             if c.pages {
                 let (t, name) = (self.transport.clone(), c.name.clone());
                 reg.check_pages(move |prj, _, pages| {
-                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj), "pages": pages }))?, prj.pages.len())?;
+                    let found = check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(prj)?, "pages": pages }))?, prj.pages.len())?;
                     // Only what lies on the pages asked about.
                     Ok(found.into_iter().filter(|i| i.target.is_some_and(|t| pages.contains(&t.0))).collect())
                 });
@@ -458,27 +652,36 @@ impl Plugin for External {
                 let (t, name, declared) = (self.transport.clone(), c.name.clone(), areas.clone());
                 reg.check_reads(&areas, move |rd| {
                     let view = rd.view(&declared);
-                    check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(&view) }))?, view.pages.len())
+                    check_issues(ask(&t, json!({ "method": "check", "name": name, "project": project_value(&view)? }))?, view.pages.len())
                 });
             }
         }
         for r in desc.reports {
-            let (t, name) = (self.transport.clone(), r.name.clone());
-            reg.report(r.name.clone(), text(r.title, &r.name), move |prj, _| report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(prj) }))?, prj.pages.len()))
-                .keywords(r.keywords);
+            add_report(reg, &self.transport, r);
+        }
+        if desc.report_source {
+            let t = self.transport.clone();
+            reg.report_source(move |prj, _| project_reports(&t, prj));
+        }
+        for s in desc.report_steps {
+            let (t, name) = (self.transport.clone(), s.name.clone());
             // Declared reads: the plugin gets the project with only those areas, and the table is kept while they stay.
-            if let Some(areas) = project_areas(&r.reads) {
-                let (t, name, declared) = (self.transport.clone(), r.name.clone(), areas.clone());
-                reg.reads(&areas, None, move |rd| {
+            if let Some(areas) = project_areas(&s.reads) {
+                let declared = areas.clone();
+                reg.report_step_reads(s.name.clone(), text(s.title, &s.name), &areas, move |rd, table| {
                     let view = rd.view(&declared);
-                    report_table(ask(&t, json!({ "method": "report", "name": name, "project": project_value(&view) }))?, view.pages.len())
+                    // The pages a target may lead to; the definition reads them, so the step need not.
+                    let pages = rd.project(&[Area::Pages]).pages.len();
+                    ask_step(&t, &name, &table, &view, pages)
                 });
+            } else {
+                reg.report_step(s.name.clone(), text(s.title, &s.name), move |prj, _, table| ask_step(&t, &name, &table, prj, prj.pages.len()));
             }
         }
         for e in desc.exporters {
             let (t, name) = (self.transport.clone(), e.name.clone());
             reg.exporter_with(e.name.clone(), text(e.title, &e.name), e.extension, false, e.params, move |prj, _, args| {
-                let answer = ask(&t, json!({ "method": "export", "name": name, "params": args.0, "project": project_value(prj) }))?;
+                let answer = ask(&t, json!({ "method": "export", "name": name, "params": args.0, "project": project_value(prj)? }))?;
                 let content = answer.get("content").and_then(Value::as_str).map(|s| Export::Text(s.to_string())).ok_or_else(|| tr_fmt!("Invalid answer of the plugin: {}", "content"))?;
                 let changed = match answer.get("changed") {
                     None | Some(Value::Null) => Vec::new(),
@@ -533,10 +736,33 @@ impl Plugin for External {
         for m in desc.device_models {
             reg.device_model(m.model()?);
         }
+        for e in desc.events {
+            if e != "changed" {
+                return Err(tr_fmt!("Plugin {}: unknown event {}", self.info.id, e));
+            }
+            let t = self.transport.clone();
+            // The ids of what changed, not the project: an event comes with every change.
+            reg.on_change(e, move |_, ev| {
+                ask(&t, json!({ "method": "event", "event": "changed", "revision": ev.revision, "pages": ev.pages, "enclosures": ev.enclosures, "areas": ev.areas, "everything": ev.everything })).map(|_| ())
+            });
+        }
+        for s in desc.symbols {
+            reg.symbol(s);
+        }
+        for p in desc.panes {
+            let (t, name) = (self.transport.clone(), p.name.clone());
+            reg.pane(p.name.clone(), text(p.title, &p.name), Text::Owned(p.help), move |prj| {
+                report_table(ask(&t, json!({ "method": "pane", "name": name, "project": project_value(prj)? }))?, prj.pages.len())
+            });
+        }
+        for b in desc.ribbon {
+            let title = text(b.title, &b.command);
+            reg.ribbon_button(b.command, title, Text::Owned(b.group));
+        }
         for p in desc.prompts {
             let (t, name) = (self.transport.clone(), p.name.clone());
             reg.prompt(p.name.clone(), text(p.title, &p.name), text(p.help, &p.name), p.params, move |prj, args| {
-                let answer = ask(&t, json!({ "method": "prompt", "name": name, "params": args.0, "project": project_value(prj) }))?;
+                let answer = ask(&t, json!({ "method": "prompt", "name": name, "params": args.0, "project": project_value(prj)? }))?;
                 answer.get("text").and_then(Value::as_str).map(str::to_string).ok_or_else(|| tr_fmt!("Invalid answer of the plugin: {}", "text"))
             });
         }

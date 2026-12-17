@@ -11,7 +11,10 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::geom::{p, P};
 use crate::model::region::Region;
 use crate::model::{natural_cmp, CableDef, ConnDef, Dimension, ImageItem, Junction, Page, Project, Shape, SymbolInst, TextItem, Wire};
-use std::sync::Arc;
+use crate::model::page_graphics::DiskCell;
+use crate::model::PageGraphics;
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex, Weak};
 pub use crate::model::revision::{Revision, Snapshot, State, Workflow};
 
 /// Status of a revision.
@@ -100,6 +103,11 @@ fn xy(q: P) -> String {
     format!("{:.0} / {:.0}", q.x, q.y)
 }
 
+/// The function a further placement shows, by its item id; empty for a function.
+fn placement_of(s: &SymbolInst) -> String {
+    if s.is_placement() { format!("#{}", s.function) } else { String::new() }
+}
+
 fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
     let mut d = changed(&[
         (tr_const!("Symbol"), o.sym.clone(), n.sym.clone()),
@@ -111,7 +119,9 @@ fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
         (tr_const!("Position"), xy(o.pos), xy(n.pos)),
         (tr_const!("Rotation"), format!("{}°", o.rot as u32 * 90), format!("{}°", n.rot as u32 * 90)),
         (tr_const!("Mirrored"), o.mirror.to_string(), n.mirror.to_string()),
+        (tr_const!("Further placement of"), placement_of(o), placement_of(n)),
         (tr_const!("Function definition"), o.function_def.clone(), n.function_def.clone()),
+        (tr_const!("Auxiliary function"), o.auxiliary.to_string(), n.auxiliary.to_string()),
     ]);
     let keys: std::collections::BTreeSet<&String> = o.values.keys().chain(n.values.keys()).collect();
     for k in keys {
@@ -129,7 +139,6 @@ fn symbol_details(o: &SymbolInst, n: &SymbolInst) -> Vec<Detail> {
 
 fn wire_details(o: &Wire, n: &Wire) -> Vec<Detail> {
     let d = changed(&[
-        (tr_const!("Wire number"), o.number.clone(), n.number.clone()),
         (tr_const!("Colour"), o.color.clone(), n.color.clone()),
         (tr_const!("Cross-section"), o.cross_section.clone(), n.cross_section.clone()),
         (tr_const!("Cable"), o.cable.clone(), n.cable.clone()),
@@ -187,8 +196,25 @@ fn diff<T: PartialEq>(old: &[T], new: &[T], k: &Kind<T>, out: &mut Vec<Change>) 
     }
 }
 
+fn number_details(o: &ConnDef, n: &ConnDef) -> Vec<Detail> {
+    changed(&[(tr_const!("Wire number"), o.number.clone(), n.number.clone())])
+}
+
 fn no_details<T>(_: &T, _: &T) -> Vec<Detail> {
     Vec::new()
+}
+
+/// Definition points, those placed for a number ([`ConnDef::hidden`]) only with `numbers`, without
+/// the binding to their line: it follows from the wires and the places, and a revision stored by an
+/// older build has none.
+fn unbound(points: &[ConnDef], numbers: bool) -> Vec<ConnDef> {
+    points.iter().filter(|c| numbers || !c.hidden).map(|c| ConnDef { line: 0, t: 0.0, ..c.clone() }).collect()
+}
+
+/// The points placed for a number on a page, each with the ID of its wire and without its place,
+/// which follows from the wire.
+fn numbers_by_wire(page: &Page) -> Vec<ConnDef> {
+    page.conn_defs.iter().filter(|c| c.hidden).map(|c| ConnDef { id: c.line, line: 0, t: 0.0, pos: P::default(), ..c.clone() }).collect()
 }
 
 fn mid(a: P, b: P) -> P {
@@ -197,13 +223,86 @@ fn mid(a: P, b: P) -> P {
 
 /// Item level differences between two page lists (matched by page and item ids).
 pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
+    compare_drawn(old, new, &mut Drawn::default())
+}
+
+/// The hash of the graphics file of `pg` in the source of `by` (as a save writes it): that of its
+/// own file while it is on disk, without loading it.
+pub fn drawn_hash(pg: &Page, by: &DiskCell) -> Option<String> {
+    match pg.graphics_on_disk() {
+        Some(own) if own.failed().is_none() => Some(own.file_hash().to_string()),
+        _ => by.hash_of(pg.graphics()),
+    }
+}
+
+/// What [`compare_drawn`] keeps between calls on the same released pages: the [`drawn_hash`] of
+/// each old page, and the changes of the drawn lists of each page by the hashes of both sides,
+/// so that a drawing on disk that differs from the release is loaded once, not at every call.
+#[derive(Default)]
+pub struct Drawn {
+    old: BTreeMap<u64, Option<String>>,
+    diffs: BTreeMap<u64, (String, String, Arc<DrawnDiff>)>,
+}
+
+/// The changes of the drawn lists of a page.
+#[derive(Default)]
+pub struct DrawnDiff {
+    document_changed: bool,
+    refs_changed: bool,
+    shape_changes: Vec<Change>,
+    dimension_changes: Vec<Change>,
+    image_changes: Vec<Change>,
+}
+
+fn drawn_diff(og: PageGraphics<'_>, ng: PageGraphics<'_>) -> DrawnDiff {
+    let mut d = DrawnDiff { document_changed: og.document() != ng.document(), refs_changed: og.ref_drawings() != ng.ref_drawings(), ..Default::default() };
+    let shape = Kind { what: "Graphic", id: &|s: &Shape| s.id, describe: &|s: &Shape| (String::new(), mid(s.a, s.b)), details: &no_details };
+    diff(og.shapes(), ng.shapes(), &shape, &mut d.shape_changes);
+    let dim = Kind { what: "Dimension", id: &|d: &Dimension| d.id, describe: &|d: &Dimension| (d.text.clone(), mid(d.a, d.b)), details: &no_details };
+    diff(og.dimensions(), ng.dimensions(), &dim, &mut d.dimension_changes);
+    let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
+    diff(og.images(), ng.images(), &image, &mut d.image_changes);
+    d
+}
+
+/// The changes of the drawn lists of two pages; none when either drawing cannot be read
+/// (`Page::try_with_graphics`): its items are not taken as deleted.
+fn readable_diff(o: &Page, n: &Page) -> Option<DrawnDiff> {
+    o.try_with_graphics(|og| n.try_with_graphics(|ng| drawn_diff(og, ng))).ok()?.ok()
+}
+
+/// [`compare`] keeping what `drawn` holds: where either page of a pair has its drawing on disk,
+/// the drawings are compared by hash and loaded only when they differ and their changes are not
+/// in `drawn` yet (plan 3.27, section 6: the revision marks load no drawing that is the
+/// release's, and one that differs once).
+pub fn compare_drawn(old: &[Page], new: &[Page], drawn: &mut Drawn) -> Vec<PageChanges> {
     let mut out = Vec::new();
     for (i, n) in new.iter().enumerate() {
         let mut changes = Vec::new();
         match old.iter().find(|o| o.id == n.id) {
             None => changes.push(Change { kind: ChangeKind::Added, what: "Page", id: n.id, label: n.description.clone(), pos: p(0.0, 0.0), details: Vec::new() }),
-            // The drawn lists through `with_graphics`: a comparison of the whole project.
-            Some(o) => o.with_graphics(|og| n.with_graphics(|ng| {
+            Some(o) => {
+                let on_disk = |pg: &Page| pg.graphics_if_loaded().is_none();
+                let by = n.graphics_on_disk().or(o.graphics_on_disk()).filter(|_| on_disk(o) || on_disk(n));
+                let hashes = by.and_then(|by| Some((drawn.old.entry(o.id).or_insert_with(|| drawn_hash(o, by)).clone()?, drawn_hash(n, by)?)));
+                // The drawn lists through `with_graphics` (a comparison of the whole project), of
+                // drawings that differ and were not compared before. A drawing that cannot be read
+                // marks nothing (what changed is not known) and is not kept.
+                let dd = match hashes {
+                    Some((h, g)) if h == g => Arc::new(DrawnDiff::default()),
+                    Some((h, g)) => match drawn.diffs.get(&n.id) {
+                        Some((oh, nh, dd)) if *oh == h && *nh == g => dd.clone(),
+                        _ => match readable_diff(o, n) {
+                            Some(dd) => {
+                                let dd = Arc::new(dd);
+                                drawn.diffs.insert(n.id, (h, g, dd.clone()));
+                                dd
+                            }
+                            None => Arc::new(DrawnDiff::default()),
+                        },
+                    },
+                    None => Arc::new(readable_diff(o, n).unwrap_or_default()),
+                };
                 let mut details = changed(&[
                     (tr_const!("Page name"), o.name.clone(), n.name.clone()),
                     (tr_const!("Description"), o.description.clone(), n.description.clone()),
@@ -217,8 +316,8 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 // Page data without a value to show: named only.
                 for (field, differs) in [
                     (tr_const!("Section"), o.section != n.section),
-                    (tr_const!("Document"), og.document() != ng.document()),
-                    (tr_const!("Reference drawings"), og.ref_drawings() != ng.ref_drawings()),
+                    (tr_const!("Document"), dd.document_changed),
+                    (tr_const!("Reference drawings"), dd.refs_changed),
                     (tr_const!("Page properties"), o.values != n.values),
                     (tr_const!("Macro"), o.macro_boxes != n.macro_boxes),
                     (tr_const!("Report"), o.report != n.report),
@@ -232,25 +331,28 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
                 }
                 let sym = Kind { what: "Symbol", id: &|s: &SymbolInst| s.id, describe: &|s: &SymbolInst| (format!("{} {}", s.tag, s.label).trim().to_string(), s.pos), details: &symbol_details };
                 diff(&o.symbols, &n.symbols, &sym, &mut changes);
-                let wire = Kind { what: "Wire", id: &|w: &Wire| w.id, describe: &|w: &Wire| (w.number.clone(), mid(w.a, w.b)), details: &wire_details };
+                let wire = Kind { what: "Wire", id: &|w: &Wire| w.id, describe: &|w: &Wire| (String::new(), mid(w.a, w.b)), details: &wire_details };
                 diff(&o.wires, &n.wires, &wire, &mut changes);
                 let text = Kind { what: "Text", id: &|t: &TextItem| t.id, describe: &|t: &TextItem| (t.text.lines().next().unwrap_or("").to_string(), t.pos), details: &text_details };
                 diff(&o.texts, &n.texts, &text, &mut changes);
-                let shape = Kind { what: "Graphic", id: &|s: &Shape| s.id, describe: &|s: &Shape| (String::new(), mid(s.a, s.b)), details: &no_details };
-                diff(og.shapes(), ng.shapes(), &shape, &mut changes);
-                let dim = Kind { what: "Dimension", id: &|d: &Dimension| d.id, describe: &|d: &Dimension| (d.text.clone(), mid(d.a, d.b)), details: &no_details };
-                diff(og.dimensions(), ng.dimensions(), &dim, &mut changes);
-                let image = Kind { what: "Image", id: &|i: &ImageItem| i.id, describe: &|i: &ImageItem| (i.file.name.clone(), mid(i.a, i.b)), details: &no_details };
-                diff(og.images(), ng.images(), &image, &mut changes);
+                changes.extend(dd.shape_changes.iter().cloned());
+                changes.extend(dd.dimension_changes.iter().cloned());
+                changes.extend(dd.image_changes.iter().cloned());
                 let conn = Kind { what: "Connection definition point", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (String::new(), c.pos), details: &no_details };
-                diff(&o.conn_defs, &n.conn_defs, &conn, &mut changes);
+                // A point placed for a number is the number of its wire: by the wire, whatever the
+                // ID and the place of the point, and the wire is the jump target.
+                let (o_numbers, n_numbers) = (numbers_by_wire(o), numbers_by_wire(n));
+                diff(&unbound(&o.conn_defs, false), &unbound(&n.conn_defs, false), &conn, &mut changes);
+                let place = |c: &ConnDef| [n, o].into_iter().find_map(|pg| pg.wires.iter().find(|w| w.id == c.id)).map_or(c.pos, |w| mid(w.a, w.b));
+                let number = Kind { what: "Wire number", id: &|c: &ConnDef| c.id, describe: &|c: &ConnDef| (c.number.clone(), place(c)), details: &number_details };
+                diff(&o_numbers, &n_numbers, &number, &mut changes);
                 let cable = Kind { what: "Cable definition", id: &|c: &CableDef| c.id, describe: &|c: &CableDef| (c.cable.clone(), mid(c.a, c.b)), details: &no_details };
                 diff(&o.cable_defs, &n.cable_defs, &cable, &mut changes);
                 let tee = Kind { what: "T-junction", id: &|j: &Junction| j.id, describe: &|j: &Junction| (String::new(), j.pos), details: &no_details };
                 diff(&o.junctions, &n.junctions, &tee, &mut changes);
                 let region = Kind { what: "Region", id: &|r: &Region| r.id, describe: &|r: &Region| (r.title(), r.label_pos()), details: &no_details };
                 diff(&o.regions, &n.regions, &region, &mut changes);
-            })),
+            }
         }
         if !changes.is_empty() {
             out.push(PageChanges { page_id: n.id, page: Some(i), name: n.name.clone(), changes });
@@ -263,13 +365,25 @@ pub fn compare(old: &[Page], new: &[Page]) -> Vec<PageChanges> {
     out
 }
 
-/// Changes since the last released revision (empty without one).
+/// Changes since the last released revision (empty without one). The hashes of the drawings of
+/// the released pages are computed once per revision ([`RELEASED`]).
 pub fn pending(prj: &Project) -> Vec<PageChanges> {
-    match last_released(prj) {
-        Some(r) => compare(&r.pages.0, &crate::properties::pages_with_rows(prj)),
-        None => Vec::new(),
-    }
+    let Some(r) = last_released(prj) else { return Vec::new() };
+    let mut cache = RELEASED.lock().unwrap_or_else(|e| e.into_inner());
+    cache.retain(|(of, _)| of.strong_count() > 0);
+    let of = Arc::downgrade(&r.pages.0);
+    let at = match cache.iter().position(|(held, _)| held.ptr_eq(&of)) {
+        Some(at) => at,
+        None => {
+            cache.push((of, Drawn::default()));
+            cache.len() - 1
+        }
+    };
+    compare_drawn(&r.pages.0, &crate::properties::pages_with_rows(prj), &mut cache[at].1)
 }
+
+/// What [`pending`] keeps of each released revision it compared with, while the revision lives.
+static RELEASED: Mutex<Vec<(Weak<Vec<Page>>, Drawn)>> = Mutex::new(Vec::new());
 
 pub fn last_released(prj: &Project) -> Option<&Revision> {
     prj.revisions.iter().rev().find(|r| r.state == State::Released)
@@ -388,7 +502,7 @@ pub fn start_next(prj: &mut Project, ids: &[u64], date: &str, author: &str) -> R
 pub fn change_in_next_revision<R>(prj: &mut Project, start: bool, date: &str, mut f: impl FnMut(&mut Project) -> Result<R, String>) -> Result<R, String> {
     use crate::model::released;
     released::clear();
-    let author = prj.info.creator.clone();
+    let author = crate::settings::signer(&[], &prj.info.creator);
     let mut work = prj.clone();
     let error = match f(&mut work) {
         Ok(done) => {
@@ -528,7 +642,12 @@ pub fn release(prj: &mut Project, i: usize, lock: bool) -> Result<(), String> {
         _ => return Err(tr("The revision is not approved").into()),
     }
     // Any change of the pages counts (only releasing locks them).
-    let unlocked = |pages: &[Page]| pages.iter().map(|p| Page { locked: false, ..p.clone() }).collect::<Vec<_>>();
+    let unlocked = |pages: &[Page]| pages.iter().map(|p| {
+        let mut p = p.clone();
+        p.locked = false;
+        p.conn_defs = unbound(&p.conn_defs, true);
+        p
+    }).collect::<Vec<_>>();
     if prj.revisions[i].state == State::InReview && unlocked(&prj.revisions[i].pages.0) != unlocked(&crate::properties::pages_with_rows(prj)) {
         return Err(tr("The pages were changed after the submission; submit the revision again").into());
     }

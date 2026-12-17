@@ -310,6 +310,41 @@ fn the_project_option_reads_an_older_format_but_does_not_write_it() {
 }
 
 #[test]
+fn a_command_on_a_project_folder_writes_a_revision_line_of_the_library_items_it_changed() {
+    let dir = temp_dir("session-history");
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let lines = || -> Vec<(String, openecraft_core::store::history::Line)> {
+        let mut found = Vec::new();
+        for client in std::fs::read_dir(dir.join("plant/history")).into_iter().flatten().flatten() {
+            for segment in std::fs::read_dir(client.path()).unwrap().flatten() {
+                for text in std::fs::read_to_string(segment.path()).unwrap().lines() {
+                    found.push((segment.file_name().to_string_lossy().into_owned(), serde_json::from_str(text).unwrap()));
+                }
+            }
+        }
+        found.sort_by_key(|(_, l): &(String, openecraft_core::store::history::Line)| l.seq);
+        found
+    };
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    for (origin, name) in [(openecraft_core::engine::Origin::Cli, "X 1"), (openecraft_core::engine::Origin::Mcp, "X 2")] {
+        s.origin = origin;
+        s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
+        s.commit();
+        assert!(!s.unsaved());
+    }
+    let found = lines();
+    assert_eq!(found.iter().map(|(_, l)| (l.front_end.as_str(), l.command.as_str())).collect::<Vec<_>>(), [("cli", "rename_symbol"), ("mcp", "rename_symbol")]);
+    // The lines of one working copy and day outside git go to one segment.
+    assert_eq!(found[0].0, found[1].0);
+    assert!(found[0].0.ends_with("-cli.jsonl"), "{}", found[0].0);
+    assert_eq!(found[0].1.library[0].hash.as_deref(), found[1].1.library[0].prev.first().map(String::as_str));
+}
+
+#[test]
 fn a_tool_that_changes_a_protected_page_is_refused_and_changes_nothing() {
     let mut s = session();
     let mut prj = openecraft_core::sample::demo_project();
@@ -381,6 +416,27 @@ fn a_save_of_a_project_with_a_value_that_is_no_number_stands() {
 }
 
 #[test]
+fn a_lock_of_the_history_taken_over_is_a_warning_of_the_tool() {
+    let dir = temp_dir("session-history-lock");
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    // Left by a program killed a minute ago.
+    let lock = dir.join("plant").join(openecraft_core::store::history::LOCK);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, b"killed").unwrap();
+    std::fs::File::options().write(true).open(&lock).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(60)).unwrap();
+    s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = "X 1".into()).unwrap();
+    s.commit();
+    let warnings = s.take_warnings();
+    assert!(warnings.iter().any(|w| w.contains("history.lock")), "{warnings:?}");
+    assert!(dir.join("plant/history").is_dir());
+}
+
+#[test]
 fn a_failed_tool_takes_back_the_steps_it_made() {
     let mut s = session();
     s.replace(Project::default(), None);
@@ -411,4 +467,23 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     assert!(run(&mut s, "copy_pages_from_project", json!({ "path": missing.to_str().unwrap(), "pages": "1" })).is_err());
     assert!(s.can_undo(), "the undo steps are kept");
     assert_eq!(s.steps(), steps, "no step, no replacement");
+}
+
+#[test]
+fn further_placements_follow_the_edits_of_the_tools() {
+    use openecraft_core::model::{Page, PageKind, SymbolInst};
+    let symbol = |id: u64, function: u64, text: &str| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), function, function_text: text.into(), ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    prj.pages[0].symbols.push(symbol(100, 0, "Pump"));
+    prj.pages[1].symbols.push(symbol(200, 100, ""));
+    let mut s = session();
+    s.replace(prj, None);
+    s.edit("", |p| p.pages[0].symbols[0].set_tag("-K7")).unwrap();
+    assert_eq!(s.project().unwrap().pages[1].symbols[0].tag, "-K7");
+    assert!(s.edit("", |p| p.pages[1].symbols[0].function_text = "Lost".into()).is_err());
+    s.edit("", |p| p.pages[0].symbols.clear()).unwrap();
+    let heir = &s.project().unwrap().pages[1].symbols[0];
+    assert_eq!((heir.function, heir.function_text.as_str()), (0, "Pump"));
+    s.undo().unwrap();
+    assert_eq!(s.project().unwrap().pages[1].symbols[0].function, 100);
 }

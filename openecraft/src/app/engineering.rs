@@ -700,7 +700,7 @@ impl App {
 
     pub(super) fn marking_body(&mut self, ui: &mut egui::Ui) {
         let ctx = &ui.ctx().clone();
-        let markers = marking::markers(&self.session.prj, &self.session.analysis.connections);
+        let markers = marking::markers(&self.session.prj, &self.session.analysis.index, &self.session.analysis.connections);
         let material = marking::material(&markers);
         let mut choices: Vec<(String, String)> = self
             .parts_db
@@ -773,7 +773,7 @@ impl App {
         }
         if let Some(excel) = export {
             let scheme = marking::scheme(&self.session.prj.marking, None).unwrap_or_default();
-            let markers = marking::markers(&self.session.prj, &self.session.analysis.connections);
+            let markers = marking::markers(&self.session.prj, &self.session.analysis.index, &self.session.analysis.connections);
             if excel {
                 self.export_bytes(ctx, "marking.xlsx".into(), ("Excel", "xlsx"), &marking::xlsx(&markers, &scheme));
             } else {

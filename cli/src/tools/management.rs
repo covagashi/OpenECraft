@@ -237,7 +237,7 @@ fn search_projects(_: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!(db.search(a.str("query").unwrap_or_default())))
 }
 
-fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn batch_project_properties(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut b = Batch::default();
     if let Some(Value::Object(set)) = a.value("set") {
         for (k, v) in set {
@@ -273,7 +273,7 @@ fn batch_project_properties(_: &mut Session, a: &Args) -> Result<Value, String> 
         if !query.is_empty() && !Entry::load(&name, None).matches(query) {
             continue;
         }
-        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, openecraft_analysis::reports::builtin()))) {
+        match b.apply_on_disk(&name, &date, !dry, Some((openecraft_pdf::pdf::document_with, &|p: &openecraft_core::model::Project| s.plugins.reports_of(p)))) {
             Ok((changes, written)) => out.push(json!({ "file": name, "changes": changes, "written": written.is_some() })),
             Err(e) => {
                 let mut item = json!({ "file": name, "error": e });
@@ -490,13 +490,13 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     }
     // The copy of an archive with a PDF gets a PDF again.
     let opts = ArchiveOptions { date: today(), pdf: Some(openecraft_pdf::pdf::document_with), ..Default::default() };
-    let reports: Vec<_> = s.plugins.reports().cloned().collect();
     if files.is_empty() {
         // The open project as it is now, unsaved changes included; an open archive is
         // copied as an archive; without a file it is named after the project.
         let prj = s.project()?;
         let src = s.path.clone().or_else(|| s.archive.clone()).unwrap_or_else(|| PathBuf::from(projects::file_name(&prj.info.name, layout::EXT)));
         let bytes = s.archive.as_deref().filter(|a| *a == src).and_then(|a| std::fs::read(a).ok()).filter(|b| archive::is_archive(b));
+        let reports = s.plugins.reports_of(prj);
         let copy = project_copy::copy(prj, scope);
         let pages = copy.pages.len();
         let original = project_copy::Original { path: &src, archive: bytes.as_deref() };
@@ -507,7 +507,7 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     for file in files {
         // A project folder or split project by the folder it is in.
         let file = if file.is_dir() { projects::dropped_project(&file, |_| false).unwrap_or(file) } else { file };
-        let item = match project_copy::copy_into(&file, to, scope, name, &opts, &reports) {
+        let item = match project_copy::copy_into(&file, to, scope, name, &opts, &|p| s.plugins.reports_of(p)) {
             Ok(path) => json!({ "from": file.display().to_string(), "file": path.display().to_string(), "scope": scope.key() }),
             Err(e) => json!({ "from": file.display().to_string(), "error": e }),
         };
@@ -519,11 +519,11 @@ fn copy_project(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn archive_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let opts = ArchiveOptions { comment: a.str("comment").unwrap_or_default().into(), date: today(), pdf: a.flag("pdf").then_some(openecraft_pdf::pdf::document_with), compact: a.flag("compact") };
     let prj = s.project()?;
-    let reports: Vec<_> = s.plugins.reports().cloned().collect();
+    let reports = s.plugins.reports_of(prj);
     // A project folder is archived as the files of the folder.
     let bytes = match s.path.as_deref().filter(|p| layout::is_manifest(p) && p.is_file()) {
         Some(folder) => ProjectFolder::open(folder)?.archive_with(prj, &opts, reports)?,
-        None => archive::archive_with(prj, &opts, reports),
+        None => archive::archive_with(prj, &opts, reports)?,
     };
     let path = Path::new(a.req("path"));
     write(path, &bytes)?;
@@ -577,17 +577,26 @@ fn convert_project(s: &mut Session, a: &Args) -> Result<Value, String> {
         }
         // A project folder converted in place is saved over, keeping its project ID.
         layout::EXT if layout::is_manifest(path) && output == path => {
-            ProjectFolderStore::save_to(&output, &prj)?;
+            // A conversion that writes the item files anew records them as revisions.
+            let mut writer = s.new_writer();
+            writer.set_origin(s.origin);
+            writer.command = "convert_project".into();
+            let saved = ProjectFolderStore::save_to(&output, &prj, Some(&mut writer));
+            writer.close();
+            for note in writer.take_notes() {
+                s.warn(note.message());
+            }
+            saved?;
         }
         layout::EXT => {
             ProjectFolderStore::create(&output, &prj)?;
         }
         ARCHIVE_EXT => {
             let opts = ArchiveOptions { date: today(), ..Default::default() };
-            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_analysis::reports::builtin())? } else { archive::archive_with(&prj, &opts, openecraft_analysis::reports::builtin()) };
+            let bytes = if layout::is_manifest(path) { ProjectFolder::open(path)?.archive_with(&prj, &opts, openecraft_analysis::builtin_reports(&prj))? } else { archive::archive_with(&prj, &opts, openecraft_analysis::builtin_reports(&prj))? };
             write(&output, &bytes)?
         }
-        _ => write(&output, prj.to_json().as_bytes())?,
+        _ => write(&output, prj.checked_json()?.as_bytes())?,
     }
     // The open project read from that file no longer writes over an older format.
     s.converted_on_disk(&output);
@@ -616,7 +625,7 @@ fn reorganize_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     if open {
         s.open(&path.display().to_string())?;
     }
-    Ok(json!({ "path": path.display().to_string(), "backup": backup.display().to_string(), "from": loaded.conversion.from, "to": openecraft_core::model::FORMAT, "files_changed": saved.changed, "check": check }))
+    Ok(json!({ "path": path.display().to_string(), "backup": backup.display().to_string(), "from": loaded.conversion.from, "to": loaded.project.file_format(), "files_changed": saved.changed, "check": check }))
 }
 
 fn merge_project_file(_: &mut Session, a: &Args) -> Result<Value, String> {
@@ -694,7 +703,7 @@ pub(crate) fn resolve_clash_with(s: &mut Session, rev: &str, computer: &working_
         (1, out, err) if out.is_empty() && err.is_empty() => None,
         (_, _, err) => return Err(tr_fmt!("git {} failed: {}", "merge-base", String::from_utf8_lossy(&err).trim())),
     };
-    let json = |prj: &openecraft_core::model::Project| serde_json::from_str::<Value>(&prj.to_json()).map_err(|e| e.to_string());
+    let json = |prj: &openecraft_core::model::Project| serde_json::from_str::<Value>(&prj.checked_json()?).map_err(|e| e.to_string());
     let args = json!({
         "theirs": json(&theirs)?,
         "base": base.as_ref().map(json).transpose()?,
@@ -793,10 +802,11 @@ fn extract_subproject(s: &mut Session, a: &Args) -> Result<Value, String> {
     let mut edited = prj.clone();
     let sub = subproject::extract(&mut edited, a.req("name"), a.str("description").unwrap_or_default(), &pages, &today())?;
     let path = Path::new(a.req("path"));
+    let json = sub.checked_json()?;
     // The step first: a refused one (a protected page) writes no file. A file that cannot be written fails the tool,
     // which takes the step back (`tools::call`).
     s.edit_typed("extract_subproject", |_| Ok((edited, ())))?;
-    write(path, sub.to_json().as_bytes())?;
+    write(path, json.as_bytes())?;
     Ok(json!({ "path": path.display().to_string(), "pages": sub.pages.iter().map(|p| p.name.clone()).collect::<Vec<_>>(), "devices": sub.devices.len() }))
 }
 
@@ -837,7 +847,7 @@ fn copy_pages_from_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     let prj = s.project()?;
     let names: Vec<String> = r.pages.iter().filter_map(|id| prj.pages.iter().find(|p| p.id == *id)).map(|p| p.name.clone()).collect();
     let renamed: Vec<Value> = r.renamed.iter().map(|(from, to)| json!({ "from": from, "to": to })).collect();
-    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "layers": r.layers, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
+    Ok(json!({ "pages": names, "skipped": skipped, "objects": r.objects.len(), "renamed": renamed, "unlinked_reference_drawings": r.unlinked, "unconditioned_options": r.unconditioned, "copied_definitions": { "symbols": r.symbols, "parts": r.parts, "frames": r.frames, "title_blocks": r.title_blocks, "schemes": r.schemes, "report_definitions": r.report_defs, "page_types": r.page_types, "layers": r.layers, "connection_classes": r.connection_classes, "options": r.options, "networks": r.networks, "properties": r.properties } }))
 }
 
 #[cfg(test)]

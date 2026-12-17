@@ -173,3 +173,27 @@ fn a_region_cannot_belong_to_an_option_but_follows_its_page() {
     unassign(&mut prj, &[page]);
     assert_eq!(prj.pages[1].regions[0].id, id);
 }
+
+/// Regression: the points placed for the numbers of the wires of an option are parked and put back
+/// with them.
+#[test]
+fn the_numbers_of_the_wires_of_an_option_come_back() {
+    use openecraft_core::conndef;
+    let mut prj = Project::default();
+    let id = prj.new_id();
+    prj.pages[0].wires.push(Wire { id, a: openecraft_core::geom::p(0.0, 0.0), b: openecraft_core::geom::p(40.0, 0.0), ..Default::default() });
+    conndef::set_number(&mut prj, &[(0, id)], "W7", true);
+    let points = prj.pages[0].conn_defs.clone();
+    define(&mut prj, "Off", "", "").unwrap();
+    assign(&mut prj, "Off", &[id]).unwrap();
+    let before = prj.clone();
+    assert_eq!(set_active(&mut prj, "Off", false).unwrap(), 1, "the point is not counted");
+    conndef::follow(&mut prj, &before, None);
+    assert!(prj.pages[0].wires.is_empty() && prj.pages[0].conn_defs.is_empty());
+    set_active(&mut prj, "Off", true).unwrap();
+    assert_eq!(prj.pages[0].conn_defs, points);
+    // Also when the wire is taken out of the option while it is off.
+    set_active(&mut prj, "Off", false).unwrap();
+    assert_eq!(unassign(&mut prj, &[id]), 1);
+    assert_eq!((prj.pages[0].wires.len(), &prj.pages[0].conn_defs), (1, &points));
+}

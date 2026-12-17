@@ -43,16 +43,16 @@ fn entities_become_lines_and_texts() {
     assert_eq!(r.texts, 2);
     // Line, closed triangle, circle, arc and a polyline of one segment (a line).
     assert_eq!((r.lines, r.shapes), (2, 5));
-    let kinds: Vec<ShapeKind> = page.shapes.iter().map(|s| s.kind).collect();
+    let kinds: Vec<ShapeKind> = page.graphics().shapes().iter().map(|s| s.kind).collect();
     assert_eq!(kinds, [ShapeKind::Line, ShapeKind::Polygon, ShapeKind::Circle, ShapeKind::Arc, ShapeKind::Line]);
     assert_eq!(r.skipped, vec!["HATCH".to_string()]);
     let texts: Vec<&str> = page.texts.iter().map(|t| t.text.as_str()).collect();
     assert!(texts.contains(&"Motor Ø 20") && texts.contains(&"Line 1\nLine 2"), "{texts:?}");
     // 1:1, y flipped: the drawing's top (y = 60 + text) is at the top of the area.
-    let line = page.shapes.iter().find(|s| (s.a.x - s.b.x).abs() > 99.0).unwrap();
+    let line = page.graphics().shapes().iter().find(|s| (s.a.x - s.b.x).abs() > 99.0).unwrap();
     assert!((line.b.x - line.a.x).abs() - 100.0 < 0.01);
     let area = crate::frame::PlotFrame::default().area();
-    assert!(page.shapes.iter().all(|s| crate::graphics::shape_bounds(s).min.y >= area.min.y - 0.01));
+    assert!(page.graphics().shapes().iter().all(|s| crate::graphics::shape_bounds(s).min.y >= area.min.y - 0.01));
 }
 
 #[test]
@@ -67,7 +67,7 @@ fn blocks_are_placed_scaled_and_rotated() {
     let page = &prj.pages[r.page];
     assert_eq!(r.lines, 2);
     // The block line (10 long, scaled 2, turned 90°) runs vertically, 20 long.
-    let l = page.shapes.iter().find(|s| (s.a.y - s.b.y).abs() > 1.0).unwrap();
+    let l = page.graphics().shapes().iter().find(|s| (s.a.y - s.b.y).abs() > 1.0).unwrap();
     assert!(((l.a.y - l.b.y).abs() - 20.0).abs() < 0.01 && (l.a.x - l.b.x).abs() < 0.01, "{l:?}");
 }
 
@@ -77,7 +77,7 @@ fn large_drawings_are_scaled_to_the_page_and_units_are_respected() {
     let (prj, r) = import(&text, true);
     assert!(r.scale < 0.1);
     let area = crate::frame::PlotFrame::default().area();
-    for s in &prj.pages[r.page].shapes {
+    for s in prj.pages[r.page].graphics().shapes() {
         for q in [s.a, s.b] {
             assert!(area.expand(0.01).contains(q), "{q:?}");
         }
@@ -85,7 +85,7 @@ fn large_drawings_are_scaled_to_the_page_and_units_are_respected() {
     // Inches: a 1" line is 25.4 mm.
     let text = dxf("9 $INSUNITS\n70 1", "", "0 LINE\n10 0\n20 0\n11 1\n21 0");
     let (prj, r) = import(&text, false);
-    let s = &prj.pages[r.page].shapes[0];
+    let s = &prj.pages[r.page].graphics().shapes()[0];
     assert!(((s.b.x - s.a.x).abs() - 25.4).abs() < 0.01);
 }
 
@@ -96,7 +96,7 @@ fn source_coordinates_survive_units_fitting_and_page_translation() {
         let (prj, r) = import(&text, fit);
         assert_eq!(r.source_min, p(-200.0, 300.0));
         assert_eq!(r.source_max, p(4000.0, 1000.0));
-        let line = &prj.pages[r.page].shapes[0];
+        let line = &prj.pages[r.page].graphics().shapes()[0];
         let recover = |q: P| p((q.x - r.page_origin.x) / r.scale + r.source_min.x,
                               r.source_max.y - (q.y - r.page_origin.y) / r.scale);
         for (actual, expected) in [(recover(line.a), p(-200.0, 300.0)), (recover(line.b), p(4000.0, 1000.0))] {
@@ -261,7 +261,7 @@ fn curves_stay_curves_on_the_layers_of_the_drawing() {
     .replacen("0\nSECTION\n2\nBLOCKS", &format!("{tables}0\nSECTION\n2\nBLOCKS"), 1);
     let (prj, r) = import(&text, false);
     let page = &prj.pages[r.page];
-    let of = |kind: ShapeKind| page.shapes.iter().filter(|s| s.kind == kind).collect::<Vec<_>>();
+    let of = |kind: ShapeKind| page.graphics().shapes().iter().filter(|s| s.kind == kind).collect::<Vec<_>>();
     // The line, the straight segment of the polyline, the arc and the bulge, the
     // circle, the ellipse and the spline.
     assert_eq!((of(ShapeKind::Line).len(), of(ShapeKind::Arc).len(), of(ShapeKind::Polyline).len()), (2, 2, 1));
@@ -362,7 +362,7 @@ fn layers_are_matched_in_any_case() {
     prj.layers.push(crate::model::graphics::Layer { name: "Wires".into(), visible: true, locked: false, print: true, color: None, ..Default::default() });
     let r = import_page(&mut prj, &dxf("", "", "0 LINE\n8 WIRES\n10 0\n20 0\n11 100\n21 0\n0 LINE\n8 wires\n10 0\n20 10\n11 100\n21 10"), "x", 0, DxfOptions::default()).unwrap();
     assert_eq!((prj.layers.len(), r.layers.clone()), (1, vec!["Wires".to_string()]));
-    assert!(prj.pages[r.page].shapes.iter().all(|s| s.layer == "Wires"));
+    assert!(prj.pages[r.page].graphics().shapes().iter().all(|s| s.layer == "Wires"));
 }
 
 #[test]
@@ -380,7 +380,7 @@ fn layers_of_an_own_export_come_back() {
     let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
     prj.layers.push(crate::model::graphics::Layer { name: "My wires".into(), visible: true, locked: false, print: true, color: None, ..Default::default() });
     let id = prj.new_id();
-    prj.pages[page].shapes.push(Shape { id, kind: ShapeKind::Line, a: p(30.0, 30.0), b: p(80.0, 30.0), layer: "My wires".into(), ..Default::default() });
+    prj.pages[page].graphics_mut().shapes_mut().push(Shape { id, kind: ShapeKind::Line, a: p(30.0, 30.0), b: p(80.0, 30.0), layer: "My wires".into(), ..Default::default() });
     let before = prj.layers.clone();
     let text = crate::dxf::pages_dxf_with(&prj, &crate::analysis::Analysis::build(&prj), &[page], true);
     for _ in 0..2 {
@@ -389,7 +389,7 @@ fn layers_of_an_own_export_come_back() {
         // comes back to itself.
         assert_eq!(prj.layers, before);
         assert_eq!(r.layers, ["My wires"]);
-        let shapes = &prj.pages[r.page].shapes;
+        let shapes = prj.pages[r.page].graphics().shapes();
         assert_eq!(shapes.iter().filter(|s| s.layer == "My wires").count(), 1);
         assert!(shapes.iter().all(|s| s.layer.is_empty() || s.layer == "My wires"));
         assert!(prj.pages[r.page].texts.iter().all(|t| t.layer.is_empty()));

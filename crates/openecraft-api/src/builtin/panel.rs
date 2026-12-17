@@ -382,11 +382,11 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
     },
 ];
 
-const ENCLOSURE: &str = tr_const!("Enclosure (location, e.g. +CAB1)");
+pub(super) const ENCLOSURE: &str = tr_const!("Enclosure (location, e.g. +CAB1)");
 
 const IDS: &str = tr_const!("Item ids");
 
-const FACE: &str = tr_const!("plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)");
+pub(super) const FACE: &str = tr_const!("plate, door, left, right, rear, roof, bottom or a side of a mounting plane (plane1a, plane1b)");
 
 const PLANE: &str = tr_const!("Mounting plane: its name or its number in the cabinet (1 is the first)");
 const PLANE_KIND: &str = tr_const!("plate (on stand-offs), partition, barrier or swing_frame");
@@ -399,6 +399,20 @@ const PLANE_STANDOFF: &str = tr_const!("Part number of the stand-offs of a plate
 const PLANE_HINGE: &str = tr_const!("Edge a swing frame is hinged at, seen from the front: left or right");
 
 const ANCHOR: &str = tr_const!("Anchor along the axis: free, start:<mm>, center:<mm>, end:<mm> or stretch:<mm>,<mm>");
+
+/// The enclosure and the face the arguments `enclosure` and `face` name for a device (default: the mounting plate).
+pub(super) fn device_place(prj: &Project, a: &Args) -> Result<(usize, Face), String> {
+    let ei = enclosure_index(prj, a.req("enclosure"))?;
+    let e = &prj.layout.enclosures[ei];
+    if e.is_room() {
+        return Err(tr_fmt!("{} is a room: use mount_on_wall", e.name));
+    }
+    let face = face_arg(e, a, "face")?.unwrap_or_default();
+    if !e.faces().contains(&face) {
+        return Err(tr("Open assemblies support only the mounting face").into());
+    }
+    Ok((ei, face))
+}
 
 fn face_arg(e: &Enclosure, a: &Args, name: &str) -> Result<Option<Face>, String> {
     let face = |f: &str| Face::from_key(f).or_else(|| panel::plane_face_from_key(e, f));
@@ -538,7 +552,7 @@ fn bool_arg(a: &Args, name: &str) -> Option<bool> {
     a.value(name).and_then(Value::as_bool)
 }
 
-fn item_json(prj: &Project, it: &PanelItem) -> Value {
+pub(super) fn item_json(prj: &Project, it: &PanelItem) -> Value {
     let part = prj.parts.iter().chain(openecraft_core::parts::catalog()).find(|p| p.number == it.part);
     json!({
         "id": it.id,

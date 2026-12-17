@@ -408,7 +408,7 @@ impl Studio {
     /// The table of a report of the plugins.
     pub fn report(&self, name: &str) -> Result<Value, String> {
         self.loaded()?;
-        let report = self.plugins.report(name).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
+        let report = self.plugins.report_of(&self.session.prj, name).ok_or_else(|| tr_fmt!("Unknown report: {}", name))?;
         let table = (report.run)(&self.session.prj, &self.session.analysis)?;
         let headers: Vec<&str> = table.headers.iter().map(params::text).collect();
         Ok(json!({
@@ -526,7 +526,8 @@ impl Studio {
             }
             "reports" => Ok(self
                 .plugins
-                .reports()
+                .reports_of(&self.session.prj)
+                .iter()
                 .map(|r| (r, params::text(&r.title).to_string()))
                 .filter(|(r, t)| r.matches(t, arg))
                 .map(|(r, t)| json!({ "name": r.name, "title": t }))

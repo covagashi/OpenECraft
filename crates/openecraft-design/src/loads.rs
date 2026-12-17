@@ -206,7 +206,7 @@ fn is_consumer(prj: &Project, tag: &str) -> bool {
 fn switches(prj: &Project, s: &SymbolInst) -> bool {
     passes_current(prj, s)
         || is_protective(&s.sym)
-        || prj.symbol(&s.sym).is_some_and(|d| matches!(d.func, Func::Aux(_)))
+        || prj.symbol(&s.sym).is_some_and(|d| matches!(s.func(&d), Func::Aux(_)))
         || matches!(
             kind_of_symbol(&s.sym),
             Some(
@@ -231,7 +231,7 @@ fn switches(prj: &Project, s: &SymbolInst) -> bool {
 /// output through contacts and protective devices.
 fn budgets(prj: &Project, nl: &Netlist) -> Vec<Budget> {
     let mut out: Vec<Budget> = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in &pg.symbols {
             if kind_of_symbol(&s.sym) != Some(FnKind::PowerSupply) || s.tag.is_empty() || out.iter().any(|b| b.device == s.tag) {
                 continue;
@@ -261,7 +261,7 @@ fn budgets(prj: &Project, nl: &Netlist) -> Vec<Budget> {
                     if switches(prj, o) {
                         todo.extend((0..o.pins.len()).filter(|&j| j != pr.pin).filter_map(|j| nl.pin_net.get(&(o.id, j)).copied()));
                     }
-                    if prj.symbol(&o.sym).is_some_and(|d| !d.func.is_feedthrough()) && !is_protective(&o.sym) {
+                    if prj.symbol(&o.sym).is_some_and(|d| !o.func(&d).is_feedthrough()) && !is_protective(&o.sym) {
                         tags.insert(o.tag.clone());
                     }
                 }
@@ -290,7 +290,7 @@ pub fn calculate(prj: &Project, nl: &Netlist) -> LoadCalc {
     let cs = circuits(prj, nl);
     let mut calc = LoadCalc::default();
     let mut seen = BTreeSet::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in &pg.symbols {
             let Some(kind) = kind_of_symbol(&s.sym).filter(|k| MAINS_LOADS.contains(k)) else { continue };
             let nets: Vec<usize> = (0..s.pins.len()).filter_map(|i| nl.pin_net.get(&(s.id, i)).copied()).collect();

@@ -15,7 +15,7 @@ use super::st::Type;
 use super::Uf;
 use crate::electrical::net_kind;
 use crate::model::potentials::PotentialKind;
-use crate::model::{PageKind, Project, SymbolInst};
+use crate::model::{Project, SymbolInst};
 use crate::netlist::Netlist;
 use crate::parts::FnKind;
 use crate::properties::{stored, Object};
@@ -197,7 +197,7 @@ impl Circuit {
     pub fn build_with(prj: &Project, nl: &Netlist, models: &[Model]) -> Circuit {
         let mut b = Builder { prj, nl, models, c: Circuit::default(), pins: HashMap::new(), notes: Vec::new(), loads: Vec::new() };
         b.nodes();
-        for (pi, page) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+        for (pi, page) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
             for s in &page.symbols {
                 b.symbol(pi, s);
             }

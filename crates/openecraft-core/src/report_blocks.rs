@@ -234,8 +234,10 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
         frozen.targets = frozen.links.iter().map(|l| l.and_then(|[page, item]| Some((prj.pages.iter().position(|p| p.id == page)?, item)))).collect();
         return Some(frozen);
     }
-    let form = forms::report_form(prj, kind, &part.scheme);
     let report = an.report(prj, kind)?;
+    // Why there is no table is shown on every page of the block, whatever rows and columns it chose.
+    let part = if report.failed { ReportPart::default() } else { ReportPart { frozen: None, ..part } };
+    let form = forms::report_form(prj, kind, &part.scheme).filter(|_| !report.failed);
     let table = view_table(&scheme_table(&report, form), &part.view);
     let gc = group_column(&table, form);
     let in_group = |i: usize| {
@@ -386,7 +388,7 @@ pub fn page_table(prj: &Project, an: &Analysis, page_i: usize) -> Option<PageTab
 /// the tag as the page shows it (when no other device is shown the same).
 pub fn tag_pages(prj: &Project, parts: Option<crate::model::TagParts>) -> std::collections::BTreeMap<String, usize> {
     let mut out = std::collections::BTreeMap::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in pg.symbols.iter().filter(|s| !s.tag.is_empty()) {
             out.entry(s.tag.clone()).or_insert(pi);
         }
@@ -493,12 +495,12 @@ pub fn total_row(table: &Table, rows: &[usize], cols: &[usize], summed: &[String
 
 /// The columns a form sums: those of its `totals` and, unless it hides them
 /// ([`ReportForm::hide_sums`]), those the report sums itself in its total rows
-/// ([`Table::sum_rows`]).
+/// ([`Table::sum_rows`], without [`Table::not_summed`]).
 pub fn form_totals(report: &Table, form: &ReportForm) -> Vec<String> {
     let mut out = form.totals.clone();
     if !form.hide_sums {
         let sums = &report.rows[report.rows.len().saturating_sub(report.sum_rows)..];
-        for (c, header) in report.headers.iter().enumerate() {
+        for (c, header) in report.headers.iter().enumerate().filter(|(c, _)| !report.not_summed.contains(c)) {
             let summed = sums.iter().any(|r| r.get(c).is_some_and(|v| v.trim() == "?" || cell_number(v).is_some()));
             if summed && !out.iter().any(|t| forms::find_column(std::slice::from_ref(header), t).is_some()) {
                 out.push(header.to_string());
@@ -542,10 +544,10 @@ pub fn block_pages(prj: &Project, an: &Analysis, block: &ReportBlock) -> Vec<(Op
     block_pages_of(prj, an.report(prj, block.kind).as_deref(), block)
 }
 
-/// [`block_pages`] for a report table already made (none: the report is not there).
+/// [`block_pages`] for a report table already made (none or a failed one: the report is not there).
 pub fn block_pages_of(prj: &Project, table: Option<&Table>, block: &ReportBlock) -> Vec<(Option<String>, usize)> {
     let form = forms::report_form(prj, block.kind, &block.scheme);
-    let Some(table) = table else { return vec![(None, 0)] };
+    let Some(table) = table.filter(|t| !t.failed) else { return vec![(None, 0)] };
     let table = scheme_table(table, form);
     let per_page = page_rows(block.kind, form, form.is_none_or(|f| f.layout.is_none()) && view_graphic(block.kind, form, &block.view));
     let chunks = |n: usize| (0..n.div_ceil(per_page).max(1)).map(move |k| k * per_page);
@@ -576,6 +578,11 @@ fn take_pages(prj: &mut Project, mine: impl Fn(&Page) -> bool) -> Result<(usize,
     Ok((at, names))
 }
 
+/// The analysis has the rows of report `kind`: it knows the report, and its table did not fail ([`Table::failed`]).
+fn available(prj: &Project, an: &Analysis, kind: ReportId) -> bool {
+    an.report(prj, kind).is_some_and(|t| !t.failed)
+}
+
 /// The groups of the report of a block in the order of its rows (none: the report is
 /// not there).
 fn block_groups(prj: &Project, an: &Analysis, b: &ReportBlock) -> Vec<String> {
@@ -598,9 +605,9 @@ pub fn generate(prj: &mut Project, an: &Analysis, block: usize) -> Result<usize,
     if let Some(pg) = prj.pages.iter().find(|p| mine(p) && p.locked) {
         return Err(tr_fmt!("Page {} is locked", pg.name));
     }
-    // A report the analysis does not know (a plugin's, read without its plugins) keeps
-    // the pages it has.
-    if an.report(prj, b.kind).is_none() && prj.pages.iter().any(mine) {
+    // A report the analysis does not know (a plugin's, read without its plugins) or that
+    // failed keeps the pages it has.
+    if !available(prj, an, b.kind) && prj.pages.iter().any(mine) {
         return Ok(prj.pages.iter().filter(|p| mine(p)).count());
     }
     let want = block_pages(prj, an, &b);
@@ -730,7 +737,7 @@ pub fn outdated(prj: &Project, an: &Analysis) -> bool {
 
 /// Block `b` needs no new pages: it does not follow the project, its report is not there, or its pages fit its rows.
 fn fits(prj: &Project, an: &Analysis, b: &ReportBlock) -> bool {
-    if !b.auto || an.report(prj, b.kind).is_none() {
+    if !b.auto || !available(prj, an, b.kind) {
         return true;
     }
     let mut want = block_pages(prj, an, b);
@@ -883,7 +890,7 @@ pub fn output_to_file(src: &Project, an: &Analysis, pages: &[usize], target: &st
     // Not `Project::from_json`: that registers the symbols of the other project.
     let mut prj = Project::read_json(target)?;
     let n = output_to_project(src, an, pages, &mut prj)?;
-    Ok((prj.to_json(), n))
+    Ok((prj.checked_json()?, n))
 }
 
 /// A structure level of the report blocks: a function (`=`) and a location (`+`)
@@ -934,7 +941,7 @@ pub fn blocks_at(prj: &Project, level: &BlockLevel) -> Vec<usize> {
 pub struct Generated {
     /// The blocks generated, with their number of pages.
     pub blocks: Vec<(String, usize)>,
-    /// The blocks of a report the analysis does not know (a plugin's): their pages stay.
+    /// The blocks of a report the analysis does not know (a plugin's) or that failed: their pages stay.
     pub skipped: Vec<String>,
 }
 
@@ -962,7 +969,7 @@ pub fn generate_blocks(prj: &mut Project, an: &Analysis, names: &[String]) -> Re
     let mut out = Generated::default();
     for name in names {
         let Some(i) = prj.report_blocks.iter().position(|b| &b.name == name) else { continue };
-        if an.report(prj, prj.report_blocks[i].kind).is_none() {
+        if !available(prj, an, prj.report_blocks[i].kind) {
             out.skipped.push(name.clone());
             continue;
         }
