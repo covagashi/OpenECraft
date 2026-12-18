@@ -2,9 +2,12 @@
 //! `docs/architecture/operations.md#allocation`): the data of the module `allocation`, which gives
 //! the values. Counters are kept per group and scope key, preview their next value and reuse freed
 //! values when they fill gaps; the values a step gives are kept until the engine makes each an
-//! `TypedOp::Allocate`, the mark of a value given automatically.
+//! `TypedOp::Allocate`, the mark of a value given automatically. A counter of a tag in a structure is kept under
+//! the ids of the structure's rows ([`scope_by_ids`]), so that renaming a level keeps it.
 
 use std::collections::{BTreeMap, BTreeSet};
+
+use super::structure::{Aspect, Dt, Structures};
 
 use openecraft_i18n::{tr, tr_fmt};
 use serde::{Deserialize, Serialize};
@@ -98,7 +101,8 @@ impl Numbering {
         let step = counter.step.max(1);
         let mut n = match counter.reuse {
             Reuse::FillGaps => counter.start,
-            Reuse::Never => match self.counter(&counter.group, &scope) {
+            // A counter still under its text (its rows came after it) counts too.
+            Reuse::Never => match [scope, counter.pattern()].iter().filter_map(|s| self.counter(&counter.group, s)).max() {
                 Some(next) => next.max(counter.start),
                 None => used.last().map_or(counter.start, |m| (m + step).max(counter.start)),
             },
@@ -107,6 +111,42 @@ impl Numbering {
             n += step;
         }
         n
+    }
+
+    /// Files the counters kept under the text of a structure (`=A1-K{n}`, as written before) under the ids of its rows
+    /// (`@=12-K{n}`) where every level has one, keeping the further of two that meet. Changes nothing when all are.
+    pub fn key_by_ids(&mut self, structures: &Structures) {
+        for scopes in self.counters.values_mut() {
+            let moved: Vec<(String, String)> = scopes.keys().filter_map(|s| scope_by_ids(structures, s).map(|k| (s.clone(), k))).collect();
+            for (old, new) in moved {
+                let Some(next) = scopes.remove(&old) else { continue };
+                let n = scopes.entry(new).or_insert(next);
+                *n = (*n).max(next);
+            }
+        }
+    }
+
+    /// The ids of the structure rows the counters are kept under: the rows stay while a counter names them, so that
+    /// an identifier no longer used keeps its counter when it comes back.
+    pub fn row_ids(&self) -> BTreeSet<u64> {
+        self.counters.values().flat_map(|scopes| scopes.keys()).flat_map(|k| scope_ids(k)).collect()
+    }
+
+    /// Moves the counters of the rows that went into another one (`joined`: the row that went, the one it joined, as
+    /// [`Structures::rename_rows`] gives them) to that one, keeping the further of two that meet.
+    pub fn join_rows(&mut self, joined: &[(u64, u64)]) {
+        if joined.is_empty() {
+            return;
+        }
+        let to = |id: u64| joined.iter().find(|(gone, _)| *gone == id).map_or(id, |(_, kept)| *kept);
+        for scopes in self.counters.values_mut() {
+            let moved: Vec<(String, String)> = scopes.keys().filter_map(|k| Some((k.clone(), map_ids(k, to)?))).filter(|(a, b)| a != b).collect();
+            for (old, new) in moved {
+                let Some(next) = scopes.remove(&old) else { continue };
+                let n = scopes.entry(new).or_insert(next);
+                *n = (*n).max(next);
+            }
+        }
     }
 
     /// Gives the next value of `counter` ([`Numbering::preview`]) and marks it as given automatically.
@@ -127,7 +167,61 @@ impl Numbering {
     }
 }
 
-/// A counter of a group: the values `prefix`, number, `suffix`, counted per pattern (its scope key).
+/// The first character of a scope key that writes its structure by the ids of the rows.
+const BY_ID: char = '@';
+
+/// The scope key of the pattern `pattern` (`=A1+CAB1-K{n}`) with its structure, the text before the last `-` ahead of
+/// the counter, written by the ids of the rows of its levels (`@=12+15-K{n}`), so that a rename of a level changes
+/// nothing; `None` without a structure, when a level has no row yet or when it is one already.
+pub fn scope_by_ids(structures: &Structures, pattern: &str) -> Option<String> {
+    let head = pattern.split("{n}").next()?;
+    let (structure, rest) = pattern.split_at(head.rfind('-')?);
+    let dt = Dt::parse_structure(structure);
+    if structure.is_empty() || structure.starts_with(BY_ID) || dt.structure() != structure {
+        return None;
+    }
+    let mut key = String::from(BY_ID);
+    for a in Aspect::ALL.into_iter().filter(|a| !dt.get(*a).is_empty()) {
+        let id = structures.segment(a, dt.get(a)).map(|row| row.id).filter(|id| *id != 0)?;
+        key.push_str(&a.format(&id.to_string()));
+    }
+    Some(key + rest)
+}
+
+/// The structure of a scope key by ids (`=12+15` of `@=12+15-K{n}`); none for a key of text.
+fn id_structure(key: &str) -> Option<&str> {
+    let rest = key.strip_prefix(BY_ID)?;
+    let head = rest.split("{n}").next()?;
+    Some(&rest[..head.rfind('-')?])
+}
+
+/// The ids of the rows a scope key names (12 and 15 of `@=12+15-K{n}`).
+pub fn scope_ids(key: &str) -> Vec<u64> {
+    id_structure(key).map_or_else(Vec::new, |s| s.split(|c: char| !c.is_ascii_digit()).filter_map(|d| d.parse().ok()).collect())
+}
+
+/// `key` with each id of its structure replaced by `f` of it; none for a key of text.
+fn map_ids(key: &str, f: impl Fn(u64) -> u64) -> Option<String> {
+    let structure = id_structure(key)?;
+    let mut out = String::from(BY_ID);
+    let mut digits = String::new();
+    for c in structure.chars().chain([' ']) {
+        if c.is_ascii_digit() {
+            digits.push(c);
+            continue;
+        }
+        if !digits.is_empty() {
+            out.push_str(&digits.parse().map_or(digits.clone(), |id| f(id).to_string()));
+            digits.clear();
+        }
+        if c != ' ' {
+            out.push(c);
+        }
+    }
+    Some(out + &key[1 + structure.len()..])
+}
+
+/// A counter of a group: the values `prefix`, number, `suffix`, counted per scope key.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Counter {
     pub group: String,
@@ -138,12 +232,19 @@ pub struct Counter {
     pub start: u64,
     pub step: u64,
     pub reuse: Reuse,
+    /// The scope key when it is not the pattern: the structure by the ids of its rows ([`scope_by_ids`]).
+    pub key: Option<String>,
 }
 
 impl Counter {
-    /// The scope key: the pattern of the values (`=A1-K{n}`).
-    pub fn scope(&self) -> String {
+    /// The pattern of the values (`=A1-K{n}`).
+    pub fn pattern(&self) -> String {
         format!("{}{{n}}{}", self.prefix, self.suffix)
+    }
+
+    /// The scope key the counter is kept under: [`Counter::key`], else the pattern.
+    pub fn scope(&self) -> String {
+        self.key.clone().unwrap_or_else(|| self.pattern())
     }
 
     pub fn value(&self, n: u64) -> String {

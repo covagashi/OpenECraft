@@ -1,6 +1,7 @@
 use super::App;
 use egui::RichText;
 use openecraft_core::panel::{self, earthing, roofs, solar};
+use openecraft_ui::ui_kit;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 pub(crate) use openecraft_panes::app::buildings_ui::*;
@@ -99,19 +100,21 @@ impl App {
         };
         let bi = t.building;
         let view = PvView::of(prj);
-        ui.heading(tr("Properties"));
         let b = &prj.layout.buildings[bi];
-        ui.label(RichText::new(tr_fmt!("Roof {} of building {}", b.roofs[k].name, b.name)).strong());
-        ui.weak(tr_fmt!("Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.", format!("{:.0}", t.at[0]), format!("{:.0}", t.at[1])));
-        ui.add_space(4.0);
+        let roof_title = tr_fmt!("Roof {} of building {}", b.roofs[k].name, b.name);
+        let clicked_info = tr_fmt!("Clicked at x {} mm, z {} mm in the floor plan of the building: a new roof window or PV array goes there.", format!("{:.0}", t.at[0]), format!("{:.0}", t.at[1]));
         let roof = RoofAt { building: At::new(bi, b.id), roof: At::new(k, b.roofs[k].id) };
         let was = b.roofs[k].clone();
         let mut r = was.clone();
         let on = buildings_on(&self.plugins);
-        if !on {
-            ui.weak(plugin_off());
-        }
-        let asks = ui.add_enabled_ui(on, |ui| ui.push_id("roofprops", |ui| roof_editor(ui, &mut r, k, &view, true)).inner).inner;
+        let asks = ui_kit::card(ui, |ui| {
+            ui_kit::card_header(ui, &roof_title);
+            ui.weak(&clicked_info);
+            if !on {
+                ui.weak(plugin_off());
+            }
+            ui.add_enabled_ui(on, |ui| ui.push_id("roofprops", |ui| roof_editor(ui, &mut r, k, &view, true)).inner).inner
+        });
         checked_if_changed(&mut r, &was, roofs::checked_roof);
         // Without input nothing was typed or dragged.
         if ui.input(|i| !i.events.is_empty()) {

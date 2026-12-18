@@ -287,12 +287,50 @@ fn the_drawn_cross_reference_follows_the_text_of_the_project_and_of_the_point() 
         prj.pages[page].symbols.push(SymbolInst { id, ..point(0, false) });
     }
     prj.pages[1].symbols.push(SymbolInst { id: 50, sym: "term".into(), pos: p(100.0, 104.0), tag: "-X3".into(), label: "7".into(), ..Default::default() });
+    let other = prj.pages[1].symbols[0].id;
     let def = prj.symbol("intr").unwrap();
     let xref = |prj: &Project| interruption_xref(prj, &Index::build(prj), 0, &def, &prj.pages[0].symbols[0]).unwrap();
-    let (reference, ink, page) = xref(&prj);
-    assert_eq!((ink, page), (Ink::CrossRef, Some(1)));
+    let (reference, ink, targets) = xref(&prj);
+    assert_eq!((ink, targets), (Ink::CrossRef, vec![(reference.clone(), 1, other)]));
     prj.xref.interruption_text = "{device}:{pin} {ref}".into();
     assert_eq!(xref(&prj).0, format!("-X3:7 {reference}"));
     prj.pages[0].symbols[0].values.insert(crate::references::TEXT_PROPERTY.into(), "{label}".into());
-    assert_eq!(xref(&prj), ("L1_OUT".to_string(), Ink::CrossRef, Some(1)));
+    assert_eq!(xref(&prj), ("L1_OUT".to_string(), Ink::CrossRef, vec![("L1_OUT".to_string(), 1, other)]));
+}
+
+#[test]
+fn every_reference_is_linked_where_it_is_drawn() {
+    let mut prj = Project::default();
+    for name in ["2", "3", "4", "5"] {
+        let id = prj.new_id();
+        prj.pages.push(Page::new(id, name, "", PageKind::Schematic));
+    }
+    for (page, id) in prj.pages.iter_mut().zip(100..) {
+        page.symbols.push(SymbolInst { id, ..point(0, false) });
+    }
+    let def = prj.symbol("intr").unwrap();
+    for anchor in [Anchor::Left, Anchor::Center, Anchor::Right] {
+        for angle in [0.0, 90.0] {
+            prj.pages[0].symbols[0].xref_place = Some(TextPlace { offset: p(0.0, -20.0), anchor, angle });
+            let idx = Index::build(&prj);
+            let s = &prj.pages[0].symbols[0];
+            let (txt, _, targets) = interruption_xref(&prj, &idx, 0, &def, s).unwrap();
+            let links = symbol_targets(&prj, &idx, 0, &def, s);
+            assert_eq!(links.iter().map(|&(_, page, id)| (page, id)).collect::<Vec<_>>(), [(1, 101), (2, 102), (3, 103), (4, 104)]);
+            let width = |t: &str| crate::text::drawn_width(t, SMALL_SIZE, false);
+            let left = match anchor {
+                Anchor::Left => 0.0,
+                Anchor::Center => -width(&txt) / 2.0,
+                Anchor::Right => -width(&txt),
+            };
+            let mut start = 0;
+            for (i, (part, ..)) in targets.iter().enumerate() {
+                let middle = left + width(&txt[..start]) + width(part) / 2.0;
+                let at = s.pos + p(0.0, -20.0) + crate::text::rotate(p(middle, 0.0), angle);
+                let hit: Vec<usize> = (0..links.len()).filter(|&k| links[k].0.contains(at)).collect();
+                assert_eq!(hit, [i], "{anchor:?} {angle}: {part}");
+                start += part.len() + 1;
+            }
+        }
+    }
 }

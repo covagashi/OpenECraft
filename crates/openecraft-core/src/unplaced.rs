@@ -166,7 +166,7 @@ pub fn potentials(prj: &Project) -> Vec<Unplaced> {
         .pages
         .iter()
         .flat_map(|p| p.symbols.iter())
-        .filter(|s| prj.symbol(&s.sym).is_some_and(|d| d.func == crate::symbols::Func::Potential))
+        .filter(|s| prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == crate::symbols::Func::Potential))
         .map(|s| s.label.as_str())
         .collect();
     prj.potentials

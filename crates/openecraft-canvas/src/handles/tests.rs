@@ -33,3 +33,14 @@ fn a_turn_goes_in_steps_and_stays_within_half_a_turn() {
     assert_eq!(t.to(true, c, p(-10.0, -3.0)), Some(-22.0));
     assert_eq!(t.to(false, c, p(0.0, 10.0)), Some(90.0));
 }
+
+#[test]
+fn the_grips_take_the_handle_size_of_the_user() {
+    use openecraft_core::settings::{with_levels, Levels, HANDLE_SIZE};
+    let h = handles();
+    // 8 px beside a grip: out of reach of the default grips, within that of grips of 15 px.
+    let beside = Pos2::new(108.0, 100.0);
+    assert_eq!(h.hit(beside), None);
+    let levels = Levels { user: [(HANDLE_SIZE.to_string(), "15".to_string())].into(), ..Default::default() };
+    with_levels(levels, || assert_eq!(h.hit(beside), Some(Handle::Grip(Grip::Frame(1, 1)))));
+}

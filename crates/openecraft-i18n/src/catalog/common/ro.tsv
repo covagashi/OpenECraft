@@ -1,7 +1,9 @@
 # English<TAB>Română – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(toate)
 (no entries)	(nicio intrare)
+(no part)	(fără articol)
 (no structure)	(fără structură)
+(none)	(niciunul)
 (optional)	(opțional)
 --json needs a JSON object	--json necesită un obiect JSON
 3D	3D
@@ -42,6 +44,7 @@ At rest	În repaus
 Automatic	Automat
 Automation	Automatizare
 Aux	Aux
+Average	Medie
 Average illuminance	Iluminare medie
 Barrier	Barieră
 Below	Dedesubt
@@ -77,6 +80,7 @@ Catalog	Catalog
 Catalog id	ID catalog
 Category	Categorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categorie; \" / \" îi separă nivelurile, de ex. Motoare / Stea-triunghi
+Centimetre	Centimetru
 Centre point	Centru
 Centred	Centrat
 Certificates	Certificate
@@ -120,6 +124,7 @@ Connecting…	Se conectează…
 Connection class	Clasă de conexiune
 Connection class {} already exists	Clasa de conexiune {} există deja
 Connection point	Punct de conexiune
+Connection point {}	Punct de conexiune {}
 Connection points	Puncte de conexiune
 Connections	Conexiuni
 Connector	Conector
@@ -162,6 +167,7 @@ Daylight factor	Factor de lumină naturală
 Default value	Valoare implicită
 Degree of protection	Grad de protecție
 Delete	Ștergere
+Density	Densitate
 Deny	Refuzare
 Depth	Adâncime
 Descending	Descrescător
@@ -184,6 +190,7 @@ Diode	Diodă
 Direction	Direcție
 Discard	Renunțare
 Discard changes	Renunță la modificări
+Discard the unsaved changes of {}?	Renunțați la modificările nesalvate din {}?
 Disconnector, main switch	Separator, întrerupător principal
 Display	Afișare
 Document	Document
@@ -286,6 +293,7 @@ Illuminance of the walls	Iluminarea pereților
 Image	Imagine
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importă o configurație hardware PLC din AutomationML (de ex. exportată din TIA Portal): stații, module, adrese, subrețele, conexiuni de porturi și comentarii ale variabilelor
+Inch	Țol
 Incomplete	Incomplet
 Input	Intrare
 Insert after this page (default: at the end)	Inserare după această pagină (implicit: la sfârșit)
@@ -337,6 +345,7 @@ Length	Lungime
 Letter-code class	Clasa codului de litere
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Litere de la A la Z, alte coduri acceptate după | (QA|FC); gol: literele simbolurilor
 Level	Nivel
+Library items	Elemente de bibliotecă
 Lifecycle	Ciclu de viață
 Light	Luminos
 Light distribution	Distribuția luminoasă
@@ -375,6 +384,7 @@ Maintenance factor	Factor de mentenanță
 Manufacturer	Producător
 Manufacturers	Producători
 Manufacturing	Fabricație
+Markers	Marcaje
 Marking	Marcare
 Match case	Potrivire litere mari și mici
 Material	Material
@@ -382,6 +392,8 @@ Measured at the origin	Măsurat la origine
 Median {} %	Mediană {} %
 Medium	Mediu
 Metal carriers meeting at a node are connected	Suporturile metalice de cabluri care se întâlnesc într-un nod sunt conectate
+Metre	Metru
+Millimetre	Milimetru
 Minimum digits of the counter (leading zeros)	Numărul minim de cifre al contorului (zerouri la început)
 Missing parameter: {}	Parametru lipsă: {}
 Missing value for --{}	Valoare lipsă pentru --{}
@@ -432,6 +444,7 @@ No item with id {}	Niciun element cu ID-ul {}
 No item {}	Niciun element {}
 No items to save in {}	Niciun element de salvat în {}
 No labeling scheme named {}	Nicio schemă de marcare cu numele {}
+No layer {}	Niciun strat {}
 No machine {}	Nu există mașina {}
 No macro named {}	Niciun macro cu numele {}
 No observer {}	Niciun observator {}
@@ -498,6 +511,7 @@ Off	Dezactivat
 On	Activat
 Only rows containing this text	Doar rândurile care conțin acest text
 Only web and e-mail addresses (http, https, mailto) are links	Doar adresele web și de e-mail (http, https, mailto) sunt linkuri
+Open the dialogs again that were open at exit in the reopened project	Redeschide în proiectul redeschis dialogurile deschise la ieșire
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft este oferit fără garanție. Calculele și verificările sale sprijină proiectarea; o persoană calificată trebuie să verifice rezultatele în raport cu standardele și reglementările aplicabile.
 Operating pressure	Presiune de lucru
@@ -520,6 +534,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	Adresa PLC {} este folosită pe mai multe carduri: {}
 PLC address {} used {} times on card {}	Adresa PLC {} este folosită de {} ori pe cardul {}
 PLC card	Card PLC
+PLC channels	Canale PLC
 PV array	Câmp fotovoltaic
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Unitate de ambalare
@@ -595,6 +610,7 @@ Previous page	Pagina anterioară
 Price	Preț
 Price unit	Unitate de preț
 Privacy	Confidențialitate
+Problem	Problemă
 Problems	Probleme
 Process engineering	Inginerie de proces
 Product	Produs
@@ -758,7 +774,6 @@ Stand-offs	Distanțiere
 Standard	Standard
 Standards	Standarde
 Start	Start
-Start page	Pagina de start
 Started	Început
 State	Stare
 Status	Stare
@@ -805,6 +820,7 @@ Texts	Texte
 The PLC plugin is switched off	Pluginul PLC este dezactivat
 The change could not be made an undo step and was not made	Modificarea nu a putut deveni un pas de anulare și nu a fost făcută
 The doors shown closed (otherwise they are left out and the inside shows)	Ușile afișate închise (altfel sunt omise și se vede interiorul)
+The first {} of {} rows	Primele {} din {} rânduri
 The freestanding PV array {} stands outside the plot boundary	Câmpul PV la sol {} se află în afara limitei terenului
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Orbirea este evaluată la locuri presupuse: pe o grilă, așezat, privind de-a lungul ambelor axe ale încăperii
 The glare rating UGR {} is above its limit of {}	Indicele de orbire UGR {} depășește limita sa de {}
@@ -859,6 +875,7 @@ Unknown face: {}	Față necunoscută: {}
 Unknown field: {}	Câmp necunoscut: {}
 Unknown format: {}	Format necunoscut: {}
 Unknown function definition: {}	Definiție de funcție necunoscută: {}
+Unknown kind of library item: {} (kinds: {})	Tip de element de bibliotecă necunoscut: {} (tipuri: {})
 Unknown language: {}	Limbă necunoscută: {}
 Unknown macro box	Casetă macro necunoscută
 Unknown node: {}	Nod necunoscut: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Parametru necunoscut: {}
 Unknown part: {}	Articol necunoscut: {}
 Unknown property: {}	Proprietate necunoscută: {}
 Unknown report scheme: {}	Schemă de raport necunoscută: {}
+Unknown report step: {}	Pas de raport necunoscut: {}
 Unknown report: {}	Raport necunoscut: {}
 Unknown scheme: {}	Schemă necunoscută: {}
 Unknown segment	Segment necunoscut
@@ -931,6 +949,7 @@ page {}	pagina {}
 pcs	buc.
 portrait	portret
 rejected	respins
+removed	eliminat
 right	spre dreapta
 spare	rezervă
 strip {} mm, {}	dezizolare {} mm, {}
@@ -949,6 +968,7 @@ yes	da
 {} is missing at this revision	{} lipsește din această revizie
 {} is not a PNG or JPEG image	{} nu este o imagine PNG sau JPEG
 {} is not defined	{} nu este definit
+{} is used by: {}	{} este folosit de: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, uniformitate {}
 {} mm	{} mm

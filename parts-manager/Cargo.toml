@@ -23,6 +23,8 @@ eframe = { version = "0.37", default-features = false, features = [
 egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
 serde_json = "1"
 log = "0.4"
+# The settings files of this computer: the import settings of 3D data (`install_settings`).
+openecraft-client = { path = "../crates/openecraft-client" }
 # Already part of the build through openecraft-edz: the front views of EPLAN macros.
 openecraft-core = { path = "../crates/openecraft-core" }
 openecraft-edz = { path = "../crates/openecraft-edz" }

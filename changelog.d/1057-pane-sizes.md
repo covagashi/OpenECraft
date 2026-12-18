@@ -1,0 +1,1 @@
+- **Density everywhere:** the comfortable and touch densities also enlarge File's entries and recent projects, the ribbon, the pages of Settings, cards, toolbars and the fields of the cable, harness and template tables; touch has the sizes of the wiring and mounting workbench.

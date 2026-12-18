@@ -11,7 +11,7 @@ use openecraft_core::model::Project;
 use openecraft_core::projects::{self, Batch, Database, Entry};
 use openecraft_core::issue::Severity;
 use openecraft_core::{subproject, verify};
-use egui::{Color32, RichText};
+use egui::RichText;
 use openecraft_ui::io as fs;
 use serde_json::json;
 use std::collections::BTreeSet;
@@ -98,7 +98,7 @@ pub fn scan(folder: &str, verify: bool) -> Vec<Entry> {
 pub fn severity_icon(ui: &egui::Ui, s: Severity) -> RichText {
     match s {
         Severity::Error => RichText::new("⛔").color(crate::style::error()),
-        Severity::Warning => RichText::new("⚠").color(Color32::from_rgb(220, 160, 0)),
+        Severity::Warning => RichText::new("⚠").color(crate::style::warning()),
         Severity::Info => RichText::new("ℹ").color(ui.visuals().weak_text_color()),
     }
 }

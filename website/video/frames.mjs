@@ -30,7 +30,7 @@ const server = createServer((req, res) => {
 }).listen(HTTP, "127.0.0.1");
 
 const profile = join(here, "edge-profile-frames");
-rmSync(profile, { recursive: true, force: true });
+rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
 mkdirSync(profile, { recursive: true });
 mkdirSync(dir, { recursive: true });
 const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "--no-first-run", "--autoplay-policy=no-user-gesture-required", "--enable-unsafe-swiftshader", "about:blank"], { stdio: "ignore" });

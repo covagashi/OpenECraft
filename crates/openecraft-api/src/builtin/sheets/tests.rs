@@ -47,7 +47,7 @@ fn reference_drawings_are_listed_changed_and_removed_in_typed_steps() {
     assert_eq!(list[0]["elements"], 2);
     assert_eq!(list[0]["layers"].as_array().unwrap().len(), 2);
     let prj = step(&p, &prj, "set_reference_drawing", json!({ "reference": "HALL", "x": 10.0, "y": 20.0, "scale": 100.0, "angle": 90.0, "fade": 0, "hide": "text", "no_print": "*" }), true, &[]);
-    let r = &prj.pages[1].ref_drawings[0];
+    let r = &prj.pages[1].graphics().ref_drawings()[0];
     assert_eq!((r.at.x, r.at.y, r.scale, r.angle, r.fade), (10.0, 20.0, 100.0, 90.0, 0));
     assert!(!r.layer("TEXT").unwrap().visible && r.layer("WALLS").unwrap().visible);
     assert!(r.layers.iter().all(|l| !l.print));
@@ -55,7 +55,7 @@ fn reference_drawings_are_listed_changed_and_removed_in_typed_steps() {
     assert!(run(&p, &mut bad, "set_reference_drawing", json!({ "reference": id.to_string(), "hide": "DOORS" })).is_err(), "no such layer");
     assert!(run(&p, &mut bad, "set_reference_drawing", json!({ "reference": "nothing" })).is_err());
     let prj = step(&p, &prj, "delete_reference_drawing", json!({ "reference": id.to_string() }), true, &[]);
-    assert!(prj.pages[1].ref_drawings.is_empty());
+    assert!(prj.pages[1].graphics().ref_drawings().is_empty());
 }
 
 #[test]
@@ -82,11 +82,11 @@ fn reference_drawings_are_inserted_and_updated_from_dxf_text() {
     let page = prj.pages[1].name.clone();
     let plan = ["0", "SECTION", "2", "ENTITIES", "0", "LINE", "8", "WALLS", "10", "0", "20", "0", "11", "10000", "21", "0", "0", "ENDSEC", "0", "EOF", ""].join("\n");
     let prj = step(&p, &prj, "insert_reference_drawing", json!({ "dxf": plan, "file": "../architect/hall.dwg", "page": page, "modified": 1700000000, "size": 1234 }), true, &[]);
-    let r = prj.pages[1].ref_drawings[0].clone();
+    let r = prj.pages[1].graphics().ref_drawings()[0].clone();
     assert_eq!((r.name.as_str(), r.path.as_str(), r.modified, r.size), ("hall", "../architect/hall.dwg", 1700000000, 1234));
     let revision = plan.replace("10000", "12000").replace("WALLS", "DOORS");
     let prj = step(&p, &prj, "update_reference_drawing", json!({ "reference": "hall", "dxf": revision, "modified": 1700000500 }), true, &[]);
-    let r2 = &prj.pages[1].ref_drawings[0];
+    let r2 = &prj.pages[1].graphics().ref_drawings()[0];
     assert_eq!((r2.at, r2.scale, r2.modified), (r.at, r.scale, 1700000500));
     assert_eq!(r2.file.name, "hall.zip");
     assert!(r2.layer("DOORS").is_some());

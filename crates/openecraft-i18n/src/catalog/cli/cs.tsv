@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Použije šablonu struktury: aspekty stránek, její identifikátory a kódy jejích aspektů stránek (druhy dokumentů)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Schválí uživatele registrovaného na serveru artiklů, aby se mohl přihlásit (jen správci)
 Archive file (.oecz)	Soubor archivu (.oecz)
-Author of comments without one (default: the user name)	Autor komentářů bez autora (výchozí: uživatelské jméno)
+Author of comments without one (default: the setting project.identity, else the user name)	Autor komentářů bez autora (výchozí: nastavení project.identity, jinak uživatelské jméno)
 AutomationML file	Soubor AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Před sloučením složky projektu nebo děleného projektu v gitu, po git fetch nebo po pull, který se zastavil na souboru klienta a byl přerušen: pokud druhá strana vzala také číslo klienta této pracovní kopie (dvě kopie, které je vzaly dřív, než některá odeslala), tato kopie vezme nové číslo a přečísluje své neodeslané objekty (které báze sloučení s danou revizí nemá: objekty odeslané jen do jiné větve se přečíslují také) se všemi odkazy na ně; proveďte commit změněných souborů, pak slučte (git pull --no-rebase: rebase přehraje commity z doby před přečíslováním)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Vestavěný pracovní prostor: schematic, panel, wiring, mounting, review, preplanning, simulation nebo lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Odstraní artikl ze serveru artiklů
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Odstraní šablonu uživatele ze složky šablon (dodávaná šablona stejného názvu se vrátí)
 Deletes a user of the parts server (administrators only)	Odstraní uživatele serveru artiklů (pouze správci)
 Descending order	Sestupné pořadí
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Soubor slovníku místo souboru systémového slovníku (OPENECRAFT_DICTIONARY nebo dictionary.csv ve složce dat)
 Description (default: the one the workspace has)	Popis (výchozí: popis pracovního prostoru)
 Description of the copy (default: the one of the workspace)	Popis kopie (výchozí: popis pracovního prostoru)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Soubor slovníku místo souboru systémového slovníku (OPENECRAFT_DICTIONARY nebo dictionary.csv ve složce dat)
 Discard unsaved changes of the open project	Zahodit neuložené změny otevřeného projektu
 Downloads a file of a part from the parts server	Stáhne soubor artiklu ze serveru artiklů
 Downloads a file version from the vault	Stáhne verzi souboru z trezoru
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Název šablony (
 Name of the copy and its file (one project only), without the characters file systems refuse	Název kopie a jejího souboru (pouze jeden projekt), bez znaků, které systémy souborů odmítají
 Name of the importer (default: chosen by the extension)	Název importéru (výchozí: vybrán podle přípony)
 Name of the knowledge vault (default Vault)	Název trezoru (výchozí Vault)
+Name of the pane	Název panelu
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Název systému, který se má zvolit; none = písmena symbolů, bez kontroly
 Name of the template (default: its template name, otherwise the project name)	Název šablony (výchozí: její název šablony, jinak název projektu)
 Name of the workspace	Název pracovního prostoru
@@ -305,7 +306,7 @@ Subproject file to write (.oec)	Soubor podprojektu k zápisu (.oec)
 Take the changes over (otherwise only a preview)	Převzít změny (jinak pouze náhled)
 Take the rights of the role away instead	Místo toho odebrat práva role
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Vyčlení stránky jako soubor podprojektu; zůstanou zde zamčené, dokud se podprojekt znovu nevloží
-Takes the checks switched off and the message levels of a check scheme file	Převezme vypnuté kontroly a úrovně hlášení ze souboru schématu kontroly
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Převezme vypnuté kontroly a úrovně hlášení ze souboru schématu kontroly do schématu kontroly projektu, které pak projekt používá
 Takes the settings a settings scheme file carries	Převezme nastavení obsažená v souboru schématu nastavení
 Target folder id (root for the top folder); default the folder the project was opened from	ID cílové složky (root pro nejvyšší složku); výchozí je složka, ze které byl projekt otevřen
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Technické údaje, které se musí shodovat, např. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Projek
 The project is not a project folder or split project	Projekt není ani složka projektu, ani dělený projekt
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Repozitář je mělký, takže odeslané objekty nelze rozpoznat: nejprve stáhněte jeho historii (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Stav běžící simulace: přístroje s napětím, proudem a výkonem, potenciály a dosavadní změny stavu
+The table a pane of a plugin shows of the open project (the panes: plugins)	Tabulka, kterou panel pluginu zobrazuje z otevřeného projektu (panely: plugins)
 The value; empty removes the value of the level	Hodnota; prázdná odstraní hodnotu úrovně
 This command needs a project: --project <file>	Tento příkaz vyžaduje projekt: --project <soubor>
 This computer keeps no record of its working copies	Tento počítač nevede záznam svých pracovních kopií
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Neznámý příkaz: {}.
 Unknown example {}: see list_examples	Neznámý příklad {}: viz list_examples
 Unknown format {}: give oec, oecp or oecz	Neznámý formát {}: zadejte oec, oecp nebo oecz
 Unknown letter code scheme: {}	Neznámý systém písmenných kódů: {}
+Unknown pane: {}	Neznámý panel: {}
 Unknown plugin: {}	Neznámý plugin: {}
 Unknown structure template: {}	Neznámá šablona struktury: {}
 Unknown template {}: give a built-in one ({}) or a project file	Neznámá šablona {}: zadejte vestavěnou ({}) nebo projektový soubor

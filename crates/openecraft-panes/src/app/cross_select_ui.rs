@@ -7,7 +7,7 @@
 
 use super::edit_copy;
 use crate::session::Session;
-use openecraft_core::cross_select::{self, Deleted, LayoutPick};
+use openecraft_core::cross_select::{self, probe::Probe, Deleted, LayoutPick};
 use openecraft_i18n::tr;
 use std::collections::BTreeSet;
 
@@ -28,8 +28,9 @@ pub struct CrossState {
     pub last: Option<Selections>,
     /// The selections the probe was last taken from, kept in every mode.
     pub probe_seen: Option<Selections>,
-    /// The device probed when the frame before ended (`probe_repaint`).
-    pub probe_drawn: Option<String>,
+    /// What was drawn highlighted when the frame before ended (`probe_repaint`): the
+    /// probe, Highlight device and the analysis.
+    pub probe_drawn: (Probe, bool, u64),
     /// The project revision the selections were last checked against.
     pub rev: u64,
 }

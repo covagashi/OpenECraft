@@ -8,9 +8,13 @@ use openecraft_api::output::{self, Hosted, NoFiles};
 use openecraft_api::params::{self, optional, param, Args, Kind, Param};
 use openecraft_api::{coded, Batch, Command, Effect, ErrorKind, Origin, Plugins};
 use openecraft_api::builtin::devices;
+use openecraft_api::builtin::library::{self as library_tools, FolderTool};
 use openecraft_core::analysis::Analysis;
+use openecraft_core::fsys::Fs;
 use openecraft_core::model::Project;
+use openecraft_core::store::history::{self, Synced};
 use serde_json::{json, Map, Value};
+use std::path::PathBuf;
 
 /// What the tools of a project draw and how: the same for every host.
 macro_rules! drawing {
@@ -60,8 +64,12 @@ pub const META: [(&str, &str, &[Param], Effect); 3] = [
         "find_tools",
         "Finds the tools beyond those offered (panel layout in 3D, PLC, terminals, harnesses, fluid power, buildings, \
 parts server, imports, revisions and more): without a query the names of all tools, with one the tools whose name or \
-description has every word, with their description",
-        &[optional("query", Kind::Str, "Words in the name or description of the tool")],
+description has every word, with their description. limit and offset page through the result (default limit 100)",
+        &[
+            optional("query", Kind::Str, "Words in the name or description of the tool"),
+            optional("limit", Kind::Int, "Most tools to return, 1 to 500 (default 100)").range(1, 500),
+            optional("offset", Kind::Int, "Tools to skip before the returned ones (default 0)").range(0, 1000000),
+        ],
         Effect::Read,
     ),
     ("describe_tool", "Shows the description and the parameters (JSON schema) of any tool", &[param("name", Kind::Str, "Name of the tool")], Effect::Read),
@@ -103,7 +111,8 @@ impl ToolInfo {
             "title": title,
             "description": self.help,
             "inputSchema": self.schema(),
-            "annotations": { "title": title, "readOnlyHint": self.effect == Effect::Read, "destructiveHint": self.effect == Effect::Change, "openWorldHint": self.open_world },
+            "outputSchema": { "type": "object", "additionalProperties": true },
+            "annotations": { "title": title, "readOnlyHint": self.effect == Effect::Read, "destructiveHint": self.effect == Effect::Change, "idempotentHint": self.effect == Effect::Read, "openWorldHint": self.open_world },
         })
     }
 }
@@ -149,28 +158,42 @@ pub trait Host {
 }
 
 /// The tools listed to an agent: names or prefixes ending in `*`, `core` for [`CORE`],
-/// `*` (or nothing) for all of them.
+/// `*` (or nothing) for all of them. A restricted offer is a security boundary: the
+/// meta tools only find, describe and call the tools it offers. An unrestricted one
+/// only shortens the list, and the meta tools reach every tool of the host.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Offer {
     pub patterns: Vec<String>,
+    pub restricted: bool,
 }
 
 impl Offer {
+    /// An offer that restricts the agent to the tools it names.
     pub fn new(patterns: Vec<String>) -> Offer {
-        Offer { patterns }
+        Offer { patterns, restricted: true }
+    }
+
+    /// An offer that only shortens the list; the meta tools reach the rest.
+    pub fn listing(patterns: Vec<String>) -> Offer {
+        Offer { patterns, restricted: false }
     }
 
     pub fn core() -> Offer {
-        Offer { patterns: vec!["core".into()] }
+        Offer::listing(vec!["core".into()])
+    }
+
+    /// Whether a tool may be reached at all, also through `call_tool`.
+    pub fn reaches(&self, name: &str) -> bool {
+        !self.restricted || self.offers(name)
     }
 
     /// Every tool is listed, so that no meta tools are needed.
     pub fn all(&self) -> bool {
-        self.patterns.is_empty() || self.patterns.iter().any(|p| p == "*")
+        !self.restricted && self.patterns.is_empty() || self.patterns.iter().any(|p| p == "*")
     }
 
     pub fn offers(&self, name: &str) -> bool {
-        self.patterns.is_empty()
+        (!self.restricted && self.patterns.is_empty())
             || self.patterns.iter().any(|p| match p.strip_suffix('*') {
                 Some(prefix) => name.starts_with(prefix),
                 None if p == "core" => CORE.contains(&name),
@@ -207,24 +230,52 @@ pub fn target(name: &str, args: &Map<String, Value>) -> Result<(String, Map<Stri
     Ok((inner.to_string(), inner_args))
 }
 
-/// `find_tools` and `describe_tool`; `None` for other tools.
+/// `find_tools` and `describe_tool`; `None` for other tools. A restricted offer
+/// bounds them to the tools it offers, like every other call.
 pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value>) -> Option<Result<Value, String>> {
+    let (_, _, params, _) = META.iter().find(|(m, ..)| *m == name && *m != "call_tool")?;
+    if let Err(e) = params::check(params, args) {
+        return Some(Err(e));
+    }
     let text = |key: &str| args.get(key).and_then(Value::as_str).unwrap_or_default().trim().to_string();
     match name {
         "find_tools" => {
+            let a = Args(args);
+            let limit = a.int("limit").unwrap_or(100);
+            let offset = a.int("offset").unwrap_or(0);
+            if !(1..=500).contains(&limit) || offset < 0 {
+                return Some(Err(openecraft_api::coded(
+                    openecraft_api::ErrorKind::OutOfRange,
+                    format!("limit must be 1 to 500 and offset at least 0 (got limit {limit}, offset {offset})"),
+                )));
+            }
+            let (limit, offset) = (limit as usize, offset as usize);
             let words: Vec<String> = text("query").split_whitespace().map(|w| w.to_lowercase().replace('_', " ")).collect();
-            let tools = host.tools();
+            let tools: Vec<ToolInfo> = host.tools().into_iter().filter(|t| offer.reaches(&t.name)).collect();
             // Tools of another server are named with why, so that an agent does not look for them.
-            let elsewhere: Vec<Value> = host
-                .elsewhere()
-                .iter()
-                .filter(|(name, _)| words.iter().all(|w| name.replace('_', " ").contains(w.as_str())))
-                .map(|(name, why)| json!({ "name": name, "why": why }))
-                .collect();
+            let elsewhere: Vec<Value> = if offer.restricted {
+                Vec::new()
+            } else {
+                host.elsewhere()
+                    .iter()
+                    .filter(|(name, _)| words.iter().all(|w| name.replace('_', " ").contains(w.as_str())))
+                    .map(|(name, why)| json!({ "name": name, "why": why }))
+                    .collect()
+            };
             let elsewhere = (!elsewhere.is_empty()).then(|| json!(elsewhere));
+            let page = |total: usize, tools: Vec<Value>| {
+                let next = offset + tools.len();
+                let mut out = json!({ "total": total, "offset": offset, "tools": tools });
+                if next < total {
+                    out["next_offset"] = json!(next);
+                }
+                with_elsewhere(out, elsewhere)
+            };
             if words.is_empty() {
                 let names: Vec<&str> = tools.iter().map(|t| t.name.as_str()).collect();
-                return Some(Ok(with_elsewhere(json!({ "total": names.len(), "tools": names }), elsewhere)));
+                let total = names.len();
+                let shown: Vec<Value> = names.into_iter().skip(offset).take(limit).map(Value::from).collect();
+                return Some(Ok(page(total, shown)));
             }
             let hits: Vec<Value> = tools
                 .iter()
@@ -234,11 +285,24 @@ pub fn meta(host: &dyn Host, offer: &Offer, name: &str, args: &Map<String, Value
                 })
                 .map(|t| json!({ "name": t.name, "description": t.help, "offered": offer.offers(&t.name) }))
                 .collect();
-            Some(Ok(with_elsewhere(json!({ "total": hits.len(), "tools": hits }), elsewhere)))
+            let total = hits.len();
+            Some(Ok(page(total, hits.into_iter().skip(offset).take(limit).collect())))
         }
         "describe_tool" => {
             let tool = text("name");
-            Some(host.tools().into_iter().find(|t| t.name == tool).map(|t| t.describe()).ok_or_else(|| missing(host, &tool)))
+            if !offer.reaches(&tool) {
+                return Some(Err(openecraft_api::coded(
+                    openecraft_api::ErrorKind::Refused,
+                    format!("{tool} is not among the tools this MCP server offers (OPENECRAFT_MCP_TOOLS)"),
+                )));
+            }
+            Some(
+                host.tools()
+                    .into_iter()
+                    .find(|t| t.name == tool)
+                    .map(|t| t.describe())
+                    .ok_or_else(|| missing(host, &tool)),
+            )
         }
         _ => None,
     }
@@ -297,6 +361,7 @@ pub const HEADLESS_ONLY: &[(&str, &str)] = &[
     ("delete_project_template", MACHINE), ("import_photometry", MACHINE), ("import_weather", MACHINE), ("list_workspaces", MACHINE),
     ("workspace_save", MACHINE), ("workspace_open", MACHINE), ("copy_workspace", MACHINE), ("delete_workspace", MACHINE),
     ("import_workspaces", MACHINE), ("export_workspaces", MACHINE), ("import_system_dictionary", MACHINE), ("system_dictionary", MACHINE),
+    ("plugin_pane", MACHINE),
 ];
 
 /// The project the tools of a [`ProjectHost`] work on and how their changes are kept: a
@@ -316,6 +381,22 @@ pub trait Workspace {
 
     /// Runs the tool `name`, no command, that changes the project by `f`; when it fails nothing changed.
     fn change(&mut self, name: &str, f: &mut dyn FnMut(&mut Project) -> Result<Value, String>) -> Result<Value, String>;
+
+    /// The project folder of the open project and its file system, for the tools on the folder
+    /// (`library_history`, `sync_library`); none for a project that is not in one.
+    fn folder(&self) -> Option<(Fs, PathBuf)> {
+        None
+    }
+
+    /// Writes the committed changes the project folder lacks yet into it, before a tool reads its
+    /// history; an error, told to the agent, when the folder still lacks some.
+    fn fold(&mut self) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Leaves the notes of a library sync on the writer of the revision lines of the open project
+    /// (`Writer::note_sync`) before the take is made: the save of the take records them.
+    fn note_sync(&mut self, _notes: Vec<Synced>) {}
 
     /// Takes back the last step of the undo history: `undo` with whether there was one.
     fn undo(&mut self) -> Result<Value, String> {
@@ -585,9 +666,18 @@ const EDITOR_TOOLS: [(&str, &str, &[Param]); 4] = [
     ),
 ];
 
+/// Tools of the editor on the project folder, offered when the open project is in one.
+const FOLDER_TOOLS: [&FolderTool; 2] = [&library_tools::HISTORY, &library_tools::SYNC];
+
 /// The tools offered by the assistant of the editor.
 pub fn editor_offer() -> Offer {
-    Offer::new(["core", "get_selection", "show_items", "open_page", "set_selection", "preview"].map(String::from).to_vec())
+    Offer::listing(["core", "get_selection", "show_items", "open_page", "set_selection", "preview", library_tools::HISTORY.name, library_tools::SYNC.name].map(String::from).to_vec())
+}
+
+/// A tool on the project folder as a host offers it.
+fn folder_info(t: &FolderTool) -> ToolInfo {
+    let effect = if t.name == library_tools::SYNC.name { Effect::Change } else { Effect::Read };
+    ToolInfo { name: t.name.to_string(), help: t.help.to_string(), params: t.params.to_vec(), effect, open_world: false }
 }
 
 /// The tools of the open project in the editor: those of [`ProjectHost`] and what the
@@ -665,16 +755,21 @@ fn items_to_select(prj: &Project, page: usize, a: &Args) -> Result<Vec<u64>, Str
     }
 }
 
-/// The tools of the editor's assistant ([`EditorHost`]) with the commands of `plugins`.
+/// The tools of the editor's assistant ([`EditorHost`]) with the commands of `plugins`; the tools
+/// of a project folder ([`FOLDER_TOOLS`]) are among them, offered while the project is in one.
 pub fn editor_tools(plugins: &Plugins) -> Vec<ToolInfo> {
     let editor = EDITOR_TOOLS.iter().map(|(name, help, params)| ToolInfo { name: name.to_string(), help: help.to_string(), params: params.to_vec(), effect: Effect::Read, open_world: false });
-    project_tools(plugins).into_iter().chain(editor).collect()
+    project_tools(plugins).into_iter().chain(editor).chain(FOLDER_TOOLS.iter().map(|t| folder_info(t))).collect()
 }
 
 /// What a call of a tool of [`editor_tools`] does; it needs no project.
 pub fn editor_effect(plugins: &Plugins, name: &str, args: &Map<String, Value>) -> Option<Effect> {
-    if EDITOR_TOOLS.iter().any(|(n, ..)| *n == name) {
+    if EDITOR_TOOLS.iter().any(|(n, ..)| *n == name) || name == library_tools::HISTORY.name {
         return Some(Effect::Read);
+    }
+    if name == library_tools::SYNC.name {
+        let dry = args.get("dry_run").is_some_and(|v| v.as_bool() == Some(true) || v.as_str() == Some("true"));
+        return Some(if dry { Effect::Read } else { Effect::Change });
     }
     project_effect(plugins, name, args)
 }
@@ -696,7 +791,8 @@ pub fn selection_json(prj: &Project, page: usize, ids: &[u64]) -> Value {
 
 impl Host for EditorHost<'_> {
     fn tools(&self) -> Vec<ToolInfo> {
-        editor_tools(self.project.plugins)
+        let in_folder = self.project.work.folder().is_some();
+        editor_tools(self.project.plugins).into_iter().filter(|t| in_folder || !FOLDER_TOOLS.iter().any(|f| f.name == t.name)).collect()
     }
 
     fn effect(&self, name: &str, args: &Map<String, Value>) -> Option<Effect> {
@@ -704,6 +800,31 @@ impl Host for EditorHost<'_> {
     }
 
     fn call(&mut self, name: &str, args: &Map<String, Value>) -> Result<Value, String> {
+        if let Some(tool) = FOLDER_TOOLS.iter().find(|t| t.name == name) {
+            let Some((fs, dir)) = self.project.work.folder() else { return Err(format!("unknown tool: {name}")) };
+            params::check(tool.params, args)?;
+            let a = Args(args);
+            let work = &mut *self.project.work;
+            work.fold()?;
+            if tool.name == library_tools::HISTORY.name {
+                return library_tools::history(work.project(), Some(&history::library(&*fs, &dir)), &a);
+            }
+            let outcome = library_tools::sync(&*fs, work.project(), Some(&dir), &a)?;
+            if let Some((next, notes)) = outcome.taken {
+                // The notes before the take: the editor writes its folder with the edit.
+                work.note_sync(notes);
+                let made = work.change(library_tools::SYNC.name, &mut |prj| {
+                    *prj = next.clone();
+                    Ok(Value::Null)
+                });
+                if let Err(e) = made {
+                    work.note_sync(Vec::new());
+                    return Err(e);
+                }
+                self.project.changed = true;
+            }
+            return Ok(outcome.answer);
+        }
         match name {
             "get_selection" => Ok(selection_json(self.project.work.project(), self.page, &self.selection)),
             "show_items" => {

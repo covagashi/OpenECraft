@@ -42,6 +42,14 @@ añadidas / eliminadas / modificadas (con los elementos modificados), dispositiv
 artículos, potenciales, cables, mazos, envolventes, regleteros, conectores, tarjetas de
 PLC y secciones de ajustes. Las diferencias seleccionadas se adoptan.
 
+Los comandos `compare_projects` y `verify_incoming` (línea de comandos, MCP, la pestaña
+Plugins) enumeran los cambios objeto por objeto, por el ID de cada objeto: añadidos,
+eliminados, cambiados y movidos, con cada propiedad cambiada y su valor antiguo y nuevo; un
+dispositivo renombrado está cambiado, no eliminado y añadido. `verify_incoming` verifica un
+proyecto entrante frente a una referencia (una línea base u otro proyecto) sin cambiar
+ninguno de los dos: sus cambios, la comprobación de datos, los hallazgos de las
+comprobaciones que la referencia no tiene y las reglas de planificación incumplidas.
+
 ## Revisión: comentarios y marcado en rojo
 
 Comentarios en una posición de la página con estado (abierto, en
@@ -56,6 +64,15 @@ visor: notas, cuadros de texto, resaltados, formas, respuestas) se importan en l
 comentarios (*Comentarios › Importar comentarios PDF…*, comando `import_pdf_comments`);
 los rectángulos y las líneas se convierten además en marcado redline, y los comentarios
 importados anteriormente se omiten.
+
+El nombre de los comentarios, respuestas, marcas, aprobaciones y revisiones nuevas, que
+también se compara con los aprobadores, es un nombre que el servidor de proyectos conoce
+(el usuario del proyecto compartido abierto, también con la sesión caducada, el
+llamante que nombra un servidor detrás de Cloudflare Access, el usuario con la sesión
+iniciada, un nombre de usuario escrito para el servidor); sin él, el nombre de *Ajustes ›
+General* (también el creador de un proyecto nuevo), si no, el nombre de la cuenta de este
+equipo o el creador del proyecto. Un nombre fijado allí cambia el nombre con el que se
+comprueban las aprobaciones.
 
 ## Solicitudes de cambio
 

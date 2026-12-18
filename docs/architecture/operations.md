@@ -114,11 +114,17 @@ state of its counters is project data.
 | Order | For offline runs, a sort expression over the targets |
 
 **Counter state.** The numbering area of the project (`data/numbering.json`) has one entry per (group, scope key):
-`next` and `lowest_free`. It changes only through operations, so it is undone, synchronised and logged like data.
+`next`, the number after the highest the counter gave. It changes only through operations, so it is undone,
+synchronised and logged like data. The scope key names the structure of the value by the hidden IDs of its rows
+(`@=12+15-K{n}` for `=A1+CAB1-K{n}`), not by their text, so renaming a level keeps its counters
+([#1062](https://github.com/nilres/OpenECraft/issues/1062)); a structure without rows yet is keyed by its text until
+its rows are given, and keys of older files are converted when they are read. A row stays while a counter is kept
+under it, also when nothing uses the identifier any more, and a level renamed onto one that exists brings its counters
+along (the higher counts).
 
 **Allocating.** An operation that needs a value carries a placeholder (`auto`, group). The host, which puts
 operations in order ([collaboration.md](collaboration.md)), replaces it in the same transaction: it takes
-`lowest_free` (with *fill gaps*) or `next`, and **checks the value against the name index** of the scope; a value in
+the lowest free value (with *fill gaps*) or `next`, and **checks the value against the name index** of the scope; a value in
 use, because someone typed it, is skipped. The counter is therefore never trusted alone, and within one host a clash
 cannot occur. Two people inserting at once get consecutive values. Allocation is a lookup in the name index:
 O(log n). Offline edits that need a value are resolved when they are replayed on reconnect.
@@ -134,8 +140,9 @@ edits of objects the other side deleted and clashes of client numbers, and offer
 automatically on the incoming side are given again from the merged counters, as one operation the user can review
 and undo; typed values that clash are reported for the user to decide.
 
-**Freeing.** Deleting an object or renaming it away lowers `lowest_free` of its scope when the value fits the
-scheme's format; no pool of values is stored, because the free values are the gaps in the name index.
+**Freeing.** Deleting an object or renaming it away stores nothing: the free values are the gaps in the name index,
+computed from the names in use when a value is given (*fill gaps* takes the lowest of them), so no pool of values
+and no lowest free value is kept.
 
 **Online numbering** ([E-25-031](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/25-numbering.md)) is the placeholder in every insert, paste and
 macro insert. **Pasted copies** choose per paste *keep* or *allocate*; allocate runs the group of each copied object.

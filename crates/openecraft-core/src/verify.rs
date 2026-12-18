@@ -51,8 +51,8 @@ fn ids(prj: &Project) -> Vec<(u64, Option<usize>)> {
     let mut v = Vec::new();
     for (pi, pg) in prj.pages.iter().enumerate() {
         v.push((pg.id, Some(pi)));
-        // The drawn ids through `with_graphics`: a reader of the whole project.
-        v.extend(pg.with_graphics(|g| crate::options::item_ids_with(pg, g)).into_iter().map(|id| (id, Some(pi))));
+        // The drawn ids of a page on disk without loading it (`Page::drawn_ids`).
+        v.extend(crate::options::item_ids(pg).into_iter().map(|id| (id, Some(pi))));
     }
     v.extend(prj.ids_off_pages().into_iter().map(|id| (id, None)));
     v
@@ -100,7 +100,7 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
     let mut max = None;
     for (id, pi) in ids(prj) {
         if crate::objectid::client_of(id) == prj.client {
-            max = max.max(Some(crate::objectid::counter_of(id)));
+            max = max.max(crate::objectid::given_counter(id));
         }
         if seen.insert(id, pi).is_some() {
             push(Severity::Error, tr_fmt!("Id {} is used more than once", id), pi.map(|pi| (pi, id)), pi.is_some());
@@ -125,6 +125,17 @@ pub fn verify_with(prj: &Project, an: &Analysis) -> Verification {
         for id in crate::model::structure_refs::missing_rows(pg) {
             push(Severity::Warning, tr_fmt!("Page {}: a structure identifier of the page, of a structure box or of a region names row {}, which the file lacks: set it again", pg.name, id), Some((pi, 0)), false);
         }
+    }
+    for (pi, id, fault) in crate::placements::faults(prj) {
+        use crate::placements::Fault;
+        let tag = prj.pages[pi].symbols.iter().find(|s| s.id == id).map(|s| s.tag.clone()).unwrap_or_default();
+        let (severity, repairable) = match fault {
+            Fault::Missing | Fault::Chain => (Severity::Error, true),
+            Fault::Away => (Severity::Info, false),
+            Fault::Tag => (Severity::Warning, false),
+            Fault::Data => (Severity::Warning, true),
+        };
+        push(severity, fault.message(&tag), Some((pi, id)), repairable);
     }
     // Parked pages of model options are written like the pages: they can name a lost row too.
     for pg in prj.model_options.options.iter().flat_map(|o| &o.parked).filter_map(|p| match &p.item {
@@ -231,6 +242,8 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
     prj.fix_next_id();
     let mut seen: BTreeSet<u64> = prj.ids_off_pages().into_iter().collect();
     let mut renumbered = 0;
+    // The new ids of renumbered symbols, for their further placements.
+    let mut new = std::collections::BTreeMap::new();
     let client = prj.client;
     for pi in 0..prj.pages.len() {
         let mut fresh = |id: &mut u64, next: &mut u64| {
@@ -245,13 +258,25 @@ pub fn repair(prj: &mut Project) -> Vec<String> {
         let mut next = prj.next_id.max(prj.id_floor.0);
         let pg = &mut prj.pages[pi];
         fresh(&mut pg.id, &mut next);
+        let old: Vec<u64> = pg.symbols.iter().map(|s| s.id).collect();
         crate::options::item_ids_mut(pg, |id| fresh(id, &mut next));
+        for (old, s) in old.into_iter().zip(&pg.symbols).filter(|(old, s)| *old != s.id) {
+            new.entry(old).or_insert(s.id);
+        }
         prj.next_id = next;
     }
+    crate::placements::renumbered(prj, &new);
     if renumbered > 0 {
         done.push(tr_fmt!("{} duplicate ids renumbered", renumbered));
     }
 
+    let (placements, dropped) = crate::placements::repair(prj);
+    if placements > 0 {
+        done.push(tr_fmt!("{} further placements repaired", placements));
+    }
+    if !dropped.is_empty() {
+        done.push(tr_fmt!("Texts of further placements dropped, as their functions have others: {}", dropped.join(", ")));
+    }
     if !prj.device_tables_agree() {
         prj.adopt_device_ids();
         done.push(tr("Rows of the device tables moved under the ids of their device names").to_string());

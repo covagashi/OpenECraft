@@ -1,0 +1,1 @@
+- **Door with legend plates on a mounting page:** a mounting layout page can show one face alone (`set_page --mounting_face door`); it crops the face to its devices, draws it at a larger scale and puts each device's legend plate (*Legend plate text*, lines split by `|`) under it.

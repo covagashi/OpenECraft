@@ -101,24 +101,32 @@ impl FunctionDef {
     /// The pairs of connection points the current passes through ([`FunctionDef::through`])
     /// on the placed symbol `symbol`: its own, else (a built-in definition, or one stored
     /// before it declared them) those of the built-in definition of the placed symbol.
+    /// Those of a protective device only carry the potential on ([`declares_pairs`](Self::declares_pairs)).
     pub fn through_pairs<'a>(&'a self, symbol: &str) -> impl Iterator<Item = (&'a str, &'a str)> {
-        let text = match &self.through {
-            _ if !passes_through(self.kind) => "",
-            Some(own) => own.as_str(),
-            None => builtin_through(symbol),
-        };
-        through_tokens(text).filter_map(|p| p.split_once(':')).filter(|(a, b)| !a.is_empty() && !b.is_empty())
+        through_tokens(self.through_text(symbol)).filter_map(|p| p.split_once(':')).filter(|(a, b)| !a.is_empty() && !b.is_empty())
     }
 
     /// The pairs that apply to the definition's own symbol and whether they are inherited:
     /// without pairs of its own (a built-in definition, or one stored before it declared
     /// them) it takes those of the built-in definition of the symbol it is placed on.
     pub fn through_effective(&self) -> (&str, bool) {
+        (self.through_text(&self.symbol), self.through.is_none() && self.declares_pairs())
+    }
+
+    fn through_text(&self, symbol: &str) -> &str {
         match &self.through {
-            _ if !passes_through(self.kind) => ("", false),
-            Some(own) => (own, false),
-            None => (builtin_through(&self.symbol), true),
+            _ if !self.declares_pairs() => "",
+            Some(own) => own,
+            None if passes_through(self.kind) => builtin_through(symbol),
+            None => library_poles(symbol).map_or("", |p| p.0.as_str()),
         }
+    }
+
+    /// Whether the pairs of the definition are read: those of a meter or generic function by
+    /// the calculations, the simulation and the potentials ([`passes_through`]), those of a
+    /// function that passes the potential on by the potentials only.
+    pub fn declares_pairs(&self) -> bool {
+        passes_through(self.kind) || passes_potential_by_default(self.kind) || self.passes_potential()
     }
 
     /// The potential continues through the poles of the function ([`FunctionDef::pass_potential`]):
@@ -275,6 +283,70 @@ const ROWS: &[Row] = {
 /// transformer-rated one only takes the secondary currents of its transformers.
 const THROUGH: &[(&str, &str)] = &[("fn.energy_meter", "1:2 3:4 5:6 N:N'"), ("fn.energy_meter_ct", "")];
 
+/// The pole pairs of the built-in definitions that pass the potential on
+/// ([`passes_potential_by_default`]), by the marks the poles of protective and switching
+/// devices carry: of these each symbol has those that name two of its connection points.
+const POLES: &[(&str, &str)] = &[
+    ("1", "2"),
+    ("3", "4"),
+    ("5", "6"),
+    ("7", "8"),
+    ("N", "N'"),
+    ("L", "L'"),
+    ("L1", "L1'"),
+    ("L2", "L2'"),
+    ("L3", "L3'"),
+    ("L1", "T1"),
+    ("L2", "T2"),
+    ("L3", "T3"),
+    ("1/L1", "2/T1"),
+    ("3/L2", "4/T2"),
+    ("5/L3", "6/T3"),
+];
+
+/// The [`POLES`] of a symbol: as [`FunctionDef::through`] writes them, and the other side of
+/// each connection point.
+type SymbolPoles = (String, Vec<Option<usize>>);
+
+/// The poles of a symbol of the library.
+fn library_poles(symbol: &str) -> Option<&'static SymbolPoles> {
+    static FITTED: OnceLock<std::collections::HashMap<&'static str, SymbolPoles>> = OnceLock::new();
+    let fitted = FITTED.get_or_init(|| {
+        let poles = |d: &symbols::SymbolDef| {
+            let has = |label: &str| d.pins.iter().any(|p| p.label == label);
+            let text = POLES.iter().filter(|p| has(p.0) && has(p.1)).map(|p| format!("{}:{}", p.0, p.1)).collect::<Vec<_>>().join(" ");
+            (text, (0..d.pins.len()).map(|pin| pole_of(&d.pins, |p| p.label, pin)).collect())
+        };
+        symbols::library().iter().map(|d| (d.key, poles(d))).collect()
+    });
+    fitted.get(symbol)
+}
+
+/// The other side of the pole of `pin` by the [`POLES`], for a definition without pairs of its
+/// own: they name the labels of the library symbol, so that other designations given to the
+/// placed symbol do not matter, else the designations of the placed symbol.
+pub fn builtin_pole(prj: &Project, s: &SymbolInst, pin: usize) -> Option<usize> {
+    let by_label = match library_poles(&s.sym) {
+        Some((_, poles)) => poles.get(pin).copied().flatten(),
+        None => prj.symbol(&s.sym).and_then(|def| pole_of(&def.pins, |p| p.label, pin)),
+    };
+    by_label.or_else(|| pole_of(&s.pins, |p| p.as_str(), pin))
+}
+
+fn pole_of<T>(points: &[T], label: impl Fn(&T) -> &str, pin: usize) -> Option<usize> {
+    let own = label(points.get(pin)?).trim();
+    POLES.iter().find_map(|&(a, b)| {
+        let other = if own == a {
+            b
+        } else if own == b {
+            a
+        } else {
+            return None;
+        };
+        points.iter().position(|p| label(p).trim() == other)
+    })
+}
+
 /// The pairs of the built-in definition of a symbol that name two of its connection points
 /// (`wh_meter`: 1:2).
 fn builtin_through(symbol: &str) -> &'static str {
@@ -299,9 +371,10 @@ fn fitted_through(symbol: &str) -> Option<&'static str> {
     fitted.iter().find(|f| f.0 == symbol).map(|f| f.1.as_str())
 }
 
-/// Whether a function of the kind may declare pairs the current passes through: only one
-/// without a model of its own in the calculations and the simulation (meters, generic
-/// functions); switching, protective devices and loads keep theirs.
+/// Whether the calculations and the simulation follow the pairs a function of the kind
+/// declares: only of one without a model of its own there (meters, generic functions);
+/// switching, protective devices and loads keep theirs, the pairs of the first two carry
+/// the potential on ([`FunctionDef::declares_pairs`]).
 pub fn passes_through(kind: FnKind) -> bool {
     matches!(kind, FnKind::Meter | FnKind::Generic)
 }
@@ -357,10 +430,10 @@ pub fn check_through(text: &str, points: &[String]) -> Result<String, String> {
 }
 
 /// The pairs of a definition in their stored form, refused where they no longer fit `points`
-/// ([`through_points`]); inherited ones (`None`) follow the symbol it is placed on. A kind
-/// that does not pass the current ([`passes_through`]) keeps them as written, unused.
+/// ([`through_points`]); inherited ones (`None`) follow the symbol it is placed on. A definition
+/// whose pairs are not read ([`FunctionDef::declares_pairs`]) keeps them as written, unused.
 pub fn refit_through(d: &FunctionDef, points: &[String]) -> Result<Option<String>, String> {
-    if !passes_through(d.kind) {
+    if !d.declares_pairs() {
         return Ok(d.through.clone());
     }
     d.through.as_deref().map(|t| check_through(t, points)).transpose()
@@ -399,9 +472,19 @@ pub fn primary_partner(s: &SymbolInst, pin: usize) -> Option<usize> {
 /// definition checks them ([`through_points`]); inherited pairs name the labels
 /// of the placed symbol. The placed symbol's own designations do not matter, a pair to a
 /// connection point the placed symbol lacks joins nothing, and pairs of its own that do not
-/// fit the definition ([`fitting_pairs`]) join none.
+/// fit the definition ([`fitting_pairs`]) join none. None for a kind with a model of its own
+/// ([`passes_through`]), such as a circuit breaker: the calculations would follow it twice.
 pub fn declared_partner(prj: &Project, s: &SymbolInst, pin: usize) -> Option<usize> {
-    let d = of_symbol(prj, s).filter(|d| fitting_pairs(prj, d))?;
+    let d = of_symbol(prj, s).filter(|d| passes_through(d.kind))?;
+    pair_partner(prj, s, d, pin)
+}
+
+/// The other connection point of a pair of `d`, the definition of `s`, whatever its kind
+/// ([`declared_partner`] says which names the pairs use).
+pub fn pair_partner(prj: &Project, s: &SymbolInst, d: &FunctionDef, pin: usize) -> Option<usize> {
+    if !fitting_pairs(prj, d) {
+        return None;
+    }
     let mut pairs = d.through_pairs(&s.sym).peekable();
     pairs.peek()?;
     let def = prj.symbol(&s.sym)?;
@@ -492,8 +575,9 @@ pub fn default_for_symbol(prj: &Project, sym: &str) -> &'static FunctionDef {
 }
 
 /// The definition of a placed symbol: the one assigned to it, otherwise the
-/// symbol's built-in one.
+/// symbol's built-in one; of a further placement that of its function.
 pub fn of_symbol<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a FunctionDef> {
+    let s = prj.function_of(s);
     if !s.function_def.is_empty() {
         if let Some(d) = get(prj, &s.function_def) {
             return Some(d);
@@ -507,7 +591,9 @@ pub fn of_symbol<'a>(prj: &'a Project, s: &SymbolInst) -> Option<&'a FunctionDef
 /// A symbol of no known kind (a user symbol, a copy of a built-in one) can take every
 /// definition of a device function, a contact symbol every contact: the one picked
 /// says what it does, in the simulation too.
+/// A further placement takes those of its function, which holds the definition.
 pub fn fitting<'a>(prj: &'a Project, s: &SymbolInst) -> Vec<&'a FunctionDef> {
+    let s = prj.function_of(s);
     let own = default_for_symbol(prj, &s.sym);
     let func = if own.key == "fn.generic" { prj.symbol(&s.sym).map(|def| def.func) } else { None };
     let open = |d: &FunctionDef| match func {
@@ -601,7 +687,8 @@ pub fn remove(prj: &mut Project, key: &str) -> usize {
 
 /// Assigns a definition to a placed symbol: pin designations and placement scheme
 /// are taken over when the definition has them. The symbol's built-in definition
-/// is stored as "none".
+/// is stored as "none". At a further placement the definition goes to its function and the
+/// placement scheme to the placement.
 pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String> {
     let symbols = prj.symbol_table();
     let d = get(prj, key).ok_or_else(|| tr_fmt!("Unknown function definition: {}", key))?.clone();
@@ -611,13 +698,15 @@ pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String
         .enumerate()
         .find_map(|(pi, pg)| pg.symbols.iter().position(|s| s.id == symbol_id).map(|si| (pi, si)))
         .ok_or_else(|| tr_fmt!("No symbol with id {}", symbol_id))?;
-    let s = &prj.pages[pi].symbols[si];
-    let builtin_own = default_for_symbol(prj, &s.sym).key == d.key;
+    let function = prj.editable_function(symbol_id)?;
+    let (fp, fi) = prj.function_place(&prj.pages[pi].symbols[si]).and_then(|(page, f)| prj.pages[page].symbols.iter().position(|o| o.id == f.id).map(|i| (page, i))).unwrap_or((pi, si));
+    let builtin_own = default_for_symbol(prj, &prj.pages[fp].symbols[fi].sym).key == d.key;
     let scheme = (!d.scheme.is_empty()).then(|| crate::props::scheme(prj, &d.scheme).cloned()).flatten();
+    prj.pages[fp].symbols[fi].function_def = if builtin_own { String::new() } else { d.key.clone() };
     let s = &mut prj.pages[pi].symbols[si];
-    s.function_def = if builtin_own { String::new() } else { d.key.clone() };
     let pins = d.pin_list();
-    if !pins.is_empty() {
+    // The connection points of a further placement are those of its own symbol.
+    if !pins.is_empty() && function == symbol_id {
         for (i, p) in pins.into_iter().enumerate().take(s.pins.len()) {
             s.pins[i] = p;
         }
@@ -631,7 +720,7 @@ pub fn assign(prj: &mut Project, symbol_id: u64, key: &str) -> Result<(), String
 /// Number of placed symbols per definition key.
 pub fn usage(prj: &Project) -> std::collections::BTreeMap<String, usize> {
     let mut out = std::collections::BTreeMap::new();
-    for s in prj.pages.iter().flat_map(|pg| pg.symbols.iter()) {
+    for s in prj.pages.iter().flat_map(|pg| pg.symbols.iter()).filter(|s| !s.is_placement()) {
         if let Some(d) = of_symbol(prj, s) {
             *out.entry(d.key.clone()).or_insert(0) += 1;
         }

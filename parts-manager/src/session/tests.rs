@@ -317,3 +317,16 @@ fn numbers_that_differ_only_in_case_are_taken() {
     s.draft.as_mut().unwrap().part.number = "A.1".into();
     assert!(!s.number_taken());
 }
+
+#[test]
+fn both_starts_install_the_settings_of_this_computer_for_the_import_of_3d_data() {
+    // The 3D models of parts and EDZ archives are read with `openecraft_step::import_options`,
+    // the settings levels of this computer: the parts manager reads them as the editor does.
+    let main = include_str!("../main.rs");
+    let starts: Vec<&str> = main.split("fn main()").skip(1).collect();
+    assert_eq!(starts.len(), 2, "the native and the web start");
+    for start in starts {
+        assert!(start.split("\n}\n").next().unwrap().contains("    install_settings();"), "{start}");
+    }
+    assert!(main.contains("openecraft_client::places::install_settings()"));
+}

@@ -1,7 +1,9 @@
 # English<TAB>Dansk – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(alle)
 (no entries)	(ingen poster)
+(no part)	(ingen artikel)
 (no structure)	(ingen struktur)
+(none)	(ingen)
 (optional)	(valgfri)
 --json needs a JSON object	--json kræver et JSON-objekt
 3D	3D
@@ -42,6 +44,7 @@ At rest	I hvile
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjælpe
+Average	Middel
 Average illuminance	Middelbelysningsstyrke
 Barrier	Afskærmning
 Below	Under
@@ -77,6 +80,7 @@ Catalog	Katalog
 Catalog id	Katalog-id
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" adskiller dens niveauer, f.eks. Motorer / Stjerne-trekant
+Centimetre	Centimeter
 Centre point	Centrum
 Centred	Centreret
 Certificates	Certifikater
@@ -120,6 +124,7 @@ Connecting…	Opretter forbindelse…
 Connection class	Forbindelsesklasse
 Connection class {} already exists	Forbindelsesklassen {} findes allerede
 Connection point	Tilslutningspunkt
+Connection point {}	Tilslutningspunkt {}
 Connection points	Tilslutningspunkter
 Connections	Forbindelser
 Connector	Stikforbinder
@@ -162,6 +167,7 @@ Daylight factor	Dagslysfaktor
 Default value	Standardværdi
 Degree of protection	Kapslingsklasse
 Delete	Slet
+Density	Densitet
 Deny	Afvis
 Depth	Dybde
 Descending	Faldende
@@ -184,6 +190,7 @@ Diode	Diode
 Direction	Retning
 Discard	Kassér
 Discard changes	Kassér ændringerne
+Discard the unsaved changes of {}?	Vil du kassere de ikke-gemte ændringer af {}?
 Disconnector, main switch	Adskiller, hovedafbryder
 Display	Visning
 Document	Dokument
@@ -286,6 +293,7 @@ Illuminance of the walls	Væggenes belysningsstyrke
 Image	Billede
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerer en PLC-hardwarekonfiguration fra AutomationML (f.eks. eksporteret fra TIA Portal): stationer, moduler, adresser, undernet, portforbindelser og variabelkommentarer
+Inch	Tomme
 Incomplete	Ufuldstændig
 Input	Indgang
 Insert after this page (default: at the end)	Indsæt efter denne side (standard: til sidst)
@@ -337,6 +345,7 @@ Length	Længde
 Letter-code class	Bogstavkodeklasse
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bogstaverne A til Z, yderligere tilladte koder efter | (QA|FC); tom: symbolernes bogstaver
 Level	Niveau
+Library items	Bibliotekselementer
 Lifecycle	Livscyklus
 Light	Lys
 Light distribution	Lysfordeling
@@ -375,6 +384,7 @@ Maintenance factor	Vedligeholdelsesfaktor
 Manufacturer	Producent
 Manufacturers	Producenter
 Manufacturing	Produktion
+Markers	Mærkater
 Marking	Mærkater
 Match case	Forskel på store og små bogstaver
 Material	Materiale
@@ -382,6 +392,8 @@ Measured at the origin	Målt ved forsyningspunktet
 Median {} %	Median {} %
 Medium	Medie
 Metal carriers meeting at a node are connected	Metalliske kabelbærere, der mødes ved en knude, er forbundet
+Metre	Meter
+Millimetre	Millimeter
 Minimum digits of the counter (leading zeros)	Mindste antal cifre i tælleren (foranstillede nuller)
 Missing parameter: {}	Manglende parameter: {}
 Missing value for --{}	Manglende værdi for --{}
@@ -432,6 +444,7 @@ No item with id {}	Intet element med id {}
 No item {}	Intet element {}
 No items to save in {}	Ingen elementer at gemme i {}
 No labeling scheme named {}	Intet mærkningsskema med navnet {}
+No layer {}	Intet lag {}
 No machine {}	Ingen maskine {}
 No macro named {}	Ingen makro med navnet {}
 No observer {}	Ingen observatør {}
@@ -498,6 +511,7 @@ Off	Fra
 On	Til
 Only rows containing this text	Kun rækker, der indeholder denne tekst
 Only web and e-mail addresses (http, https, mailto) are links	Kun web- og e-mailadresser (http, https, mailto) er links
+Open the dialogs again that were open at exit in the reopened project	Åbn de dialogbokse, der var åbne ved afslutning, igen i det genåbnede projekt
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft leveres uden garanti. Dets beregninger og kontroller understøtter projekteringen; en kvalificeret person skal kontrollere resultaterne mod de gældende standarder og forskrifter.
 Operating pressure	Driftstryk
@@ -520,6 +534,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC-adressen {} bruges på flere kort: {}
 PLC address {} used {} times on card {}	PLC-adressen {} bruges {} gange på kort {}
 PLC card	PLC-kort
+PLC channels	PLC-kanaler
 PV array	Solcelleanlæg
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Pakningsstørrelse
@@ -595,6 +610,7 @@ Previous page	Forrige side
 Price	Pris
 Price unit	Prisenhed
 Privacy	Privatliv
+Problem	Problem
 Problems	Problemer
 Process engineering	Procesteknik
 Product	Produkt
@@ -758,7 +774,6 @@ Stand-offs	Afstandsbolte
 Standard	Standard
 Standards	Standarder
 Start	Start
-Start page	Startside
 Started	Startet
 State	Tilstand
 Status	Status
@@ -805,6 +820,7 @@ Texts	Tekster
 The PLC plugin is switched off	PLC-pluginet er slået fra
 The change could not be made an undo step and was not made	Ændringen kunne ikke blive et fortryd-trin og blev ikke foretaget
 The doors shown closed (otherwise they are left out and the inside shows)	Dørene vist lukket (ellers udelades de, og indersiden ses)
+The first {} of {} rows	De første {} af {} rækker
 The freestanding PV array {} stands outside the plot boundary	Det jordmonterede solcellefelt {} står uden for grundgrænsen
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Blændingen vurderes på antagne siddepladser: i et gitter, siddende, med blik langs rummets to akser
 The glare rating UGR {} is above its limit of {}	Blændingsvurderingen UGR {} ligger over sin grænse på {}
@@ -858,6 +874,7 @@ Unknown face: {}	Ukendt flade: {}
 Unknown field: {}	Ukendt felt: {}
 Unknown format: {}	Ukendt format: {}
 Unknown function definition: {}	Ukendt funktionsdefinition: {}
+Unknown kind of library item: {} (kinds: {})	Ukendt type bibliotekselement: {} (typer: {})
 Unknown language: {}	Ukendt sprog: {}
 Unknown macro box	Ukendt makroboks
 Unknown node: {}	Ukendt knude: {}
@@ -866,6 +883,7 @@ Unknown parameter: {}	Ukendt parameter: {}
 Unknown part: {}	Ukendt artikel: {}
 Unknown property: {}	Ukendt egenskab: {}
 Unknown report scheme: {}	Ukendt rapportskema: {}
+Unknown report step: {}	Ukendt rapporttrin: {}
 Unknown report: {}	Ukendt rapport: {}
 Unknown scheme: {}	Ukendt skema: {}
 Unknown segment	Ukendt segment
@@ -930,6 +948,7 @@ page {}	side {}
 pcs	stk.
 portrait	stående
 rejected	afvist
+removed	fjernet
 right	højre
 spare	reserve
 strip {} mm, {}	afisoler {} mm, {}
@@ -948,6 +967,7 @@ yes	ja
 {} is missing at this revision	{} mangler i denne revision
 {} is not a PNG or JPEG image	{} er ikke et PNG- eller JPEG-billede
 {} is not defined	{} er ikke defineret
+{} is used by: {}	{} bruges af: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, jævnhed {}
 {} mm	{} mm

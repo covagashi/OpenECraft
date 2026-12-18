@@ -42,10 +42,11 @@ fn names_and_titles_are_in_the_catalog() {
     names.extend(openecraft_parts::LinkKind::ALL.map(|k| k.title()));
     names.extend(Sort::ALL.map(|s| s.title()));
     names.extend(Role::ALL.map(|r| r.title()));
-    names.extend([ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted].map(|c| c.title()));
+    names.extend([ChangeKind::Created, ChangeKind::Changed, ChangeKind::Deleted, ChangeKind::Removed].map(|c| c.title()));
     names.extend(openecraft_parts::FnKind::ALL.map(|f| f.title()));
     names.extend(openecraft_parts::AccessoryMount::ALL.map(|m| m.title()));
     names.extend([UpdateKind::Changed, UpdateKind::PhaseOut, UpdateKind::Discontinued, UpdateKind::Removed].map(|u| u.title()));
+    names.extend(openecraft_parts::portal::SubmissionKind::ALL.map(|k| k.title()));
     let missing: Vec<&str> = names.into_iter().filter(|n| !known.contains(n)).collect();
     assert!(missing.is_empty(), "add to crates/openecraft-i18n/src/catalog/parts/required.tsv: {missing:?}");
 }
@@ -55,11 +56,12 @@ fn names_and_titles_are_in_the_catalog() {
 #[test]
 fn the_page_uses_known_texts_only() {
     let known: Vec<&str> = TEXTS.iter().chain(openecraft_web::TEXTS).copied().collect();
-    let missing = openecraft_web::unknown_texts(&[PAGE, SCRIPT, ADMIN_SCRIPT, EDIT_SCRIPT, DASHBOARD_SCRIPT], &known);
+    let missing = openecraft_web::unknown_texts(&[PAGE, SCRIPT, ADMIN_SCRIPT, EDIT_SCRIPT, SUBMIT_SCRIPT, DASHBOARD_SCRIPT], &known);
     // Titles the scripts translate from tables (facets, tabs, field labels).
     let titles = ["Product top group", "Product group", "Product subgroup", "Manufacturer", "Catalog", "Lifecycle", "Overview", "Users", "Access rights", "Catalogs", "Import parts"];
     let labels = ["Storage", "Status", "Revision", "Signed in", "Defined roles", "Grants", "Directories", "Without sign-in", "Directory", "User name", "Role", "Groups"];
-    let more = ["New password", "Password", "Repeat password", "Identifier", "Name", "Version", "Description", "Install", "Install again", "Update"];
+    let more = ["New password", "Password", "Repeat password", "Identifier", "Name", "Version", "Description", "Install", "Install again", "Update", "Licence or source",
+        "Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0"];
     for title in titles.into_iter().chain(labels).chain(more) {
         assert!(known.contains(&title), "{title}");
     }

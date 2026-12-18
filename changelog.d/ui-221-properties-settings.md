@@ -1,0 +1,2 @@
+- **Properties and page properties:** what is selected stands at the top with its symbol, place and tag; the fields below are aligned in cards, and the sides of the connection points (source or target) open on a click.
+- **Settings:** the dialog can be made larger, its pages are divided into cards.

@@ -73,6 +73,9 @@ impl App {
         if up {
             self.search.selected = self.search.selected.saturating_sub(1);
         }
+        if up || down {
+            self.search.reveal = true;
+        }
         let mut run: Option<Entry> = None;
         let mut open = true;
         // The click that opened the search does not close it again.
@@ -95,6 +98,7 @@ impl App {
                     }
                     if r.changed() {
                         self.search.selected = 0;
+                        self.search.reveal = true;
                     }
                 });
                 ui.separator();
@@ -135,7 +139,8 @@ impl App {
                         if !self.entry_runs(&h.item) {
                             r.inner.clone().on_disabled_hover_text(tr_fmt!("The plugin {} is switched off", tr("Drawing")));
                         }
-                        if selected {
+                        // Only when the selection moved: every frame would undo the wheel.
+                        if selected && self.search.reveal {
                             r.inner.scroll_to_me(None);
                         }
                         if r.inner.clicked() {
@@ -146,6 +151,7 @@ impl App {
                         ui.weak(tr("(no entries)"));
                     }
                 });
+                self.search.reveal = false;
             });
         // No title bar and no close button: a click outside closes the search.
         let outside = ctx.input(|i| i.pointer.any_pressed().then(|| i.pointer.press_origin()).flatten())

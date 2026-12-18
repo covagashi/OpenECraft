@@ -53,7 +53,7 @@ impl App {
     /// it is there, otherwise on the page of its main function.
     pub(super) fn show_selection_in_schematic(&mut self, ctx: &egui::Context) {
         let pick = self.panel_ui.pick();
-        let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &pick);
+        let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &pick, self.session.page);
         match cross_select::on_one_page(&found, self.session.page) {
             Some((page, ids)) => self.goto_items(page, ids),
             None => self.notify(ctx, tr("Not in the schematic").to_string()),
@@ -139,11 +139,11 @@ impl App {
     /// in the page, the layout and the 3D view.
     pub(super) fn probe_bom_line(&mut self, line: usize) {
         let bom = openecraft_integration::integration::bom(&self.session.prj, &self.session.analysis);
-        self.session.probe.from_bom(&bom, line);
+        self.session.probe.from_bom(&self.session.prj, &bom, line);
         self.show_probe();
     }
 
-    /// A PLC point was clicked: its card is the probed device.
+    /// A PLC point was clicked: it is the probed function.
     pub(super) fn probe_plc_point(&mut self, point: &openecraft_core::plc::Point) {
         self.session.probe.from_plc(point);
         self.show_probe();
@@ -151,7 +151,7 @@ impl App {
 
     /// Selects the probed device in the page and the panel layout (and so its 3D view).
     fn show_probe(&mut self) {
-        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, &[], &[]);
+        let shown = self.session.probe.shown(&self.session.prj, &self.session.analysis, self.session.page, &[], &[]);
         if let Some((page, ids)) = cross_select::on_one_page(&shown.schematic, self.session.page) {
             self.goto_items(page, ids);
         }
@@ -162,20 +162,26 @@ impl App {
         self.cross.probe_seen = Some((self.page_selection(), self.panel_ui.pick()));
     }
 
-    /// The symbols of the probed device on the page shown: drawn highlighted while View ›
-    /// Highlight device is on (the coil selected, its contacts on every page).
+    /// The symbols drawn highlighted on the page shown: those of the probed function, with
+    /// View › Highlight device the other ones of its device too (the coil selected, its
+    /// contacts on every page).
     pub(super) fn probed_on_page(&self) -> BTreeSet<u64> {
-        if !self.shell.highlight_device {
-            return BTreeSet::new();
-        }
-        self.session.probe.on_page(&self.session.prj, self.session.page)
+        self.session.probe.on_page(&self.session.prj, self.session.page, self.shell.highlight_device)
     }
 
-    /// At the end of a frame: the probe was taken from the selections after the pages were
+    /// The device marked in the device tree: the one selected on the page, otherwise the
+    /// one selected in another view.
+    pub(super) fn tree_tag(&self) -> Option<String> {
+        self.selected_tag().or_else(|| self.session.probe.tag.clone())
+    }
+
+    /// At the end of a frame: the probe was taken from the selections after the views were
     /// drawn, so a changed one is drawn highlighted by one more frame.
     pub(super) fn probe_repaint(&mut self, ctx: &egui::Context) {
-        if self.cross.probe_drawn != self.session.probe.tag {
-            self.cross.probe_drawn = self.session.probe.tag.clone();
+        let drawn = (self.session.probe.clone(), self.shell.highlight_device, self.session.analysis.id);
+        if self.cross.probe_drawn != drawn {
+            self.panel_ui.linked = self.session.probe.on_layout(&self.session.prj, self.shell.highlight_device);
+            self.cross.probe_drawn = drawn;
             ctx.request_repaint();
         }
     }
@@ -221,7 +227,7 @@ impl App {
                 self.panel_ui.cross_select(&self.session.prj, &self.session.analysis, &pick);
             }
             Changed::Layout => {
-                let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &layout);
+                let found = cross_select::in_schematic(&self.session.prj, &self.session.analysis, &layout, self.session.page);
                 match cross_select::on_one_page(&found, self.session.page) {
                     Some((pi, ids)) => {
                         let other = pi != self.session.page;
@@ -234,6 +240,8 @@ impl App {
             Changed::Nothing => {}
         }
         self.cross.last = Some((self.page_selection(), self.panel_ui.pick()));
+        // What the mode just selected is not a change of the user's to probe from.
+        self.cross.probe_seen = self.cross.last.clone();
     }
 }
 

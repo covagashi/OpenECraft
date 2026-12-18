@@ -53,6 +53,22 @@ fn models_are_assigned_to_the_part() {
 }
 
 #[test]
+fn faces_a_model_lacks_are_told() {
+    // One face of the cuboid on a surface that is not read.
+    let step = include_str!("../../../openecraft-step/src/import/cuboid_mm.step").replace("#18 = ADVANCED_FACE('', (#19), #80, .T.);", "#18 = ADVANCED_FACE('', (#19), #990, .T.);\n#990 = OFFSET_SURFACE('', #80, 0., .F.);");
+    let mut part = Part { number: "NEW.PART".into(), ..Default::default() };
+    let msg = with_lang(Lang::En, || apply_model(&mut part, ModelKind::Mesh3d, "part.stp", step.as_bytes())).unwrap();
+    assert_eq!(msg, "part.stp: 3D model with 10 triangles (10.0 × 20.0 × 30.0 mm) assigned to NEW.PART – unreadable faces left out: 1 (OFFSET_SURFACE)");
+    assert_eq!(part.model_3d.unwrap().triangles.len(), 10);
+
+    // Without types only the number, of many types the first ones.
+    let lacks = |faces, types: std::ops::Range<char>| left_out(&Missing { faces, types: types.map(String::from).collect() });
+    assert_eq!(lacks(0, 'a'..'a'), None);
+    assert_eq!(lacks(3, 'a'..'a').as_deref(), Some("3"));
+    assert_eq!(lacks(9, 'a'..'h').as_deref(), Some("9 (a, b, c, d, e, …)"));
+}
+
+#[test]
 fn model_file_filters() {
     assert_eq!(ModelKind::Front2d.filter().1, &["svg"]);
     assert_eq!(ModelKind::Mesh3d.filter().1, &["stl", "obj", "step", "stp", "igs", "iges", "x_t", "x_b", "xmt_txt", "xmt_bin", "ifc", "jt", "sc"]);
@@ -233,4 +249,59 @@ fn a_long_file_name_is_shortened_in_the_list_of_files() {
         out.textures_delta.clear();
     }
     assert!(width <= 401.0, "the list is {width} wide");
+}
+
+#[test]
+fn the_category_tree_changes_the_order_of_the_part_browser() {
+    let part = |number: &str, top_group: TopGroup, group: &str, subgroup: &str| Part { number: number.into(), top_group, group: group.into(), subgroup: subgroup.into(), manufacturer: "ACME".into(), ..Default::default() };
+    let parts = [
+        part("K10", TopGroup::Electrical, "Relays, contactors", "Relay"),
+        part("K2", TopGroup::Electrical, "Relays, contactors", "Power contactor"),
+        part("F1", TopGroup::Electrical, "Safety devices", "Fuse"),
+        part("M1", TopGroup::Mechanics, "Mounting", ""),
+        part("V1", TopGroup::Fluid, "Valves", ""),
+    ];
+    let refs: Vec<&Part> = parts.iter().collect();
+    type Shape = Vec<(String, Vec<(String, Vec<String>)>)>;
+    let shape = |groups: &PartGroups| -> Shape {
+        groups.iter().map(|(top, gs)| (top.clone(), gs.iter().map(|(g, subs)| (g.clone(), subs.iter().map(|(s, list)| format!("{s}:{}", list.iter().map(|p| p.number.as_str()).collect::<Vec<_>>().join(","))).collect())).collect())).collect()
+    };
+    let tops = |groups: &PartGroups| groups.iter().map(|(t, _)| t.clone()).collect::<Vec<_>>();
+    with_lang(Lang::En, || {
+        let filter = PartFilter::default();
+        let normal = part_groups(&refs, &filter, &CategoryOrder::default());
+        assert_eq!(tops(&normal), ["Electrical engineering", "Fluid power", "Mechanics"]);
+        assert_eq!(shape(&normal)[0].1, [
+            ("Relays, contactors".to_string(), vec!["Power contactor:K2".to_string(), "Relay:K10".to_string()]),
+            ("Safety devices".to_string(), vec!["Fuse:F1".to_string()]),
+        ]);
+        // The categories named come first on every level, in the order of the tree.
+        let order = CategoryOrder::parse("Mechanics\nSafety devices; relay");
+        let ordered = part_groups(&refs, &filter, &order);
+        assert_eq!(tops(&ordered), ["Mechanics", "Electrical engineering", "Fluid power"]);
+        assert_eq!(shape(&ordered)[1].1, [
+            ("Safety devices".to_string(), vec!["Fuse:F1".to_string()]),
+            ("Relays, contactors".to_string(), vec!["Relay:K10".to_string(), "Power contactor:K2".to_string()]),
+        ]);
+        // The first level of another grouping too; a filter still filters.
+        let by_maker = PartFilter { grouping: Grouping::Manufacturer, text: "K".into(), ..Default::default() };
+        let made = part_groups(&refs, &by_maker, &order);
+        assert_eq!(tops(&made), ["ACME"]);
+        assert_eq!(made[0].1.iter().map(|(g, _)| g.as_str()).collect::<Vec<_>>(), ["Relays, contactors"]);
+    });
+    // Shown names count as well as stored ones.
+    with_lang(Lang::De, || {
+        let order = CategoryOrder::parse(tr(TopGroup::Fluid.title()));
+        assert_eq!(part_groups(&refs, &PartFilter::default(), &order)[0].0, tr(TopGroup::Fluid.title()));
+    });
+}
+
+#[test]
+fn an_stl_file_is_read_in_the_unit_and_with_the_up_axis_of_the_import_settings() {
+    use openecraft_parts::import3d::{ModelUnit, UpAxis};
+    let stl = "solid t\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 2 0\nendloop\nendfacet\nfacet normal 0 0 1\nouter loop\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 0 3\nendloop\nendfacet\nendsolid t\n";
+    let read = |options: openecraft_step::ImportOptions| parse_model_3d_with("box.stl", stl.as_bytes(), &options).unwrap().0.size();
+    assert_eq!(read(Default::default()), [1.0, 2.0, 3.0]);
+    assert_eq!(read(openecraft_step::ImportOptions { unit: ModelUnit::Centimetre, ..Default::default() }), [10.0, 20.0, 30.0]);
+    assert_eq!(read(openecraft_step::ImportOptions { up: UpAxis::Y, ..Default::default() }), [1.0, 3.0, 2.0]);
 }

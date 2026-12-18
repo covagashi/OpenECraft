@@ -96,7 +96,11 @@ impl App {
     /// A project whose window was closed is closed; with unsaved changes its window
     /// comes back instead, with a note.
     fn close_orphans(&mut self, ctx: &egui::Context) {
-        for n in self.projects.orphans(&self.shell.windows) {
+        let orphans = self.projects.orphans(&self.shell.windows);
+        if !orphans.is_empty() {
+            self.fold_projects();
+        }
+        for n in orphans {
             self.activate(MAIN);
             let dirty = self.session_of(n).is_some_and(|s| s.dirty());
             if dirty {
@@ -104,8 +108,14 @@ impl App {
                 self.shell.windows.open(&mut self.dock, Pane::Project(n));
                 self.notify_warning(ctx, tr_fmt!("Save {} before closing its window.", name));
             } else {
+                // The write of its open cache its last commits left due goes on without it.
+                if let Some(p) = self.parked.iter_mut().find(|p| p.project == n) {
+                    p.session.close_cache();
+                }
                 self.parked.retain(|p| p.project != n);
                 self.forms_ui.forget_typed(n);
+                self.plugins_ui.forget_project(n);
+                self.report_designer_ui.forget_project(n);
                 self.projects.close(n);
             }
         }
@@ -137,9 +147,11 @@ impl App {
     /// new project). Not in the browser, which has one window.
     pub(super) fn project_in_new_window(&mut self, ctx: &egui::Context, open: bool) {
         if open {
+            // The folder chosen may be open here: it is read with the last edits.
+            self.fold_projects();
             self.io.open(ctx, Purpose::ProjectInWindow);
         } else {
-            self.open_project_window(Project::new_with_id(), None);
+            self.open_project_window(self.signed(Project::new_with_id()), None);
         }
     }
 

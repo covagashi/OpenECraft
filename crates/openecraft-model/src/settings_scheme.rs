@@ -5,7 +5,7 @@
 //! optional, so a file may carry only some of them.
 
 use crate::model::checks::Level;
-use crate::model::graphics::{DefaultLayers, Layer};
+use crate::model::graphics::{DefaultLayers, Layer, LineTypeDef};
 use crate::model::potentials::{PotentialDef, WireDefaults};
 use crate::model::{CrossRefs, Project, WireNumbering, WireSettings};
 use openecraft_i18n::{tr_const, tr_fmt};
@@ -38,6 +38,9 @@ pub struct SettingsScheme {
     /// Layers with their settings (visible, locked, printed, colour).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub layers: Option<Vec<Layer>>,
+    /// The line-type table the layers may name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub line_types: Option<Vec<LineTypeDef>>,
     /// The default layer of each kind of object.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default_layers: Option<DefaultLayers>,
@@ -58,9 +61,10 @@ pub fn export(prj: &Project) -> String {
         marking: Some(prj.marking.clone()),
         fluid: Some(prj.fluid.clone()),
         cross_references: Some(prj.xref.clone()),
-        checks_off: Some(prj.check_settings.disabled.clone()),
-        message_levels: Some(prj.check_settings.levels.clone()),
+        checks_off: Some(prj.check_settings.disabled_checks()),
+        message_levels: Some(prj.check_settings.message_levels()),
         layers: Some(prj.layers.clone()),
+        line_types: (!prj.line_types.is_empty()).then(|| prj.line_types.clone()),
         default_layers: Some(prj.default_layers.clone()),
         settings: Some(crate::settings::project_values(prj).into_iter().map(|(k, v)| (k, v.into())).collect()),
     };
@@ -69,7 +73,7 @@ pub fn export(prj: &Project) -> String {
 
 /// The layers of the project alone as a scheme file (JSON).
 pub fn export_layers(prj: &Project) -> String {
-    let s = SettingsScheme { layers: Some(prj.layers.clone()), default_layers: Some(prj.default_layers.clone()), ..Default::default() };
+    let s = SettingsScheme { layers: Some(prj.layers.clone()), line_types: (!prj.line_types.is_empty()).then(|| prj.line_types.clone()), default_layers: Some(prj.default_layers.clone()), ..Default::default() };
     serde_json::to_string_pretty(&s).unwrap_or_default()
 }
 
@@ -87,10 +91,13 @@ pub fn apply(prj: &mut Project, json: &str) -> Result<Vec<&'static str>, String>
     let file_settings = s.settings;
     let mut settings = Vec::new();
     for (key, v) in file_settings.clone().unwrap_or_default() {
-        if let Some(d) = crate::settings::def(&key) {
+        // JSON null: no value, as in a settings file.
+        if let Some(d) = crate::settings::def(&key).filter(|_| !v.is_null()) {
             let text = crate::settings::value_text(v);
             crate::settings::check_project(&d.key, &text)?;
-            settings.push((d.key.as_str(), d.check(&text)?));
+            let checked = d.check(&text)?;
+            crate::settings::check_range(&d.key, &checked)?;
+            settings.push((d.key.as_str(), checked));
         }
     }
     let mut taken = Vec::new();
@@ -135,12 +142,20 @@ pub fn apply(prj: &mut Project, json: &str) -> Result<Vec<&'static str>, String>
         taken.push(tr_const!("Cross references"));
     }
     if let Some(v) = s.checks_off {
-        prj.check_settings.disabled = v;
+        prj.check_settings.set_disabled(&v);
         taken.push(tr_const!("Checks"));
     }
     if let Some(v) = s.message_levels {
-        prj.check_settings.levels = v;
+        prj.check_settings.set_levels(v);
         taken.push(tr_const!("Message levels"));
+    }
+    // Line types of the file likewise (before the layers that name them), defined as by the
+    // command: what uses them takes the look of older versions anew, one it refuses is left out.
+    if let Some(v) = s.line_types {
+        for t in v {
+            _ = crate::graphics::define_line_type(prj, t);
+        }
+        taken.push(tr_const!("Line types"));
     }
     // Layers of the file are added or take its settings; the project's others stay,
     // its items may be on them.
@@ -165,3 +180,6 @@ pub fn apply(prj: &mut Project, json: &str) -> Result<Vec<&'static str>, String>
     }
     Ok(taken)
 }
+
+#[cfg(test)]
+mod tests;

@@ -5,7 +5,7 @@
 use openecraft_core::engine::CopyOnWrite;
 use openecraft_core::routing3d::RoutingPathExt;
 use openecraft_core::panel::EnclosureExt;
-use super::{PanelUi, PATH_COLOR, RESERVE_COLOR, WIRE_HIGHLIGHT};
+use super::{PanelUi, PATH_COLOR, RESERVE_COLOR, wire_highlight};
 use openecraft_core::geom::{p, P};
 use openecraft_core::model::Project;
 use openecraft_core::panel::{self, Face};
@@ -69,7 +69,7 @@ pub(super) struct RouteLine {
 fn route_end(prj: &Project, an: &Analysis, it: &openecraft_core::routing3d::RoutedItem, k: usize, dim: bool) -> super::scene3d::EndLook {
     let Some(w) = it.wire.and_then(|wi| an.wiring.get(wi)).filter(|_| it.kind == RouteKind::Wire) else { return Default::default() };
     // The route may run from the wire's `to` end.
-    let device = |at: &str| at.rsplit_once(':').map_or(at, |(d, _)| d).to_string();
+    let device = |at: &str| openecraft_core::model::device_ref::point_tag(at).to_string();
     let swapped = it.ends[0].tag != device(&w.from) && it.ends[0].tag == device(&w.to);
     let (at, other) = if (k == 0) != swapped { (&w.from, &w.to) } else { (&w.to, &w.from) };
     super::scene3d::wire_end(prj, &an.ends, at, other, &w.cross_section, dim)
@@ -337,6 +337,12 @@ const JOIN_STEP: f32 = 30.0;
 /// How near (pixels) the pointer picks a control point.
 pub(super) const PICK: f32 = 8.0;
 
+/// How near (pixels) the pointer picks a control point: [`PICK`], farther for grips larger
+/// than it (`crate::env::grip_size`).
+pub(super) fn pick() -> f32 {
+    PICK.max(crate::env::grip_size())
+}
+
 /// A control point of the selected cable or tube as shown ([`PanelUi::control_handles`]).
 #[derive(Clone, Debug)]
 pub(super) struct Handle {
@@ -409,7 +415,7 @@ pub(super) fn nearest_on<K: Copy>(segments: impl Iterator<Item = (K, [f32; 3], [
 /// The control point of `handles` (each where it is on the screen) within [`PICK`]
 /// pixels of screen point `s`, the nearest.
 pub(super) fn handle_near(handles: &[(Pos2, Handle)], s: Pos2) -> Option<Handle> {
-    handles.iter().filter(|(q, _)| q.distance(s) <= PICK).min_by(|a, b| a.0.distance(s).total_cmp(&b.0.distance(s))).map(|(_, h)| h.clone())
+    handles.iter().filter(|(q, _)| q.distance(s) <= pick()).min_by(|a, b| a.0.distance(s).total_cmp(&b.0.distance(s))).map(|(_, h)| h.clone())
 }
 
 /// The control points a wire, cable or tube is led through (added and moved in the
@@ -438,14 +444,14 @@ pub(super) fn control_summary(ui: &mut egui::Ui, prj: &mut Project, an: &Analysi
 /// route cannot be led through it) with its number; while the route is searched again
 /// through it an arc runs round it.
 pub(super) fn draw_handle(painter: &egui::Painter, s: Pos2, h: &Handle) {
-    let color = if h.ok { WIRE_HIGHLIGHT } else { crate::style::error() };
+    let color = if h.ok { wire_highlight() } else { crate::style::error() };
     let fill = if h.moving { color } else { Color32::WHITE };
-    painter.circle(s, 5.5, fill, Stroke::new(2.0, color));
+    painter.circle(s, crate::env::grip_size() * 0.8, fill, Stroke::new(2.0, color));
     painter.text(s + egui::vec2(8.0, -8.0), egui::Align2::LEFT_BOTTOM, (h.index + 1).to_string(), egui::FontId::proportional(11.0), color);
     if h.pending {
         let start = painter.ctx().input(|i| i.time) as f32 * 6.0;
         let arc: Vec<Pos2> = (0..=16).map(|k| start + k as f32 * 0.25).map(|a| s + 10.0 * egui::vec2(a.cos(), a.sin())).collect();
-        painter.add(Shape::line(arc, Stroke::new(2.0, WIRE_HIGHLIGHT)));
+        painter.add(Shape::line(arc, Stroke::new(2.0, wire_highlight())));
         painter.ctx().request_repaint_after(std::time::Duration::from_millis(30));
     }
 }
@@ -577,7 +583,7 @@ impl PanelUi {
                         let (color, _, width) = super::wire_look(super::WireColors::of(prj), &w.color, selected, false, selected_wire.is_some());
                         (color, width)
                     }
-                    None if selected => (WIRE_HIGHLIGHT, 3.0),
+                    None if selected => (wire_highlight(), 3.0),
                     None => (class_color(it.class), (it.diameter * self.zoom * 0.5).clamp(1.5, 6.0)),
                 };
                 // The legs in this line-up or room, not those through another one; on a
@@ -900,7 +906,7 @@ impl PanelUi {
                     if !self.show_wires && !selected {
                         continue;
                     }
-                    let (color, width) = if selected { (WIRE_HIGHLIGHT, 4.0) } else { (class_color(it.class), 2.0) };
+                    let (color, width) = if selected { (wire_highlight(), 4.0) } else { (class_color(it.class), 2.0) };
                     (color, None, width, it.diameter, selected, RouteRef::Item(it.key.clone()))
                 }
             };
@@ -1063,7 +1069,7 @@ impl PanelUi {
     pub(super) fn route_properties(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis) {
         let r = &an.routing;
         let Some((idx, it)) = self.selected_route.as_ref().and_then(|k| r.items.iter().enumerate().find(|(_, i)| &i.key == k)) else { return };
-        ui.label(RichText::new(format!("{} {}", it.kind.title(), it.label)).strong().color(WIRE_HIGHLIGHT));
+        ui.label(RichText::new(format!("{} {}", it.kind.title(), it.label)).strong().color(wire_highlight()));
         egui::Grid::new("rroute").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
             ui.label(tr("From / to"));
             ui.label(format!("{} – {}", it.ends[0].tag, it.ends[1].tag));

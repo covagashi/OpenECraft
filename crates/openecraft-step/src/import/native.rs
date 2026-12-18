@@ -1,24 +1,26 @@
 use super::*;
 use monstertruck_io::step::load::{
     convert::StepCompressedTrimmedShell,
-    report::{LossCategory, LossReason},
-    step_geometry::Surface,
+    report::LossReason,
+    step_geometry::Curve3D,
     step_p21::{
         self,
         ast::{EntityInstance, Exchange, Name, Parameter, Record},
-        tables::{EntityTable, IntoOwned, PlaceHolder},
+        tables::{EntityTable, PlaceHolder},
     },
-    ItemDefinedTransformationHolder, SurfaceAnyHolder, Table,
+    ItemDefinedTransformationHolder, ShellHolder, SurfaceCurveHolder, Table,
 };
 use std::borrow::Cow;
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 mod color;
+mod mesh;
 mod torus;
 
 struct PaintedShell {
     geometry: StepCompressedTrimmedShell,
     colors: Vec<Option<[u8; 3]>>,
+    missing: Missing,
 }
 
 struct Source<'a> {
@@ -29,6 +31,8 @@ struct Source<'a> {
     usages: HashMap<u64, Vec<u64>>,
     /// The first `CONTEXT_DEPENDENT_SHAPE_REPRESENTATION` relation of each usage.
     placements: HashMap<u64, u64>,
+    /// Millimetres per model unit of a file that names no length unit.
+    unitless: f64,
     /// Shape representations related without a transformation, both ways.
     links: HashMap<u64, Vec<u64>>,
 }
@@ -80,6 +84,7 @@ impl<'a> Source<'a> {
             usages: HashMap::new(),
             placements: HashMap::new(),
             links: HashMap::new(),
+            unitless: 1.0,
         };
         let mut usages: HashMap<u64, Vec<u64>> = HashMap::new();
         for (id, p) in source.all("NEXT_ASSEMBLY_USAGE_OCCURRENCE") {
@@ -240,7 +245,7 @@ impl<'a> Source<'a> {
             .find(|&id| self.part(id, "LENGTH_UNIT").is_some());
         match unit.or_else(|| self.all("LENGTH_UNIT").next().map(|(id, _)| id)) {
             Some(id) => self.unit(id, &mut HashSet::new()),
-            None => Ok(1.0),
+            None => Ok(self.unitless),
         }
     }
     fn products(&self) -> BTreeMap<u64, u64> {
@@ -317,11 +322,40 @@ impl<'a> Source<'a> {
 fn geometry(table: &Table, id: u64) -> bool {
     table.manifold_solid_brep.contains_key(&id) || table.shell_based_surface_model.contains_key(&id)
 }
-/// Whether the kernel refuses the surface, as its shell conversion does.
-fn refused_surface(table: &Table, id: u64) -> bool {
-    PlaceHolder::<SurfaceAnyHolder>::Ref(Name::Entity(id))
-        .into_owned(table)
-        .is_ok_and(|surface| Surface::try_from(&surface).is_err())
+/// Lets an edge whose curve names a surface that cannot be read or converted run along its
+/// curve in space, so that such a surface takes only its own face with it.
+fn use_space_curves(table: &mut Table) {
+    let unread: HashMap<u64, _> = table
+        .surface_curve
+        .iter()
+        .filter(|(&id, _)| {
+            EntityTable::<SurfaceCurveHolder>::get_owned(table, id)
+                .map_or(true, |curve| Curve3D::try_from(&curve).is_err())
+        })
+        .map(|(&id, curve)| (id, curve.curve_3d.clone()))
+        .collect();
+    for edge in table.edge_curve.values_mut() {
+        if let PlaceHolder::Ref(Name::Entity(id)) = &edge.edge_geometry {
+            if let Some(curve) = unread.get(id) {
+                edge.edge_geometry = curve.clone();
+            }
+        }
+    }
+}
+
+/// The shell when nothing of it is lost. A vertex loop at a cone apex or a sphere pole is
+/// reported as lost, but the kernel needs no edge there.
+fn complete(
+    table: &Table,
+    shell: &ShellHolder,
+) -> Result<Option<StepCompressedTrimmedShell>, String> {
+    let (shell, report) = table
+        .to_compressed_trimmed_shell_reported(shell)
+        .map_err(|e| e.to_string())?;
+    let lossless = report
+        .losses()
+        .all(|(_, reason, _)| reason == LossReason::DegenerateVertexLoop);
+    Ok(lossless.then_some(shell))
 }
 
 fn shells(
@@ -360,48 +394,47 @@ fn shells(
     }
     refs.into_iter()
         .map(|id| {
-            let (shell, report) = if let Some(shell) = table.shell.get(&id) {
-                table.to_compressed_trimmed_shell_reported(shell)
-            } else if let Some(shell) = table.oriented_shell.get(&id) {
-                table.to_compressed_trimmed_shell_reported(shell)
-            } else {
-                return Err(format!("missing STEP shell #{id}"));
-            }
-            .map_err(|e| e.to_string())?;
-            // A vertex loop at a cone apex or a sphere pole is reported as lost, but the
-            // kernel needs no edge there. Faces on a surface the kernel cannot represent
-            // (a self-intersecting degenerate torus) are left out, a few per shell.
-            let refused = report.lost_for(LossReason::SurfaceRefused);
-            if report.losses().any(|(_, reason, _)| {
-                !matches!(
-                    reason,
-                    LossReason::DegenerateVertexLoop | LossReason::SurfaceRefused
-                )
-            }) || report.lost(LossCategory::Face) != refused
-                || refused * 10 > report.count(LossCategory::Face).listed
-            {
-                return Err(format!("STEP shell #{id}: {report}"));
-            }
-            let original = table
-                .shell
-                .get(&id)
-                .or_else(|| {
-                    let oriented = table.oriented_shell.get(&id)?;
-                    match &oriented.shell_element {
-                        PlaceHolder::Ref(Name::Entity(id)) => table.shell.get(id),
-                        _ => None,
+            let oriented = table.oriented_shell.get(&id);
+            let source_shell = match oriented.map(|o| &o.shell_element) {
+                Some(PlaceHolder::Ref(Name::Entity(id))) => table.shell.get(id),
+                Some(_) => None,
+                None => table.shell.get(&id),
+            };
+            let mut listed = source_shell
+                .ok_or_else(|| format!("missing STEP shell #{id}"))?
+                .clone();
+            let mut missing = Missing::default();
+            let mut converted = complete(table, &listed)?;
+            if converted.is_none() {
+                // The report does not name what is lost: ask face by face.
+                listed.cfs_faces.retain(|face| {
+                    let alone = ShellHolder {
+                        label: String::new(),
+                        cfs_faces: vec![face.clone()],
+                    };
+                    let read = matches!(complete(table, &alone), Ok(Some(_)));
+                    if !read {
+                        missing.faces += 1;
+                        if let PlaceHolder::Ref(Name::Entity(id)) = face {
+                            missing.types.extend(source.unread(table, *id));
+                        }
                     }
-                })
-                .ok_or("missing STEP source shell")?;
+                    read
+                });
+                converted = complete(table, &listed)?;
+            }
+            let mut geometry =
+                converted.ok_or_else(|| format!("STEP shell #{id} is incomplete"))?;
+            if oriented.is_some_and(|o| !o.orientation) {
+                geometry
+                    .faces
+                    .iter_mut()
+                    .for_each(|face| face.orientation = !face.orientation);
+            }
             let default = colors.get(&id).copied().or(default);
-            let face_colors: Vec<_> = original
+            let colors: Vec<_> = listed
                 .cfs_faces
                 .iter()
-                .filter(|face| {
-                    refused == 0
-                        || !matches!(face, PlaceHolder::Ref(Name::Entity(id))
-                            if source.surface(*id).is_some_and(|s| refused_surface(table, s)))
-                })
                 .map(|face| match face {
                     PlaceHolder::Ref(Name::Entity(id)) => {
                         source.face_color(*id, colors).or(default)
@@ -409,12 +442,13 @@ fn shells(
                     _ => default,
                 })
                 .collect();
-            if face_colors.len() != shell.faces.len() {
+            if colors.len() != geometry.faces.len() {
                 return Err("STEP face colour mapping does not match the loaded shell".into());
             }
             Ok(PaintedShell {
-                geometry: shell,
-                colors: face_colors,
+                geometry,
+                colors,
+                missing,
             })
         })
         .collect()
@@ -501,22 +535,37 @@ impl Reader<'_, '_> {
     }
 }
 
-/// Reads with the native reader; files it cannot read, or refuses as incomplete, go to
-/// the cadmpeg reader, which read them before. The native error is kept when both fail.
-pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool) -> Result<Mesh3d, String> {
-    match read_native(bytes, skip) {
-        Ok(Some(mesh)) => Ok(mesh),
-        Ok(None) => super::legacy::read(bytes, skip),
-        Err(e) => super::legacy::read(bytes, skip).map_err(|_| e),
+/// Reads with the native reader. Files it cannot read, or not all faces of, go to the cadmpeg
+/// reader too, which read them before; its mesh is taken when it lacks fewer faces. The
+/// native error is kept when both fail.
+pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool, options: &ImportOptions) -> Result<(Mesh3d, Missing), String> {
+    let native = match read_native_with(bytes, skip, options) {
+        Ok(Some(read)) if read.1.faces == 0 => return Ok(read),
+        native => native,
+    };
+    let other = caught(|| super::legacy::read(bytes, skip, options))
+        .unwrap_or_else(|| Err("the STEP file cannot be tessellated".into()));
+    match (native, other) {
+        (Ok(Some(native)), Ok(other)) if other.1.faces < native.1.faces => Ok(other),
+        (Ok(Some(native)), _) => Ok(native),
+        (Ok(None), other) => other,
+        (Err(e), other) => other.map_err(|_| e),
     }
+}
+
+/// [`read_native_with`] with the default options.
+#[cfg(test)]
+pub(super) fn read_native(bytes: &[u8], skip: &dyn Fn(&str) -> bool) -> Result<Option<(Mesh3d, Missing)>, String> {
+    read_native_with(bytes, skip, &ImportOptions::default())
 }
 
 /// The native reader; `None` for files with representation maps, which it leaves to
 /// the cadmpeg reader.
-pub(super) fn read_native(
+pub(super) fn read_native_with(
     bytes: &[u8],
     skip: &dyn Fn(&str) -> bool,
-) -> Result<Option<Mesh3d>, String> {
+    options: &ImportOptions,
+) -> Result<Option<(Mesh3d, Missing)>, String> {
     let text = match std::str::from_utf8(bytes) {
         Ok(s) => Cow::Borrowed(s),
         Err(_) => Cow::Owned(bytes.iter().map(|&b| b as char).collect()),
@@ -529,17 +578,29 @@ pub(super) fn read_native(
     let mut exchange =
         step_p21::parser::parse(&text).map_err(|e| format!("not a readable STEP file: {e}"))?;
     torus::spindles_as_revolutions(&mut exchange);
-    read_exchange(&exchange, skip).map(Some)
+    read_exchange_with(&exchange, skip, options).map(Some)
+}
+
+/// [`read_exchange_with`] with the default options.
+#[cfg(test)]
+fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<(Mesh3d, Missing), String> {
+    read_exchange_with(exchange, skip, &ImportOptions::default())
 }
 
 /// The native reader on a parsed file.
-fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mesh3d, String> {
-    let table = Table::from_iter(exchange.data.iter().flat_map(|d| &d.entities));
+fn read_exchange_with(
+    exchange: &Exchange,
+    skip: &dyn Fn(&str) -> bool,
+    options: &ImportOptions,
+) -> Result<(Mesh3d, Missing), String> {
+    let mut table = Table::from_iter(exchange.data.iter().flat_map(|d| &d.entities));
+    use_space_curves(&mut table);
     table
         .entity_report
         .require_empty()
         .map_err(|e| e.to_string())?;
-    let source = Source::new(exchange.data.iter().flat_map(|d| &d.entities));
+    let mut source = Source::new(exchange.data.iter().flat_map(|d| &d.entities));
+    source.unitless = options.unit.mm();
     let products = source.products();
     let owned: HashSet<_> = products
         .values()
@@ -609,60 +670,7 @@ fn read_exchange(exchange: &Exchange, skip: &dyn Fn(&str) -> bool) -> Result<Mes
     for id in loose {
         reader.add(id, Matrix4::identity(), source.scale(None)?, None)?;
     }
-    let mut last = String::new();
-    for relative in TOLERANCES {
-        let result = (|| {
-            let mut builder = MeshBuilder::new();
-            for (shells, matrices) in &reader.bodies {
-                for shell in shells {
-                    let tolerance = shell.geometry.relative_tolerance(relative).max(TOLERANCE);
-                    let meshed = shell.geometry.robust_triangulation(tolerance);
-                    let mut faces = Vec::with_capacity(meshed.faces.len());
-                    for face_mesh in &meshed.faces {
-                        let surface = face_mesh
-                            .surface
-                            .as_ref()
-                            .ok_or("STEP surface could not be triangulated")?;
-                        faces.push(if face_mesh.orientation {
-                            surface.clone()
-                        } else {
-                            surface.inverse()
-                        });
-                    }
-                    for matrix in matrices {
-                        for (mesh, color) in faces.iter().zip(&shell.colors) {
-                            for face in mesh.face_iter() {
-                                for k in 1..face.len().saturating_sub(1) {
-                                    let point = |i: usize| {
-                                        let q =
-                                            matrix.transform_point(mesh.positions()[face[i].pos]);
-                                        [q.x as f32, q.y as f32, q.z as f32]
-                                    };
-                                    if let Some(color) = *color {
-                                        builder.painted_triangle(
-                                            point(0),
-                                            point(k),
-                                            point(k + 1),
-                                            color,
-                                        )?;
-                                    } else {
-                                        builder.triangle(point(0), point(k), point(k + 1))?;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            builder.finish()
-        })();
-        match result {
-            Ok(mesh) => return Ok(mesh),
-            Err(e) if e.contains(&MAX_TRIANGLES.to_string()) => last = e,
-            Err(e) => return Err(e),
-        }
-    }
-    Err(last)
+    mesh::mesh(&reader.bodies, options.tessellation.factor())
 }
 
 #[cfg(test)]

@@ -1,96 +1,15 @@
-//! Connection diagrams (terminals, plug pins, cables, devices), the terminal line-up
-//! and strip overview, and the legend of the panel layout.
+//! What the terminal diagram adds to a row, the terminal line-up and strip overview, and the
+//! legend of the panel layout.
 
 use openecraft_core::panel::PanelItemExt;
-use super::{cable_connections, loc_str, sorted_cables, Table};
+use super::Table;
 use openecraft_core::index::Index;
 use openecraft_core::model::*;
 use openecraft_core::netlist::{pin_designation, Connection, Netlist, PinRef};
 use openecraft_core::panel::ItemKind;
 use openecraft_core::strips::ElementKind;
-use openecraft_core::symbols::{Func, PinKind};
 use openecraft_i18n::{tr, tr_const};
 use std::collections::BTreeMap;
-
-/// Connection columns shared by the connection diagrams: target, wire number, cable,
-/// core, colour, cross-section, page of the target.
-const CONNECTION_COLS: [(&str, f32); 7] = [
-    (tr_const!("Target"), 1.5),
-    (tr_const!("Wire no."), 0.7),
-    (tr_const!("Cable"), 0.7),
-    (tr_const!("Core"), 0.5),
-    (tr_const!("Colour"), 0.5),
-    (tr_const!("Cross-section"), 0.8),
-    (tr_const!("Page"), 0.7),
-];
-
-fn columns(first: &[(&'static str, f32)]) -> Table {
-    let cols: Vec<(&'static str, f32)> = first.iter().copied().chain(CONNECTION_COLS.iter().copied()).collect();
-    Table::with_widths(&cols)
-}
-
-/// The connections at one connection point, as (other end, cells of the connection).
-fn at_pin(prj: &Project, conns: &[Connection], pin: PinRef) -> Vec<(PinRef, Vec<String>)> {
-    conns
-        .iter()
-        .filter_map(|c| if c.a == pin { Some((c.b, c)) } else if c.b == pin { Some((c.a, c)) } else { None })
-        .map(|(other, c)| {
-            let s = &prj.pages[other.page].symbols[other.sym];
-            let cells = vec![
-                pin_designation(prj, other),
-                c.number.clone(),
-                c.cable.clone(),
-                c.core.clone(),
-                c.color.clone(),
-                c.cross_section.clone(),
-                loc_str(prj, other.page, s.pos),
-            ];
-            (other, cells)
-        })
-        .collect()
-}
-
-fn target_of(prj: &Project, pin: PinRef) -> Option<(usize, u64)> {
-    Some((pin.page, prj.pages[pin.page].symbols[pin.sym].id))
-}
-
-/// Rows of one connection point: one per connection, or an empty one if nothing is
-/// connected. Sides without a name get no column.
-fn push_point(t: &mut Table, prj: &Project, conns: &[Connection], lead: Vec<String>, sides: &[(PinRef, &str)]) {
-    let mut any = false;
-    for (pin, side) in sides {
-        for (_, cells) in at_pin(prj, conns, *pin) {
-            let mut row = lead.clone();
-            if !side.is_empty() {
-                row.push(side.to_string());
-            }
-            row.extend(cells);
-            t.push(row, target_of(prj, *pin));
-            any = true;
-        }
-    }
-    if !any {
-        let mut row = lead;
-        row.resize(t.headers.len(), String::new());
-        t.push(row, sides.first().and_then(|(p, _)| target_of(prj, *p)));
-    }
-}
-
-/// Every terminal of every strip with what is connected on its external and internal
-/// side.
-pub(super) fn terminal_connections(prj: &Project, conns: &[Connection]) -> Table {
-    let mut t = columns(&[(tr_const!("Strip"), 0.7), (tr_const!("Terminal"), 0.6), (tr_const!("Side"), 0.7)]);
-    for strip in openecraft_core::strips::strip_tags(prj) {
-        for term in openecraft_core::strips::terminals(prj, &strip) {
-            let pin = |pin| PinRef { page: term.page, sym: term.sym, pin };
-            let def = prj.symbol(&prj.pages[term.page].symbols[term.sym].sym);
-            let side = |bottom: bool| def.as_ref().map_or(vec![usize::from(bottom)], |d| d.side_pins(bottom));
-            let sides: Vec<_> = side(false).into_iter().map(|i| (pin(i), tr("External"))).chain(side(true).into_iter().map(|i| (pin(i), tr("Internal")))).collect();
-            push_point(&mut t, prj, conns, vec![strip.clone(), term.key.clone()], &sides);
-        }
-    }
-    t
-}
 
 /// The conductor a terminal carries: `PE` and `N` for PE and N terminals (also those of
 /// the national sets), otherwise by
@@ -126,7 +45,7 @@ pub(super) fn phases_by_net(prj: &Project, nl: &openecraft_core::netlist::Netlis
     let turned = openecraft_core::sizing::fed_at_even(prj, nl);
     for f in openecraft_core::electrical::feeds(prj, nl) {
         let phases: Vec<&String> = f.phases.iter().collect();
-        for s in prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == f.device) {
+        for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == f.device) {
             for pin in 0..s.pins.len() {
                 let load = openecraft_core::sizing::on_line_side(s, pin, &turned) == Some(false);
                 let Some(d) = openecraft_core::sizing::designation_number(s, pin).filter(|d| *d > 0 && load) else { continue };
@@ -167,89 +86,6 @@ pub(super) fn terminal_extras(prj: &Project, conns: &[Connection], strip: &str, 
     let named = conductor(prj, sym, &r.potential);
     let conductor = if named.is_empty() { phase.unwrap_or("").to_string() } else { named.to_string() };
     [kind, conductor, side(false), side(true)]
-}
-
-/// Every pin of every plug with what is connected on its socket and pin side.
-pub(super) fn pin_connections(prj: &Project, conns: &[Connection]) -> Table {
-    let mut t = columns(&[(tr_const!("Plug"), 0.7), (tr_const!("Pin"), 0.5), (tr_const!("Side"), 0.8)]);
-    for plug in openecraft_core::plugs::plug_tags(prj) {
-        let pins = openecraft_core::plugs::pins(prj, &plug);
-        for label in openecraft_core::plugs::designations(prj, &plug) {
-            let mut sides = Vec::new();
-            for p in pins.iter().filter(|p| p.label == label) {
-                let pin = |pin| PinRef { page: p.page, sym: p.sym, pin };
-                match p.kind {
-                    PinKind::Pair => sides.extend([(pin(0), tr("Socket side")), (pin(1), tr("Pin side"))]),
-                    PinKind::Female => sides.push((pin(0), tr("Socket side"))),
-                    PinKind::Male => sides.push((pin(0), tr("Pin side"))),
-                }
-            }
-            push_point(&mut t, prj, conns, vec![plug.clone(), label], &sides);
-        }
-    }
-    t
-}
-
-/// Every connection point of the devices (main and auxiliary functions, PLC points;
-/// no terminals and plugs) with its connections.
-pub(super) fn device_connections(prj: &Project, idx: &Index, conns: &[Connection]) -> Table {
-    let mut t = columns(&[(tr_const!("Device"), 0.8), (tr_const!("Connection point"), 0.8), (tr_const!("Function"), 1.2)]);
-    for tag in idx.sorted_tags() {
-        for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
-            for (si, s) in pg.symbols.iter().enumerate().filter(|(_, s)| &s.tag == tag) {
-                let Some(def) = prj.symbol(&s.sym) else { continue };
-                if matches!(def.func, Func::Terminal | Func::Plug(_) | Func::Overview | Func::Potential | Func::Interruption) {
-                    continue;
-                }
-                for pin in 0..def.pins.len() {
-                    let at = PinRef { page: pi, sym: si, pin };
-                    let full = pin_designation(prj, at);
-                    let point = full.strip_prefix(tag.as_str()).map(|p| p.trim_start_matches(':')).unwrap_or(&full).to_string();
-                    push_point(&mut t, prj, conns, vec![tag.clone(), point, tr(def.name).to_string()], &[(at, "")]);
-                }
-            }
-        }
-    }
-    t
-}
-
-/// Every core of every cable with both ends, the reserve cores included.
-pub(super) fn cable_connections_report(prj: &Project, conns: &[Connection]) -> Table {
-    let mut t = Table::with_widths(&[
-        (tr_const!("Cable"), 0.8),
-        (tr_const!("Type"), 1.1),
-        (tr_const!("Length (m)"), 0.6),
-        (tr_const!("Source"), 1.4),
-        (tr_const!("Core"), 0.6),
-        (tr_const!("Target"), 1.4),
-        (tr_const!("Wire no."), 0.7),
-        (tr_const!("Potential"), 0.9),
-        (tr_const!("Cross-section"), 0.8),
-    ]);
-    for cable in sorted_cables(prj) {
-        let used = cable_connections(prj, conns, &cable.tag);
-        let length = if cable.length > 0.0 { format!("{}", cable.length) } else { String::new() };
-        let mut cores = cable.core_list();
-        for c in &used {
-            if !cores.contains(&c.core) {
-                cores.push(c.core.clone());
-            }
-        }
-        for core in cores {
-            let lead = vec![cable.tag.clone(), cable.cable_type.clone(), length.clone()];
-            let on_core: Vec<&Connection> = used.iter().filter(|c| c.core == core).collect();
-            if on_core.is_empty() {
-                let row = [lead.clone(), vec![String::new(), core.clone(), String::new(), String::new(), tr("Reserve").into(), cable.cross_section.clone()]].concat();
-                t.push(row, None);
-            }
-            for c in on_core {
-                let cs = if c.cross_section.is_empty() { cable.cross_section.clone() } else { c.cross_section.clone() };
-                let cells = vec![pin_designation(prj, c.a), core.clone(), pin_designation(prj, c.b), c.number.clone(), c.net.clone(), cs];
-                t.push([lead.clone(), cells].concat(), target_of(prj, c.a));
-            }
-        }
-    }
-    t
 }
 
 /// The strips on the rail element by element: position, part, width and where the

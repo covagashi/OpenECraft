@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Struktúrasablont alkalmaz: az oldalak aspektusait, a sablon azonosítóit és oldalaspektusainak kódjait (dokumentumfajták)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Jóváhagyja az alkatrészszerveren regisztrált felhasználót, hogy bejelentkezhessen (csak rendszergazdák)
 Archive file (.oecz)	Archívumfájl (.oecz)
-Author of comments without one (default: the user name)	A szerző nélküli megjegyzések szerzője (alapértelmezés: a felhasználónév)
+Author of comments without one (default: the setting project.identity, else the user name)	A szerző nélküli megjegyzések szerzője (alapértelmezés: a project.identity beállítás, különben a felhasználónév)
 AutomationML file	AutomationML-fájl
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Egy projektmappa vagy osztott projekt git-egyesítése előtt, git fetch után vagy egy, a kliensfájlnál megállt és megszakított pull után: ha a másik oldal is felvette ennek a munkapéldánynak a kliensszámát (két példány, amely azelőtt vette fel, hogy bármelyik feltöltött volna), ez a példány új számot vesz fel, és átszámozza fel nem töltött objektumait (amelyek a megadott revízióval vett egyesítési alapban nincsenek meg: a csak másik ágra feltöltött objektumokat is átszámozza) minden rájuk mutató hivatkozással együtt; véglegesítse a módosított fájlokat, majd egyesítsen (git pull --no-rebase: a rebase újrajátssza az átszámozás előtti commitokat)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Beépített munkaterület: schematic, panel, wiring, mounting, review, preplanning, simulation vagy lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Töröl egy alkatrészt az alkatrészszerve
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Törli a felhasználó egyik sablonját a sablonmappából (a mellékelt azonos nevű sablon visszatér)
 Deletes a user of the parts server (administrators only)	Az alkatrészszerver egy felhasználóját törli (csak rendszergazdák)
 Descending order	Csökkenő sorrend
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Szótárfájl a rendszerszótáré helyett (OPENECRAFT_DICTIONARY vagy dictionary.csv az adatmappában)
 Description (default: the one the workspace has)	Leírás (alapértelmezés: a munkaterületé)
 Description of the copy (default: the one of the workspace)	A másolat leírása (alapértelmezés: a munkaterületé)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Szótárfájl a rendszerszótáré helyett (OPENECRAFT_DICTIONARY vagy dictionary.csv az adatmappában)
 Discard unsaved changes of the open project	A megnyitott projekt nem mentett változtatásainak elvetése
 Downloads a file of a part from the parts server	Letölti egy alkatrész fájlját az alkatrészszerverről
 Downloads a file version from the vault	Letölt egy fájlverziót a vaultból
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Egy sablon neve (
 Name of the copy and its file (one project only), without the characters file systems refuse	A másolat és fájljának neve (csak egy projekt), a fájlrendszerek által elutasított karakterek nélkül
 Name of the importer (default: chosen by the extension)	Az importáló neve (alapértelmezés: a kiterjesztés alapján)
 Name of the knowledge vault (default Vault)	A vault neve (alapértelmezés: Vault)
+Name of the pane	A panel neve
 Name of the scheme to choose; none = the letters of the symbols, unchecked	A választandó séma neve; none = a szimbólumok betűi, ellenőrzés nélkül
 Name of the template (default: its template name, otherwise the project name)	A sablon neve (alapértelmezett: a sablonneve, különben a projekt neve)
 Name of the workspace	Munkaterület neve
@@ -305,7 +306,7 @@ Subproject file to write (.oec)	Írandó alprojektfájl (.oec)
 Take the changes over (otherwise only a preview)	A változások átvétele (különben csak előnézet)
 Take the rights of the role away instead	Ehelyett a szerepkör jogosultságainak visszavonása
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Oldalakat emel ki alprojektfájlként; ezek itt zárolva maradnak, amíg az alprojektet vissza nem illesztik
-Takes the checks switched off and the message levels of a check scheme file	Átveszi egy ellenőrzésiséma-fájl kikapcsolt ellenőrzéseit és üzenetszintjeit
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Átveszi egy ellenőrzésiséma-fájl kikapcsolt ellenőrzéseit és üzenetszintjeit a projekt egy ellenőrzési sémájába, amelyet a projekt ezután használ
 Takes the settings a settings scheme file carries	Átveszi egy beállításséma-fájl beállításait
 Target folder id (root for the top folder); default the folder the project was opened from	A célmappa azonosítója (root a legfelső mappához); alapértelmezés: az a mappa, amelyből a projektet megnyitották
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Műszaki adatok, amelyeknek egyezniük kell, pl. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	A proj
 The project is not a project folder or split project	A projekt nem projektmappa és nem osztott projekt
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	A tároló sekély, így a feltöltött objektumok nem azonosíthatók: előbb töltse le az előzményeit (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	A futó szimuláció állapota: készülékek feszültséggel, árammal és teljesítménnyel, potenciálok és az eddigi állapotváltozások
+The table a pane of a plugin shows of the open project (the panes: plugins)	A táblázat, amelyet egy bővítmény panelje a megnyitott projektről mutat (a panelek: plugins)
 The value; empty removes the value of the level	Az érték; üresen a szint értékét eltávolítja
 This command needs a project: --project <file>	Ehhez a parancshoz projekt szükséges: --project <fájl>
 This computer keeps no record of its working copies	Ez a számítógép nem tart nyilván munkapéldányokat
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Ismeretlen parancs: {}.
 Unknown example {}: see list_examples	Ismeretlen példa: {}; lásd list_examples
 Unknown format {}: give oec, oecp or oecz	Ismeretlen formátum: {}; adjon meg oec, oecp vagy oecz értéket
 Unknown letter code scheme: {}	Ismeretlen betűkódséma: {}
+Unknown pane: {}	Ismeretlen panel: {}
 Unknown plugin: {}	Ismeretlen bővítmény: {}
 Unknown structure template: {}	Ismeretlen struktúrasablon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Ismeretlen sablon: {}; adjon meg egy beépítettet ({}) vagy egy projektfájlt

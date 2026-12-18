@@ -7,7 +7,7 @@
 //! its input and reads what it reports as JSON lines ([`events`]) into the chat
 //! ([`crate::agent::Agent::program_line`]). Not in the browser: it starts no programs.
 
-use crate::endpoint::Wake;
+use crate::endpoint::{Wake, ANSWER_TIMEOUT};
 use crate::provider::Kind;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -97,6 +97,11 @@ pub fn launch(kind: Kind, s: &Setup) -> Option<Launch> {
             // Values that are no TOML are taken as text: no quotes on the command line.
             let mut a = args(&["exec", "--json", "--skip-git-repo-check", "--sandbox", "read-only", "-c", "approval_policy=never"]);
             a.extend(["-c".into(), format!("mcp_servers.{SERVER}.url={}", s.url), "-c".into(), format!("mcp_servers.{SERVER}.bearer_token_env_var={TOKEN_VAR}")]);
+            // The editor asks the user about a change; Codex would refuse it itself
+            // (approval_policy=never) and give up while the user decides. Older
+            // versions ignore keys they do not know.
+            a.extend(["-c".into(), format!("mcp_servers.{SERVER}.default_tools_approval_mode=approve")]);
+            a.extend(["-c".into(), format!("mcp_servers.{SERVER}.tool_timeout_sec={}", ANSWER_TIMEOUT.as_secs())]);
             if !s.model.trim().is_empty() {
                 a.extend(["--model".into(), s.model.trim().into()]);
             }

@@ -27,6 +27,8 @@ pub enum Pick {
     Favorite(Entry),
     /// A favorite and the one to put it before (`None`: the end).
     MoveFavorite(String, Option<String>),
+    /// A symbol of the project library and the one of its library to put it before (`None`: the end).
+    MoveSymbol(String, Option<String>),
     Variant(String, String),
     Unplaced(openecraft_core::unplaced::Unplaced),
 }

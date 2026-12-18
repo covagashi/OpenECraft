@@ -27,7 +27,7 @@ fn templates_drop_what_belongs_to_one_project() {
     let t = as_template(&prj);
     assert!(t.info.id.is_empty(), "the ID belongs to the project");
     assert!(t.wiring_marks.is_empty() && t.check_settings.accepted.is_empty() && t.revisions.is_empty());
-    assert_eq!(t.check_settings.disabled, ["emc"], "settings stay");
+    assert_eq!(t.check_settings.disabled_checks(), ["emc"], "settings stay");
     assert!(t.pages.iter().all(|p| !p.locked));
     let new = from_template(&t, "Line 2", "2026-10-25");
     assert_eq!((new.info.name.as_str(), new.info.date.as_str()), ("Line 2", "2026-10-25"));
@@ -202,7 +202,7 @@ fn templates_are_kept_in_a_folder() {
     assert_eq!(found[0].1.template, t.template, "parameters and formulas kept");
     assert!(errors[0].contains("broken.oec"), "{errors:?}");
     // A template of a newer format is not offered.
-    let newer = t.to_json().replacen(&format!("\"format\": {},", crate::model::FORMAT), &format!("\"format\": {},", crate::model::NEWEST_FORMAT + 1), 1);
+    let newer = t.to_json().replacen(&format!("\"format\": {},", t.file_format()), &format!("\"format\": {},", crate::model::NEWEST_FORMAT + 1), 1);
     std::fs::write(dir.join("newer.oec"), newer).unwrap();
     let (found, errors) = read_folder(&dir);
     assert_eq!(found.len(), 1);

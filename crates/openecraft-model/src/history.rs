@@ -41,12 +41,19 @@ pub struct History {
     /// The working project holds nothing but the next ops beyond the committed one, apart from
     /// the fields beside its objects ([`History::set_known`]).
     known: bool,
+    /// Most undo steps kept (`settings::UNDO_STEPS`), and where it comes from: read from
+    /// the committed project at every new step when the front end gives it.
+    limit: usize,
+    limit_of: Option<fn(&Project) -> usize>,
+    /// The engine holds one step beyond the limit, the oldest, which undo does not reach:
+    /// kept after a new step so that [`History::join_last`] still finds the step before it.
+    spare: bool,
 }
 
 impl History {
     pub fn new(prj: &Project) -> History {
         History {
-            engine: Engine::new(prj.clone()).with_limit(MAX_STEPS),
+            engine: Engine::new(prj.clone()).with_limit(MAX_STEPS + 1),
             undo: Vec::new(),
             redo: Vec::new(),
             state: 1,
@@ -58,7 +65,59 @@ impl History {
             origin: Origin::default(),
             time_ms: 0,
             known: false,
+            limit: MAX_STEPS,
+            limit_of: None,
+            spare: false,
         }
+    }
+
+    /// The most undo steps kept.
+    pub fn limit(&self) -> usize {
+        self.limit
+    }
+
+    /// Keeps at most `steps` undo steps, the oldest dropped now. Undo and redo never
+    /// drop a step: the redo steps stay until the next change clears them.
+    pub fn set_limit(&mut self, steps: usize) {
+        self.limit_of = None;
+        self.keep(steps);
+    }
+
+    /// Reads the limit from the committed project by `limit_of` (the front ends give
+    /// `settings::undo_steps`) now, at every new step before the oldest is dropped (so the
+    /// step that raises it loses none) and at [`History::follow_limit`].
+    pub fn limit_by(&mut self, limit_of: fn(&Project) -> usize) {
+        self.limit_of = Some(limit_of);
+        self.follow_limit();
+    }
+
+    /// Applies the limit `limit_by` reads again: the setting changed outside the project
+    /// (the settings of this computer). [`History::replace`] and [`History::rebase`] do it.
+    pub fn follow_limit(&mut self) {
+        let steps = self.limit_of.map_or(self.limit, |f| f(self.engine.project()));
+        self.keep(steps);
+    }
+
+    fn keep(&mut self, steps: usize) {
+        self.cap_to(steps, 0);
+    }
+
+    /// Keeps the undo steps within the limit after a new step, and one step more in the
+    /// engine for a [`History::join_last`] that follows, also at a limit of one.
+    fn cap(&mut self) {
+        let steps = self.limit_of.map_or(self.limit, |f| f(self.engine.project()));
+        self.cap_to(steps, 1);
+    }
+
+    fn cap_to(&mut self, steps: usize, spare: usize) {
+        self.limit = steps.max(1);
+        self.engine.set_limit(self.limit + 1);
+        self.engine.trim(self.client, self.limit + spare);
+        let kept = self.engine.undo_steps(self.client);
+        self.spare = kept > self.limit;
+        // The ids go with the steps, the spare one included: a join takes one of each.
+        let over = self.undo.len().saturating_sub(kept);
+        self.undo.drain(..over);
     }
 
     /// The commands whose steps must not set the pages, device rows or parts whole (see [`Engine::with_typed`]).
@@ -101,10 +160,8 @@ impl History {
         }
         let state = self.new_state();
         self.undo.push(std::mem::replace(&mut self.state, state));
-        if self.undo.len() > MAX_STEPS {
-            self.undo.remove(0);
-        }
         self.redo.clear();
+        self.cap();
         self.rev += 1;
         self.record();
         true
@@ -117,6 +174,7 @@ impl History {
         self.undo.clear();
         self.redo.clear();
         self.state = self.new_state();
+        self.follow_limit();
         self.rev += 1;
         // A new project: everything changed, and the log was cleared.
         self.seen = self.engine.log().entries().last().map_or(0, |e| e.seq);
@@ -164,6 +222,7 @@ impl History {
             self.engine.join_last(self.client);
             // The state between the two steps is one no undo reaches any more.
             self.undo.pop();
+            self.keep(self.limit);
         }
     }
 
@@ -197,6 +256,8 @@ impl History {
         if !self.step_back(prj) {
             return false;
         }
+        // The oldest step the batch pushed beyond the limit can be undone again.
+        self.spare = false;
         self.engine.set_redo(self.client, mark.redo);
         self.redo = mark.ids;
         true
@@ -210,6 +271,25 @@ impl History {
     /// The project as last committed.
     pub fn committed(&self) -> &Project {
         self.engine.project()
+    }
+
+    /// Drops the loaded drawings of the pages on disk of the committed project for which `keep`
+    /// is false (`Project::unload_graphics`): the pages shown last keep theirs.
+    pub fn unload_graphics(&mut self, of: &std::sync::Arc<dyn crate::model::page_graphics::GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.engine.unload_graphics(of, keep)
+    }
+
+    /// Puts the drawings of the committed project held in memory on disk where `binder` names
+    /// a file that holds them (`Project::bind_graphics`), as in the project, so that the pages
+    /// of both stay equal without loading.
+    pub fn bind_graphics(&mut self, binder: &crate::model::page_graphics::Binder<'_>) -> usize {
+        self.engine.bind_graphics(binder)
+    }
+
+    /// Tries the graphics file of the page `page` again in the committed project
+    /// (`Page::retry_graphics`).
+    pub fn retry_graphics(&mut self, page: u64) -> bool {
+        self.engine.retry_graphics(page)
     }
 
     /// The transactions applied so far (steps, undos, redos and rebases), oldest first.
@@ -248,12 +328,13 @@ impl History {
         self.next_state = next;
         self.state = self.new_state();
         *prj = f(prj);
+        self.follow_limit();
         self.rev += 1;
         self.record();
     }
 
     pub fn can_undo(&self) -> bool {
-        self.engine.can_undo(self.client)
+        self.undo_steps() > 0 && self.engine.can_undo(self.client)
     }
 
     pub fn can_redo(&self) -> bool {
@@ -272,7 +353,7 @@ impl History {
 
     /// Steps that can be undone (the undo list of the quick access row).
     pub fn undo_steps(&self) -> usize {
-        self.engine.undo_steps(self.client)
+        self.engine.undo_steps(self.client) - usize::from(self.spare)
     }
 
     pub fn redo_steps(&self) -> usize {
@@ -280,8 +361,12 @@ impl History {
     }
 
     /// Takes the last step back; gives the reason when that would change a protected object or device
-    /// (roadmap 2.36), and then the project stays as it was.
+    /// (roadmap 2.36) or what another client changed since (2.40), and then the project stays as it was.
     pub fn undo(&mut self, prj: &mut Project) -> Option<String> {
+        let conflicts = if self.can_undo() { self.engine.undo_conflicts(self.client) } else { Vec::new() };
+        if !conflicts.is_empty() {
+            return Some(crate::engine::writes::notice(&conflicts, self.engine.project()));
+        }
         let before = self.protected_before();
         if !self.step_back(prj) {
             return None;
@@ -293,8 +378,38 @@ impl History {
         reason
     }
 
-    /// Does the last undone step again; gives the reason when that would change a protected object or device.
+    /// Undo the rest (AG-23 step 4, after [`History::undo`] was refused for changes of others):
+    /// takes back what of the last step no other client changed since. Gives the notice when
+    /// they changed all of it, or the reason of a protection, and then the project stays as it was.
+    pub fn undo_rest(&mut self, prj: &mut Project) -> Option<String> {
+        if !self.can_undo() {
+            return None;
+        }
+        let conflicts = self.engine.undo_conflicts(self.client);
+        let before = self.protected_before();
+        // Fails without changes of others only when the engine's project was changed behind its back, as in `step_back`.
+        let Ok(Some(_)) = self.engine.undo_rest(self.client, self.time_ms) else {
+            return (!conflicts.is_empty()).then(|| crate::engine::writes::notice(&conflicts, self.engine.project()));
+        };
+        // The project is no state of the history: the changes of others stay.
+        self.undo.pop();
+        let state = self.new_state();
+        self.redo.push(std::mem::replace(&mut self.state, state));
+        self.restore(prj);
+        let reason = before.and_then(|b| crate::model::protection::refused(&b, prj, crate::model::protection::SET_PROTECTION));
+        if reason.is_some() {
+            self.step_forward(prj);
+        }
+        reason
+    }
+
+    /// Does the last undone step again; gives the reason when that would change a protected object or device
+    /// or what another client changed since the undo (roadmap 2.40), and then the project stays as it was.
     pub fn redo(&mut self, prj: &mut Project) -> Option<String> {
+        let conflicts = if self.can_redo() { self.engine.redo_conflicts(self.client) } else { Vec::new() };
+        if !conflicts.is_empty() {
+            return Some(crate::engine::writes::redo_notice(&conflicts, self.engine.project()));
+        }
         let before = self.protected_before();
         if !self.step_forward(prj) {
             return None;
@@ -307,6 +422,9 @@ impl History {
     }
 
     fn step_back(&mut self, prj: &mut Project) -> bool {
+        if !self.can_undo() {
+            return false;
+        }
         // Fails only when the engine's project was changed behind its back: nothing to undo then.
         let Ok(Some(_)) = self.engine.undo(self.client, self.time_ms) else { return false };
         if let Some(id) = self.undo.pop() {
@@ -342,7 +460,7 @@ impl History {
     /// Puts `prj` back to the committed project, dropping what was changed since.
     pub fn revert(&self, prj: &mut Project) {
         // Undo takes objects away, not their ids: the counter goes on after them.
-        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id));
+        let floor = crate::model::IdFloor(prj.id_floor.0.max(prj.next_id), prj.id_floor.1.clone());
         let (cache, client, clients) = (prj.symbol_cache.clone(), prj.client, std::mem::take(&mut prj.clients));
         *prj = self.engine.project().clone();
         (prj.id_floor, prj.symbol_cache, prj.client) = (floor, cache, client);

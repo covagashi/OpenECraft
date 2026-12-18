@@ -231,6 +231,7 @@ up to {} mm²	최대 {} mm²
 {} × {} mm, {} elements	{} × {} mm, 요소 {}개
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, 요소 {}개, 부품의 EPLAN 매크로 사용
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, 삼각형 {}개
+{} – unreadable faces left out: {}	{} – 읽을 수 없는 면 제외: {}
 {}, {} wires per connection point	{}, 연결 지점당 전선 {}개
 {}: 2D front view with {} elements assigned to {}	{0}: 요소 {1}개의 2D 정면도가 {2}에 지정됨
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: 삼각형 {1}개({2} × {3} × {4} mm)의 3D 모델이 {5}에 지정됨

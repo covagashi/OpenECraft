@@ -1,0 +1,2 @@
+- **Panel layout:** the tree of the enclosures scrolls on its own, so that a long one no longer pushes the devices to place out of the navigator; in a narrow 3D view the row of view buttons and the view cube no longer cover each other.
+- **Buildings:** the sections of the pane are cards, its wide tables (levels, shafts, stairs, links) scroll sideways instead of being cut off.

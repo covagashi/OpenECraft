@@ -201,6 +201,12 @@ los muestran.
   vez); las envolventes, por unidad. La leyenda del armario enumera, después de los
   dispositivos, cada carril, canaleta y sistema de barras con su número de artículo, su
   sección (anchura × altura) y su longitud de corte.
+- Una página de distribución de montaje puede mostrar una sola cara
+  (`set_page --mounting_face door`, `all` para todas de nuevo): solo la parte de la cara
+  que ocupan sus aparatos, con 40 mm alrededor, en trazos y a la mayor escala que cabe,
+  y bajo cada aparato su placa de rotulación con el texto de la propiedad *Texto de la
+  placa* (`device.legend`, líneas separadas por `|`), para imprimir una
+  puerta con sus pilotos y conmutadores y rótulos legibles.
 - Páginas de vista del modelo (*Nueva página de vista del modelo*): la envolvente, o con
   *Fila completa* las envolventes acopladas a ella, dibujada en 3D como polígonos de
   sombreado plano, para que el PDF, el SVG y el DXF muestren el armario construido. Una
@@ -1192,7 +1198,7 @@ puede doblar con su radio.
 
 ## Armarios de contadores: el asistente y las reglas de las distribuidoras
 
-*Archivo › Nuevo › Asistente de armario de contadores…* (también en la página de inicio)
+*Archivo › Nuevo › Asistente de armario de contadores…* (también en la página de bienvenida)
 planifica un armario de contadores y su distribución a partir de unas pocas respuestas y
 crea el proyecto. Pregunta paso a paso:
 

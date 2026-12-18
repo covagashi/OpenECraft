@@ -1,7 +1,7 @@
 //! The settings dialog: one window with a tree of the project settings (wire numbering,
 //! cross references, wire crossings, checks, marking, settings scheme, and the tools
-//! that keep further project settings) and the user settings (appearance, keys and
-//! gestures, ribbon, servers, AI assistant).
+//! that keep further project settings) and the user settings (general, appearance, keys
+//! and gestures, ribbon, servers, AI assistant).
 
 use super::*;
 use crate::gestures::MouseAction;
@@ -48,16 +48,50 @@ pub enum Node {
     Servers,
     Assistant,
     Updates,
+    General,
+    Environment,
+    Paths,
+    Import,
 }
 
 impl Node {
     pub const PROJECT: [Node; 8] = [Node::WireNumbering, Node::DeviceTags, Node::CrossReferences, Node::Wires, Node::Checks, Node::Marking, Node::Scheme, Node::ProjectTools];
-    pub const USER: [Node; 7] = [Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
+    pub const USER: [Node; 11] = [Node::General, Node::Environment, Node::Paths, Node::Import, Node::Appearance, Node::Startup, Node::Shortcuts, Node::Ribbon, Node::Servers, Node::Assistant, Node::Updates];
 
     /// The node shown: the settings of the project wait for one (greyed out while none
     /// is open), the dialog shows the appearance instead.
     pub fn shown(self, project_open: bool) -> Node {
         if project_open || !Node::PROJECT.contains(&self) { self } else { Node::Appearance }
+    }
+
+    /// The name the node is kept by between sessions.
+    pub fn key(self) -> &'static str {
+        match self {
+            Node::WireNumbering => "wire_numbering",
+            Node::DeviceTags => "device_tags",
+            Node::CrossReferences => "cross_references",
+            Node::Wires => "wire_crossings",
+            Node::Checks => "checks",
+            Node::Marking => "marking",
+            Node::Scheme => "scheme",
+            Node::ProjectTools => "project_tools",
+            Node::Appearance => "appearance",
+            Node::Startup => "startup",
+            Node::Shortcuts => "keys",
+            Node::Ribbon => "ribbon",
+            Node::Servers => "servers",
+            Node::Assistant => "assistant",
+            Node::Updates => "updates",
+            Node::General => "general",
+            Node::Environment => "environment",
+            Node::Paths => "paths",
+            Node::Import => "import",
+        }
+    }
+
+    /// The node kept as `key` ([`Node::key`]).
+    pub fn from_key(key: &str) -> Option<Node> {
+        Node::PROJECT.into_iter().chain(Node::USER).find(|n| n.key() == key)
     }
 
     pub fn title(self) -> &'static str {
@@ -77,6 +111,10 @@ impl Node {
             Node::Servers => tr("Servers"),
             Node::Assistant => tr("AI assistant"),
             Node::Updates => tr("Updates"),
+            Node::General => tr("General"),
+            Node::Environment => tr("2D and 3D environment"),
+            Node::Paths => tr("Paths, categories and backup"),
+            Node::Import => tr("Import of 3D data"),
         }
     }
 }
@@ -98,6 +136,19 @@ pub struct SettingsUi {
     pub recording: Option<(MouseAction, bool)>,
     /// Why the gesture recorded last was not taken.
     pub refused: bool,
+    /// The override identity being typed, written when the field loses the focus, the
+    /// page is left or the dialog closes.
+    pub identity: Option<String>,
+    /// A number of the General or the environment page being dragged, written when the
+    /// drag ends.
+    pub counting: Option<(&'static str, usize)>,
+    /// A folder or the category tree of the paths page being typed, written when the field
+    /// loses the focus, the page is left or the dialog closes.
+    pub typing: Option<(&'static str, String)>,
+    /// A colour of the environment page being chosen, written when its picker closes.
+    pub coloring: Option<(&'static str, [u8; 3])>,
+    /// Writes a setting to the user's settings file (tests put their own in place).
+    pub writer: fn(&str, &str) -> Result<(), String>,
 }
 
 /// The parts of the keys and gestures.
@@ -136,6 +187,11 @@ impl Default for SettingsUi {
             section: Section::Keys,
             recording: None,
             refused: false,
+            identity: None,
+            counting: None,
+            coloring: None,
+            typing: None,
+            writer: crate::io::set_user_setting,
         }
     }
 }

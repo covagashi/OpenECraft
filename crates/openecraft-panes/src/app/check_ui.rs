@@ -100,7 +100,7 @@ pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Resul
     }
     match step {
         Step::Accept { issue, on, user, date } => {
-            let args = json!({ "fingerprint": issue.fingerprint(), "accept": on, "message": issue.message(), "user": user, "date": date });
+            let args = json!({ "fingerprint": issue.finding_key(), "accept": on, "message": issue.message(), "user": user, "date": date });
             plugins_ui::run_named(session, plugins, "accept_message", args).map(|_| ())
         }
         // The stored key as it is: the commands trim and validate, and a scheme file may hold any key.
@@ -109,7 +109,7 @@ pub fn check_step(session: &mut Session, plugins: &Plugins, step: Step) -> Resul
             Ok(())
         }),
         Step::RemoveLevel(code) => edit_copy(session, "remove_message_level", |prj| {
-            prj.check_settings.levels.remove(&code);
+            prj.check_settings.set_level(&code, None);
             Ok(())
         }),
         Step::Level(code, level) => {

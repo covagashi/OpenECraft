@@ -243,7 +243,12 @@ como proyecto propio con los mismos comandos de arriba (*Archivo › Importar �
 de otro programa…*, en el editor también *Archivo › Abrir*, y `import_project` en la línea de comandos). El archivo no se carga como árbol: las páginas y las
 definiciones de símbolos que necesitan se leen de su texto, por lo que son posibles
 exportaciones de cientos de megabytes. Este primer paso trae las páginas del dibujo; en un solo
-sentido.
+sentido. Los artículos que usa el proyecto también se importan, con sus datos y sus plantillas
+de función, y cada dispositivo recibe los artículos que nombran sus funciones. Una función de la
+categoría borne se convierte en un borne de su regleta y recibe la designación que la
+exportación le da allí; la regleta conserva así sus bornes en el orden de sus designaciones.
+Las líneas de definición de cable se convierten en cables, mientras que los potenciales llegarán
+en un paso posterior.
 
 | En la exportación | En el proyecto |
 | --- | --- |
@@ -251,21 +256,22 @@ sentido.
 | Formulario y escala de dibujo de una página | la hoja de la página: el tamaño de su formulario por su escala, como marco de trazado integrado o propio; una página sin formulario recibe la hoja estándar más pequeña desde A3 que contiene su contenido |
 | Colocación de función | un símbolo propio, dibujado con el símbolo que define la exportación, con la designación de su aparato (`-K11`) como identificador, precedida de los textos `=` y `+` del cuadro de estructura donde está su lugar (`=A+B-K11`); la misma designación en dos páginas es un solo aparato, su primera función la función principal y las demás funciones auxiliares; una función sin designación numerada no tiene identificador |
 | Líneas, polígonos, círculos y textos dibujados en la página | líneas, polígonos, círculos y textos de la página |
+| Línea de definición de cable (una función `SPECIAL/4` con una línea a través de hilos) | una definición de cable: los hilos que cruza pasan a ser los conductores de su cable, que su designación nombra (`-W1`) y que toma los textos `=` y `+` del cuadro de estructura donde está su línea; una línea sin longitud sigue siendo una marca de conexión; un cable dibujado en una página posterior conserva los conductores del primero y toma uno por cada hilo que le falte; un punto de definición de conexión donde la línea cruza un hilo da al conductor su número o color; el cable toma el artículo y la sección de la línea y los conductores libres del artículo |
+| ID de objeto de una página, de una función colocada o de una línea de definición de cable (`A1`) | una clave externa del sistema `eplan` |
 | Páginas de resumen, resumen de cables, disposición y vista del modelo | omitidas: la exportación no contiene dibujo de las páginas de resumen, se generan a partir del proyecto; la disposición llegará en un paso posterior |
 
 Los hilos de una página son las conexiones automáticas entre puntos de conexión que coinciden;
-los hilos de la exportación no se leen. La importación indica lo que omitió: las páginas de cada
-clase y las que no pudo leer (una página defectuosa no detiene la importación), las colocaciones
-cuyo símbolo no puede dibujar, marcas de conexión, marcadores de posición y transferencias,
-y los registros que no entendió. Los artículos, bornes, cables y potenciales aún no se
-importan.
+los hilos y los números de hilo de la exportación no se leen. La importación indica lo que
+omitió: las páginas de cada clase y las que no pudo leer (una página defectuosa no detiene la
+importación), las colocaciones cuyo símbolo no puede dibujar, marcas de conexión, marcadores de
+posición y transferencias, y los registros que no entendió. Los potenciales aún no se importan.
 
 Los números delante del número de página de un identificador de página (`1 2:5`) no son textos de
 estructura, y la exportación no los vincula con los textos; por eso la estructura de las páginas no
 se importa: las páginas conservan sus números y los aparatos sus identificadores simples. Solo un
-aparato en un cuadro de estructura de la página toma los textos `=` y `+` del cuadro. Un
+aparato o un cable en un cuadro de estructura de la página toma los textos `=` y `+` del cuadro. Un
 identificador bajo dos números de estructura distintos no se puede distinguir: el primero lo
-conserva, los siguientes quedan sin identificador, y la importación los cuenta. No se dibujan hilos
+conserva, los siguientes quedan sin identificador, y la importación los cuenta. Un cable entre ellos no se importa. No se dibujan hilos
 a través de un punto de interrupción de conexión automática de la exportación.
 
 ## Autodesk Vault

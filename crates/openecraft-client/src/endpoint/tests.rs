@@ -34,6 +34,23 @@ fn requests_of_the_api() {
 }
 
 #[test]
+fn submission_requests() {
+    let e = endpoint();
+    assert_eq!((e.submissions().method, e.submissions().url.as_str()), (ehttp::Method::GET, "http://host:8090/api/v1/submissions"));
+    let wish = Submission { kind: openecraft_parts::portal::SubmissionKind::Removal, number: "A/1".into(), reason: "licence".into(), ..Default::default() };
+    let submit = e.submit(&wish);
+    assert_eq!((&submit.method, submit.url.as_str()), (&ehttp::Method::POST, "http://host:8090/api/v1/submissions"));
+    assert_eq!(serde_json::from_slice::<Submission>(&submit.body).unwrap(), wish);
+    let approve = e.approve_submission("ab 1");
+    assert_eq!((&approve.method, approve.url.as_str()), (&ehttp::Method::POST, "http://host:8090/api/v1/submissions/ab%201/approval"));
+    let reject = e.reject_submission("ab1");
+    assert_eq!((&reject.method, reject.url.as_str()), (&ehttp::Method::DELETE, "http://host:8090/api/v1/submissions/ab1"));
+    for request in [e.submissions(), submit, approve, reject] {
+        assert_eq!(request.headers.get("Authorization"), Some("Bearer secret"));
+    }
+}
+
+#[test]
 fn portal_requests() {
     let e = endpoint();
     let q = PartQuery { attributes: vec![("Poles".into(), "3".into())], ..Default::default() };

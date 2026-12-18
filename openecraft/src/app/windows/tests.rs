@@ -445,10 +445,10 @@ fn the_grid_row_cannot_change_a_released_page() {
         app.session.page = 0;
         let editable = app.page_editable();
         let mut response = None;
-        ctx.run_ui(egui::RawInput::default(), |ui| response = Some(page_grid_row(ui, None, editable))).drop_without_applying_deltas();
+        ctx.run_ui(egui::RawInput::default(), |ui| response = Some(page_grid_field(ui, None, editable))).drop_without_applying_deltas();
         let (response, chosen) = response.unwrap();
         assert_eq!(response.enabled(), enabled, "locked: {locked}");
-        assert_eq!(chosen, None, "drawing the row chooses nothing");
+        assert_eq!(chosen, None, "drawing the field chooses nothing");
     }
 }
 

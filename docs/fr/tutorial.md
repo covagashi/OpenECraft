@@ -20,15 +20,22 @@ ci-dessous peuvent y être essayées.
 - *Fichier › Nouveau › Nouveau projet* démarre un projet vide avec une page de schéma ;
   les modèles en dessous partent d'un modèle intégré (cadres de style IEC ou NFPA,
   structure, potentiels) et *À partir d'un fichier modèle…* de n'importe quel projet
-  enregistré. *Fichier › Départ*, sur lequel l'éditeur
+  enregistré. La **page d'accueil**, un onglet à côté de la page sur lequel l'éditeur
   s'ouvre, montre les mêmes choix, les projets ouverts en dernier à côté des projets de
-  démonstration et d'exemple et les projets du serveur de projets (*Fichier › Paramètres
-  › Au démarrage* rouvre plutôt le dernier projet).
+  démonstration et d'exemple, les chapitres de ce tutoriel et les nouveautés (*Fichier ›
+  Paramètres › Au démarrage* rouvre plutôt le dernier projet et désactive la page
+  d'accueil). *Fichier › Ouvrir le projet* liste les projets récents selon le jour de leur
+  dernière ouverture et les projets du serveur de projets.
 - *Données de projet › Propriétés du projet…* contient les données du projet affichées
   dans les cartouches (nom, client, auteur) ainsi que le cadre et le cartouche par défaut.
 - Le projet est enregistré dans un seul fichier `.oec` (*Fichier › Enregistrer*, Ctrl+S).
-  Dans le navigateur, le projet est conservé dans le stockage du navigateur et téléchargé
-  avec *Fichier › Télécharger le projet*.
+  Dans le navigateur, le projet est conservé comme dossier de projet dans le système de
+  fichiers privé du navigateur, écrit fichier par fichier (un projet qu'une version
+  antérieure gardait dans le stockage du navigateur y est déplacé), et téléchargé avec
+  *Fichier › Télécharger le projet*. Un dossier de projet (`.oecproj`) ouvert là est copié
+  dans ce système de fichiers et enregistré à chaque modification (*Fichier › Enregistrer* ne
+  télécharge rien pour lui) ; *Fichier › Ouvrir le
+  projet* le liste.
   Pour la gestion de versions (git), la version de bureau l'enregistre aussi comme projet
   fractionné (*Fichier › Enregistrer comme projet fractionné…*) : un dossier avec l'index
   `<name>.oecp` et un petit fichier par page, appareil et article, de sorte qu'une
@@ -37,7 +44,7 @@ ci-dessous peuvent y être essayées.
   (le dossier contient le fichier `Name.oecproj` avec le nom, le format de fichier,
   l'ID du projet et les normes, `project.json`, les dossiers `pages`, `data`, `documents`
   pour les fichiers intégrés, `models` et, dès que le projet les utilise, `library` avec
-  un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles et schéma de repérage, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/`).
+  un fichier par article, symbole, cartouche, cadre, schéma de rapport, macro, disposition de propriétés, définition de fonction, définition de propriété, table de remplacement globale, modèle de page, calque, formulaire de rapport, jeu de règles, schéma de repérage et définition de rapport, et un pour la table de styles de tracé et un pour le dictionnaire, dans `library/general/<kind>/`).
   Ensuite, un dossier de projet est enregistré à chaque modification, y compris annuler et rétablir : il n'y a plus rien à enregistrer, et *Fichier › Enregistrer sous…* écrit un
   nouveau dossier. Ce dossier est un projet à part entière avec un nouvel ID de projet. Un dossier copié à la main (dans le gestionnaire de fichiers) garde l'ID de son original : ouvert alors que l'original se trouve encore là où cet ordinateur l'a ouvert la dernière fois, l'éditeur demande si la copie reçoit un nouvel ID de projet (*Donner un nouvel ID*) ou le garde (*Conserver*, pour une copie qui doit continuer comme le même projet) ; *Fichier › Informations sur le projet › Nouvel ID de projet* en donne un plus tard. Un dossier déplacé ne fait pas l'objet de la question, ni aucun dossier dans un arbre de travail git, où une copie ne se distingue pas d'un clone. Le dossier que cet ordinateur a ouvert en premier compte comme l'original. *Archiver le projet…* (`.oecz`) emballe le dossier, avec ses fichiers
   `library`, dans un seul fichier à envoyer. Limites : un enregistrement écrit plusieurs
@@ -45,7 +52,7 @@ ci-dessous peuvent y être essayées.
   qu'un plantage au milieu peut laisser un mélange d'anciens et de nouveaux fichiers ;
   gardez une copie ou utilisez git. Avant la première modification d'un jour, le dossier
   garde une sauvegarde de ses fichiers de projet, `backup.oecz` (elle s'ouvre comme toute
-  archive ; celle prise par une autre version est gardée sept jours). Les versions publiées (compilées avec un ID de build, `OPENECRAFT_BUILD_ID`) gardent aussi le projet lu dans `.cache/` (un fichier par utilisateur) quand elles ouvrent un dossier pour le modifier et quand elles l'écrivent en entier (`save_project` de la ligne de commande, une conversion sur place), pour que l'ouverture suivante d'un dossier resté inchangé depuis soit plus rapide. Une modification faite dans l'éditeur ne le met pas encore à jour : la première ouverture après une modification lit les fichiers et les garde de nouveau. L'ouverture d'un format plus ancien et un outil qui ne fait que lire un dossier (la gestion de projets, `show_file`, `find_device`, un projet lu dans un dossier pour une comparaison, un modèle de projet ou un sous-projet, une conversion en un autre fichier) n'en gardent pas ; un export s'exécute sur le projet ouvert, dont l'ouverture en garde un. Les fichiers de cache d'autres utilisateurs non écrits depuis 30 jours sont supprimés. Ce dossier peut être supprimé à tout moment et n'entre jamais dans une archive ni une sauvegarde. Un dossier dans
+  archive ; celle prise par une autre version est gardée sept jours). Les versions publiées (compilées avec un ID de build, `OPENECRAFT_BUILD_ID`) gardent aussi le projet lu dans `.cache/` (un fichier par utilisateur) quand elles ouvrent un dossier pour le modifier et quand elles l'écrivent en entier (`save_project` de la ligne de commande, une conversion sur place), pour que l'ouverture suivante d'un dossier resté inchangé depuis soit plus rapide. L'éditeur le garde à côté de sa fenêtre, si bien que ni l'ouverture ni une modification ne l'attendent : après les modifications écrites dans le dossier au plus une fois par minute et à sa fermeture, toujours le projet tel que les fichiers le contiennent, jamais une modification pas encore écrite ; il lit aussi un dossier à côté de sa fenêtre. La première ouverture après un git checkout ou pull, ou après des modifications que l'éditeur n'a pas gardées, ne lit que les fichiers modifiés depuis (tous les fichiers sauf les pages quand l'un des autres fichiers a changé) et les garde de nouveau. L'ouverture d'un format plus ancien et un outil qui ne fait que lire un dossier (la gestion de projets, `show_file`, `find_device`, un projet lu dans un dossier pour une comparaison, un modèle de projet ou un sous-projet, une conversion en un autre fichier) n'en gardent pas ; un export s'exécute sur le projet ouvert, dont l'ouverture en garde un. Les fichiers de cache d'autres utilisateurs non écrits depuis 30 jours sont supprimés. Ce dossier peut être supprimé à tout moment et n'entre jamais dans une archive ni une sauvegarde. Un dossier dans
   lequel une fusion git a laissé un fichier avec les deux versions, ou un fichier qui
   n'est pas du JSON valide, n'est pas ouvert : le message nomme le fichier et la date de
   la sauvegarde. Si des fichiers ont changé depuis la dernière écriture de l'application
@@ -53,8 +60,8 @@ ci-dessous peuvent y être essayées.
   avertit ; *Projets › Vérification › Vérifier le projet* les montre et les répare. La version web garde son fichier unique.
 - *Fichier › Fermer le projet* (Ctrl+Shift+F4) ferme le projet, propose d'enregistrer
   les modifications non enregistrées et ferme ses pages de schéma, implantations
-  d'armoire et outils : seul *Fichier › Départ* reste jusqu'à ce qu'un projet soit
-  ouvert ou commencé.
+  d'armoire et outils : leurs panneaux restent vides à leur place, la page d'accueil
+  devant, jusqu'à ce qu'un projet soit ouvert ou commencé.
 
 ## 2. Pages et structure
 

@@ -231,6 +231,7 @@ up to {} mm²	do {} mm²
 {} × {} mm, {} elements	{} × {} mm, elementy: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, elementy: {}, z makra EPLAN artykułu
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, trójkąty: {}
+{} – unreadable faces left out: {}	{} – pominięte nieczytelne powierzchnie: {}
 {}, {} wires per connection point	{}, {} przewodów na punkt połączenia
 {}: 2D front view with {} elements assigned to {}	{}: widok 2D z przodu z elementami ({}) przypisany do {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: model 3D z trójkątami ({}, {} × {} × {} mm) przypisany do {}

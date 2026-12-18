@@ -11,6 +11,7 @@ use openecraft_core::panel::EnclosureExt;
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
 use openecraft_ui::part_editor::PartDrag;
+use openecraft_ui::ui_kit;
 use crate::commands::Cmd;
 use crate::editor::{EguiDraw, Palette};
 use crate::gestures::{MouseAction, Role};
@@ -639,6 +640,8 @@ pub struct PanelUi {
     /// The door is seen from the inside (mirrored).
     pub door_inside: bool,
     pub selection: BTreeSet<u64>,
+    /// Items of the function selected in any view, drawn highlighted.
+    pub linked: BTreeSet<u64>,
     /// Selected wire of the virtual wiring (from, to).
     pub selected_wire: Option<(String, String)>,
     pub show_wires: bool,
@@ -947,6 +950,7 @@ impl Default for PanelUi {
             face: Face::Plate,
             door_inside: false,
             selection: BTreeSet::new(),
+            linked: BTreeSet::new(),
             selected_wire: None,
             show_wires: true,
             done_wires: HashSet::new(),
@@ -1057,7 +1061,7 @@ pub(super) fn wire_look(palette: WireColors, code: &str, selected: bool, done: b
         _ => (WIRE_COLOR, None),
     };
     if selected {
-        (WIRE_HIGHLIGHT, None, 3.5)
+        (wire_highlight(), None, 3.5)
     } else if done {
         (if other_selected { WIRE_DONE.gamma_multiply(0.5) } else { WIRE_DONE }, None, 1.5)
     } else if other_selected {
@@ -1173,6 +1177,10 @@ impl Prefs3d {
 }
 /// Selected wire and the devices it connects (same colour as potential highlighting).
 const WIRE_HIGHLIGHT: Color32 = Color32::from_rgb(230, 40, 200);
+/// The highlight colour of the user (`crate::env`), else [`WIRE_HIGHLIGHT`].
+fn wire_highlight() -> Color32 {
+    crate::env::highlight(WIRE_HIGHLIGHT)
+}
 /// Routing paths and reservations.
 const PATH_COLOR: Color32 = Color32::from_rgb(220, 180, 40);
 const RESERVE_COLOR: Color32 = Color32::from_rgb(220, 70, 60);
@@ -1681,25 +1689,32 @@ impl PanelUi {
         self.track_dragged_part(ui.ctx(), prj, db);
         // An enclosure dragged (or a part only the parts server has) can be dropped here.
         let enclosure_dragged = self.dragged.as_ref().is_some_and(|(_, part)| part.as_ref().is_none_or(parts::is_enclosure));
+        let tree_max_h = (ui.available_height() * 0.5).max(140.0);
         // Right-clicked or dropped onto outside the rows: the background of the tree.
-        let r = ui
-            .scope_builder(egui::UiBuilder::new().sense(Sense::click()), |ui| {
+        let r = ui_kit::card(ui, |ui| {
+            ui.scope_builder(egui::UiBuilder::new().sense(Sense::click()), |ui| {
                 ui.horizontal_wrapped(|ui| {
                     // Not selectable: a right click on it opens the menu of the tree.
-                    ui.add(egui::Label::new(RichText::new(tr("Enclosures and rooms")).heading()).selectable(false));
-                    if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
-                        tree.new_enclosure = Some(None);
-                    }
-                    if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
-                        tree.new_room = true;
-                    }
+                    ui.add(egui::Label::new(RichText::new(tr("Enclosures and rooms")).strong()).selectable(false));
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if icons::button(ui, Icon::Wall, tr("New room")).clicked() {
+                            tree.new_room = true;
+                        }
+                        if icons::button(ui, Icon::Plus, tr("New enclosure")).clicked() {
+                            tree.new_enclosure = Some(None);
+                        }
+                    });
                 });
-                self.enclosure_tree(ui, prj, &mut tree);
+                egui::ScrollArea::vertical().id_salt("enclosure_tree_scroll").max_height(tree_max_h).auto_shrink([false, true]).show(ui, |ui| {
+                    self.enclosure_tree(ui, prj, &mut tree);
+                });
                 if enclosure_dragged {
                     Self::part_drop_zone(ui, &mut tree);
                 }
             })
-            .response;
+            .response
+        });
+        ui.add_space(6.0);
         let (on, off) = panel::fit::covers(prj, None);
         r.context_menu(|ui| {
             if icons::text_button(ui, Icon::Enclosure, tr("New enclosure…")).on_hover_text(tr("Search the enclosures of the parts database and the catalogs for a new one")).clicked() {
@@ -1740,7 +1755,7 @@ impl PanelUi {
         if let Some((number, room)) = tree.dropped {
             self.part_dropped(prj, db, &number, room);
         }
-        self.navigator_devices(ui, prj, db);
+        ui_kit::card(ui, |ui| self.navigator_devices(ui, prj, db));
     }
 
     /// While an enclosure is dragged: the place at the end of the navigator's tree where
@@ -1968,29 +1983,30 @@ impl PanelUi {
 
     #[allow(clippy::too_many_lines)]
     pub fn properties(&mut self, ui: &mut egui::Ui, prj: &mut Project, an: &Analysis, db: &PartsDb) {
-        ui.heading(tr("Properties"));
         let Some(ei) = self.enclosure_index(prj) else { return };
         if let Some(wi) = self.wire_index(an) {
-            self.wire_properties(ui, prj, an, wi);
+            ui_kit::card(ui, |ui| self.wire_properties(ui, prj, an, wi));
             return;
         }
         if self.selected_route.as_ref().is_some_and(|k| an.routing.item(k).is_some()) {
-            self.route_properties(ui, prj, an);
+            ui_kit::card(ui, |ui| self.route_properties(ui, prj, an));
             return;
         }
         let sel: Vec<u64> = self.selection.iter().copied().collect();
         if sel.len() > 1 {
-            ui.label(tr_fmt!("{} items selected", sel.len()));
-            ui.horizontal(|ui| {
-                if icons::text_button(ui, Icon::Rotate, tr("Rotate")).clicked() {
-                    rotate(&mut prj.layout.enclosures[ei], &self.selection);
-                }
-                if icons::text_button(ui, Icon::Delete, tr("Delete")).clicked() {
-                    panel::remove_items(&mut prj.layout.enclosures[ei],&self.selection.iter().copied().collect::<Vec<_>>());
-                    self.selection.clear();
-                }
+            ui_kit::card(ui, |ui| {
+                ui.label(RichText::new(tr_fmt!("{} items selected", sel.len())).strong());
+                ui.horizontal_wrapped(|ui| {
+                    if icons::text_button(ui, Icon::Rotate, tr("Rotate")).clicked() {
+                        rotate(&mut prj.layout.enclosures[ei], &self.selection);
+                    }
+                    if icons::text_button(ui, Icon::Delete, tr("Delete")).clicked() {
+                        panel::remove_items(&mut prj.layout.enclosures[ei], &self.selection.iter().copied().collect::<Vec<_>>());
+                        self.selection.clear();
+                    }
+                });
+                self.selection_tools(ui, prj, ei, &sel);
             });
-            self.selection_tools(ui, prj, ei, &sel);
             return;
         }
         if let Some(id) = sel.first().copied() {
@@ -2348,7 +2364,7 @@ impl PanelUi {
             return;
         }
         if prj.layout.enclosures[ei].is_room() {
-            self.room_properties(ui, prj, ei, an);
+            ui_kit::card(ui, |ui| self.room_properties(ui, prj, ei, an));
             return;
         }
         // Enclosure properties
@@ -3068,10 +3084,10 @@ impl PanelUi {
         ui.label(RichText::new(tr("Wire")).strong());
         egui::Grid::new("pwire").num_columns(2).spacing([10.0, 5.0]).show(ui, |ui| {
             ui.label(tr("From"));
-            ui.label(RichText::new(&w.from).monospace().color(WIRE_HIGHLIGHT));
+            ui.label(RichText::new(&w.from).monospace().color(wire_highlight()));
             ui.end_row();
             ui.label(tr("To"));
-            ui.label(RichText::new(&w.to).monospace().color(WIRE_HIGHLIGHT));
+            ui.label(RichText::new(&w.to).monospace().color(wire_highlight()));
             ui.end_row();
             ui.label(tr("Potential"));
             ui.label(&w.net);
@@ -4715,6 +4731,10 @@ impl PanelUi {
         let mut d = EguiDraw { painter: &painter, origin, zoom: self.zoom, pal: &pal, force: None, mirror, textures: None, links: Vec::new() };
         render::draw_enclosure(&mut d, e, self.face, self.door_inside, p(0.0, 0.0), 1.0, &self.selection, &problems, prj);
         let to_screen = |q: P| origin + vec2(mirror.map(|m| m - (q.x + fm.x)).unwrap_or(q.x + fm.x), q.y + fm.y) * self.zoom;
+        for it in e.items.iter().filter(|i| i.face == self.face && self.linked.contains(&i.id) && !self.selection.contains(&i.id) && !self.hidden(i)) {
+            let r = Rect::from_two_pos(to_screen(p(it.x, it.y)), to_screen(p(it.x + it.w, it.y + it.h)));
+            painter.rect_stroke(r.expand(2.0), 2.0, Stroke::new(2.5, pal.highlight), egui::StrokeKind::Outside);
+        }
         if self.show_heat && self.face == Face::Plate {
             let map = panel::thermal::heat_map(prj, e);
             let (pw, ph) = e.plate_size();
@@ -4779,17 +4799,17 @@ impl PanelUi {
             let w = &an.wiring[i];
             for path in w.paths_in(ei, face) {
                 let pts: Vec<Pos2> = path.iter().map(|q| to_screen(*q)).collect();
-                painter.add(Shape::line(pts.clone(), Stroke::new(3.0, WIRE_HIGHLIGHT)));
+                painter.add(Shape::line(pts.clone(), Stroke::new(3.0, wire_highlight())));
                 for end in [pts.first(), pts.last()].into_iter().flatten() {
-                    painter.circle_filled(*end, 4.5, WIRE_HIGHLIGHT);
+                    painter.circle_filled(*end, 4.5, wire_highlight());
                 }
             }
             // The connected devices on this face
             for id in [w.items.0, w.items.1] {
                 if let Some(it) = e.item(id).filter(|it| it.face == face) {
                     let r = Rect::from_two_pos(to_screen(p(it.x, it.y)), to_screen(p(it.x + it.w, it.y + it.h)));
-                    painter.rect_filled(r, 0.0, WIRE_HIGHLIGHT.gamma_multiply(0.18));
-                    painter.rect_stroke(r.expand(2.0), 2.0, Stroke::new(2.5, WIRE_HIGHLIGHT), egui::StrokeKind::Outside);
+                    painter.rect_filled(r, 0.0, wire_highlight().gamma_multiply(0.18));
+                    painter.rect_stroke(r.expand(2.0), 2.0, Stroke::new(2.5, wire_highlight()), egui::StrokeKind::Outside);
                 }
             }
         }

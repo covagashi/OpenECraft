@@ -30,7 +30,7 @@ fn settings_go_from_one_project_to_another() {
     assert!(b.wire_colors);
     assert_eq!(b.wire_settings, a.wire_settings);
     assert_eq!(b.marking.wire_material, "SHOP.WIRE");
-    assert_eq!(b.check_settings.disabled, vec!["cables".to_string()]);
+    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
 }
 
 #[test]
@@ -122,4 +122,23 @@ fn a_scheme_of_this_version_leaves_the_older_field_of_the_project_as_its_value()
     apply(&mut b, &json).unwrap();
     assert_eq!(project_values(&b).get(WARN_MOVED).map(String::as_str), Some("true"));
     assert!(get_bool(&b, WARN_MOVED));
+}
+
+#[test]
+fn a_scheme_with_undo_steps_out_of_range_leaves_the_project_as_it_was() {
+    let mut a = demo_project();
+    a.wire_numbering.prefix = "W".into();
+    let mut json: serde_json::Value = serde_json::from_str(&export(&a)).unwrap();
+    for bad in [serde_json::json!(0), serde_json::json!(20000), serde_json::json!(-5)] {
+        json["settings"] = serde_json::json!({ "project.undo_steps": bad });
+        let mut b = Project::default();
+        let before = b.clone();
+        assert!(apply(&mut b, &json.to_string()).is_err(), "{bad}");
+        assert_eq!((&b.wire_numbering, &b.layers), (&before.wire_numbering, &before.layers));
+    }
+    // JSON null: no value, also for a setting of this computer.
+    json["settings"] = serde_json::json!({ "project.identity": null, "project.undo_steps": 50 });
+    let mut b = Project::default();
+    apply(&mut b, &json.to_string()).unwrap();
+    assert_eq!(openecraft_core::settings::undo_steps(&b), 50);
 }

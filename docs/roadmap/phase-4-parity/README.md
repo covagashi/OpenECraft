@@ -9,7 +9,7 @@ One file per area of the reference; the files are listed in the table below once
 | Area | Items |
 | --- | --- |
 | [F01 Projects](01-project.md) | 16 |
-| [F02 Pages and graphics](02-pages.md) | 16 |
+| [F02 Pages and graphics](02-pages.md) | 17 |
 | [F03 Structure identifiers](03-structure.md) | 6 |
 | [F04 Functions and devices](04-devices.md) | 16 |
 | [F05 Symbols](05-symbols.md) | 13 |

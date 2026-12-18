@@ -13,6 +13,7 @@ does not post the whole channel again.
 import json
 import os
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -23,6 +24,8 @@ NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/s
 LIMIT = 3800
 # At most this many videos in one run, the oldest first.
 MOST = 5
+# The feed answers 503 now and then: the seconds to wait before each new try.
+RETRIES = [30, 60, 180, 300, 600]
 
 
 def post(message):
@@ -66,10 +69,21 @@ def release():
     })
 
 
-def videos():
+def feed():
     request = urllib.request.Request(FEED, headers={"User-Agent": "OpenECraft-Announcements"})
-    with urllib.request.urlopen(request, timeout=30) as answer:
-        root = ET.fromstring(answer.read())
+    for wait in RETRIES + [None]:
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                return answer.read()
+        except OSError as error:
+            if wait is None:
+                raise
+            print(f"feed not read ({error}), trying again in {wait} s", flush=True)
+            time.sleep(wait)
+
+
+def videos():
+    root = ET.fromstring(feed())
     found = []
     for entry in root.findall("atom:entry", NS):
         found.append({

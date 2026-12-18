@@ -10,7 +10,7 @@ pub use crate::parallel::{join, par_map, par_map_n, threads};
 use crate::model::{Project, ReportId};
 use crate::netlist::{Connection, NetQueries, Netlist};
 use crate::panel::{self, OpenWire, RoutedWire};
-use crate::report_queries::ReportDb;
+use crate::report_queries::{Reader, ReportDb};
 use crate::table::Table;
 pub use queries::PanelQueries;
 use openecraft_i18n::tr;
@@ -59,6 +59,8 @@ pub struct Analysis {
     reports: Vec<Report>,
     /// The report tables as queries, kept with the [`QueryDb`] from analysis to analysis.
     report_db: ReportDb,
+    /// The tables [`Analysis::make_report`] made, given before the queries, which hold those of later analyses.
+    made: Vec<(String, Arc<Table>)>,
     /// Findings of the layout checks per enclosure.
     layout: Mutex<HashMap<usize, Arc<Vec<panel::Finding>>>>,
 }
@@ -191,6 +193,11 @@ impl Analysis {
         QueryDb::default().analyse(prj)
     }
 
+    /// The connection of a key ([`crate::netlist::connection_key`]), if the drawing has it: the first of several, as
+    /// the parallel cores of a cable, or two cables with the same source and target, join the same connection points.
+    pub fn connection(&self, key: &crate::netlist::ConnectionKey) -> Option<&Connection> {
+        self.connections.iter().find(|c| c.key == *key)
+    }
 }
 
 impl QueryDb {
@@ -271,6 +278,7 @@ impl Analysis {
             field,
             reports: Vec::new(),
             report_db: kept_reports.share(),
+            made: Vec::new(),
             layout: Mutex::default(),
         }
     }
@@ -284,6 +292,7 @@ impl Analysis {
     /// Takes the reports of the host's registry (built-in and of plugins).
     pub fn set_reports(&mut self, reports: impl IntoIterator<Item = Report>) {
         self.reports = reports.into_iter().collect();
+        self.made.clear();
         self.report_db.register(&self.reports);
     }
 
@@ -294,7 +303,38 @@ impl Analysis {
     pub fn report(&self, prj: &Project, id: impl Into<ReportId>) -> Option<Arc<Table>> {
         let id = id.into();
         let r = self.reports.iter().find(|r| r.name == id.as_str())?;
+        if let Some((_, table)) = self.made.iter().find(|(name, _)| *name == r.name) {
+            return Some(table.clone());
+        }
         crate::frame::with_column_offsets(prj, || Some(self.report_db.table(prj, self, r).unwrap_or_else(|| Arc::new((r.run)(prj, self).unwrap_or_default()))))
+    }
+
+    /// Makes the table of report `id`, which declares its reads, for a window that is to find it: outside the
+    /// queries, which stay free for other tables while a plugin takes its time. A report with a [`Report::key`] then
+    /// gives this table for as long as the analysis is shown, also after the language or a setting changed: it is
+    /// not computed on the thread of the window, the next analysis has the new one.
+    pub fn make_report(&mut self, prj: &Project, id: impl Into<ReportId>) {
+        let id = id.into();
+        let Some(at) = self.reports.iter().position(|r| r.name == id.as_str() && r.reads.is_some()) else { return };
+        let (table, every) = crate::frame::with_column_offsets(prj, || self.report_db.table_apart(prj, self, &self.reports[at]));
+        if self.reports[at].key.is_none() || self.id == 0 {
+            return;
+        }
+        self.made.retain(|(name, _)| *name != id.as_str());
+        self.made.push((id.as_str().to_string(), table.clone()));
+        let r = &mut self.reports[at];
+        let stamp = r.stamp.clone();
+        let now = move || (openecraft_i18n::lang(), stamp.as_ref().map(|s| s()));
+        let (then, areas, given) = (now(), r.areas.clone(), table.clone());
+        r.run = Arc::new(move |_: &Project, _: &Analysis| Ok(Table::clone(&given)));
+        r.reads = Some(Arc::new(move |rd: &Reader| {
+            // What the table was made from, so that the queries compute it again for a later analysis.
+            rd.project(&areas);
+            if every || now() != then {
+                rd.each_analysis();
+            }
+            Ok(Table::clone(&table))
+        }));
     }
 
     /// How many report tables the queries computed so far, for tests.

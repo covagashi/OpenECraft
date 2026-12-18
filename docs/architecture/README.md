@@ -56,13 +56,14 @@ interface.
 | [properties.md](properties.md) | Property definitions, block properties, arrangements |
 | [operations.md](operations.md) | Operations, undo, history |
 | [storage.md](storage.md) | Project folder, JSON files, library items, backups |
-| [drawing-output.md](drawing-output.md) | Revision marking, layers, plot styles |
+| [drawing-output.md](drawing-output.md) | Revision marking, layers, plot styles, graphic objects after IFCCAD |
 | [layout-3d.md](layout-3d.md) | 3D layout space: placements, mounting features, constraints, patterns, derived drilling and NC data |
 | [configuration.md](configuration.md) | Rule-based configuration: component classes, instances, generation with provenance |
 | [harness.md](harness.md) | Harness and cable design: units, 3D topology, bundle routing, nailboards, library parts, reports, exchange |
 | [queries.md](queries.md) | Incremental queries, block property evaluation, reports |
 | [speed.md](speed.md) | Speed budgets |
 | [windows.md](windows.md) | Windows and workspaces |
+| [ui.md](ui.md) | The user interface: what it keeps from EPLAN and what it changes, the visual system, rules for UI changes |
 | [collaboration.md](collaboration.md) | Co-authoring, network share, mark-up |
 | [automation.md](automation.md) | AI agents and scripts |
 | [versions.md](versions.md) | Schema evolution and versions |

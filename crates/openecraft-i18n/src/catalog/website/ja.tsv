@@ -291,6 +291,7 @@ Size of the drawing	図面のサイズ
 Smallest cross-section within the limit	上限内の最小断面積
 Source code	ソースコード
 Speaks 20 languages	20 言語に対応
+Start page	スタートページ
 Step by step	手順
 Switch the language while you work: menus, generated reports and check messages follow at once. Try it, this page and the demos switch too.	作業中に言語を切り替えられます。メニュー、生成されたレポート、チェックメッセージがすぐに追従します。お試しください。このページとデモも切り替わります。
 Symbol libraries	シンボルライブラリ
@@ -315,7 +316,6 @@ The edition of 2019	2019 年版
 The example projects with their sheets as pictures, their PDF and a link that opens them in the live demo.	サンプルプロジェクトを、シートの画像、PDF、ライブデモで開くリンクとともに。
 The exports run in your browser as well. Nothing is uploaded.	エクスポートもお使いのブラウザーで動作します。何もアップロードされません。
 The first {} of {} parts	最初の {} 個 (全 {} 個の部品)
-The first {} of {} rows	最初の {} 行（全 {} 行）
 The full editor as a web application. Nothing to install, your projects stay on your computer.	完全なエディターをウェブアプリケーションとして。インストール不要で、プロジェクトはお使いのコンピューターに残ります。
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	文字 N は覆うオブジェクトを表し、部屋などの空間には独自の分類があります。
 The limit is yours to set: 3 % is common for lighting and 5 % for other loads, and the regulations of your country decide.	上限はご自身で設定します: 照明には 3 %、その他の負荷には 5 % が一般的ですが、お使いの国の規制に従ってください。

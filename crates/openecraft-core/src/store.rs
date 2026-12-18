@@ -7,8 +7,9 @@
 //! [`conformance`] suite.
 
 use crate::archive::Conversion;
+use crate::changes::{ChangeSet, Input};
 use crate::fsys::{self, Fs};
-use crate::model::{Page, Project};
+use crate::model::{Page, Project, FORMAT, NEWEST_FORMAT};
 use crate::storage::{self, folder, Files};
 use openecraft_i18n::tr_fmt;
 use std::collections::BTreeSet;
@@ -16,10 +17,14 @@ use std::path::{Path, PathBuf};
 
 pub mod cache;
 pub mod conformance;
+pub mod fold;
+pub mod history;
 pub mod integrity;
 pub mod journal;
 pub mod layout;
+pub mod library_sync;
 pub mod parts_index;
+pub mod replay;
 
 pub use crate::storage::folder::Saved;
 pub use layout::{ProjectFolder, ProjectFolderStore};
@@ -74,6 +79,40 @@ pub fn backup_original(path: &Path, conv: &Conversion, read: Option<&[u8]>) -> R
 /// the bytes of a file as they were read). Refused for a folder at the root of a drive.
 pub fn backup_path(path: &Path, from: u32, read: &[u8]) -> Result<PathBuf, String> {
     if is_folder(path) { layout::backup_path(path, from) } else { Ok(crate::archive::backup_path(path, from, read)) }
+}
+
+/// Whether writing `prj` over a file of the format `from` raises it to the newest format, which
+/// the versions that wrote it cannot open. A file older than [`FORMAT`] was asked about when it
+/// was opened ([`Conversion::converted`]) and does not count.
+pub fn raises(from: u32, prj: &Project) -> bool {
+    (FORMAT..NEWEST_FORMAT).contains(&from) && prj.file_format() == NEWEST_FORMAT
+}
+
+/// The format the project at `path` has on the disk when writing `prj` there raises it
+/// ([`raises`]); none when it does not, or there is no project yet.
+pub fn raised_from(fs: &dyn fsys::FileSystem, path: &Path, prj: &Project) -> Option<u32> {
+    // The disk is read only for a project that needs the newest format.
+    if prj.file_format() != NEWEST_FORMAT {
+        return None;
+    }
+    let from = if layout::is_manifest(path) {
+        layout::format_on_disk(fs, path)?
+    } else {
+        let bytes = fs.read(path).ok()?;
+        if is_split_index(path) { storage::index_format(&bytes)? } else { crate::archive::file_format(&bytes) }
+    };
+    raises(from, prj).then_some(from)
+}
+
+/// Keeps the project at `path`, of the format `from`, as it is on the disk before it is written
+/// over in a newer format, beside it as [`backup_original`] does. Returns the copy.
+pub fn keep_original(path: &Path, from: u32) -> Result<PathBuf, String> {
+    use fsys::FileSystem as _;
+    if is_folder(path) {
+        return layout::keep_original(path, from);
+    }
+    let bytes = fsys::Native.read(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    crate::archive::keep_bytes(path, &bytes, from)
 }
 
 /// A project folder or split project: kept as a copy of its folder.
@@ -137,14 +176,33 @@ impl Changeset {
     /// [`Changeset::between_as`] for a store whose files `present` names: a large record keeps
     /// the file of its own it has there (`storage::split_in`). [`ProjectStore::changes`].
     pub fn between_in(old: Option<&Project>, new: &Project, upgrade: bool, present: storage::Present) -> Result<Changeset, String> {
-        let (mut changed, kept) = storage::split_since_in(new, old, upgrade, present)?;
-        // shortcut: removed found by splitting all of old, O(project); derive from the store's known paths before PR 5
+        let (changed, kept) = storage::split_since_in(new, old, upgrade, present)?;
+        // shortcut: removed found by splitting all of old, O(project); `Changeset::touched_in` splits only what changed
         let before = old.map(|old| storage::split_in(old, present)).transpose()?.unwrap_or_default();
+        Ok(Changeset::assemble(old, new, changed, &kept, before, present))
+    }
+
+    /// [`Changeset::between_in`] after operations that changed the inputs `set` since the store
+    /// held `old` (a fold of the operation journal, plan 3.26 PR 2): only the pages they touched
+    /// are compared and written, and only those pages and the fields that differ of `old` are
+    /// split to find the files that go, so the cost follows what changed, not the project. The
+    /// whole project is compared when `set` does not name the pages ([`touched_pages`]).
+    pub fn touched_in(old: &Project, new: &Project, set: &ChangeSet, present: storage::Present) -> Result<Changeset, String> {
+        let Some(pages) = touched_pages(old, new, set) else { return Changeset::between_in(Some(old), new, false, present) };
+        let (changed, kept) = storage::split_touched_in(new, old, &pages, present)?;
+        let fields = storage::other_fields(new, old);
+        let before = storage::split_scope(old, &pages, &fields, present)?;
+        Ok(Changeset::assemble(Some(old), new, changed, &kept, before, present))
+    }
+
+    /// The changeset of the files `changed` of `new` (the others `kept`) over those `before` of
+    /// `old` that the split of `old` gave for them.
+    fn assemble(old: Option<&Project>, new: &Project, mut changed: Files, kept: &storage::Kept, before: Files, present: storage::Present) -> Changeset {
         let mut gone: BTreeSet<String> = before.keys().filter(|name| !changed.contains_key(*name) && !kept.covers(name)).cloned().collect();
         // Files of the grouped kinds the store has that the split of `old` does not name: a copy of a
         // record a merge left in another file, a record file of an older layout.
         let projects: Vec<&Project> = old.into_iter().chain([new]).collect();
-        gone.extend(storage::grouped_leftovers(&projects, &changed, &kept).into_iter().filter(|name| present(name)));
+        gone.extend(storage::grouped_leftovers(&projects, &changed, kept).into_iter().filter(|name| present(name)));
         // A group file whose last record went stays, empty (`storage::emptied_groups`).
         let emptied = storage::emptied_groups(gone.iter(), &changed);
         gone.retain(|name| !emptied.contains_key(name));
@@ -162,7 +220,7 @@ impl Changeset {
         for (path, content) in changed {
             set.file_set(&path).insert(path, content);
         }
-        Ok(set)
+        set
     }
 
     pub fn is_empty(&self) -> bool {
@@ -178,6 +236,24 @@ impl Changeset {
             &mut self.records
         }
     }
+}
+
+/// The pages operations that changed `set` may have changed between `old` and `new`: those
+/// `set` names, and those added or removed. None when the pages are to be compared whole:
+/// `set` does not know what changed, the rows of the structures changed (every page names its
+/// identifiers by them), or page ids repeat (the pages are kept in the index then).
+pub fn touched_pages(old: &Project, new: &Project, set: &ChangeSet) -> Option<BTreeSet<u64>> {
+    if set.contains(Input::All) || set.contains(Input::Area("structures")) || old.structures.segments != new.structures.segments {
+        return None;
+    }
+    let ids = |prj: &Project| -> Option<BTreeSet<u64>> {
+        let ids: BTreeSet<u64> = prj.pages.iter().map(|pg| pg.id).collect();
+        (ids.len() == prj.pages.len()).then_some(ids)
+    };
+    let (was, now) = (ids(old)?, ids(new)?);
+    let mut pages: BTreeSet<u64> = set.iter().filter_map(|input| if let Input::Page(id) = input { Some(id) } else { None }).collect();
+    pages.extend(was.symmetric_difference(&now));
+    Some(pages)
 }
 
 pub trait ProjectStore {
@@ -210,6 +286,12 @@ pub trait ProjectStore {
     /// in the store (`storage::split_in`).
     fn changes(&self, old: Option<&Project>, new: &Project, upgrade: bool) -> Result<Changeset, String> {
         Changeset::between_in(old, new, upgrade, &|path| self.read_file(path).is_ok_and(|file| file.is_some()))
+    }
+
+    /// [`Changeset::touched_in`] for this store: the changes of operations that changed the
+    /// inputs `set` since the store held `old`.
+    fn touched(&self, old: &Project, new: &Project, set: &ChangeSet) -> Result<Changeset, String> {
+        Changeset::touched_in(old, new, set, &|path| self.read_file(path).is_ok_and(|file| file.is_some()))
     }
 
     /// Whether the files of the store are of an older layout or format, or name other rows than `base`

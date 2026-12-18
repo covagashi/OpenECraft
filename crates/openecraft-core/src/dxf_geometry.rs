@@ -517,7 +517,8 @@ pub fn entities(d: &Drawing, ents: &[Entity], tf: Tf, depth: usize, layer0: &str
             "ATTRIB" if num(e, 70, 0.0) as i32 & 1 != 0 => {}
             "TEXT" | "ATTRIB" => {
                 let h = num(e, 40, 2.5);
-                let aligned = num(e, 72, 0.0) != 0.0 || num(e, 73, 0.0) != 0.0;
+                // Attributes keep their vertical alignment in 74 (73 is their field length).
+                let aligned = num(e, 72, 0.0) != 0.0 || num(e, if kind == "TEXT" { 73 } else { 74 }, 0.0) != 0.0;
                 let base = if aligned && get(e, 11).is_some() { point(e, 11) } else { point(e, 10) };
                 let text = clean_text(get(e, 1).unwrap_or(""));
                 if !text.is_empty() {

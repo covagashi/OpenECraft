@@ -100,10 +100,11 @@ pub fn at_or_below(aspect: Aspect, id: &str, base: &str) -> bool {
 impl Structures {
     /// Renames the rows of the level `old` and those below it, each keeping its id. An
     /// identifier that exists already takes the renamed row's place: it stays (defined,
-    /// when either was) and the renamed row goes.
-    pub fn rename_rows(&mut self, aspect: Aspect, old: &str, new: &str) {
+    /// when either was) and the renamed row goes. Returns the rows that went: their id and the id of the row they joined.
+    pub fn rename_rows(&mut self, aspect: Aspect, old: &str, new: &str) -> Vec<(u64, u64)> {
         let moved: Vec<usize> = (0..self.segments.len()).filter(|&i| self.segments[i].aspect == aspect && renamed(aspect, &self.segments[i].identifier, old, new).is_some()).collect();
         let mut gone = BTreeSet::new();
+        let mut joined = Vec::new();
         for &i in &moved {
             let Some(to) = renamed(aspect, &self.segments[i].identifier, old, new) else { continue };
             let kept = (0..self.segments.len()).find(|j| !moved.contains(j) && self.segments[*j].aspect == aspect && self.segments[*j].identifier == to);
@@ -115,6 +116,7 @@ impl Structures {
                         self.segments[j].description = description;
                     }
                     gone.insert(i);
+                    joined.push((self.segments[i].id, self.segments[j].id));
                 }
                 None => {
                     // A key is a place among the identifiers of one level: one moved to another level loses it.
@@ -132,6 +134,7 @@ impl Structures {
             !gone.contains(&(at - 1))
         });
         self.sort();
+        joined
     }
 
     /// Whether the rows are in the order [`Structures::sort`] gives them, each identifier once.
@@ -183,6 +186,7 @@ impl Project {
             return Err(RenameError::Invalid);
         }
         self.rename_level_texts(aspect, before, after);
+        // A plain rename joins no rows (checked above).
         self.structures.rename_rows(aspect, before, after);
         Ok(())
     }

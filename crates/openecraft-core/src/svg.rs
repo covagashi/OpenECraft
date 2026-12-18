@@ -50,6 +50,20 @@ impl Draw for SvgDraw {
         let _ = writeln!(self.out, "<{tag} points=\"{}\" fill=\"{fill_s}\" {s}/>", pts.join(" "));
     }
 
+    fn curve(&mut self, pieces: &[crate::geom::Cubic], closed: bool, width: f32, ink: Ink, fill: bool) {
+        let Some(first) = pieces.first() else { return };
+        let mut d = format!("M{:.2},{:.2}", first[0].x, first[0].y);
+        for c in pieces {
+            let _ = write!(d, " C{:.2},{:.2} {:.2},{:.2} {:.2},{:.2}", c[1].x, c[1].y, c[2].x, c[2].y, c[3].x, c[3].y);
+        }
+        if closed {
+            d.push_str(" Z");
+        }
+        let fill_s = if fill { color(ink) } else { "none".into() };
+        let s = if fill && width <= 0.0 { String::new() } else { self.stroke(width, ink, false) };
+        let _ = writeln!(self.out, "<path d=\"{d}\" fill=\"{fill_s}\" {s}/>");
+    }
+
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
         let fill_s = if fill { color(ink) } else { "none".into() };
         let s = if fill && width <= 0.0 { String::new() } else { self.stroke(width, ink, false) };

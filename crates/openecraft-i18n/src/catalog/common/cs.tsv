@@ -1,7 +1,9 @@
 # English<TAB>Čeština – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(vše)
 (no entries)	(žádné položky)
+(no part)	(bez artiklu)
 (no structure)	(bez struktury)
+(none)	(žádný)
 (optional)	(volitelné)
 --json needs a JSON object	--json vyžaduje objekt JSON
 3D	3D
@@ -42,6 +44,7 @@ At rest	V klidu
 Automatic	Automaticky
 Automation	Automatizace
 Aux	Pomocné
+Average	Průměr
 Average illuminance	Průměrná osvětlenost
 Barrier	Kryt
 Below	Pod
@@ -77,6 +80,7 @@ Catalog	Katalog
 Catalog id	ID katalogu
 Category	Kategorie
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategorie; \" / \" odděluje její úrovně, např. Motory / Hvězda-trojúhelník
+Centimetre	Centimetr
 Centre point	Střed
 Centred	Na střed
 Certificates	Certifikáty
@@ -120,6 +124,7 @@ Connecting…	Připojování…
 Connection class	Třída spojení
 Connection class {} already exists	Třída spojení {} již existuje
 Connection point	Přípojný bod
+Connection point {}	Přípojný bod {}
 Connection points	Přípojné body
 Connections	Spojení
 Connector	Konektor
@@ -162,6 +167,7 @@ Daylight factor	Činitel denní osvětlenosti
 Default value	Výchozí hodnota
 Degree of protection	Stupeň krytí
 Delete	Odstranit
+Density	Hustota
 Deny	Odepřít
 Depth	Hloubka
 Descending	Sestupně
@@ -184,6 +190,7 @@ Diode	Dioda
 Direction	Směr
 Discard	Zahodit
 Discard changes	Zahodit změny
+Discard the unsaved changes of {}?	Zahodit neuložené změny v {}?
 Disconnector, main switch	Odpojovač, hlavní vypínač
 Display	Zobrazení
 Document	Dokument
@@ -286,6 +293,7 @@ Illuminance of the walls	Osvětlenost stěn
 Image	Obrázek
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importuje hardwarovou konfiguraci PLC z AutomationML (např. exportovanou z TIA Portal): stanice, moduly, adresy, podsítě, spojení portů a komentáře proměnných
+Inch	Palec
 Incomplete	Neúplné
 Input	Vstup
 Insert after this page (default: at the end)	Vložit za tuto stránku (výchozí: na konec)
@@ -337,6 +345,7 @@ Length	Délka
 Letter-code class	Třída písmenného kódu
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Písmena A až Z, další přípustné kódy za | (QA|FC); prázdné: písmena symbolů
 Level	Hladina
+Library items	Položky knihovny
 Lifecycle	Životní cyklus
 Light	Světlý
 Light distribution	Rozložení svítivosti
@@ -375,6 +384,7 @@ Maintenance factor	Udržovací činitel
 Manufacturer	Výrobce
 Manufacturers	Výrobci
 Manufacturing	Výroba
+Markers	Popisy
 Marking	Značení
 Match case	Rozlišovat malá a velká písmena
 Material	Materiál
@@ -382,6 +392,8 @@ Measured at the origin	Měřeno v předávacím místě
 Median {} %	Medián {} %
 Medium	Médium
 Metal carriers meeting at a node are connected	Kovové nosné konstrukce, které se setkávají v uzlu, jsou propojeny
+Metre	Metr
+Millimetre	Milimetr
 Minimum digits of the counter (leading zeros)	Minimální počet číslic čítače (úvodní nuly)
 Missing parameter: {}	Chybí parametr: {}
 Missing value for --{}	Chybí hodnota pro --{}
@@ -432,6 +444,7 @@ No item with id {}	Žádný prvek s ID {}
 No item {}	Žádný prvek {}
 No items to save in {}	Žádné prvky k uložení v {}
 No labeling scheme named {}	Žádné schéma popisování s názvem {}
+No layer {}	Žádná vrstva {}
 No machine {}	Žádný stroj {}
 No macro named {}	Žádné makro s názvem {}
 No observer {}	Žádný pozorovatel {}
@@ -498,6 +511,7 @@ Off	Vypnuto
 On	Zapnuto
 Only rows containing this text	Jen řádky s tímto textem
 Only web and e-mail addresses (http, https, mailto) are links	Odkazy jsou pouze webové a e-mailové adresy (http, https, mailto)
+Open the dialogs again that were open at exit in the reopened project	Ve znovu otevřeném projektu znovu otevřít dialogy otevřené při ukončení
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft je poskytován bez záruky. Jeho výpočty a kontroly podporují projektování; výsledky musí kvalifikovaná osoba ověřit podle platných norem a předpisů.
 Operating pressure	Provozní tlak
@@ -520,6 +534,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	Adresa PLC {} použita na více kartách: {}
 PLC address {} used {} times on card {}	Adresa PLC {} použita {}krát na kartě {}
 PLC card	Karta PLC
+PLC channels	Kanály PLC
 PV array	FV pole
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Balicí jednotka
@@ -595,6 +610,7 @@ Previous page	Předchozí stránka
 Price	Cena
 Price unit	Cenová jednotka
 Privacy	Ochrana soukromí
+Problem	Problém
 Problems	Problémy
 Process engineering	Procesní technika
 Product	Produkt
@@ -758,7 +774,6 @@ Stand-offs	Distanční sloupky
 Standard	Norma
 Standards	Normy
 Start	Začátek
-Start page	Úvodní stránka
 Started	Zahájeno
 State	Stav
 Status	Stav
@@ -805,6 +820,7 @@ Texts	Texty
 The PLC plugin is switched off	Plugin PLC je vypnutý
 The change could not be made an undo step and was not made	Změna se nemohla stát krokem zpět a nebyla provedena
 The doors shown closed (otherwise they are left out and the inside shows)	Dveře zobrazené zavřené (jinak jsou vynechány a je vidět vnitřek)
+The first {} of {} rows	Prvních {} z {} řádků
 The freestanding PV array {} stands outside the plot boundary	Pozemní FV pole {} stojí mimo hranice pozemku
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Oslnění se hodnotí na předpokládaných místech k sezení: v mřížce, vsedě, s pohledem podél obou os místnosti
 The glare rating UGR {} is above its limit of {}	Hodnocení oslnění UGR {} je nad svou mezní hodnotou {}
@@ -859,6 +875,7 @@ Unknown face: {}	Neznámá plocha: {}
 Unknown field: {}	Neznámé pole: {}
 Unknown format: {}	Neznámý formát: {}
 Unknown function definition: {}	Neznámá definice funkce: {}
+Unknown kind of library item: {} (kinds: {})	Neznámý druh položky knihovny: {} (druhy: {})
 Unknown language: {}	Neznámý jazyk: {}
 Unknown macro box	Neznámý rámeček makra
 Unknown node: {}	Neznámý uzel: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Neznámý parametr: {}
 Unknown part: {}	Neznámý artikl: {}
 Unknown property: {}	Neznámá vlastnost: {}
 Unknown report scheme: {}	Neznámé schéma výkazu: {}
+Unknown report step: {}	Neznámý krok výkazu: {}
 Unknown report: {}	Neznámý výkaz: {}
 Unknown scheme: {}	Neznámé schéma: {}
 Unknown segment	Neznámý segment
@@ -931,6 +949,7 @@ page {}	stránka {}
 pcs	ks
 portrait	na výšku
 rejected	zamítnuto
+removed	odebráno
 right	doprava
 spare	rezerva
 strip {} mm, {}	odizolovat {} mm, {}
@@ -949,6 +968,7 @@ yes	ano
 {} is missing at this revision	{} v této revizi chybí
 {} is not a PNG or JPEG image	{} není obrázek PNG ani JPEG
 {} is not defined	{} není definováno
+{} is used by: {}	{} používá: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, rovnoměrnost {}
 {} mm	{} mm

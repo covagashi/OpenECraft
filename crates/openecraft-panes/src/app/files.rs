@@ -45,14 +45,19 @@ impl Keep {
     /// The question whether to upgrade the project `name` of the file format `from`; an
     /// error when no place for the original can be found (the root of a drive).
     pub fn question(&self, name: &str, from: u32) -> Result<String, String> {
+        self.question_to(name, from, FORMAT)
+    }
+
+    /// [`Keep::question`] for the file format `to`.
+    pub fn question_to(&self, name: &str, from: u32, to: u32) -> Result<String, String> {
         let name = io::short_name(name);
         Ok(match self {
             Keep::Backup(path, read) => {
                 let backup = openecraft_core::store::backup_path(std::path::Path::new(path), from, read)?;
-                tr_fmt!("Upgrade {} from file format {} to {}? The original is kept as {}.", name, from, FORMAT, io::short_name(&backup.display().to_string()))
+                tr_fmt!("Upgrade {} from file format {} to {}? The original is kept as {}.", name, from, to, io::short_name(&backup.display().to_string()))
             }
-            Keep::Stays => tr_fmt!("Upgrade {} from file format {} to {}? The original stays as it is.", name, from, FORMAT),
-            Keep::Overwrites => tr_fmt!("Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.", name, from, FORMAT),
+            Keep::Stays => tr_fmt!("Upgrade {} from file format {} to {}? The original stays as it is.", name, from, to),
+            Keep::Overwrites => tr_fmt!("Upgrade {} from file format {} to {}? Saving writes over the original: no backup is kept.", name, from, to),
         })
     }
 

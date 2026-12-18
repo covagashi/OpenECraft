@@ -26,7 +26,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     let prj = demo_project();
 
     let file = dir.join("demo.oec").display().to_string();
-    assert_eq!(write_project(&io, &file, &prj, &mut None), Ok(0));
+    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
     let bytes = std::fs::read(&file).unwrap();
     let (back, _, archive) = read_project(&file, &bytes).unwrap();
     assert!(back == prj && !archive);
@@ -34,7 +34,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     // A split project is read from the folder of its index, whatever was loaded.
     let index = dir.join("split").join("demo.oecp").display().to_string();
     let mut tracked = None;
-    assert_eq!(write_project(&io, &index, &prj, &mut tracked), Ok(0));
+    assert_eq!(write_project(&io, &index, &prj, &mut tracked, None), Ok(0));
     assert!(dir.join("split").join("pages").is_dir() && tracked.is_some());
     // A file another program changed meanwhile is kept and counted.
     let page = dir.join("split").join("pages").join(format!("{}.json", prj.pages[0].id));
@@ -43,7 +43,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     std::fs::write(&page, &openecraft_core::storage::split(&theirs).unwrap()[&format!("pages/{}.json", prj.pages[0].id)]).unwrap();
     let mut ours = prj.clone();
     ours.info.name = "Ours".into();
-    assert_eq!(write_project(&io, &index, &ours, &mut tracked), Ok(1));
+    assert_eq!(write_project(&io, &index, &ours, &mut tracked, None), Ok(1));
     let merged = folder::open(Path::new(&index)).unwrap().0;
     assert_eq!((merged.info.name.as_str(), merged.pages[0].description.as_str()), ("Ours", "Theirs"));
     let prj = merged;
@@ -51,7 +51,7 @@ fn projects_are_read_and_written_by_the_kind_of_their_file() {
     assert!(back == prj && !archive && !conv.converted());
     assert!(read_project(&dir.join("none.oecp").display().to_string(), b"").is_err());
 
-    let zip = openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new());
+    let zip = openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap();
     let (back, _, archive) = read_project("demo.oecz", &zip).unwrap();
     assert!(back == prj && archive);
 }
@@ -134,20 +134,20 @@ fn project_folders_are_opened_and_saved_through_their_manifest() {
     // Saving writes the folder, never the project over the manifest.
     let mut ours = prj.clone();
     ours.info.name = "Ours".into();
-    assert_eq!(write_project(&io, &name, &ours, &mut None), Ok(0));
+    assert_eq!(write_project(&io, &name, &ours, &mut None, None), Ok(0));
     assert!(ProjectFolder::open(&manifest).is_ok() && folder.load().unwrap().project.info.name == "Ours");
 }
 
 #[test]
 fn a_project_of_a_newer_format_is_not_opened() {
-    use openecraft_core::model::{FORMAT, NEWEST_FORMAT};
+    use openecraft_core::model::NEWEST_FORMAT;
     let newer = NEWEST_FORMAT + 1;
     let refused = |err: Option<String>| {
         let err = err.expect("refused");
         assert!(err.contains("newer version") && err.contains(&format!("format {newer}")), "{err}");
     };
     let prj = demo_project();
-    let text = prj.to_json().replacen(&format!("\"format\": {FORMAT},"), &format!("\"format\": {newer},"), 1);
+    let text = prj.to_json().replacen(&format!("\"format\": {NEWEST_FORMAT},"), &format!("\"format\": {newer},"), 1);
     refused(open_project("plant.oec", text.as_bytes()).err());
     // A project folder on disk.
     let dir = temp_dir("io-newer");
@@ -200,12 +200,12 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     let (opened, _, target) = open_folder_target("plant.oecp", files, handle).unwrap();
     assert!(matches!(&target, WebTarget::Folder { dir, index, .. } if dir == "plant/" && index == "plant.oecp"));
     // Unchanged: nothing to write.
-    let (write, _) = target.write(&opened, Vec::new).unwrap();
+    let (write, _) = target.write(&opened, || Ok(Vec::new())).unwrap();
     assert!(matches!(&write, Write::Folder { writes, removes, .. } if writes.is_empty() && removes.is_empty()));
     let mut edited = opened.clone();
     edited.info.description = "Saved back".into();
     edited.pages.pop();
-    let (write, after) = target.write(&edited, Vec::new).unwrap();
+    let (write, after) = target.write(&edited, || Ok(Vec::new())).unwrap();
     let Write::Folder { writes, removes, guards } = &write else { panic!("a folder is written file by file") };
     // The index under its own name, after the files it lists.
     assert_eq!(writes.last().map(|(path, _)| path.as_str()), Some("plant/plant.oecp"));
@@ -228,10 +228,10 @@ fn a_folder_opened_in_the_browser_is_saved_back_file_by_file() {
     assert!(!folder_changed("plant/", &changed).contains("plant/pages"), "names below the project folder");
     assert_eq!(folder_changed("plant/", &["plant/.oecp-save".into()]), folder::save_stopped());
     // A project file is written whole, an archive as an archive.
-    let file = WebTarget::File { handle, archive: false };
-    assert!(matches!(file.write(&edited, Vec::new).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));
-    let archive = WebTarget::File { handle, archive: true };
-    assert!(matches!(archive.write(&edited, || b"PK".to_vec()).unwrap(), (Write::File(bytes), None) if bytes == b"PK"));
+    let file = WebTarget::File { handle, archive: false, format: 8 };
+    assert!(matches!(file.write(&edited, || Ok(Vec::new())).unwrap(), (Write::File(bytes), None) if bytes == edited.to_json().into_bytes()));
+    let archive = WebTarget::File { handle, archive: true, format: 8 };
+    assert!(matches!(archive.write(&edited, || Ok(b"PK".to_vec())).unwrap(), (Write::File(bytes), None) if bytes == b"PK"));
 }
 
 #[test]
@@ -247,12 +247,12 @@ fn a_browser_save_beside_an_index_another_program_rewrote_is_refused() {
 
 #[test]
 fn a_save_over_a_project_file_of_a_newer_format_is_refused() {
-    use openecraft_core::model::{FORMAT, NEWEST_FORMAT};
+    use openecraft_core::model::NEWEST_FORMAT;
     let dir = temp_dir("io-save-newer");
     let file = dir.join("plant.oec");
-    let newer = demo_project().to_json().replacen(&format!("\"format\": {FORMAT},"), &format!("\"format\": {},", NEWEST_FORMAT + 1), 1);
+    let newer = demo_project().to_json().replacen(&format!("\"format\": {NEWEST_FORMAT},"), &format!("\"format\": {},", NEWEST_FORMAT + 1), 1);
     std::fs::write(&file, &newer).unwrap();
-    let err = write_project(&FileIo::default(), &file.display().to_string(), &demo_project(), &mut None).unwrap_err();
+    let err = write_project(&FileIo::default(), &file.display().to_string(), &demo_project(), &mut None, None).unwrap_err();
     assert!(err.contains("newer version"), "{err}");
     assert_eq!(std::fs::read_to_string(&file).unwrap(), newer);
 }
@@ -324,7 +324,7 @@ fn a_browser_save_of_whole_page_files_writes_the_pages_and_the_index() {
     use openecraft_core::storage::{graphics, join, split, INDEX};
     let mut prj = demo_project();
     let id = prj.new_id();
-    prj.pages[1].shapes.push(Shape { id, ..Default::default() });
+    prj.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
     // The files of layout 3: each page whole in its page file.
     let mut old = split(&prj).unwrap();
     for drawn in old.keys().filter(|name| name.ends_with(graphics::EXT)).cloned().collect::<Vec<_>>() {
@@ -340,7 +340,7 @@ fn a_browser_save_of_whole_page_files_writes_the_pages_and_the_index() {
     assert!(join(&old).unwrap().0 == prj);
     // The drawing of a page deleted and nothing else: the shapes stay gone.
     let mut edited = prj.clone();
-    edited.pages[1].shapes.clear();
+    edited.pages[1].graphics_mut().shapes_mut().clear();
     let new = split(&edited).unwrap();
     let (_, after) = folder_write("", "p.oecp", &old, new.clone());
     assert!(join(&after).unwrap().0 == edited);
@@ -376,4 +376,112 @@ fn a_project_folder_read_to_compare_or_insert_keeps_no_open_cache() {
         open_project(&name, b"").unwrap();
         assert!(cache.is_dir(), "an open to edit writes the open cache");
     });
+}
+
+/// A project folder whose first page has a damaged graphics file (a bad merge), opened.
+fn damaged_folder(name: &str) -> (std::path::PathBuf, Project) {
+    let dir = temp_dir(name);
+    let mut prj = demo_project();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &prj).unwrap();
+    std::fs::write(dir.join("plant").join(openecraft_core::storage::graphics::path(prj.pages[0].id)), b"{\"shapes\": [{\"id\": ").unwrap();
+    let loaded = openecraft_core::store::ProjectFolderStore::open(&manifest).unwrap().load().unwrap().project;
+    (dir, loaded)
+}
+
+/// Review of PR 9: Save as a project file of a project whose drawing cannot be read fails, never
+/// an empty file reported as saved.
+#[test]
+fn save_as_oec_of_a_drawing_that_cannot_be_read_fails_and_writes_nothing() {
+    let (dir, loaded) = damaged_folder("io-save-damaged");
+    let file = dir.join("Plant.oec");
+    let err = write_project(&FileIo::default(), &file.display().to_string(), &loaded, &mut None, None).unwrap_err();
+    assert!(err.contains(&openecraft_core::storage::graphics::path(loaded.pages[0].id)), "{err}");
+    assert!(!file.exists(), "no file written");
+}
+
+#[test]
+fn a_project_folder_is_read_beside_the_window_and_a_file_at_once() {
+    let dir = temp_dir("io-beside");
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &demo_project()).unwrap();
+    assert!(reads_beside(&manifest.display().to_string()));
+    assert!(!reads_beside(&dir.join("plant.oec").display().to_string()));
+    assert!(!reads_beside("drawing.dxf"));
+}
+
+#[test]
+fn the_auto_backup_keeps_the_older_project_file_when_it_is_saved_over() {
+    use openecraft_core::settings::{with_levels, Levels, AUTO_BACKUP};
+    let dir = temp_dir("io-backup");
+    let io = FileIo::default();
+    let file = dir.join("plant.oec").display().to_string();
+    let backup = format!("{file}.bak");
+    let mut prj = demo_project();
+    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    let first = std::fs::read(&file).unwrap();
+    // Without the setting no backup is kept.
+    prj.info.name = "Second".into();
+    assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+    assert!(!Path::new(&backup).exists());
+    let second = std::fs::read(&file).unwrap();
+    assert_ne!(first, second);
+    let user = Levels { user: [(AUTO_BACKUP.to_string(), "true".to_string())].into_iter().collect(), ..Levels::default() };
+    with_levels(user, || {
+        prj.info.name = "Third".into();
+        assert_eq!(write_project(&io, &file, &prj, &mut None, None), Ok(0));
+        assert_eq!(std::fs::read(&backup).unwrap(), second, "the file before the save");
+        assert_ne!(std::fs::read(&file).unwrap(), second);
+        // A new file has nothing to keep.
+        assert_eq!(keep_backup(&dir.join("new.oec").display().to_string(), true), Ok(None));
+    });
+    assert_eq!(keep_backup(&file, false), Ok(None));
+}
+
+#[test]
+fn the_dialogs_of_projects_templates_and_libraries_start_in_the_default_folders() {
+    use openecraft_core::settings::{with_levels, Levels, LIBRARIES_FOLDER, PROJECTS_FOLDER, TEMPLATES_FOLDER};
+    let projects = temp_dir("io-projects-folder").display().to_string();
+    let templates = temp_dir("io-templates-folder").display().to_string();
+    assert_eq!(Purpose::Project.start_folder(), None);
+    let user = Levels { user: [(PROJECTS_FOLDER, projects.as_str()), (TEMPLATES_FOLDER, templates.as_str())].into_iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Levels::default() };
+    with_levels(user, || {
+        for purpose in [Purpose::Project, Purpose::ProjectInWindow, Purpose::Compare, Purpose::Subproject] {
+            assert_eq!(purpose.start_folder().as_deref(), Some(projects.as_str()), "{purpose:?}");
+        }
+        assert_eq!(Purpose::ProjectTemplate.start_folder().as_deref(), Some(templates.as_str()));
+        assert_eq!(Purpose::Forms.start_folder().as_deref(), Some(templates.as_str()));
+        assert_eq!(Purpose::Parts.start_folder(), None, "no folder of libraries is set");
+        assert_eq!(Purpose::Image.start_folder(), None, "a picture has no default folder");
+        assert_eq!(projects_folder().as_deref(), Some(projects.as_str()));
+    });
+    assert_eq!(Purpose::Macros.default_folder(), Some(LIBRARIES_FOLDER));
+}
+
+#[test]
+fn a_save_in_the_editor_names_the_editor_whatever_the_last_step_was() {
+    let dir = temp_dir("io-save-writer");
+    let mut prj = demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let manifest = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    // The last step came from the assistant; the user then saves over the folder.
+    let mut writer = Writer::editor();
+    writer.set_origin(Origin::Mcp);
+    writer.command = "rename_symbol".into();
+    let mut ours = prj.clone();
+    ours.symbols[prj.symbols.len() - 1].name = "X saved".into();
+    assert_eq!(write_project(&FileIo::default(), &manifest.display().to_string(), &ours, &mut None, Some(&mut writer)), Ok(0));
+    let mut found = Vec::new();
+    for client in std::fs::read_dir(dir.join("plant/history")).unwrap().flatten() {
+        for segment in std::fs::read_dir(client.path()).unwrap().flatten() {
+            for text in std::fs::read_to_string(segment.path()).unwrap().lines() {
+                let line: openecraft_core::store::history::Line = serde_json::from_str(text).unwrap();
+                found.push((line.front_end, line.command));
+            }
+        }
+    }
+    assert_eq!(found, [("editor".to_string(), "save".to_string())]);
 }

@@ -204,6 +204,12 @@ Anreihungen, Räume des Gebäudes mit ihren bodenstehenden Geräten und Rohrtras
   Die Schaltschranklegende listet nach den Betriebsmitteln jede Schiene, jeden Kanal
   und jedes Sammelschienensystem mit Artikelnummer, Querschnitt (Breite × Höhe) und
   Zuschnittlänge auf.
+- Eine Aufbauplanseite kann eine Fläche allein zeigen (`set_page --mounting_face door`,
+  `all` wieder alle Flächen): nur den Teil der Fläche, den ihre Betriebsmittel
+  einnehmen, mit 40 mm Rand, gestrichelt und im größeren Maßstab, der passt, und unter
+  jedem Betriebsmittel sein Beschriftungsschild mit dem Text der Eigenschaft
+  *Schildtext* (`device.legend`, Zeilen durch `|` getrennt), damit eine
+  Tür mit Leuchtmeldern und Schaltern mit lesbaren Schildern gedruckt werden kann.
 - Seiten mit Modellansicht (*Neue Seite mit Modellansicht*): das Gehäuse, oder mit *Ganze
   Anreihung* die daran angereihten Gehäuse, in 3D als flach schattierte Polygone
   gezeichnet, so dass PDF, SVG und DXF den gebauten Schaltschrank zeigen. Eine Seite

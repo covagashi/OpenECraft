@@ -52,8 +52,8 @@ fn plugin_commands_wait_for_a_project() {
     app.closed = true;
     assert!(!app.plugin_command_enabled(&command));
     app.start_plugin_command(command.clone());
-    assert!(app.plugins_ui.command.is_none() && app.plugins_ui.result.is_none(), "nothing runs on the empty project behind File › Start");
-    // A command that needs no project runs behind File › Start too.
+    assert!(app.plugins_ui.command.is_none() && app.plugins_ui.result.is_none(), "nothing runs on the empty project behind the welcome page");
+    // A command that needs no project runs behind the welcome page too.
     let free = app.plugins.command("list_numbering_schemes").cloned().expect("a command without a project");
     assert!(app.plugin_command_enabled(&free));
     app.start_plugin_command(free);

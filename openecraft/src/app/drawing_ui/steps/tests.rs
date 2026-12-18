@@ -467,3 +467,70 @@ fn a_device_whose_tag_has_spaces_is_renamed() {
     one_step(&mut session, "rename_device", |s| run(s, Step::RenameDevice(format!("{old} "), new.clone())));
     assert!(session.prj.all_tags().contains(&new));
 }
+
+#[test]
+fn the_line_type_table_is_one_step_when_the_gesture_ends() {
+    let mut session = session();
+    let start = project(&session);
+    let mut rows = vec![graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.0], ..Default::default() }];
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    rows[0].length = 8.0;
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    let rev = session.history.rev;
+    session.commit(true);
+    assert_eq!(session.history.rev, rev + 1);
+    assert_eq!(session.prj.line_types, rows);
+    session.undo();
+    assert_eq!(project(&session), start);
+}
+
+/// #768 review: a pattern edited in the Layers pane gives the shapes and layers of the line type the look older versions
+/// draw, as `set_line_type` does, so that they keep it when the line type is removed.
+#[test]
+fn a_pattern_edited_in_the_pane_updates_the_look_of_older_versions() {
+    let mut session = session();
+    edit(&mut session, |prj| {
+        prj.line_types.push(graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.5], ..Default::default() });
+        let mut layer = Layer::new("Long lines");
+        layer.set_line_type("Long", &prj.line_types);
+        prj.layers.push(layer);
+        let id = prj.new_id();
+        let mut s = Shape { id, a: openecraft_core::geom::p(20.0, 20.0), b: openecraft_core::geom::p(60.0, 20.0), ..Default::default() };
+        graphics::set_shape_line_type(&mut s, "Long", &prj.line_types);
+        prj.pages[0].graphics_mut().shapes_mut().push(s);
+    });
+    let dashed = |session: &Session| (session.prj.pages[0].graphics().shapes().last().unwrap().dashed, graphics::layer(&session.prj, "Long lines").unwrap().line_type);
+    assert_eq!(dashed(&session), (true, graphics::LineType::Dashed));
+    let mut rows = session.prj.line_types.clone();
+    rows[0].pattern = vec![3.0];
+    run(&mut session, Step::OpenLineTypes(rows.clone()));
+    session.commit(true);
+    assert_eq!(session.prj.line_types, rows);
+    assert_eq!(dashed(&session), (false, graphics::LineType::Solid));
+    // A length the table refuses changes nothing.
+    rows[0].length = graphics::MAX_PATTERN + 1.0;
+    refused(&mut session, Step::OpenLineTypes(rows));
+}
+
+#[test]
+fn a_region_value_is_one_step_of_update_region_and_checked_by_it() {
+    use openecraft_core::model::properties::{ObjectClass, PropDef};
+    use openecraft_core::model::region::Region;
+    let mut session = session();
+    let page = session.prj.pages.iter().position(|pg| pg.kind == PageKind::Schematic).expect("a schematic page");
+    let id = 987_654_000;
+    edit(&mut session, |prj| {
+        openecraft_core::properties::define(prj, PropDef { key: "user.zone".into(), name: "Zone".into(), class: ObjectClass::Function, inherit_from_region: true, ..Default::default() }).unwrap();
+        let polygon = vec![openecraft_core::geom::p(10.0, 10.0), openecraft_core::geom::p(60.0, 10.0), openecraft_core::geom::p(60.0, 50.0)];
+        prj.pages[page].regions.push(Region { id, polygon, ..Default::default() });
+    });
+    let value = |s: &Session| s.prj.pages[page].regions.iter().find(|r| r.id == id).unwrap().values.get("user.zone").cloned();
+    one_step(&mut session, "update_region", |s| run(s, Step::RegionValue { page, id, key: "user.zone".into(), value: "Z1".into() }));
+    assert_eq!(value(&session).as_deref(), Some("Z1"));
+    // A key that is no property taking region values, and a region that is gone, change nothing.
+    refused(&mut session, Step::RegionValue { page, id, key: "user.nothing".into(), value: "x".into() });
+    refused(&mut session, Step::RegionValue { page, id: id + 1, key: "user.zone".into(), value: "x".into() });
+    // An empty value removes it.
+    one_step(&mut session, "update_region", |s| run(s, Step::RegionValue { page, id, key: "user.zone".into(), value: String::new() }));
+    assert_eq!(value(&session), None);
+}

@@ -2,12 +2,13 @@
 
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use crate::session::{FollowUp, Session};
-use egui::{Color32, Key, KeyboardShortcut, Modifiers, RichText};
+use egui::{Key, KeyboardShortcut, Modifiers, RichText};
 use openecraft_parts::{date_from_unix, to_csv, PartFilter};
 use openecraft_parts::portal::{AttachmentKind, Role};
 use openecraft_ui::client::{Reply, ServerClient};
 use openecraft_ui::io::{short_name, FileIo, FileKind, Loaded};
 use openecraft_ui::logos::Logos;
+use openecraft_ui::style;
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind};
 
 /// What a file is opened for.
@@ -261,7 +262,7 @@ impl ManagerApp {
                             } else {
                                 tr_fmt!("{} ({})", u.name, tr(u.role.title()))
                             };
-                            ui.label(RichText::new(text).color(Color32::from_rgb(60, 160, 90)));
+                            ui.label(RichText::new(text).color(style::colors(ui.visuals().dark_mode).ok));
                             if ui.add_enabled(!self.client.busy(), egui::Button::new(tr("Sign out"))).on_hover_text(tr("Ends the session and forgets the token")).clicked() {
                                 self.client.sign_out(&ctx);
                             }
@@ -277,7 +278,7 @@ impl ManagerApp {
                             openecraft_ui::portal::access_sign_in(ui, &mut self.client);
                         }
                         None => {
-                            ui.label(RichText::new(tr("read-only server")).color(Color32::from_rgb(220, 140, 0)))
+                            ui.label(RichText::new(tr("read-only server")).color(style::colors(ui.visuals().dark_mode).warning))
                                 .on_hover_text(tr("Start openecraft-parts-server with --token to allow changes"));
                         }
                     }
@@ -400,7 +401,7 @@ impl ManagerApp {
             let refs: Vec<_> = self.session.parts.iter().collect();
             let before = self.session.selected().map(String::from);
             let mut selected = before.clone();
-            pe::part_tree(ui, "parts", &refs, &self.filter, &mut selected);
+            pe::part_tree(ui, "parts", &refs, &self.filter, &Default::default(), &mut selected);
             if selected != before {
                 self.open(selected);
             }
@@ -430,8 +431,8 @@ impl ManagerApp {
         ui.horizontal(|ui| {
             ui.heading(&d.part.number);
             match (&d.original, dirty) {
-                (None, _) => ui.label(RichText::new(tr("new part, not saved")).color(Color32::from_rgb(220, 140, 0))),
-                (Some(_), true) => ui.label(RichText::new(tr("changed, not saved")).color(Color32::from_rgb(220, 140, 0))),
+                (None, _) => ui.label(RichText::new(tr("new part, not saved")).color(style::colors(ui.visuals().dark_mode).warning)),
+                (Some(_), true) => ui.label(RichText::new(tr("changed, not saved")).color(style::colors(ui.visuals().dark_mode).warning)),
                 (Some(_), false) => ui.weak(tr("saved")),
             };
             if let Some(original) = d.original.as_ref().filter(|o| **o != d.part.number) {
@@ -487,7 +488,7 @@ impl ManagerApp {
         // Parts the caller may not change are shown, not edited.
         let editable = may_change && !self.client.busy();
         if !may_change {
-            ui.colored_label(Color32::from_rgb(220, 140, 0), tr("Read only: sign in with a user who may change parts of this manufacturer"));
+            ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr("Read only: sign in with a user who may change parts of this manufacturer"));
         }
         let picked = ui.add_enabled_ui(editable, |ui| pe::part_editor(ui, &mut d.part, &mut self.editor, &numbers, duplicate)).inner;
         if let Some(kind) = picked {
@@ -592,7 +593,7 @@ impl ManagerApp {
                 }
                 Err(problem) => {
                     ui.add_enabled(false, egui::Button::new(tr("✔ Save")));
-                    ui.colored_label(Color32::from_rgb(220, 140, 0), tr(problem));
+                    ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr(problem));
                 }
             }
             if let Some(id) = d.original.clone() {
@@ -688,7 +689,7 @@ impl ManagerApp {
                 self.confirm = Some(Confirm::DeleteUser(d.name.clone()));
             }
             if let Some(p) = problem {
-                ui.colored_label(Color32::from_rgb(220, 140, 0), tr(p));
+                ui.colored_label(style::colors(ui.visuals().dark_mode).warning, tr(p));
             }
         });
     }
@@ -773,7 +774,7 @@ impl eframe::App for ManagerApp {
         egui::Panel::top("connection").show(ui, |ui| self.connection_bar(ui));
         egui::Panel::top("toolbar").show(ui, |ui| self.toolbar(ui));
         egui::Panel::bottom("status").show(ui, |ui| {
-            let color = if self.client.failed() { Color32::from_rgb(220, 60, 60) } else { ui.visuals().text_color() };
+            let color = if self.client.failed() { style::colors(ui.visuals().dark_mode).error } else { ui.visuals().text_color() };
             ui.label(RichText::new(&self.client.status).color(color));
         });
         if self.view == View::Users && !self.is_admin() {

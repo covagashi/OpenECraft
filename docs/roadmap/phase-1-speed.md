@@ -44,7 +44,7 @@ canvas, the views or the speed of the current model and need no migration.
 
 | Item | Built on the current model | Moves in |
 | --- | --- | --- |
-| [1.8](#1-8) cross-probing | Finds the device by tag in each view | [2.19](phase-2-object-model.md#2-19): by ObjectId and placement |
+| [1.8](#1-8) cross-probing | Found the device by tag in each view | Moved in [2.19](phase-2-object-model.md#2-19): by ObjectId and placement |
 | [1.10](#1-10) PLCnext export, [1.11](#1-11) wire machine exports | Exporters over today's rows | [3.22](phase-3-project-file.md#3-22): export profiles and stable IDs |
 | [1.13](#1-13) DXF / DWG blocks as symbols | Symbols and tags as today's text | [3.22](phase-3-project-file.md#3-22) (import mapping, dry run) with [3.4](phase-3-project-file.md#3-4) (symbols as library items) |
 | [1.23](#1-23) layer manager, [1.24](#1-24) plot styles | Layers and plot styles in the project settings | [3.4](phase-3-project-file.md#3-4): library items, sort keys of [2.15](phase-2-object-model.md#2-15) |

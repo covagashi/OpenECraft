@@ -52,7 +52,8 @@ fn numbering_of_wires_devices_and_pages() {
     let per_wire = run(&mut s, "set_wire_numbering", json!({ "per": "Wire" })).unwrap();
     assert_eq!((per_wire["per"].as_str(), per_wire["scheme"].as_str()), (Some("wire"), Some("format")));
     assert!(run(&mut s, "renumber_wires", json!({})).unwrap()["renumbered"].as_u64().unwrap() > 0);
-    let numbers: Vec<String> = s.project().unwrap().pages.iter().flat_map(|p| &p.wires).map(|w| w.number.clone()).filter(|n| !n.is_empty()).collect();
+    let numbers: Vec<String> = s.project().unwrap().pages.iter().flat_map(|p| &p.conn_defs).map(|c| c.number.clone()).filter(|n| !n.is_empty()).collect();
+    assert!(!numbers.is_empty());
     assert!(numbers.iter().all(|n| n.split_once('.').is_some_and(|(_, c)| c.len() >= 2)), "{numbers:?}");
 
     let plan = run(&mut s, "renumber_devices", json!({ "format": "{letter}{page}{column}", "dry_run": true })).unwrap();

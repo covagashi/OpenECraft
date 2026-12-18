@@ -2,6 +2,8 @@
 
 Les borniers avec bornes à étages et accessoires, les connecteurs, les cartes API avec l'échange vers les outils de programmation d'API, et les repères pour l'atelier.
 
+Une nouvelle borne rejoint avec le numéro suivant le bornier de la dernière borne placée ou sélectionnée ; sans celle-ci, elle commence au numéro 1 un nouveau bornier avec le prochain repère libre (`-X2` quand `-X1` existe), nommé selon le format des repères d'appareil du projet.
+
 ## Éditeur de borniers
 
 Ordre des bornes (monter / descendre, trier ; `move_terminal` place une borne devant une autre, et une nouvelle borne prend sa place parmi ses voisines selon sa désignation), renumérotation 1 … n,
@@ -51,9 +53,13 @@ vérification signale une désignation avec des étages des deux endroits, un bl
 bornes au même étage et un étage du fichier de projet qui n'est pas de 1 à 9 (il compte comme aucun étage, comme
 0 ; un étage qui n'est pas un nombre entier jusqu'à 255 disparaît à l'enregistrement). Un pont appartient à la clé d'une borne et relie exactement les
 bornes de ses clés, aussi sur un même étage d'un bloc à l'autre ; il suit sa borne vers
-un autre étage, sauf si un autre symbole garde l'ancienne clé. Dans la fenêtre des
-borniers et le champ *Étage de borne*, une désignation avec des étages sur ses symboles
-reçoit le nouvel étage sur le symbole, toute autre par le bornier, comme avant. La
+un autre étage, sauf si un autre symbole garde l'ancienne clé. Dans la fenêtre des borniers et le champ *Étage de borne*, une borne dont une autre
+borne du schéma a aussi la désignation reçoit le nouvel étage sur son propre symbole, de
+sorte que des bornes placées comme `3`, `3`, `3` deviennent une à une les étages d'un
+bloc (un placement supplémentaire d'une borne est la même borne) ; une désignation avec
+des étages sur ses symboles le reçoit sur le symbole de la ligne, toute autre par le
+bornier, comme avant. Une désignation qui tient son étage du bornier le garde là :
+l'étage 1 le reprend d'abord. La
 renumérotation et la copie d'un bloc gardent ses étages sous un même numéro, et la liste
 des révisions nomme un étage modifié. Un bornier placé en entier dans l'implantation
 prend la longueur de ses blocs après un changement d'étage (`set_terminal`, `set_properties`, `place_symbol`,
@@ -105,7 +111,8 @@ le plan de bornes nomme les deux conducteurs d'un côté.
 Les **désignations des points de connexion** d'une borne (p. ex. `a` / `b`, `a` … `d` sur la
 borne à quatre points de connexion) se saisissent dans *Propriétés › Points de connexion*
 et sont dessinées aux extrémités de ses conducteurs, placées comme celles des autres
-symboles ; dans les rapports, le numéro de borne reste la désignation (#796).
+symboles ; les rapports et les listes nomment un point de connexion désigné après le numéro
+de borne (`-X1:3:a`), un point sans désignation comme avant (`-X1:3`) (#796).
 
 ## Connecteurs
 

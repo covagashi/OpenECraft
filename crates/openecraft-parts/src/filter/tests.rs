@@ -216,3 +216,14 @@ fn side_openings_of_an_enclosure_and_the_frames_that_go_into_them() {
     assert_eq!(opening_size(&frame), Some([202.0, 85.0]));
     assert_eq!(opening_size(&Part { tech_data: "Opening: 0 x 85".into(), ..Default::default() }), None);
 }
+
+#[test]
+fn the_category_tree_ranks_the_categories_it_names_first_in_its_order() {
+    let order = CategoryOrder::parse(" Mechanics ;\nrelays, contactors\n\n;Fluid power");
+    assert!(!order.is_empty() && CategoryOrder::parse(" ; \n").is_empty());
+    assert_eq!(order.rank(&["Mechanics"]), 0);
+    assert_eq!(order.rank(&["Relays, contactors", "Relais, Schütze"]), 1, "by its stored name");
+    assert_eq!(order.rank(&["x", "FLUID POWER"]), 2, "by its shown name, any case");
+    assert_eq!(order.rank(&["Electrical engineering"]), 3, "not named: after the named ones");
+    assert_eq!(CategoryOrder::default().rank(&["Mechanics"]), 0);
+}

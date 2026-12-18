@@ -1215,7 +1215,7 @@ fn output_voltage(prj: &Project, tag: &str) -> Option<f32> {
 pub fn sources(prj: &Project) -> Vec<Source> {
     let h = &prj.inspection.header;
     let mut out: Vec<Source> = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for s in &pg.symbols {
             let kind = kind_of_symbol(&s.sym);
             if !matches!(kind, Some(FnKind::PowerSupply | FnKind::Transformer)) || s.tag.is_empty() || out.iter().any(|o| o.device == s.tag) {

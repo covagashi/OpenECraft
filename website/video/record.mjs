@@ -48,7 +48,7 @@ const sounds = {};
 for (const name of Object.keys(texts)) sounds[name] = { wav: readFileSync(join(here, AUDIO, name + ".mp3")), seconds: lengths[name] };
 
 const profile = join(here, "edge-profile-record");
-rmSync(profile, { recursive: true, force: true });
+rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 500 });
 mkdirSync(profile, { recursive: true });
 const edge = spawn(EDGE, [
     "--headless=new", "--lang=en-US", "--accept-lang=en-US,en", `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, `--window-size=${VW + FRAME[0]},${VH + FRAME[1]}`,
@@ -144,6 +144,31 @@ async function click(x, y, ms = 550) {
     await dispatch("mouseReleased", { button: "left", buttons: 0, clickCount: 1 });
     await sleep(250);
 }
+// A click with the Shift key held: a push button of the simulation stays pressed.
+async function shiftClick(x, y, ms = 550) {
+    const shift = (type, modifiers) => page.call("Input.dispatchKeyEvent", { type, key: "Shift", code: "ShiftLeft", windowsVirtualKeyCode: 16, nativeVirtualKeyCode: 16, modifiers });
+    await move(x, y, ms);
+    await shift("rawKeyDown", 8);
+    await dispatch("mouseMoved", { modifiers: 8 });
+    await sleep(250);
+    await dispatch("mousePressed", { button: "left", buttons: 1, clickCount: 1, modifiers: 8 });
+    await sleep(200);
+    await dispatch("mouseReleased", { button: "left", buttons: 0, clickCount: 1, modifiers: 8 });
+    await sleep(250);
+    await shift("keyUp", 0);
+}
+// A double click (in a 3D view: look there).
+async function twice(x, y, ms = 400) {
+    await move(x, y, ms);
+    await sleep(200);
+    for (const clickCount of [1, 2]) {
+        await dispatch("mousePressed", { button: "left", buttons: 1, clickCount });
+        await sleep(50);
+        await dispatch("mouseReleased", { button: "left", buttons: 0, clickCount });
+        await sleep(70);
+    }
+    await sleep(1400);
+}
 async function drag(x0, y0, x1, y1, button = "left", ms = 1200) {
     await move(x0, y0, 500);
     await dispatch("mousePressed", { button, buttons: button === "left" ? 1 : 2, clickCount: 1 });
@@ -221,14 +246,17 @@ async function count(x, y, w, h, rgb, near = 50) {
     return found;
 }
 
-// Before the recording: the UI scale of the editor (in a window wider than 1280 the
-// ribbon shows its View tab whole, with the menu at this place), ...
+// Before the recording: the UI scale of the editor (View, Appearance, UI scale; the
+// button stands at another place in a window of another width), ...
 if (SCALE !== 1) {
     await click(211, 37, 200);
     await sleep(500);
-    await click(1625, 87, 200);
-    await sleep(500);
-    await click(1612, 115 + 24 * SCALES.indexOf(SCALE), 200);
+    const appearance = SCALE * 1280 > 2200 ? 2403 : 1675;
+    await click(appearance, 67, 200);
+    await sleep(700);
+    await click(appearance + (appearance > 2000 ? -125 : 3), 161, 200);
+    await sleep(700);
+    await click(appearance + (appearance > 2000 ? 58 : 185), 161 + 24 * SCALES.indexOf(SCALE), 200);
     await sleep(1200);
     zoom = SCALE;
     mouse = { x: mouse.x / zoom, y: mouse.y / zoom };
@@ -242,7 +270,7 @@ await click(325, 300, 200);
 await sleep(2500);
 await click(998, 597, 200);
 await sleep(400);
-await click(1032, 648, 200);
+await click(1032, 546, 200);
 await sleep(400);
 await click(24, 37, 200);
 await move(640, 420, 200);
@@ -253,7 +281,7 @@ const video = await import(pathToFileURL(join(here, "video-" + NAME + ".mjs")).h
 // For a video that shows more than the editor: scripts in its page (`js`) and the
 // protocol of the browser (`call`), e.g. to give a file to the dialog of File > Open.
 const browser = { js: page.js, call: page.call, here };
-if (video.prepare) await video.prepare({ ...browser, move, click, drag, key, type, zoomAt, scroll, sleep, shot, count, log, mode });
+if (video.prepare) await video.prepare({ ...browser, move, click, shiftClick, twice, drag, key, type, zoomAt, scroll, sleep, shot, count, log, mode });
 
 // ---- the recording --------------------------------------------------------------------------
 const frames = [];
@@ -295,7 +323,7 @@ async function say(name, actions = async () => {}) {
 // The last frame the browser sent: what the recording shows at this moment.
 const frame = name => writeFileSync(join(outDir, name + ".jpg"), frames.at(-1).data);
 await sleep(700);
-await video.play({ ...browser, say, move, click, drag, key, type, zoomAt, scroll, sleep, shot, count, log, frame, mode, lengths });
+await video.play({ ...browser, say, move, click, shiftClick, twice, drag, key, type, zoomAt, scroll, sleep, shot, count, log, frame, mode, lengths });
 await sleep(800);
 await page.call("Page.stopScreencast");
 if (mode === "check") await shot("check-end");

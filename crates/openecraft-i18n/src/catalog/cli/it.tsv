@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Applica un modello di struttura: gli aspetti delle pagine, i suoi identificatori e i codici dei suoi aspetti di pagina (tipi di documento)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Approva un utente registrato sul server degli articoli, così che possa accedere (solo amministratori)
 Archive file (.oecz)	File di archivio (.oecz)
-Author of comments without one (default: the user name)	Autore dei commenti senza autore (predefinito: il nome utente)
+Author of comments without one (default: the setting project.identity, else the user name)	Autore dei commenti senza autore (predefinito: l'impostazione project.identity, altrimenti il nome utente)
 AutomationML file	File AutomationML
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Prima di un merge di una cartella di progetto o di un progetto suddiviso in git, dopo git fetch o dopo un pull fermatosi sul file client e interrotto: se l'altro lato ha preso anch'esso il numero client di questa copia di lavoro (due copie che lo hanno preso prima di qualsiasi push), questa copia prende un nuovo numero e rinumera i suoi oggetti non inviati (che la base di merge con la revisione indicata non ha: anche gli oggetti inviati solo a un altro ramo vengono rinumerati), con tutti i riferimenti a essi; fare commit dei file modificati, poi il merge (git pull --no-rebase: un rebase riapplica i commit precedenti alla rinumerazione)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Area di lavoro integrata: schematic, panel, wiring, mounting, review, preplanning, simulation o lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Elimina un articolo dal server articoli
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Elimina un modello dell'utente dalla cartella dei modelli (uno incluso con lo stesso nome torna disponibile)
 Deletes a user of the parts server (administrators only)	Elimina un utente del server articoli (solo amministratori)
 Descending order	Ordine decrescente
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	File di dizionario al posto di quello del dizionario di sistema (OPENECRAFT_DICTIONARY o dictionary.csv nella cartella dei dati)
 Description (default: the one the workspace has)	Descrizione (predefinita: quella dell'area di lavoro)
 Description of the copy (default: the one of the workspace)	Descrizione della copia (predefinita: quella dell'area di lavoro)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	File di dizionario al posto di quello del dizionario di sistema (OPENECRAFT_DICTIONARY o dictionary.csv nella cartella dei dati)
 Discard unsaved changes of the open project	Ignora le modifiche non salvate del progetto aperto
 Downloads a file of a part from the parts server	Scarica un file di un articolo dal server articoli
 Downloads a file version from the vault	Scarica una versione di file dal vault
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Nome di un modell
 Name of the copy and its file (one project only), without the characters file systems refuse	Nome della copia e del suo file (un solo progetto), senza i caratteri che i file system rifiutano
 Name of the importer (default: chosen by the extension)	Nome dell'importatore (predefinito: scelto in base all'estensione)
 Name of the knowledge vault (default Vault)	Nome del vault (predefinito Vault)
+Name of the pane	Nome del riquadro
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Nome dello schema da scegliere; none = le lettere dei simboli, non verificate
 Name of the template (default: its template name, otherwise the project name)	Nome del modello (predefinito: il suo nome di modello, altrimenti il nome del progetto)
 Name of the workspace	Nome per l'area di lavoro
@@ -305,7 +306,7 @@ Subproject file to write (.oec)	File di sottoprogetto da scrivere (.oec)
 Take the changes over (otherwise only a preview)	Applica le modifiche (altrimenti solo un'anteprima)
 Take the rights of the role away instead	Revoca invece i diritti del ruolo
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Estrae pagine come file di sottoprogetto; restano bloccate qui finché il sottoprogetto non viene reinserito
-Takes the checks switched off and the message levels of a check scheme file	Applica le verifiche disattivate e i livelli dei messaggi di un file di schema di verifica
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Applica le verifiche disattivate e i livelli dei messaggi di un file di schema di verifica a uno schema di verifica del progetto, che il progetto poi usa
 Takes the settings a settings scheme file carries	Applica le impostazioni contenute in un file di schema delle impostazioni
 Target folder id (root for the top folder); default the folder the project was opened from	ID della cartella di destinazione (root per la cartella principale); predefinita la cartella da cui è stato aperto il progetto
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Dati tecnici che devono corrispondere, ad es. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Il pro
 The project is not a project folder or split project	Il progetto non è né una cartella di progetto né un progetto suddiviso
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	Il repository è superficiale, quindi gli oggetti inviati non si possono riconoscere: recuperarne prima la cronologia (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	Lo stato della simulazione in corso: dispositivi con tensione, corrente e potenza, potenziali e i cambi di stato avvenuti finora
+The table a pane of a plugin shows of the open project (the panes: plugins)	La tabella che un riquadro di un plugin mostra del progetto aperto (i riquadri: plugins)
 The value; empty removes the value of the level	Il valore; vuoto rimuove il valore del livello
 This command needs a project: --project <file>	Questo comando richiede un progetto: --project <file>
 This computer keeps no record of its working copies	Questo computer non tiene un registro delle sue copie di lavoro
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Comando sconosciuto: {}
 Unknown example {}: see list_examples	Esempio sconosciuto {}: vedere list_examples
 Unknown format {}: give oec, oecp or oecz	Formato {} sconosciuto: indicare oec, oecp o oecz
 Unknown letter code scheme: {}	Schema di codici letterali sconosciuto: {}
+Unknown pane: {}	Riquadro sconosciuto: {}
 Unknown plugin: {}	Plugin sconosciuto: {}
 Unknown structure template: {}	Modello di struttura sconosciuto: {}
 Unknown template {}: give a built-in one ({}) or a project file	Modello sconosciuto {}: indica uno integrato ({}) o un file di progetto

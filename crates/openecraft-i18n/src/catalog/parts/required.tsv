@@ -35,6 +35,7 @@ All projects	Alle Projekte	Tous les projets	Todos los proyectos
 Allowed groups	Zugelassene Gruppen	Groupes autorisés	Grupos permitidos
 Also groups of groups (Active Directory)	Auch Gruppen von Gruppen (Active Directory)	Aussi les groupes de groupes (Active Directory)	También grupos de grupos (Active Directory)
 Amplifiers, controllers	Verstärker, Regler	Amplificateurs, régulateurs	Amplificadores, reguladores
+An administrator checks and approves the suggestion before the part is added	Ein Administrator prüft den Vorschlag und gibt ihn frei, bevor der Artikel hinzugefügt wird	Un administrateur vérifie la proposition et l'approuve avant que l'article ne soit ajouté	Un administrador revisa la propuesta y la aprueba antes de que el artículo se añada
 Analog sensor	Analoger Sensor	Capteur analogique	Sensor analógico
 Approval of new accounts	Freigabe neuer Konten	Approbation des nouveaux comptes	Aprobación de cuentas nuevas
 Approved user {}	Benutzer {} freigegeben	Utilisateur {} approuvé	Usuario {} aprobado
@@ -154,7 +155,6 @@ Directory groups	Gruppen des Verzeichnisdienstes	Groupes de l'annuaire	Grupos de
 Directory {} exists already. Change it?	Verzeichnisdienst {} existiert bereits. Ändern?	L'annuaire {} existe déjà. Le modifier ?	El directorio {} ya existe. ¿Modificarlo?
 Dirt trap	Schmutzfänger	Filtre anti-impuretés	Colector de suciedad
 Discard the changes	Änderungen verwerfen	Abandonner les modifications	Descartar los cambios
-Discard the unsaved changes of {}?	Die nicht gespeicherten Änderungen von {} verwerfen?	Abandonner les modifications non enregistrées de {} ?	¿Descartar los cambios sin guardar de {}?
 Discontinued	Abgekündigt	Arrêté	Descatalogado
 Display device	Anzeigegerät	Afficheur	Indicador
 Document holder	Schaltplantasche	Porte-documents	Portadocumentos
@@ -252,6 +252,7 @@ Housing accessories, external extension	Gehäusezubehör Außenanbau	Accessoires
 Housing accessories, internal extension	Gehäusezubehör Innenanbau	Accessoires boîtier, extension interne	Anexo interior de accesorios de carcasa
 Hydraulic motors	Hydromotoren	Moteurs hydrauliques	Motores hidráulicos
 Hydraulic tanks	Hydrauliktanks	Réservoirs hydrauliques	Depósitos hidráulicos
+I confirm that the data may be passed on under the stated licence	Ich bestätige, dass die Daten unter der angegebenen Lizenz weitergegeben werden dürfen	Je confirme que les données peuvent être transmises sous la licence indiquée	Confirmo que los datos pueden transmitirse bajo la licencia indicada
 Images (PNG, JPEG, GIF, WebP, SVG)	Bilder (PNG, JPEG, GIF, WebP, SVG)	Images (PNG, JPEG, GIF, WebP, SVG)	Imágenes (PNG, JPEG, GIF, WebP, SVG)
 Import / export	Import / Export	Import / export	Importar / exportar
 Import parts	Artikel importieren	Importer des articles	Importar artículos
@@ -273,6 +274,7 @@ Last sign-in	Letzte Anmeldung	Dernière connexion	Último inicio de sesión
 Legend plate	Bezeichnungsschild	Porte-étiquette	Placa de identificación
 Level detector	Grenzwertgeber	Détecteur de niveau	Detector de nivel
 Level switches	Füllstandsschalter	Interrupteurs de niveau	Interruptor de nivel
+Licence or source	Lizenz oder Quelle	Licence ou source	Licencia o fuente
 Lifter	Heber	Préleveur	Elevador
 Light barrier	Lichtschranke	Barrière lumineuse	Protección fotoeléctrica
 Limit switch	Endschalter	Interrupteur de fin de course	Final de carrera
@@ -327,6 +329,7 @@ No groups	Keine Gruppen	Aucun groupe	Sin grupos
 No open sessions	Keine offenen Sitzungen	Aucune session ouverte	No hay sesiones abiertas
 No projects found	Keine Projekte gefunden	Aucun projet trouvé	No se encontraron proyectos
 No settings file for the level {}	Keine Einstellungsdatei für die Ebene {}	Aucun fichier de réglages pour le niveau {}	Ningún archivo de ajustes para el nivel {}
+No submissions	Keine Vorschläge	Aucune proposition	No hay propuestas
 No users	Keine Benutzer	Aucun utilisateur	Ningún usuario
 Nobody works on a project	Niemand arbeitet an einem Projekt	Personne ne travaille sur un projet	Nadie trabaja en un proyecto
 Non-return valves	Rückschlagventile	Clapets anti-retour	Válvulas de retención
@@ -375,8 +378,10 @@ PV rail connector	PV-Schienenverbinder	Éclisse de rail photovoltaïque	Conector
 Part (source)	Artikel (Quelle)	Source de l'article (article de câble au niveau de la source)	Artículo Origen (artículo de cable en el origen)
 Part (target)	Artikel (Ziel)	Destination de l'article (article de câble au niveau de la destination)	Artículo Destino (artículo de cable en el destino)
 Part files (documents, images, models, macros)	Artikeldateien (Dokumente, Bilder, Modelle, Makros)	Fichiers d'article (documents, images, modèles, macros)	Archivos de artículo (documentos, imágenes, modelos, macros)
+Part {} added	Artikel {} hinzugefügt	Article {} ajouté	Artículo {} añadido
 Part {} exists already	Artikel {} existiert bereits	L'article {} existe déjà	El artículo {} ya existe
 Part {} not found	Artikel {} nicht gefunden	Article {} introuvable	Artículo {} no encontrado
+Part {} removed	Artikel {} entfernt	Article {} retiré	Artículo {} eliminado
 Parts import failed: {}	Artikelimport fehlgeschlagen: {}	Échec de l'import des articles : {}	Error al importar artículos: {}
 Parts per catalog	Artikel je Katalog	Articles par catalogue	Artículos por catálogo
 Parts per manufacturer	Artikel je Hersteller	Articles par fabricant	Artículos por fabricante
@@ -430,12 +435,15 @@ Reader	Leser	Lecteur	Lector
 Readers keep favorites, manufacturers maintain the parts and catalogs of their manufacturer, editors all parts, administrators also the users.	Leser speichern Favoriten, Hersteller pflegen die Artikel und Kataloge ihres Herstellers, Bearbeiter alle Artikel, Administratoren auch die Benutzer.	Les lecteurs gèrent leurs favoris, les fabricants les articles et catalogues de leur fabricant, les éditeurs tous les articles, les administrateurs aussi les utilisateurs.	Los lectores guardan favoritos, los fabricantes mantienen los artículos y catálogos de su fabricante, los editores todos los artículos y los administradores también los usuarios.
 Reading Vault items ({} of {})…	Vault-Elemente werden gelesen ({} von {})…	Lecture des éléments Vault ({} sur {})…	Leyendo elementos de Vault ({} de {})…
 Rear / side panel	Rück- / Seitenwand	Plaque arrière / paroi latérale	Pared posterior / lateral
+Reason	Grund	Motif	Motivo
 Reducer	Reduzierung	Réduction	Reducción
 Reducing plates	Reduzierplatten	Plaques de réduction	Placas de reducción
 Register	Registrieren	S'inscrire	Registrarse
 Registered users become readers: they keep favorites and read the parts even when reading needs a sign-in. Give them more rights in Users.	Registrierte Benutzer werden Leser: Sie speichern Favoriten und lesen die Artikel auch dann, wenn das Lesen eine Anmeldung braucht. Weitere Rechte geben Sie ihnen unter Benutzer.	Les utilisateurs inscrits deviennent lecteurs : ils gardent des favoris et lisent les articles même si la lecture demande une connexion. Donnez-leur d'autres droits dans Utilisateurs.	Los usuarios registrados pasan a ser lectores: guardan favoritos y leen los artículos aunque la lectura requiera iniciar sesión. Deles más derechos en Usuarios.
 Registration	Registrierung	Inscription	Registro
 Reject the registration of {}? The account is deleted.	Registrierung von {} ablehnen? Das Konto wird gelöscht.	Refuser l'inscription de {} ? Le compte est supprimé.	¿Rechazar el registro de {}? La cuenta se elimina.
+Reject the suggestion for {}?	Vorschlag für {} ablehnen?	Refuser la proposition pour {} ?	¿Rechazar la propuesta para {}?
+Removal	Entfernung	Retrait	Eliminación
 Remove logo	Logo entfernen	Supprimer le logo	Quitar logotipo
 Remove the file from the part	Datei vom Artikel entfernen	Retirer le fichier de l'article	Quitar el archivo del artículo
 Remove the history entries beyond the limits of the server and compact the database? The removed versions cannot be restored; with a large database this takes a few minutes.	Die Historieneinträge über den Grenzen des Servers entfernen und die Datenbank komprimieren? Die entfernten Versionen lassen sich nicht wiederherstellen; bei einer großen Datenbank dauert das einige Minuten.	Supprimer les entrées d'historique au-delà des limites du serveur et compacter la base de données ? Les versions supprimées ne peuvent pas être restaurées ; avec une grande base de données, cela prend quelques minutes.	¿Eliminar las entradas de historial que superan los límites del servidor y compactar la base de datos? Las versiones eliminadas no se pueden restaurar; con una base de datos grande tarda unos minutos.
@@ -445,6 +453,7 @@ Removes the history entries beyond the limits of the server and the files nothin
 Repeat password	Passwort wiederholen	Répéter le mot de passe	Repetir la contraseña
 Replace the roles and grants with those of the file?	Rollen und Zuweisungen durch die der Datei ersetzen?	Remplacer les rôles et les attributions par ceux du fichier ?	¿Sustituir los roles y las asignaciones por los del archivo?
 Replaced by {}	Ersetzt durch {}	Remplacé par {}	Sustituido por {}
+Request removal	Entfernen anfragen	Demander le retrait	Solicitar eliminación
 Resistors	Widerstände	Résistances	Resistencias
 Restore from a file	Aus einer Datei wiederherstellen	Restaurer depuis un fichier	Restaurar desde un archivo
 Return flushing filters, all-autom.	Rückspülfilter vollautomatisch	Filtres à lavage à contre-courant automatiques	Filtros de relavado totalmente automático
@@ -496,6 +505,7 @@ Sign in or connect with the access token to change parts	Melden Sie sich an oder
 Sign in or name the inspector in the report data first.	Melden Sie sich an oder tragen Sie zuerst den Prüfer in den Protokolldaten ein.	Connectez-vous ou indiquez d'abord le vérificateur dans les données du rapport.	Inicie sesión o indique primero el inspector en los datos del informe.
 Sign in to keep favorites	Melden Sie sich an, um Favoriten zu speichern	Connectez-vous pour enregistrer des favoris	Inicie sesión para guardar favoritos
 Sign in to see the projects	Melden Sie sich an, um die Projekte zu sehen	Connectez-vous pour voir les projets	Inicie sesión para ver los proyectos
+Sign in to suggest a part or a removal	Melden Sie sich an, um einen Artikel vorzuschlagen oder eine Entfernung zu verlangen	Connectez-vous pour proposer un article ou demander un retrait	Inicie sesión para proponer un artículo o solicitar una eliminación
 Sign in with a user account	Mit einem Benutzerkonto anmelden	Se connecter avec un compte utilisateur	Iniciar sesión con una cuenta de usuario
 Sign in with the access token of the server	Mit dem Zugriffstoken des Servers anmelden	Se connecter avec le jeton d'accès du serveur	Iniciar sesión con el token de acceso del servidor
 Sign out everywhere	Überall abmelden	Déconnecter partout	Cerrar todas las sesiones
@@ -509,6 +519,7 @@ Signal device, optical	Meldeeinrichtung, optisch	Unité d'alarme, optique	Dispos
 Signature	Unterschrift	Signature	Firma
 Signed in	Angemeldet	Connectés	Con sesión abierta
 Signed in with Cloudflare Access. You can close this window and go back to OpenECraft.	Mit Cloudflare Access angemeldet. Sie können dieses Fenster schließen und zu OpenECraft zurückkehren.	Connecté avec Cloudflare Access. Vous pouvez fermer cette fenêtre et revenir à OpenECraft.	Sesión iniciada con Cloudflare Access. Puede cerrar esta ventana y volver a OpenECraft.
+Signed-in users may ask for a part to be removed; an administrator decides	Angemeldete Benutzer dürfen das Entfernen eines Artikels verlangen; ein Administrator entscheidet	Les utilisateurs connectés peuvent demander le retrait d'un article ; un administrateur décide	Los usuarios con sesión iniciada pueden pedir que se elimine un artículo; un administrador decide
 Silencers	Schalldämpfer	Amortisseurs	Silenciadores
 Silo	Silo	Silo	Silo
 Single-phase motor	Wechselstrommotor	Moteur monophasé	Motor monofásico
@@ -528,6 +539,10 @@ Storage	Speicher	Stockage	Almacenamiento
 Strainer	Sieb	Crible	Criba
 Strip label	Leistenschild	Plaque de borniers	Rótulo de regletas
 Sub-plates	Anschlussplatten	Plaques de raccordement	Placas de conexión
+Submissions	Vorschläge	Propositions	Propuestas
+Submit	Einreichen	Soumettre	Enviar
+Submitted	Eingereicht	Soumise	Enviada
+Suggest a new part	Neuen Artikel vorschlagen	Proposer un nouvel article	Proponer un nuevo artículo
 Support	Halter	Support	Soporte
 Support rails	Gleitschienen	Glissières	Carril de deslizamiento
 Suspension	Lagerung	Entrepôt	Alojamiento
@@ -575,6 +590,7 @@ The project server ({}) accepts file formats up to {}; the project is in format 
 The projects the role applies to (* and ? as wildcards), separated by commas; empty: all	Die Projekte, für die die Rolle gilt (* und ? als Platzhalter), durch Kommas getrennt; leer: alle	Les projets auxquels le rôle s'applique (* et ? comme caractères génériques), séparés par des virgules ; vide : tous	Los proyectos a los que se aplica el rol (* y ? como comodines), separados por comas; vacío: todos
 The registration is closed	Die Registrierung ist geschlossen	L'inscription est fermée	El registro está cerrado
 The registration is open	Die Registrierung ist offen	L'inscription est ouverte	El registro está abierto
+The removal request was sent; an administrator will decide	Die Anfrage wurde gesendet; ein Administrator entscheidet	La demande a été envoyée ; un administrateur décidera	La solicitud se ha enviado; un administrador decidirá
 The roles given here apply to this catalog and its parts, whatever their manufacturer; deny takes the rights of the role away. Reading is a right of the whole server.	Die hier vergebenen Rollen gelten für diesen Katalog und seine Artikel, unabhängig vom Hersteller; Verweigern entzieht die Rechte der Rolle. Lesen ist ein Recht des ganzen Servers.	Les rôles donnés ici s'appliquent à ce catalogue et à ses articles, quel que soit leur fabricant ; refuser retire les droits du rôle. La lecture est un droit de tout le serveur.	Los roles dados aquí se aplican a este catálogo y sus artículos, sea cual sea su fabricante; denegar quita los derechos del rol. La lectura es un derecho de todo el servidor.
 The roles given here apply to this project; deny takes the rights of the role away. Only administrators lift a denial.	Die hier vergebenen Rollen gelten für dieses Projekt; Verweigern entzieht die Rechte der Rolle. Nur Administratoren heben eine Verweigerung auf.	Les rôles donnés ici s'appliquent à ce projet ; refuser retire les droits du rôle. Seuls les administrateurs lèvent un refus.	Los roles dados aquí se aplican a este proyecto; denegar quita los derechos del rol. Solo los administradores levantan una denegación.
 The roles, the grants, the groups and the access without sign-in, with the version of the server. Restoring replaces the roles and grants and adds the groups; the directories stay as set up on the server.	Die Rollen, die Zuweisungen, die Gruppen und der Zugriff ohne Anmeldung, mit der Version des Servers. Wiederherstellen ersetzt die Rollen und Zuweisungen und fügt die Gruppen hinzu; die Verzeichnisdienste bleiben, wie sie auf dem Server eingerichtet sind.	Les rôles, les attributions, les groupes et l'accès sans connexion, avec la version du serveur. La restauration remplace les rôles et les attributions et ajoute les groupes ; les annuaires restent tels que configurés sur le serveur.	Los roles, las asignaciones, los grupos y el acceso sin inicio de sesión, con la versión del servidor. Restaurar sustituye los roles y asignaciones y añade los grupos; los directorios quedan como están configurados en el servidor.
@@ -582,6 +598,7 @@ The server cannot be reached	Der Server ist nicht erreichbar	Le serveur est injo
 The server keeps the last {} ended sessions.	Der Server behält die letzten {} beendeten Sitzungen.	Le serveur conserve les {} dernières sessions terminées.	El servidor conserva las últimas {} sesiones finalizadas.
 The server offers no sign-in with Cloudflare Access ({})	Der Server bietet keine Anmeldung mit Cloudflare Access an ({})	Le serveur ne propose pas de connexion avec Cloudflare Access ({})	El servidor no ofrece inicio de sesión con Cloudflare Access ({})
 The server records who changed a part and when (the history of the part).	Der Server hält fest, wer einen Artikel wann geändert hat (die Historie des Artikels).	Le serveur enregistre qui a modifié un article et quand (l'historique de l'article).	El servidor registra quién modificó un artículo y cuándo (el historial del artículo).
+The server records who suggested a part or asked for its removal.	Der Server speichert, wer einen Artikel vorgeschlagen oder seine Entfernung verlangt hat.	Le serveur enregistre qui a proposé un article ou demandé son retrait.	El servidor registra quién propuso un artículo o pidió su eliminación.
 The server records who works on which project and when: the open sessions, the locked pages and the latest ended sessions with their saves. The other users of a project see who has locked a page; administrators see the sessions.	Der Server hält fest, wer wann an welchem Projekt arbeitet: die offenen Sitzungen, die gesperrten Seiten und die letzten beendeten Sitzungen mit ihren Speichervorgängen. Die anderen Benutzer eines Projekts sehen, wer eine Seite gesperrt hat; Administratoren sehen die Sitzungen.	Le serveur enregistre qui travaille sur quel projet et quand : les sessions ouvertes, les pages verrouillées et les dernières sessions terminées avec leurs enregistrements. Les autres utilisateurs d'un projet voient qui a verrouillé une page ; les administrateurs voient les sessions.	El servidor registra quién trabaja en qué proyecto y cuándo: las sesiones abiertas, las páginas bloqueadas y las últimas sesiones terminadas con sus guardados. Los demás usuarios de un proyecto ven quién ha bloqueado una página; los administradores ven las sesiones.
 The server sent no text	Der Server hat keinen Text gesendet	Le serveur n'a pas envoyé de texte	El servidor no ha enviado texto
 The sign-in in the web browser was not finished in time	Die Anmeldung im Webbrowser wurde nicht rechtzeitig abgeschlossen	La connexion dans le navigateur web n'a pas été terminée à temps	El inicio de sesión en el navegador web no se terminó a tiempo
@@ -589,6 +606,7 @@ The sign-in server of Cloudflare Access does not register clients	Der Anmeldeser
 The sign-in server of Cloudflare Access does not support PKCE (S256)	Der Anmeldeserver von Cloudflare Access unterstützt kein PKCE (S256)	Le serveur de connexion de Cloudflare Access ne prend pas en charge PKCE (S256)	El servidor de inicio de sesión de Cloudflare Access no admite PKCE (S256)
 The sign-in server of Cloudflare Access names an address that is not https: {}	Der Anmeldeserver von Cloudflare Access nennt eine Adresse, die nicht https ist: {}	Le serveur de connexion de Cloudflare Access indique une adresse qui n'est pas en https : {}	El servidor de inicio de sesión de Cloudflare Access indica una dirección que no es https: {}
 The sign-in with Cloudflare Access cannot be saved for this server	Die Anmeldung mit Cloudflare Access kann für diesen Server nicht gespeichert werden	La connexion avec Cloudflare Access ne peut pas être enregistrée pour ce serveur	El inicio de sesión con Cloudflare Access no se puede guardar para este servidor
+The suggestion was sent; an administrator will check it	Der Vorschlag wurde gesendet; ein Administrator prüft ihn	La proposition a été envoyée ; un administrateur la vérifiera	La propuesta se ha enviado; un administrador la revisará
 The test failed	Der Test ist fehlgeschlagen	Le test a échoué	La prueba falló
 The test succeeded	Der Test war erfolgreich	Le test a réussi	La prueba se realizó con éxito
 The upload is finished	Das Hochladen ist abgeschlossen	L'envoi est terminé	La subida ha terminado
@@ -646,6 +664,7 @@ Voltage source and generator	Spannungsquelle und Generator	Source de tension et 
 Waiting accounts cannot sign in; approve or reject them in Users.	Wartende Konten können sich nicht anmelden; geben Sie sie unter Benutzer frei oder lehnen Sie sie ab.	Les comptes en attente ne peuvent pas se connecter ; approuvez-les ou refusez-les dans Utilisateurs.	Las cuentas pendientes no pueden iniciar sesión; apruébelas o rechácelas en Usuarios.
 Washer	Unterlegscheibe	Rondelle	Arandela
 Water traps	Wasserabscheider	Séparateurs d'eau	Colectores de agua
+Where the data comes from and under which terms, e.g. manufacturer's datasheet, CC BY 4.0	Woher die Daten stammen und zu welchen Bedingungen, z. B. Datenblatt des Herstellers, CC BY 4.0	D'où viennent les données et à quelles conditions, p. ex. fiche technique du fabricant, CC BY 4.0	De dónde proceden los datos y en qué condiciones, p. ej. hoja de datos del fabricante, CC BY 4.0
 Wind deflector	Windleitblech	Déflecteur de vent	Deflector de viento
 Wiring material	Verdrahtungsmaterial	Matériel de câblage	Material de cableado
 Without a user: connects and binds with the service account. With a user: signs them in and shows their groups.	Ohne Benutzer: verbindet und bindet sich mit dem Dienstkonto. Mit Benutzer: meldet ihn an und zeigt seine Gruppen.	Sans utilisateur : se connecte et se lie avec le compte de service. Avec un utilisateur : le connecte et affiche ses groupes.	Sin usuario: se conecta y se vincula con la cuenta de servicio. Con un usuario: inicia su sesión y muestra sus grupos.

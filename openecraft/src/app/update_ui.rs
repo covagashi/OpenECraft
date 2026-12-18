@@ -140,111 +140,117 @@ impl App {
 
     /// Settings › Updates.
     pub(super) fn update_settings(&mut self, ui: &mut egui::Ui) {
-        ui.label(tr_fmt!("Version {}", VERSION));
         if !crate::updater::supported() {
-            ui.label(tr("The web version is updated on its server."));
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.label(RichText::new(tr_fmt!("Version {}", VERSION)).strong());
+                ui.label(tr("The web version is updated on its server."));
+            });
             return;
         }
-        ui.add_space(4.0);
-        for policy in Policy::ALL {
-            ui.radio_value(&mut self.shell.updates, policy, policy.title());
-        }
-        // What the start does, as the start decides it: the variable, then the installation file.
-        let installation = crate::updater::Installation::get();
-        let env_off = !crate::updater::allowed_at_start();
-        let at_start = crate::updater::at_start(self.shell.updates, installation.update_check, env_off);
-        let file = installation.file.as_ref().map(|f| f.display().to_string()).unwrap_or_default();
-        if env_off {
-            ui.colored_label(crate::style::warning(), tr_fmt!("Switched off on this computer ({})", crate::updater::DISABLE_VAR));
-        } else if installation.update_check == Some(false) {
-            ui.colored_label(crate::style::warning(), tr_fmt!("Switched off for this installation ({})", file));
-        } else if installation.update_check == Some(true) && self.shell.updates == Policy::Off {
-            ui.weak(tr_fmt!("Updates are looked for at every start of this installation ({})", file));
-        }
-        if let Some(error) = &installation.error {
-            ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} could not be read and switches nothing", file)).on_hover_text(error.as_str());
-        }
-        if let Some(value) = &installation.bad_value {
-            ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} has a value of update_check OpenECraft does not know: {}", file, value));
-        }
-        if !installation.unknown.is_empty() {
-            ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} has settings OpenECraft does not know: {}", file, installation.unknown.join(", ")));
-        }
-        ui.label(match (at_start, self.updater.install()) {
-            (None, _) => tr("OpenECraft does not look for new releases on its own; Check for updates looks when you ask."),
-            (_, Install::Other) => tr("This installation is updated by its package manager or by hand: OpenECraft only tells of a new release."),
-            // `at_start` never looks with Off: a check forced by the installation file asks.
-            (Some(Policy::Ask), _) => tr("A new release is shown in the status bar; Install update downloads and installs it."),
-            (_, Install::WindowsSetup(_)) => tr("A new release is downloaded in the background and installed when you close OpenECraft."),
-            (_, Install::AppImage(_) | Install::MacBundle(_)) => tr("A new release is downloaded in the background and replaces this installation; it is used from the next start."),
-        });
-        if !self.shell.skipped_version.is_empty() {
-            ui.horizontal(|ui| {
-                ui.label(tr_fmt!("OpenECraft {} is skipped", self.shell.skipped_version));
-                if ui.button(tr("Offer it again")).clicked() {
-                    self.shell.skipped_version.clear();
-                }
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.label(RichText::new(tr_fmt!("Version {}", VERSION)).strong());
+            openecraft_ui::ui_kit::hairline(ui);
+            for policy in Policy::ALL {
+                ui.radio_value(&mut self.shell.updates, policy, policy.title());
+            }
+            // What the start does, as the start decides it: the variable, then the installation file.
+            let installation = crate::updater::Installation::get();
+            let env_off = !crate::updater::allowed_at_start();
+            let at_start = crate::updater::at_start(self.shell.updates, installation.update_check, env_off);
+            let file = installation.file.as_ref().map(|f| f.display().to_string()).unwrap_or_default();
+            if env_off {
+                ui.colored_label(crate::style::warning(), tr_fmt!("Switched off on this computer ({})", crate::updater::DISABLE_VAR));
+            } else if installation.update_check == Some(false) {
+                ui.colored_label(crate::style::warning(), tr_fmt!("Switched off for this installation ({})", file));
+            } else if installation.update_check == Some(true) && self.shell.updates == Policy::Off {
+                ui.weak(tr_fmt!("Updates are looked for at every start of this installation ({})", file));
+            }
+            if let Some(error) = &installation.error {
+                ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} could not be read and switches nothing", file)).on_hover_text(error.as_str());
+            }
+            if let Some(value) = &installation.bad_value {
+                ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} has a value of update_check OpenECraft does not know: {}", file, value));
+            }
+            if !installation.unknown.is_empty() {
+                ui.colored_label(crate::style::warning(), tr_fmt!("The installation file {} has settings OpenECraft does not know: {}", file, installation.unknown.join(", ")));
+            }
+            ui.weak(match (at_start, self.updater.install()) {
+                (None, _) => tr("OpenECraft does not look for new releases on its own; Check for updates looks when you ask."),
+                (_, Install::Other) => tr("This installation is updated by its package manager or by hand: OpenECraft only tells of a new release."),
+                // `at_start` never looks with Off: a check forced by the installation file asks.
+                (Some(Policy::Ask), _) => tr("A new release is shown in the status bar; Install update downloads and installs it."),
+                (_, Install::WindowsSetup(_)) => tr("A new release is downloaded in the background and installed when you close OpenECraft."),
+                (_, Install::AppImage(_) | Install::MacBundle(_)) => tr("A new release is downloaded in the background and replaces this installation; it is used from the next start."),
             });
-        }
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            self.cmd_button(ui, Cmd::CheckForUpdates);
-            match self.updater.state() {
-                State::Idle => {}
-                State::Checking => {
-                    ui.add(egui::Spinner::new().size(12.0));
-                    ui.label(tr("Looking for updates…"));
-                }
-                State::UpToDate => {
-                    ui.label(tr_fmt!("OpenECraft {} is up to date", VERSION));
-                }
-                State::Available { version, page } => {
-                    ui.label(tr_fmt!("OpenECraft {} is available", version));
-                    ui.hyperlink_to(tr("Release page"), page);
-                    self.cmd_button(ui, Cmd::SkipUpdate);
-                }
-                State::Offered { version, page } => {
-                    ui.label(tr_fmt!("OpenECraft {} is available", version));
-                    ui.hyperlink_to(tr("Release page"), page);
-                    self.cmd_button(ui, Cmd::DownloadUpdate);
-                    self.cmd_button(ui, Cmd::SkipUpdate);
-                }
-                State::Skipped { version, page } => {
-                    ui.label(tr_fmt!("OpenECraft {} is skipped", version));
-                    if !page.is_empty() {
+            if !self.shell.skipped_version.is_empty() {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(tr_fmt!("OpenECraft {} is skipped", self.shell.skipped_version));
+                    if ui.button(tr("Offer it again")).clicked() {
+                        self.shell.skipped_version.clear();
+                    }
+                });
+            }
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                self.cmd_button(ui, Cmd::CheckForUpdates);
+                match self.updater.state() {
+                    State::Idle => {}
+                    State::Checking => {
+                        ui.add(egui::Spinner::new().size(12.0));
+                        ui.label(tr("Looking for updates…"));
+                    }
+                    State::UpToDate => {
+                        ui.label(tr_fmt!("OpenECraft {} is up to date", VERSION));
+                    }
+                    State::Available { version, page } => {
+                        ui.label(tr_fmt!("OpenECraft {} is available", version));
                         ui.hyperlink_to(tr("Release page"), page);
-                    }
-                }
-                State::Downloading { version } => {
-                    ui.add(egui::Spinner::new().size(12.0));
-                    ui.label(tr_fmt!("Downloading OpenECraft {}", version));
-                }
-                State::Ready { version, .. } => {
-                    ui.label(self.update_ready_text(&version));
-                    self.cmd_button(ui, Cmd::InstallUpdate);
-                    if self.updater.postponable() {
-                        self.cmd_button(ui, Cmd::PostponeUpdate);
-                    }
-                    if self.updater.skippable().is_some() {
                         self.cmd_button(ui, Cmd::SkipUpdate);
                     }
-                }
-                State::Downloaded { version, page, error, .. } => {
-                    ui.colored_label(crate::style::Level::Error.color(self.dark, ui.visuals().text_color()), tr_fmt!("OpenECraft {} is downloaded but could not be installed", version)).on_hover_text(&error);
-                    if ui.button(tr("Open the disk image")).on_hover_text(tr("Opens the downloaded disk image: drag OpenECraft into Applications")).clicked() {
-                        self.open_update_download(&ui.ctx().clone());
-                    }
-                    self.cmd_button(ui, Cmd::DownloadUpdate);
-                    ui.hyperlink_to(tr("Release page"), page);
-                    self.cmd_button(ui, Cmd::SkipUpdate);
-                }
-                State::Failed { error, page } => {
-                    ui.colored_label(crate::style::Level::Error.color(self.dark, ui.visuals().text_color()), tr("The update failed")).on_hover_text(&error);
-                    if !page.is_empty() {
+                    State::Offered { version, page } => {
+                        ui.label(tr_fmt!("OpenECraft {} is available", version));
                         ui.hyperlink_to(tr("Release page"), page);
+                        self.cmd_button(ui, Cmd::DownloadUpdate);
+                        self.cmd_button(ui, Cmd::SkipUpdate);
+                    }
+                    State::Skipped { version, page } => {
+                        ui.label(tr_fmt!("OpenECraft {} is skipped", version));
+                        if !page.is_empty() {
+                            ui.hyperlink_to(tr("Release page"), page);
+                        }
+                    }
+                    State::Downloading { version } => {
+                        ui.add(egui::Spinner::new().size(12.0));
+                        ui.label(tr_fmt!("Downloading OpenECraft {}", version));
+                    }
+                    State::Ready { version, .. } => {
+                        ui.label(self.update_ready_text(&version));
+                        self.cmd_button(ui, Cmd::InstallUpdate);
+                        if self.updater.postponable() {
+                            self.cmd_button(ui, Cmd::PostponeUpdate);
+                        }
+                        if self.updater.skippable().is_some() {
+                            self.cmd_button(ui, Cmd::SkipUpdate);
+                        }
+                    }
+                    State::Downloaded { version, page, error, .. } => {
+                        ui.colored_label(crate::style::Level::Error.color(self.dark, ui.visuals().text_color()), tr_fmt!("OpenECraft {} is downloaded but could not be installed", version)).on_hover_text(&error);
+                        if ui.button(tr("Open the disk image")).on_hover_text(tr("Opens the downloaded disk image: drag OpenECraft into Applications")).clicked() {
+                            self.open_update_download(&ui.ctx().clone());
+                        }
+                        self.cmd_button(ui, Cmd::DownloadUpdate);
+                        ui.hyperlink_to(tr("Release page"), page);
+                        self.cmd_button(ui, Cmd::SkipUpdate);
+                    }
+                    State::Failed { error, page } => {
+                        ui.colored_label(crate::style::Level::Error.color(self.dark, ui.visuals().text_color()), tr("The update failed")).on_hover_text(&error);
+                        if !page.is_empty() {
+                            ui.hyperlink_to(tr("Release page"), page);
+                        }
                     }
                 }
-            }
+            });
         });
     }
 }

@@ -52,21 +52,26 @@ pub fn display_title(d: references::Display) -> &'static str {
 /// The display switch of the cross references (`own`: the stored value, empty for
 /// none) with `inherit` as the entry of no value. Gives the value picked.
 pub fn display_row(ui: &mut egui::Ui, id: &str, own: &str, inherit: &'static str) -> Option<String> {
-    let title = |v: &str| references::Display::from_code(v).map_or(inherit, display_title);
     ui.horizontal(|ui| {
         ui.label(tr("Cross references"));
-        let mut chosen = own.to_string();
-        egui::ComboBox::from_id_salt(id).selected_text(title(&chosen)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut chosen, String::new(), inherit);
-            for d in references::Display::ALL {
-                ui.selectable_value(&mut chosen, d.code().to_string(), display_title(d));
-            }
-        })
-        .response
-        .on_hover_text(tr("Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows"));
-        (chosen != own).then_some(chosen)
+        display_field(ui, id, own, inherit)
     })
     .inner
+}
+
+/// Only the combo box of [`display_row`], for aligned two-column grids.
+pub fn display_field(ui: &mut egui::Ui, id: &str, own: &str, inherit: &'static str) -> Option<String> {
+    let title = |v: &str| references::Display::from_code(v).map_or(inherit, display_title);
+    let mut chosen = own.to_string();
+    egui::ComboBox::from_id_salt(id).selected_text(title(&chosen)).show_ui(ui, |ui| {
+        ui.selectable_value(&mut chosen, String::new(), inherit);
+        for d in references::Display::ALL {
+            ui.selectable_value(&mut chosen, d.code().to_string(), display_title(d));
+        }
+    })
+    .response
+    .on_hover_text(tr("Automatic: as the drawing decides; Never: no cross references; Always: also those the function beside it of the same device shows"));
+    (chosen != own).then_some(chosen)
 }
 
 pub fn contact_image_place_title(p: ContactImagePlace) -> &'static str {

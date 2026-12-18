@@ -1,14 +1,15 @@
 //! The loaded plugins of a front end and the access to their extensions.
 
 use crate::params::{self, Args};
-use crate::{Check, CheckRun, Command, DeviceModel, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report};
+use crate::{Check, CheckRun, Command, DeviceModel, EventHandler, Exporter, Importer, LetterScheme, Merger, Prompt, Registry, Report, ReportStep, ReportSteps};
 use crate::{external, is_snake_case, Info, Plugin};
 use openecraft_core::engine::{Ctx, Origin as EngineOrigin};
 use openecraft_core::error_kind::{self, ErrorKind};
+use openecraft_core::forms::ViewDef;
 use openecraft_core::history::History;
 use openecraft_core::model::Project;
 use openecraft_core::analysis::Analysis;
-use openecraft_core::ext::CheckQueries;
+use openecraft_core::ext::{CheckQueries, ReportSourceFn};
 use openecraft_core::issue::{Issue, Severity};
 use openecraft_i18n::tr_fmt;
 use serde_json::{Map, Value};
@@ -37,6 +38,50 @@ pub struct Loaded {
 
 /// Commands with their arguments, run as one ([`Plugins::run_batch`]).
 pub type Batch = Vec<(Command, Map<String, Value>)>;
+
+/// Where the event handlers of the plugins were last told of the project ([`Plugins::change_event`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Told {
+    rev: u64,
+    state: u64,
+}
+
+impl Told {
+    /// The project as `history` has it now.
+    pub fn at(history: &History) -> Told {
+        Told { rev: history.rev, state: history.state() }
+    }
+}
+
+/// Calls `handlers` ([`Plugins::event_handlers`]) with `event`, on the thread of the caller. Answers their errors, one
+/// per handler.
+pub fn tell(handlers: &[(String, EventHandler)], prj: &Project, event: &crate::ProjectEvent) -> Vec<String> {
+    handlers.iter().filter_map(|(id, h)| (h.run)(prj, event).err().map(|e| tr_fmt!("Plugin {}: {}", id, e))).collect()
+}
+
+/// The reports of the enabled plugins ([`Plugins::report_list`]): a job asks them for those of its project
+/// on its own thread, since a source of an external plugin gets the whole project and may take its time.
+#[derive(Clone, Default)]
+pub struct ReportList {
+    fixed: Vec<Report>,
+    sources: Vec<std::sync::Arc<ReportSourceFn>>,
+    steps: ReportSteps,
+}
+
+impl ReportList {
+    /// The reports for a project: the fixed ones, then those the report sources give for
+    /// it ([`Registry::report_source`]). A name already listed is left out, so a
+    /// project's report never hides a fixed one.
+    pub fn of(&self, prj: &Project) -> Vec<Report> {
+        let mut out = self.fixed.clone();
+        for r in self.sources.iter().flat_map(|source| source(prj, &self.steps)) {
+            if !out.iter().any(|o| o.name == r.name) {
+                out.push(r);
+            }
+        }
+        out
+    }
+}
 
 #[derive(Default)]
 pub struct Plugins {
@@ -101,11 +146,28 @@ impl Plugins {
             }
             seen.push((kind, name));
         }
+        for s in &registry.symbols {
+            let taken = registry.symbols.iter().filter(|o| o.key == s.key).count() > 1 || self.loaded.iter().any(|l| l.registry.symbols.iter().any(|o| o.key == s.key));
+            // A key like `user:lamp@2` is the symbol `user:lamp` drawn larger.
+            let scaled = openecraft_core::symlib::scale_of(&s.key).0 != s.key;
+            if s.key.len() <= openecraft_core::symlib::PREFIX.len() || !s.key.starts_with(openecraft_core::symlib::PREFIX) || scaled || taken {
+                return Err(tr_fmt!("Plugin {}: the symbol key '{}' must start with user: and be its own", info.id, s.key));
+            }
+        }
+        if let Some(b) = registry.ribbon.iter().find(|b| !registry.commands.iter().any(|c| c.name == b.command)) {
+            return Err(tr_fmt!("Plugin {}: the ribbon button {} starts the command {}, which the plugin does not have", info.id, crate::params::text(&b.title), b.command));
+        }
         let params = registry.commands.iter().flat_map(|c| &c.params).chain(registry.prompts.iter().flat_map(|p| &p.params));
         for p in params {
             if !is_snake_case(&p.name) {
                 return Err(tr_fmt!("Plugin {}: the name '{}' is invalid or already taken", info.id, p.name));
             }
+        }
+        // An export that read a drawing whose graphics file cannot be read fails, naming the
+        // page, instead of writing the page without it (plan 3.27, section 6).
+        for e in &mut registry.exporters {
+            let run = e.run.clone();
+            e.run = std::sync::Arc::new(move |prj: &Project, an: &Analysis, args: &Args| openecraft_core::model::page_graphics::drawings_read(|| run(prj, an, args))?);
         }
         self.loaded.push(Loaded { info, origin, enabled: true, registry });
         self.share_models();
@@ -192,6 +254,87 @@ impl Plugins {
         self.reports().find(|r| r.name == name)
     }
 
+    /// The fixed reports and the report sources, to ask for the reports of a project on another thread.
+    pub fn report_list(&self) -> ReportList {
+        ReportList { fixed: self.reports().cloned().collect(), sources: self.enabled().flat_map(|r| &r.report_sources).cloned().collect(), steps: self.report_step_map() }
+    }
+
+    /// The reports for a project ([`ReportList::of`]). It waits for external plugins: not for every frame or
+    /// edit on the thread of a window.
+    pub fn reports_of(&self, prj: &Project) -> Vec<Report> {
+        self.report_list().of(prj)
+    }
+
+    /// A report of [`Plugins::reports_of`] by its name.
+    pub fn report_of(&self, prj: &Project, name: &str) -> Option<Report> {
+        match self.report(name) {
+            Some(r) => Some(r.clone()),
+            None => {
+                let steps = self.report_step_map();
+                self.enabled().flat_map(|r| &r.report_sources).flat_map(|source| source(prj, &steps)).find(|r| r.name == name)
+            }
+        }
+    }
+
+    /// The event handlers of the enabled plugins, with the id of their plugin.
+    pub fn event_handlers(&self) -> Vec<(String, EventHandler)> {
+        self.loaded.iter().filter(|l| l.enabled).flat_map(|l| l.registry.events.iter().map(|h| (l.info.id.clone(), h.clone()))).collect()
+    }
+
+    /// The event of what changed since `told`; none when no enabled plugin listens, and when nothing changed in the
+    /// end: an edit that was refused or taken back raises the revision, but the history is at the state before.
+    pub fn change_event(&self, history: &History, told: Told) -> Option<crate::ProjectEvent> {
+        if history.rev == told.rev || history.state() == told.state || !self.enabled().any(|r| !r.events.is_empty()) {
+            return None;
+        }
+        let changes = history.changes_since(told.rev);
+        (!changes.is_empty()).then(|| event_of(&changes, history.rev))
+    }
+
+    /// Tells the event handlers of the enabled plugins what changed since `told` ([`Plugins::change_event`]) and waits
+    /// for them. Answers the errors of the handlers, which never take the change back.
+    pub fn project_changed(&self, prj: &Project, history: &History, told: Told) -> Vec<String> {
+        self.change_event(history, told).map_or_else(Vec::new, |event| tell(&self.event_handlers(), prj, &event))
+    }
+
+    /// The symbols of the enabled plugins.
+    pub fn symbols(&self) -> impl Iterator<Item = &openecraft_core::model::symlib::UserSymbol> {
+        self.enabled().flat_map(|r| &r.symbols)
+    }
+
+    /// The symbols of the enabled plugins that the project cannot draw yet; with `keys`, only those of them.
+    pub fn symbols_to_add(&self, prj: &Project, keys: Option<&[&str]>) -> Vec<openecraft_core::model::symlib::UserSymbol> {
+        self.symbols().filter(|s| keys.is_none_or(|k| k.contains(&s.key.as_str())) && prj.symbol(&s.key).is_none()).cloned().collect()
+    }
+
+    /// The symbols of plugins that `command` needs in the library of the project: the one its argument `symbol` names,
+    /// also by a scaled key (`…@2`), which names the symbol it scales.
+    fn symbols_named(&self, command: &Command, prj: &Project, args: &Map<String, Value>) -> Vec<openecraft_core::model::symlib::UserSymbol> {
+        match args.get("symbol").and_then(Value::as_str) {
+            Some(key) if command.effect == crate::Effect::Change => self.symbols_to_add(prj, Some(&[openecraft_core::symlib::scale_of(key).0])),
+            _ => Vec::new(),
+        }
+    }
+
+    /// The panes of the enabled plugins.
+    pub fn panes(&self) -> impl Iterator<Item = &crate::PluginPane> {
+        self.enabled().flat_map(|r| &r.panes)
+    }
+
+    pub fn pane(&self, name: &str) -> Option<&crate::PluginPane> {
+        self.panes().find(|p| p.name == name)
+    }
+
+    /// The code steps report definitions can name ([`Registry::report_step`]).
+    pub fn report_steps(&self) -> impl Iterator<Item = &ReportStep> {
+        self.enabled().flat_map(|r| &r.report_steps)
+    }
+
+    /// The code steps by their names, as a report definition runs them.
+    pub fn report_step_map(&self) -> ReportSteps {
+        self.report_steps().map(|s| (s.name.clone(), s.clone())).collect()
+    }
+
     pub fn exporters(&self) -> impl Iterator<Item = &Exporter> {
         self.enabled().flat_map(|r| &r.exporters)
     }
@@ -236,6 +379,28 @@ impl Plugins {
         self.letter_schemes().find(|s| s.name == name)
     }
 
+    /// The views the plugins register (the built-in ones first).
+    pub fn views(&self) -> impl Iterator<Item = &ViewDef> {
+        self.enabled().flat_map(|r| &r.views)
+    }
+
+    /// The views for a project: the registered ones, then its own. A name already listed is left
+    /// out, so a project's view never hides a registered one; so is a view without a name.
+    pub fn views_of(&self, prj: &Project) -> Vec<ViewDef> {
+        let mut out: Vec<ViewDef> = self.views().cloned().collect();
+        for v in &prj.forms.view_defs {
+            if !v.name.is_empty() && !out.iter().any(|o| o.name == v.name) {
+                out.push(v.clone());
+            }
+        }
+        out
+    }
+
+    /// A view of [`Plugins::views_of`] by its name.
+    pub fn view_of(&self, prj: &Project, name: &str) -> Option<ViewDef> {
+        self.views().chain(&prj.forms.view_defs).find(|v| !v.name.is_empty() && v.name == name).cloned()
+    }
+
     /// The device models of the simulation, the built-in ones first; the simulation
     /// asks the last one first.
     pub fn device_models(&self) -> impl Iterator<Item = &DeviceModel> {
@@ -265,6 +430,8 @@ impl Plugins {
         params::check(&command.params, &args)?;
         let before = prj.clone();
         openecraft_core::model::released::clear();
+        let symbols = self.symbols_named(command, prj, &args);
+        add_symbols(prj, &symbols);
         let result = (command.run)(prj, &Args(&args));
         if result.is_err() {
             *prj = before;
@@ -295,25 +462,27 @@ impl Plugins {
         params::check(&command.params, &args)?;
         // A command with a context takes its ops back when it fails: its project is copied only for the run that may start the next revision.
         let again = args.get(START_REVISION).and_then(Value::as_bool).unwrap_or(false);
+        // A symbol of a plugin that the command names goes into the project's library in the same step.
+        let symbols = self.symbols_named(command, prj, &args);
         let before = (command.ctx.is_none() || again).then(|| {
             openecraft_core::engine::stats::cloned_project();
             prj.clone()
         });
         history.set_typed(crate::builtin::TYPED);
         openecraft_core::model::released::clear();
-        let mut run = Self::attempt(command, history, prj, sync_ids, &args, None);
+        let mut run = Self::attempt(command, history, prj, sync_ids, &args, &symbols, None);
         // An edit of released pages: with `start_revision` the next revision is started in the same step and the command runs again.
         if let (Err(e), true, Some(before)) = (&run.0, again, &before) {
             if let Some(refusal) = openecraft_core::model::released::take(e).filter(|r| r.can_start_revision()) {
                 *prj = before.clone();
                 let date = self.today.map(|f| f()).unwrap_or_default();
-                run = Self::attempt(command, history, prj, sync_ids, &args, Some((&refusal.pages, &date)));
+                run = Self::attempt(command, history, prj, sync_ids, &args, &symbols, Some((&refusal.pages, &date)));
             }
         }
         let (result, ops, fixups) = run;
         // A step that changes a protected object or device is taken back (roadmap 2.36).
         // A command with a context has its fixups in its ops already; a plain one is looked at after its fixups too.
-        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name))) {
+        let result = match result.map(|v| (v, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj)))) {
             Ok((_, Some(reason))) => {
                 if before.is_none() {
                     let undo: Vec<_> = ops.iter().flatten().rev().map(openecraft_core::engine::Op::inverse).collect();
@@ -341,6 +510,8 @@ impl Plugins {
         }
         let (kept, glands) = fixups.unwrap_or_else(|| {
             let kept = openecraft_core::structure_boxes::follow(prj, history.committed());
+            openecraft_core::conndef::follow(prj, history.committed(), None);
+            openecraft_core::checks::follow(prj, history.committed(), None);
             let glands = openecraft_core::routing3d::glands::follow(prj, history.committed(), None);
             if sync_ids {
                 prj.sync_device_ids();
@@ -359,7 +530,7 @@ impl Plugins {
                 map.insert("glands_missing".into(), crate::builtin::panel::unplaced_json(&glands.unplaced));
             }
         }
-        if let (None, Some(reason)) = (&command.ctx, openecraft_core::model::protection::refused(history.committed(), prj, &command.name)) {
+        if let (None, Some(reason)) = (&command.ctx, openecraft_core::model::protection::refused(history.committed(), prj, &command.name).or_else(|| openecraft_core::placements::refused(history.committed(), prj))) {
             if let Some(before) = before {
                 *prj = before;
             }
@@ -449,22 +620,38 @@ impl Plugins {
     /// One run of `command` on `prj`, with the next revision started for the released pages `start` first. Gives its
     /// result, the ops of a command with a context body and the fixups that followed it.
     #[allow(clippy::type_complexity)]
-    fn attempt(command: &Command, history: &History, prj: &mut Project, sync_ids: bool, args: &Map<String, Value>, start: Option<(&[u64], &str)>) -> (Result<Value, String>, Option<Vec<openecraft_core::engine::Op>>, Option<(Vec<String>, openecraft_core::routing3d::glands::Glands)>) {
+    fn attempt(command: &Command, history: &History, prj: &mut Project, sync_ids: bool, args: &Map<String, Value>, symbols: &[openecraft_core::model::symlib::UserSymbol], start: Option<(&[u64], &str)>) -> (Result<Value, String>, Option<Vec<openecraft_core::engine::Op>>, Option<(Vec<String>, openecraft_core::routing3d::glands::Glands)>) {
         let mut fixups = None;
         let (result, ops) = match &command.ctx {
             Some(body) => {
                 let mut ctx = Ctx::new(prj);
                 let start_next = |p: &mut Project, (pages, date): (&[u64], &str)| {
-                    let author = p.info.creator.clone();
+                    let author = openecraft_core::settings::signer(&[], &p.info.creator);
                     openecraft_core::revision::start_next(p, pages, date, &author).map(|_| ())
                 };
                 // A command that is no typed one (an external plugin's) starts the revision where old files repeat ids too.
-                let mut result = match start {
-                    Some(start) if crate::builtin::TYPED.contains(&command.name.as_str()) => ctx.edit(|p| start_next(p, start)),
-                    Some(start) => edit_copy(&mut ctx, |p| start_next(p, start)),
-                    None => Ok(()),
+                let added = match symbols {
+                    [] => Ok(()),
+                    _ => ctx.edit(|p| {
+                        add_symbols(p, symbols);
+                        Ok(())
+                    }),
+                };
+                let mut result = added
+                    .and_then(|()| match start {
+                        Some(start) if crate::builtin::TYPED.contains(&command.name.as_str()) => ctx.edit(|p| start_next(p, start)),
+                        Some(start) => edit_copy(&mut ctx, |p| start_next(p, start)),
+                        None => Ok(()),
+                    })
+                    .and_then(|()| body(&mut ctx, &Args(args)));
+                // Further placements follow their function (its tag, its data when it was deleted), before the ids are synced.
+                if result.is_ok() && openecraft_core::placements::touched(ctx.ops()) {
+                    let before = history.committed();
+                    let follow = openecraft_core::placements::changes(ctx.project(), before);
+                    if !follow.is_empty() {
+                        result = result.and_then(|v| ctx.edit(|p| { follow.apply(p, before); Ok(()) }).map(|_| v));
+                    }
                 }
-                .and_then(|()| body(&mut ctx, &Args(args)));
                 // The ids of new devices are part of the step (`names`), not a leftover of it; they change the fields beside the pages only.
                 if sync_ids {
                     result = result.and_then(|v| ctx.beside_pages().edit(|p| { p.sync_device_ids(); Ok(()) }).map(|_| v));
@@ -476,6 +663,16 @@ impl Plugins {
                     // Without structure boxes or regions that give identifiers the devices do not follow them, and the glands look at the pages the ops name only: no copy of the project.
                     let boxes = |p: &Project| p.pages.iter().any(openecraft_core::structure::has_givers);
                     let named = (!boxes(ctx.project()) && !boxes(before)).then(|| openecraft_core::changes::ChangeSet::of_ops_in(ctx.ops(), ctx.project()).only_pages()).flatten();
+                    // Definition points follow their wires: an edit of their pages alone, most steps need none.
+                    let loose = openecraft_core::conndef::loose_pages(ctx.project(), before, named.as_deref());
+                    if !loose.is_empty() {
+                        let bound = ctx.on_pages(&loose).edit(|p| {
+                            openecraft_core::conndef::follow(p, before, Some(&loose));
+                            Ok(())
+                        });
+                        // Where old files repeat ids the points are bound at the next open.
+                        bound.unwrap_or_default();
+                    }
                     if named.is_some() {
                         ctx.beside_pages();
                     }
@@ -484,6 +681,8 @@ impl Plugins {
                     let edited = ctx.edit(|p| {
                         let kept = if named.is_some() { Vec::new() } else { openecraft_core::structure_boxes::follow(p, before) };
                         let glands = openecraft_core::routing3d::glands::follow(p, before, named.as_deref());
+                        // The accepted messages of what the step deleted go with it (beside the pages).
+                        openecraft_core::checks::follow(p, before, named.as_deref());
                         // An identifier the renamed devices no longer use is dropped in this step, not in the next one.
                         if sync_ids {
                             p.sync_device_ids();
@@ -505,14 +704,20 @@ impl Plugins {
                 (result, Some(ctx.into_ops()))
             }
             None => {
+                add_symbols(prj, symbols);
                 let started = match start {
                     Some((pages, date)) => {
-                        let author = prj.info.creator.clone();
+                        let author = openecraft_core::settings::signer(&[], &prj.info.creator);
                         openecraft_core::revision::start_next(prj, pages, date, &author).map(|_| ())
                     }
                     None => Ok(()),
                 };
-                (started.and_then(|()| (command.run)(prj, &Args(args))), None)
+                let result = started.and_then(|()| (command.run)(prj, &Args(args)));
+                if result.is_ok() {
+                    let before = history.committed();
+                    openecraft_core::placements::changes(prj, before).apply(prj, before);
+                }
+                (result, None)
             }
         };
         (result, ops, fixups)
@@ -534,6 +739,14 @@ impl Plugins {
     /// Like [`Plugins::check`], keeping the results of the checks that declare what they read in `queries`.
     pub fn check_in(&self, queries: &mut CheckQueries, prj: &Project, an: &Analysis) -> Vec<Issue> {
         run_checks_in(queries, self.checks(), prj, an)
+    }
+}
+
+/// Adds symbols of plugins to the library of the project, which keeps its manual order. Without any the library stays
+/// shared with the copies of the project.
+fn add_symbols(prj: &mut Project, symbols: &[openecraft_core::model::symlib::UserSymbol]) {
+    if !symbols.is_empty() {
+        openecraft_core::symlib::merge(&mut prj.symbols, openecraft_core::symlib::SymbolLibrary { symbols: symbols.to_vec() });
     }
 }
 
@@ -607,10 +820,10 @@ pub(crate) fn is_failure(i: &Issue) -> bool {
     i.key() == Some(FAILED)
 }
 
-/// The name of the check that found an accepted issue, from its stored id (`code:hash:item`, the
-/// code `check.template` or `check`).
+/// The name of the check that found an accepted issue, from its stored finding key
+/// (`Issue::finding_key`, the code `check.template` or `check`).
 pub fn accepted_check(id: &str) -> &str {
-    id.split(':').next().unwrap_or_default().split('.').next().unwrap_or_default()
+    openecraft_core::issue::key_check(id)
 }
 
 /// A check run of a scope (roadmap F15.3) with the project's settings applied: the issues
@@ -618,7 +831,9 @@ pub fn accepted_check(id: &str) -> &str {
 ///
 /// - A local check with an entry per page ([`Check::pages`]) is asked about the pages of the
 ///   scope only; every other check runs whole and keeps the issues in the scope
-///   ([`CheckRun::covers`]: an issue without a target lies in no scope but the project).
+///   ([`CheckRun::covering`]: by its target or any of its objects; an issue without either
+///   lies in no scope but the project). Of a check asked about some pages only, the scope
+///   holds its issues on those pages: it was not asked about the others.
 /// - The issues of `previous` outside the scope stay as they are; those inside are replaced.
 /// - Completed only: only the checks with an accepted issue run, and only the accepted
 ///   issues of the scope are replaced: those still found stay, the others are gone, and
@@ -643,7 +858,10 @@ pub fn run_check<'a>(checks: impl IntoIterator<Item = &'a Check>, prj: &Project,
     // A check that failed is reported whatever the scope, in place of its failure before.
     let ran: std::collections::BTreeSet<&str> = checks.iter().map(|c| c.name.as_str()).collect();
     let failure = is_failure;
-    let replaced = |i: &Issue| (failure(i) && ran.contains(i.check.as_str())) || (run.covers(i) && (!run.completed_only || i.accepted));
+    let covers = run.covering(prj);
+    let paged: std::collections::BTreeSet<&str> = checks.iter().filter(|c| c.pages.is_some() && pages.is_some()).map(|c| c.name.as_str()).collect();
+    let asked = |i: &Issue| !paged.contains(i.check.as_str()) || i.target.is_some_and(|t| pages.as_ref().is_some_and(|p| p.contains(&t.0)));
+    let replaced = |i: &Issue| (failure(i) && ran.contains(i.check.as_str())) || (covers(i) && asked(i) && (!run.completed_only || i.accepted));
     let fresh = openecraft_core::checks::apply_settings(prj, labelled.collect()).into_iter().filter(|i| failure(i) || replaced(i));
     let mut issues: Vec<Issue> = previous.iter().filter(|i| !replaced(i)).cloned().chain(fresh).collect();
     issues.sort_by_key(|i| i.severity);
@@ -660,6 +878,23 @@ pub(crate) fn edit_copy<R>(ctx: &mut Ctx, f: impl FnOnce(&mut Project) -> Result
         ctx.apply(op)?;
     }
     Ok(r)
+}
+
+/// The event of the changes `changes`, at `revision`.
+fn event_of(changes: &openecraft_core::changes::ChangeSet, revision: u64) -> crate::ProjectEvent {
+    use openecraft_core::changes::Input;
+    let mut e = crate::ProjectEvent { revision, ..Default::default() };
+    for input in &changes.0 {
+        match input {
+            Input::Page(id) => e.pages.push(*id),
+            Input::Enclosure(id) => e.enclosures.push(*id),
+            Input::Pages => e.areas.push("pages".into()),
+            Input::Layout => e.areas.push("layout".into()),
+            Input::Area(name) => e.areas.push((*name).into()),
+            Input::All => e.everything = true,
+        }
+    }
+    e
 }
 
 #[cfg(test)]

@@ -98,7 +98,7 @@ impl PanelUi {
         ui.label(RichText::new(tr("Cable ends")).strong());
         egui::Grid::new("rcableends").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
             for device in devices {
-                let at: Vec<&(String, String, String)> = cores.iter().filter(|(end, _, _)| end.rsplit_once(':').is_some_and(|(d, _)| d == device)).collect();
+                let at: Vec<&(String, String, String)> = cores.iter().filter(|(end, _, _)| end.split_once(':').is_some_and(|(d, _)| d == device)).collect();
                 if at.is_empty() {
                     continue;
                 }

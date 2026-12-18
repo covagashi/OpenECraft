@@ -38,6 +38,7 @@ openecraft-view = { path = "../openecraft-view" }
 openecraft-shell = { path = "../openecraft-shell" }
 openecraft-session = { path = "../openecraft-session" }
 openecraft-canvas = { path = "../openecraft-canvas" }
+openecraft-jobs = { path = "../openecraft-jobs" }
 openecraft-kicad = { path = "../openecraft-kicad" }
 openecraft-aml = { path = "../openecraft-aml" }
 openecraft-integration = { path = "../openecraft-integration" }

@@ -11,8 +11,8 @@ fn filters_split_the_checklist() {
 
 #[test]
 fn every_status_has_its_own_icon() {
-    let icons: std::collections::BTreeSet<&str> = [Status::Open, Status::Done, Status::Changed, Status::Problem].into_iter().map(|s| icon(s).0).collect();
-    assert_eq!(icons.len(), 4);
+    let badges: std::collections::BTreeSet<StepBadge> = [Status::Open, Status::Done, Status::Changed, Status::Problem].into_iter().map(badge_of).collect();
+    assert_eq!(badges.len(), 4);
 }
 
 fn project(session: &Session) -> Project {

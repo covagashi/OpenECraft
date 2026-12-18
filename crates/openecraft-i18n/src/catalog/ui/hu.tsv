@@ -231,6 +231,7 @@ up to {} mm²	legfeljebb {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elem
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elem, az alkatrész EPLAN-makrójából
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} háromszög
+{} – unreadable faces left out: {}	{} – kihagyott olvashatatlan felületek: {}
 {}, {} wires per connection point	{}, {} vezeték csatlakozási pontonként
 {}: 2D front view with {} elements assigned to {}	{0}: 2D elölnézet {1} elemmel, hozzárendelve ehhez: {2}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: 3D-modell {1} háromszöggel ({2} × {3} × {4} mm), hozzárendelve ehhez: {5}

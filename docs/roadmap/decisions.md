@@ -96,6 +96,16 @@ Decided by the maintainer after the adversarial review of the roadmap, the plans
 | <a id="d-r9"></a>D-R9 | **Phase-1 work migrates.** The phase-1 items built on the current model move to the new model in the item named for each in [phase 1](phase-1-speed.md#migration-to-the-new-model); they are checked against the budgets of [speed.md](../architecture/speed.md) then and adjusted where they miss them. |
 | <a id="d-r10"></a>D-R10 | **No SQLite project store at all.** No project was ever saved as `.oecdb` (no release wrote it), so [3.24](phase-3-project-file.md#3-24) deletes `openecraft-store-sqlite` without a conversion. Amends [0.18](#d-0-18). |
 
+<a id="d-c"></a>
+## Review of contributions (2026-12-16)
+
+Decided by the maintainer after reviewing a week of contributions against the roadmap and the target architecture.
+
+| ID | Decision |
+| --- | --- |
+| <a id="d-c1"></a>D-C1 | **Foundations first.** A feature beyond EPLAN parity (phase 6), or a new slice of a phase-4 feature, starts only when the foundation items it would store its data in or build on are done: the object model and operations (phase 2), the project file and library items (phase 3), and the domain item it extends (for example rooms from walls, 6.20). Its **Needs** name those items, so the Needs rule ([D-S11](#d-s11)) holds it back. Until then an area gets bug fixes and content, not new features. Applied first to [6.5](phase-6-beyond.md#6-5) (#565). |
+| <a id="d-c2"></a>D-C2 | **Roadmap rows change by decision.** The scope, size and Needs of a roadmap item change only by a maintainer decision recorded here or in the item's plan, not inside the pull request that builds the item. A pull request that needs a larger item proposes the change in an issue first. |
+
 ## Provisional defaults
 
 Chosen so that work can go on; each waits for the maintainer's confirmation and is changed if he decides otherwise.

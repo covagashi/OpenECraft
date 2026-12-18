@@ -83,3 +83,26 @@ fn a_flag_parameter_does_not_take_an_option_as_its_value() {
     assert!(inv.options.help);
     assert_eq!(inv.params, vec![("version".into(), None)]);
 }
+
+#[test]
+fn the_author_is_an_option_unless_the_command_has_a_parameter_of_that_name() {
+    let inv = parse_for(&argv("--author Ann rename_symbol --key x"), &["key"]).unwrap();
+    assert_eq!(inv.options.author.as_deref(), Some("Ann"));
+    let inv = parse_for(&argv("rename_symbol --key x --author Ann"), &["key"]).unwrap();
+    assert_eq!((inv.options.author.as_deref(), inv.params.len()), (Some("Ann"), 1));
+    let inv = parse_for(&argv("--author Ann import_pdf_comments --path a.pdf --author Bob"), &["path", "author"]).unwrap();
+    assert_eq!(inv.options.author.as_deref(), Some("Ann"));
+    assert_eq!(inv.params, vec![("path".into(), Some("a.pdf".into())), ("author".into(), Some("Bob".into()))]);
+}
+
+/// `--upgrade` agrees for `--project`; after a command with a parameter of that name it is the command's.
+#[test]
+fn upgrade_is_a_flag_and_gives_way_to_a_command() {
+    let inv = parse_for(&argv("--project a.oec --upgrade number_wires"), &[]).unwrap();
+    assert!(inv.options.upgrade && inv.command.as_deref() == Some("number_wires") && inv.params.is_empty());
+    let inv = parse_for(&argv("number_wires -p a.oec --upgrade"), &[]).unwrap();
+    assert!(inv.options.upgrade && inv.params.is_empty());
+    let inv = parse_for(&argv("open_project --upgrade --path a.oec"), &["path", "upgrade"]).unwrap();
+    assert!(!inv.options.upgrade);
+    assert_eq!(inv.params, [("upgrade".to_string(), None), ("path".to_string(), Some("a.oec".to_string()))]);
+}

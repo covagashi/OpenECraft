@@ -1084,6 +1084,10 @@ fn the_3d_scene_is_built_again_only_when_what_it_shows_changes() {
     room_shapes(&mut ui, &mut prj, &an, 1.5);
     let selected = id(&ui);
     assert_ne!(selected, built);
+    ui.linked.insert(item + 1);
+    room_shapes(&mut ui, &mut prj, &an, 1.5);
+    assert_ne!(id(&ui), selected);
+    let selected = id(&ui);
     ui.hide_ceiling = true;
     room_shapes(&mut ui, &mut prj, &an, 1.5);
     assert_ne!(id(&ui), selected);
@@ -3551,4 +3555,55 @@ fn a_link_of_one_device_is_drawn_in_3d_only_when_selected() {
     assert!(!picked(&ui.scene_3d(&ctx, &prj, &an, k, &shown)));
     ui.selected_wire = Some((an.wiring[link].from.clone(), an.wiring[link].to.clone()));
     assert!(picked(&ui.scene_3d(&ctx, &prj, &an, k, &shown)));
+}
+
+fn user_levels(pairs: &[(&str, &str)]) -> openecraft_core::settings::Levels {
+    openecraft_core::settings::Levels { user: pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Default::default() }
+}
+
+#[test]
+fn the_3d_view_shows_the_axis_triad_unless_the_user_hides_it() {
+    use openecraft_core::settings::{with_levels, HIDE_AXIS_TRIAD};
+    let mut prj = Project::default();
+    prj.layout.enclosures.push(Enclosure { id: 1, ..Default::default() });
+    let an = openecraft_core::analysis::Analysis::build(&prj);
+    let mut ui = PanelUi { view: View::ThreeD, ..Default::default() };
+    let ctx = egui::Context::default();
+    // The red line of the x axis drawn in a frame of the 3D view.
+    let mut x_axis = |prj: &mut Project| {
+        let input = egui::RawInput { screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 800.0))), predicted_dt: 1.0 / 60.0, ..Default::default() };
+        let mut out = ctx.run_ui(input, |ui_| ui.view_3d(ui_, &mut openecraft_core::engine::CopyOnWrite::direct(prj), 0, &an));
+        out.textures_delta.clear();
+        out.shapes.iter().filter(|s| matches!(&s.shape, egui::Shape::LineSegment { stroke, .. } if stroke.color == Color32::from_rgb(215, 60, 55) && stroke.width == 2.0)).count()
+    };
+    assert_eq!(x_axis(&mut prj), 1);
+    with_levels(user_levels(&[(HIDE_AXIS_TRIAD, "true")]), || assert_eq!(x_axis(&mut prj), 0));
+}
+
+#[test]
+fn the_3d_view_paints_the_selection_and_the_highlight_in_the_colours_of_the_user() {
+    use openecraft_core::settings::{with_levels, HIGHLIGHT_COLOR};
+    with_levels(user_levels(&[(HIGHLIGHT_COLOR, "#00ff00")]), || {
+        assert_eq!(wire_look(WireColors::IEC, "BU", true, false, false).0, Color32::from_rgb(0, 255, 0), "the selected wire");
+    });
+    assert_eq!(wire_look(WireColors::IEC, "BU", true, false, false).0, WIRE_HIGHLIGHT);
+}
+
+#[test]
+fn the_3d_view_paints_the_selected_item_in_the_selection_colour_of_the_user() {
+    use openecraft_core::settings::{with_levels, SELECTION_COLOR};
+    let mut prj = Project::default();
+    let mut e = Enclosure { id: 1, ..Default::default() };
+    e.items.push(PanelItem { id: 5, kind: ItemKind::Device, x: 100.0, y: 100.0, w: 60.0, h: 60.0, d: 40.0, ..Default::default() });
+    prj.layout.enclosures.push(e);
+    let an = Analysis::build(&prj);
+    let mut ui = PanelUi::default();
+    ui.selection.insert(5);
+    let shown = ui.shown_3d(&prj, 0);
+    // The colours of the faces of the item, the same ui: a changed colour shows at once.
+    let mut colors = || ui.scene_3d(&egui::Context::default(), &prj, &an, 0, &shown).faces.iter().filter(|f| f.item == Some((0, 5))).map(|f| f.color).collect::<Vec<_>>();
+    let orange = colors();
+    assert!(!orange.is_empty() && orange.iter().all(|c| c.r() > c.b()), "{orange:?}");
+    let green = with_levels(user_levels(&[(SELECTION_COLOR, "#00ff00")]), &mut colors);
+    assert!(!green.is_empty() && green.iter().all(|c| c.g() > c.r() && c.g() > c.b()), "{green:?}");
 }

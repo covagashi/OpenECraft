@@ -136,39 +136,7 @@ fn color_of(value: &str) -> Option<[u8; 3]> {
     }
 }
 
-/// AutoCAD colour index 1 … 255 as RGB. The nine standard colours and the greys are the
-/// known ones; 10 … 249 follow the hue wheel in 24 steps of 10 shades (an approximation).
-pub fn aci_rgb(n: u8) -> [u8; 3] {
-    match n {
-        1 => [255, 0, 0],
-        2 => [255, 255, 0],
-        3 => [0, 255, 0],
-        4 => [0, 255, 255],
-        5 => [0, 0, 255],
-        6 => [255, 0, 255],
-        7 => [0, 0, 0],
-        8 => [128, 128, 128],
-        9 => [192, 192, 192],
-        10..=249 => {
-            let k = (n - 10) as usize;
-            let (s, v) = [(1.0, 1.0), (0.5, 1.0), (1.0, 0.65), (0.5, 0.65), (1.0, 0.5), (0.5, 0.5), (1.0, 0.3), (0.5, 0.3), (1.0, 0.15), (0.5, 0.15)][k % 10];
-            hsv((k / 10) as f32 * 15.0, s, v)
-        }
-        250..=255 => {
-            let g = [51, 91, 132, 173, 214, 255][(n - 250) as usize];
-            [g, g, g]
-        }
-        _ => [0, 0, 0],
-    }
-}
-
-fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
-    let f = |n: f32| {
-        let k = (n + h / 60.0) % 6.0;
-        v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)
-    };
-    [(f(5.0) * 255.0).round() as u8, (f(3.0) * 255.0).round() as u8, (f(1.0) * 255.0).round() as u8]
-}
+pub use crate::graphics::aci_rgb;
 
 /// The AutoCAD colour index nearest to a colour (1 … 255).
 pub fn aci_of(rgb: [u8; 3]) -> u8 {
@@ -267,6 +235,10 @@ impl Draw for PlotDraw<'_> {
     fn fan(&mut self, c: P, pts: &[P], ink: Ink) {
         let (ink, _) = self.map(ink, 0.0);
         self.inner.fan(c, pts, ink);
+    }
+    fn curve(&mut self, pieces: &[crate::geom::Cubic], closed: bool, width: f32, ink: Ink, fill: bool) {
+        let (ink, width) = self.map(ink, width);
+        self.inner.curve(pieces, closed, width, ink, fill);
     }
     fn circle(&mut self, c: P, r: f32, width: f32, ink: Ink, fill: bool) {
         let (ink, width) = self.map(ink, width);

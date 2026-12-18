@@ -231,6 +231,7 @@ up to {} mm²	do {} mm²
 {} × {} mm, {} elements	{} × {} mm, prvky: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, prvky: {}, z makra EPLAN artiklu
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, trojúhelníky: {}
+{} – unreadable faces left out: {}	{} – vynechané nečitelné plochy: {}
 {}, {} wires per connection point	{}, {} vodičů na přípojný bod
 {}: 2D front view with {} elements assigned to {}	{}: 2D čelní pohled s prvky ({}) přiřazen k {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D model s trojúhelníky ({}, {} × {} × {} mm) přiřazen k {}

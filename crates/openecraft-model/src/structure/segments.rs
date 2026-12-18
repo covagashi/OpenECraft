@@ -119,6 +119,13 @@ impl Project {
         for s in self.structures.segments.iter().filter(|s| s.defined) {
             add(&mut needed, s.aspect, &s.identifier);
         }
+        // A counter keeps the row it is kept under, so that a number is not given again when the identifier comes back.
+        let counted = self.numbering.row_ids();
+        if !counted.is_empty() {
+            for s in self.structures.segments.iter().filter(|s| counted.contains(&s.id)) {
+                add(&mut needed, s.aspect, &s.identifier);
+            }
+        }
         needed
     }
 
@@ -139,8 +146,14 @@ impl Project {
     /// Gives every identifier the project needs a row with an id, and drops the rows of
     /// identifiers that are not defined and that nothing uses or has a level below it in
     /// use. A row of a renamed level keeps its id. Changes nothing when the rows are
-    /// current. Called by [`Project::sync_device_ids`].
+    /// current. Called by [`Project::sync_device_ids`]. The counters kept under the text of a
+    /// structure move to the ids of its rows ([`crate::model::allocation::Numbering::key_by_ids`]).
     pub fn sync_structure_ids(&mut self) {
+        self.sync_structure_rows();
+        self.numbering.key_by_ids(&self.structures);
+    }
+
+    fn sync_structure_rows(&mut self) {
         let needed = self.structure_needed();
         if self.structure_rows_match(&needed) {
             return;

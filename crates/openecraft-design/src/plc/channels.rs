@@ -138,9 +138,9 @@ pub(super) fn import_rows(prj:&mut Project,rows:&[(String,String,String)])->usiz
 
 pub(super) fn readdress(prj:&mut Project,card:&str)->usize {
     let symbols=prj.symbol_table();let mut updates=Vec::new();let mut seen=HashSet::new();
-    for page in prj.pages.iter().filter(|p|p.kind==PageKind::Schematic) {
+    for page in prj.pages.iter().filter(|p|prj.analysed(p)) {
         for s in page.symbols.iter().filter(|s|s.tag==card) {
-            let Some(def)=symbols.get(&s.sym).filter(|d|!matches!(d.func,Func::Overview|Func::Graphic)) else {continue;};
+            let Some(def)=symbols.get(&s.sym).filter(|d|!matches!(s.func(d),Func::Overview|Func::Graphic)) else {continue;};
             for (index,c) in def.plc_channels.iter().enumerate().filter(|(_,c)|!c.analog) {
                 if crate::model::plc_hw::bindings::group(s,index).is_some_and(|group|!seen.insert(group)) {continue;}
                 if let Some(input)=c.input {

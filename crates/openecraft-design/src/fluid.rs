@@ -151,6 +151,7 @@ impl FluidNet {
 /// The fluid netlist: all fluid nets with wires, in schematic order.
 pub fn fluid_nets(prj: &Project, open: &Netlist) -> Vec<FluidNet> {
     let mut out = Vec::new();
+    let points = crate::model::connection::Index::all(prj);
     for (index, net) in open.nets.iter().enumerate().filter(|(_, n)| n.fluid && !n.mixed && !n.wires.is_empty()) {
         let ports: Vec<Port> = chained_pins(prj, net)
             .into_iter()
@@ -159,7 +160,7 @@ pub fn fluid_nets(prj: &Project, open: &Netlist) -> Vec<FluidNet> {
         let kinds: Vec<PortKind> = ports.iter().map(|p| p.kind).collect();
         let process = net.pins.iter().any(|p| prj.symbol(&prj.pages[p.page].symbols[p.sym].sym).is_some_and(|d| d.category == Category::Process));
         let (medium, size, _, _) = props_of(prj, net);
-        out.push(FluidNet { index, net: net.name.clone(), number: crate::wirenum::number_of(prj, net), line: LineKind::of(&kinds, process), medium, size, ports });
+        out.push(FluidNet { index, net: net.name.clone(), number: crate::wirenum::number_in(prj, &points, net), line: LineKind::of(&kinds, process), medium, size, ports });
     }
     out
 }
@@ -236,11 +237,12 @@ pub fn config_of(prj: &Project, net: &Net) -> HoseConfig {
 /// sides apart).
 pub fn hoses(prj: &Project, open: &Netlist) -> Vec<Hose> {
     let mut out = Vec::new();
+    let points = crate::model::connection::Index::all(prj);
     for net in open.nets.iter().filter(|n| n.fluid && !n.mixed) {
         let pins = chained_pins(prj, net);
         let (medium, size, color, length) = props_of(prj, net);
         let config = config_of(prj, net);
-        let number = crate::wirenum::number_of(prj, net);
+        let number = crate::wirenum::number_in(prj, &points, net);
         for pair in pins.windows(2) {
             out.push(Hose {
                 number: number.clone(),

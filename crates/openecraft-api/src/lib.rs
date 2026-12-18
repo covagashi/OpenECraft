@@ -1,5 +1,5 @@
 //! Extension API of OpenECraft. A [`Plugin`] adds commands, checks, reports,
-//! exporters, importers, letter code schemes, prompts for AI assistants and device
+//! exporters, importers, letter code schemes, views, prompts for AI assistants and device
 //! models of the simulation to a [`Registry`]; the front ends (editor, command line, MCP server) take
 //! them from [`Plugins`], so every extension is available everywhere.
 //!
@@ -18,15 +18,15 @@ pub mod params {
     pub use openecraft_core::params::*;
 }
 
-pub use host::{accepted_check, run_check, run_checks, Batch, run_checks_in, run_checks_until, Loaded, Origin, Plugins, PLUGIN_PATH_VAR, START_REVISION};
-pub use openecraft_core::ext::{title, Check, CheckRun, Command, Effect, Export, Exported, Exporter, Imported, Importer, LetterScheme, Merger, Prompt, Reads, Registry, Report, RunScope, Scope};
+pub use host::{accepted_check, run_check, run_checks, Batch, run_checks_in, run_checks_until, tell, Loaded, Origin, Plugins, ReportList, Told, PLUGIN_PATH_VAR, START_REVISION};
+pub use openecraft_core::ext::{title, Check, CheckRun, Command, Effect, EventHandler, Export, Exported, Exporter, Imported, Importer, LetterScheme, Merger, PluginPane, ProjectEvent, Prompt, Reads, Registry, Report, ReportStep, ReportSteps, RibbonButton, RunScope, Scope, StepReads};
 pub use openecraft_core::charset::{Changed, Charset};
 pub use openecraft_core::engine::Ctx;
 /// The kinds of the errors of commands (`locked`, `not_found`, …): a command names one with [`coded`], a front end reads it with [`kind_of`].
 pub use openecraft_core::error_kind::{coded, kind_of, ErrorKind};
 pub use openecraft_core::simulation::models::{Declared as DeclaredDeviceModel, Model as DeviceModel};
 pub use openecraft_core::table::Table;
-pub use params::{optional, param, Args, Kind, Param, Text};
+pub use params::{optional, optional_values, param, param_values, Args, Kind, Param, Text, Values};
 
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +49,13 @@ pub trait Plugin {
 
     /// Adds the plugin's extensions.
     fn register(&self, reg: &mut Registry) -> Result<(), String>;
+}
+
+/// Names the creator of a project a command makes new, as the editor does without a
+/// project server: the override identity, else the account name (`settings::sign_new`).
+/// Every command that makes a new project calls it.
+pub fn sign_new_project(prj: &mut openecraft_core::model::Project) {
+    openecraft_core::settings::sign_new(prj, &[]);
 }
 
 /// Name rule of plugin ids, commands, checks, reports and exporters.

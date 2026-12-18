@@ -231,6 +231,7 @@ up to {} mm²	{} mm² まで
 {} × {} mm, {} elements	{} × {} mm、{} 個の要素
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm、{} 個の要素、部品の EPLAN マクロから
 {} × {} × {} mm, {} triangles	{} × {} × {} mm、{} 個の三角形
+{} – unreadable faces left out: {}	{} – 読み取れない面を省略: {}
 {}, {} wires per connection point	{}、接続ポイントあたり {} 本の電線
 {}: 2D front view with {} elements assigned to {}	{0}: {1} 個の要素を持つ 2D 正面図を {2} に割り当てました
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}: {1} 個の三角形 ({2} × {3} × {4} mm) を持つ 3D モデルを {5} に割り当てました

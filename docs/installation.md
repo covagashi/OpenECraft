@@ -236,7 +236,19 @@ page, the release build also `THIRD-PARTY-LICENSES.html` (`installer/web/license
 on Windows `licenses.ps1`, run by trunk after the build); keep these files when hosting
 the page.
 
-In the browser "Save" downloads the project file and "Open" uses the file picker.
+In the browser "Save" downloads the project file and "Open" uses the file picker. The
+project of the session is kept as a project folder in the browser's private file system
+(OPFS), which the worker `opfs.js` writes file by file; a project an earlier version kept
+in IndexedDB moves there once. A second tab of the editor starts with the project of the folder
+and, like a browser without that file system or without moving its files, keeps its saves
+in IndexedDB; the next start restores the copy changed last, and a folder the page could
+not read keeps its project. *File › Open* of a project folder (`.oecproj`) asks for its folder
+and keeps a copy of it in that file system, where it is saved on every change as on the
+desktop and its operation journal is written; *File › Open project* lists the folders kept, to
+open them again. A folder another tab edits opens read only there. The folder on your computer
+stays as it is: *File › Save as…* downloads the project with the changes made in the browser, and
+opening the folder once more makes a new copy without them. The list also removes a copy with its
+changes, which cannot be undone; do so on a computer others use too.
 
 ### Legal notice of a web editor
 
@@ -307,7 +319,7 @@ for every visitor. Put a TLS reverse
 proxy in front of it for other machines, as for the servers. Beside the page are
 `worker.js`, workers that search the 3D routing of an opened project and check the
 project after it was opened, edited or shown in another language, so the page stays
-responsive meanwhile (*Cancel* in the status bar stops a check), `routing/`, the routings of the examples from the
+responsive meanwhile (*Cancel* in the status bar stops a check), `opfs.js`, the worker that keeps the files of the browser's private file system and its locks, so that two tabs never write one folder, `routing/`, the routings of the examples from the
 build, so that an example opens at once, and `i18n/`, the texts of the languages
 other than English, German, French and Spanish (`<code>.tsv`): the page fetches the
 file of a language when it is used instead of carrying all of them, and shows the

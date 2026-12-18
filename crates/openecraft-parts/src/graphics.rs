@@ -195,6 +195,7 @@ impl Mesh3d {
 
 /// Collects triangles and merges identical vertices (STL / OBJ / STEP import).
 pub struct MeshBuilder {
+    scale: f32,
     mesh: Mesh3d,
     index: HashMap<(i64, i64, i64), u32>,
 }
@@ -207,10 +208,17 @@ impl Default for MeshBuilder {
 
 impl MeshBuilder {
     pub fn new() -> MeshBuilder {
-        MeshBuilder { mesh: Mesh3d::default(), index: HashMap::new() }
+        MeshBuilder::scaled(1.0)
+    }
+
+    /// A builder that multiplies every coordinate by `scale` (millimetres per unit of the
+    /// file) before it merges the vertices, which it compares to a thousandth of a millimetre.
+    pub fn scaled(scale: f32) -> MeshBuilder {
+        MeshBuilder { scale, mesh: Mesh3d::default(), index: HashMap::new() }
     }
 
     fn vertex(&mut self, v: [f32; 3]) -> u32 {
+        let v = v.map(|c| c * self.scale);
         let key = ((v[0] * 1000.0).round() as i64, (v[1] * 1000.0).round() as i64, (v[2] * 1000.0).round() as i64);
         if let Some(&i) = self.index.get(&key) {
             return i;
@@ -261,11 +269,16 @@ impl MeshBuilder {
 
 /// Reads an STL file (ASCII or binary).
 pub fn parse_stl(bytes: &[u8]) -> Result<Mesh3d, String> {
+    parse_stl_in(bytes, 1.0)
+}
+
+/// Reads an STL file whose coordinates are in a unit of `mm` millimetres.
+pub fn parse_stl_in(bytes: &[u8], mm: f32) -> Result<Mesh3d, String> {
     let is_ascii = bytes.starts_with(b"solid") && {
         let head = String::from_utf8_lossy(&bytes[..bytes.len().min(1024)]).to_lowercase();
         head.contains("facet") || head.contains("endsolid")
     };
-    let mut b = MeshBuilder::new();
+    let mut b = MeshBuilder::scaled(mm);
     if is_ascii {
         let text = String::from_utf8_lossy(bytes);
         let mut verts: Vec<[f32; 3]> = Vec::new();
@@ -309,8 +322,13 @@ pub fn parse_stl(bytes: &[u8]) -> Result<Mesh3d, String> {
 
 /// Reads a Wavefront OBJ file (vertices and faces; polygons are fanned).
 pub fn parse_obj(text: &str) -> Result<Mesh3d, String> {
+    parse_obj_in(text, 1.0)
+}
+
+/// Reads a Wavefront OBJ file whose coordinates are in a unit of `mm` millimetres.
+pub fn parse_obj_in(text: &str, mm: f32) -> Result<Mesh3d, String> {
     let mut verts: Vec<[f32; 3]> = Vec::new();
-    let mut b = MeshBuilder::new();
+    let mut b = MeshBuilder::scaled(mm);
     for line in text.lines() {
         let mut it = line.split_whitespace();
         match it.next() {

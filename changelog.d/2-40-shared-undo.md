@@ -1,0 +1,1 @@
+- **Undo in shared sessions:** undo of an own step is refused with a notice that names who changed what when another user changed one of its objects or properties later; undo after changes of other objects works as before (roadmap 2.40).

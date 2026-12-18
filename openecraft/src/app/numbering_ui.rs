@@ -11,6 +11,14 @@ impl App {
         self.page_numbering_window(ctx);
     }
 
+    /// Opens the device numbering: the run starts from the format new devices get their tags by.
+    pub(super) fn open_device_numbering(&mut self) {
+        if self.session.prj.device_tags.by_format {
+            self.numbering_ui.devices.format = self.session.prj.device_tags.format.clone();
+        }
+        self.numbering_ui.show_devices = true;
+    }
+
     fn device_numbering_window(&mut self, ctx: &egui::Context) {
         if !self.numbering_ui.show_devices {
             return;
@@ -140,57 +148,61 @@ impl App {
             Ok(tag) => ui.label(RichText::new(tr_fmt!("e.g. {}", tag)).weak()),
             Err(e) => ui.colored_label(ui.visuals().error_fg_color, e),
         };
-        ui.checkbox(&mut t.draft.by_format, tr("Tag new devices by format"));
-        ui.label(RichText::new(tr("Off: identifying letters and a counter per structure (-K1, -K2).")).weak());
-        ui.add_enabled_ui(t.draft.by_format, |ui| {
-            egui::Grid::new("device_tags").num_columns(3).show(ui, |ui| {
-                ui.label(tr("Format"));
-                ui.add(egui::TextEdit::singleline(&mut t.draft.format).desired_width(280.0).font(egui::TextStyle::Monospace));
-                example(ui, &t.draft.format);
-                ui.end_row();
-                let mut remove = None;
-                for (letter, format) in t.draft.letters.iter_mut() {
-                    ui.label(tr_fmt!("Format of {}", letter));
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.checkbox(&mut t.draft.by_format, tr("Tag new devices by format"));
+            ui.label(RichText::new(tr("Off: identifying letters and a counter per structure (-K1, -K2).")).weak());
+            ui.add_enabled_ui(t.draft.by_format, |ui| {
+                egui::Grid::new("device_tags").num_columns(3).min_col_width(110.0).spacing([12.0, 6.0]).show(ui, |ui| {
+                    ui.label(tr("Format"));
+                    ui.add(egui::TextEdit::singleline(&mut t.draft.format).desired_width(240.0).font(egui::TextStyle::Monospace));
+                    example(ui, &t.draft.format);
+                    ui.end_row();
+                    let mut remove = None;
+                    for (letter, format) in t.draft.letters.iter_mut() {
+                        ui.label(tr_fmt!("Format of {}", letter));
+                        ui.horizontal(|ui| {
+                            ui.add(egui::TextEdit::singleline(format).desired_width(200.0).font(egui::TextStyle::Monospace));
+                            if ui.button(tr("Remove")).clicked() {
+                                remove = Some(letter.clone());
+                            }
+                        });
+                        example(ui, format);
+                        ui.end_row();
+                    }
+                    if let Some(letter) = remove {
+                        t.draft.letters.remove(&letter);
+                    }
+                    ui.add(egui::TextEdit::singleline(&mut t.letter).desired_width(60.0).hint_text(tr("e.g. Q")));
                     ui.horizontal(|ui| {
-                        ui.add(egui::TextEdit::singleline(format).desired_width(240.0).font(egui::TextStyle::Monospace));
-                        if ui.button(tr("Remove")).clicked() {
-                            remove = Some(letter.clone());
+                        ui.add(egui::TextEdit::singleline(&mut t.letter_format).desired_width(200.0).font(egui::TextStyle::Monospace).hint_text(t.draft.format.clone()));
+                        let letter = t.letter.trim().to_string();
+                        let can = !letter.is_empty() && letter.chars().all(char::is_alphabetic);
+                        if ui.add_enabled(can, egui::Button::new(tr("Add letter"))).clicked() {
+                            let format = if t.letter_format.trim().is_empty() { t.draft.format.clone() } else { t.letter_format.trim().to_string() };
+                            t.draft.letters.insert(letter, format);
+                            t.letter.clear();
+                            t.letter_format.clear();
                         }
                     });
-                    example(ui, format);
                     ui.end_row();
-                }
-                if let Some(letter) = remove {
-                    t.draft.letters.remove(&letter);
-                }
-                ui.add(egui::TextEdit::singleline(&mut t.letter).desired_width(60.0).hint_text(tr("e.g. Q")));
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut t.letter_format).desired_width(240.0).font(egui::TextStyle::Monospace).hint_text(t.draft.format.clone()));
-                    let letter = t.letter.trim().to_string();
-                    let can = !letter.is_empty() && letter.chars().all(char::is_alphabetic);
-                    if ui.add_enabled(can, egui::Button::new(tr("Add letter"))).clicked() {
-                        let format = if t.letter_format.trim().is_empty() { t.draft.format.clone() } else { t.letter_format.trim().to_string() };
-                        t.draft.letters.insert(letter, format);
-                        t.letter.clear();
-                        t.letter_format.clear();
-                    }
                 });
+                ui.label(RichText::new(tr("Fields: {letter} identifying letter, {n} counter, {page} page, {column} and {row} where the device is placed; a width writes leading zeros ({page:2} gives 09 for page 9). Without {n}, a second device in the same place gets .2.")).weak());
+            });
+        });
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            egui::Grid::new("device_tag_counter").num_columns(2).min_col_width(110.0).spacing([14.0, 6.0]).show(ui, |ui| {
+                ui.label(tr("Start at"));
+                ui.add(egui::DragValue::new(&mut t.draft.start).range(0..=1_000_000).clamp_existing_to_range(false));
+                ui.end_row();
+                ui.label(tr("Step"));
+                ui.add(egui::DragValue::new(&mut t.draft.step).range(1..=1000).clamp_existing_to_range(false));
                 ui.end_row();
             });
-            ui.label(RichText::new(tr("Fields: {letter} identifying letter, {n} counter, {page} page, {column} and {row} where the device is placed; a width writes leading zeros ({page:2} gives 09 for page 9). Without {n}, a second device in the same place gets .2.")).weak());
+            openecraft_ui::ui_kit::hairline(ui);
+            ui.radio_value(&mut t.draft.reuse, Reuse::Never, tr("A number once given is not given again"));
+            ui.radio_value(&mut t.draft.reuse, Reuse::FillGaps, tr("Fill the gaps of deleted devices"));
+            ui.label(RichText::new(tr("Moving a device never changes its tag: Device numbering brings the tags in line with their places again.")).weak());
         });
-        ui.separator();
-        egui::Grid::new("device_tag_counter").num_columns(2).show(ui, |ui| {
-            ui.label(tr("Start at"));
-            ui.add(egui::DragValue::new(&mut t.draft.start).range(0..=1_000_000).clamp_existing_to_range(false));
-            ui.end_row();
-            ui.label(tr("Step"));
-            ui.add(egui::DragValue::new(&mut t.draft.step).range(1..=1000).clamp_existing_to_range(false));
-            ui.end_row();
-        });
-        ui.radio_value(&mut t.draft.reuse, Reuse::Never, tr("A number once given is not given again"));
-        ui.radio_value(&mut t.draft.reuse, Reuse::FillGaps, tr("Fill the gaps of deleted devices"));
-        ui.label(RichText::new(tr("Moving a device never changes its tag: Device numbering brings the tags in line with their places again.")).weak());
         match t.draft.check() {
             Err(e) => {
                 ui.colored_label(ui.visuals().error_fg_color, e);

@@ -310,3 +310,18 @@ fn a_wire_type_set_on_a_wire_of_the_run_beats_the_class_of_another() {
     run(&mut s, "update_wire", json!({ "page": "1", "id": b, "wire_type": "LiYY" })).unwrap();
     assert_eq!(wire_types(&s), ["LiYY"]);
 }
+
+#[test]
+fn the_connection_list_and_the_page_show_the_same_passed_potential() {
+    let mut s = new_session();
+    for (symbol, y, tag) in [("pot_l1", 96, ""), ("cb1", 120, "-F3"), ("coil", 144, "-K1")] {
+        run(&mut s, "place_symbol", json!({ "page": "1", "symbol": symbol, "x": 100, "y": y, "tag": tag })).unwrap();
+    }
+    run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 100], [100, 116]] })).unwrap();
+    let behind = run(&mut s, "add_wire", json!({ "page": "1", "points": [[100, 124], [100, 140]] })).unwrap()["ids"][0].clone();
+    let page = run(&mut s, "get_page", json!({ "page": "1" })).unwrap();
+    let wire = page["wires"].as_array().unwrap().iter().find(|w| w["id"] == behind).unwrap();
+    let listed = run(&mut s, "list_connections", json!({})).unwrap();
+    let c = listed.as_array().unwrap().iter().find(|c| c["wires"].as_array().unwrap().iter().any(|w| w["id"] == behind)).unwrap();
+    assert_eq!((wire["potential"].as_str(), c["potential"].as_str()), (Some("L1"), Some("L1")));
+}

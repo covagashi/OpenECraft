@@ -222,7 +222,7 @@ pub fn options(ui: &mut egui::Ui, part: &mut ReportPart, info: &ReportInfo) -> O
 
 /// The switch of device `tag` for the distribution board overview: shown as its part
 /// says, always or never. Gives the value picked (empty: automatic).
-pub fn board_overview_row(ui: &mut egui::Ui, prj: &Project, tag: &str) -> Option<String> {
+pub fn board_overview_field(ui: &mut egui::Ui, prj: &Project, tag: &str) -> Option<String> {
     use openecraft_core::properties::{self, Object};
     let obj = Object::Device(tag.to_string());
     let current = properties::stored(prj, &obj, "device.board_overview").as_deref().unwrap_or("").to_string();
@@ -231,19 +231,15 @@ pub fn board_overview_row(ui: &mut egui::Ui, prj: &Project, tag: &str) -> Option
         "Hide" => tr("Hide"),
         _ => tr("Automatic"),
     };
-    ui.horizontal(|ui| {
-        ui.label(tr("Distribution board overview"));
-        let mut chosen = current.clone();
-        egui::ComboBox::from_id_salt("devboard").selected_text(text(&chosen)).show_ui(ui, |ui| {
-            for v in ["", "Show", "Hide"] {
-                ui.selectable_value(&mut chosen, v.to_string(), text(v));
-            }
-        })
-        .response
-        .on_hover_text(tr("Automatic: as the part says – its tech data \"Distribution board overview: Show\" or \"Hide\", else its functions (protective, residual current, surge protective and arc fault detection devices, switches on the mains of a board)"));
-        (chosen != current).then_some(chosen)
+    let mut chosen = current.clone();
+    egui::ComboBox::from_id_salt("devboard").selected_text(text(&chosen)).show_ui(ui, |ui| {
+        for v in ["", "Show", "Hide"] {
+            ui.selectable_value(&mut chosen, v.to_string(), text(v));
+        }
     })
-    .inner
+    .response
+    .on_hover_text(tr("Automatic: as the part says – its tech data \"Distribution board overview: Show\" or \"Hide\", else its functions (protective, residual current, surge protective and arc fault detection devices, switches on the mains of a board)"));
+    (chosen != current).then_some(chosen)
 }
 
 /// After the page properties of report page `pi`: `action` makes it continue on

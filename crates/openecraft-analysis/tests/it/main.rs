@@ -28,6 +28,7 @@ mod model_crate;
 mod netlist_paths;
 mod panel;
 mod panel_fill;
+mod placements;
 mod plc;
 mod plc_hw;
 mod plugs;

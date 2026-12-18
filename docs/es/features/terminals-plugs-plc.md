@@ -2,6 +2,8 @@
 
 Regletas de bornes con bornes de varios niveles y accesorios, conectores, tarjetas de PLC con el intercambio con las herramientas de programación de PLC, y los marcadores para el taller.
 
+Un borne nuevo se añade con el número siguiente a la regleta del último borne colocado o seleccionado; sin él comienza con el número 1 una regleta nueva con el siguiente identificador libre (`-X2` cuando existe `-X1`), nombrada según el formato de los identificadores de dispositivo del proyecto.
+
 ## Editor de regletas de bornes
 
 Orden de los bornes (subir / bajar, ordenar; `move_terminal` coloca un borne delante de otro, y un borne nuevo ocupa su lugar entre sus vecinos según su designación), renumeración 1 … n,
@@ -48,9 +50,13 @@ comprobación notifica una designación con niveles de ambos sitios, un bloque c
 bornes en un nivel y un nivel en el archivo del proyecto que no es de 1 a 9 (cuenta como ningún nivel, igual
 que 0; uno que no es un número entero hasta 255 se pierde al guardar). Un puente pertenece a la clave de un borne y une exactamente los bornes
 de sus claves, también en un mismo nivel de un bloque a otro; sigue a su borne a otro
-nivel salvo que otro símbolo conserve la clave antigua. En la ventana de regletas de
-bornes y en el campo *Nivel de borne*, una designación con niveles en sus símbolos recibe
-el nuevo nivel en el símbolo, cualquier otra por la regleta, como antes. La renumeración
+nivel salvo que otro símbolo conserve la clave antigua. En la ventana de regletas de bornes y en el campo *Nivel de borne*, un borne cuya
+designación tiene también otro borne del esquema recibe el nuevo nivel en su propio
+símbolo, de modo que bornes colocados como `3`, `3`, `3` pasan a ser uno a uno los
+niveles de un bloque (una colocación adicional de un borne es el mismo borne); una
+designación con niveles en sus símbolos lo recibe en el símbolo de la fila, cualquier
+otra por la regleta, como antes. Una designación que toma su nivel de la regleta lo
+conserva allí: el nivel 1 lo quita primero. La renumeración
 y la copia de un bloque mantienen sus niveles bajo un mismo número, y la lista de
 revisiones nombra un nivel cambiado. Una regleta colocada entera en el plano de montaje
 toma la longitud de sus bloques tras un cambio de nivel (`set_terminal`, `set_properties`, `place_symbol`,
@@ -103,8 +109,9 @@ lado.
 
 Las **designaciones de los puntos de conexión** de una borna (p. ej. `a` / `b`, `a` … `d` en
 la borna con cuatro puntos de conexión) se introducen en *Propiedades › Puntos de conexión*
-y se dibujan en los extremos de sus conductores, colocadas como las de otros símbolos; en
-los informes, el número de borna sigue siendo la designación (#796).
+y se dibujan en los extremos de sus conductores, colocadas como las de otros símbolos; los
+informes y las listas nombran un punto de conexión con designación tras el número de borna
+(`-X1:3:a`), y uno sin ella como antes (`-X1:3`) (#796).
 
 ## Conectores
 

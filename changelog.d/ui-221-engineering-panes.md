@@ -1,0 +1,2 @@
+- **Panes of the engineering:** lighting, terminal strips, plugs, PLC, structure, pre-planning, single-line, cables, potentials, connection classes, harnesses and field wiring are divided into cards with their buttons at the top. Wide tables scroll sideways on their own, long panes as a whole.
+- **Pre-planning:** the width of the list of segments can be dragged.

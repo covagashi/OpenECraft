@@ -103,14 +103,14 @@ fn assert_size(mesh: &Mesh3d, expected: [f32; 3]) {
 #[test]
 fn a_ring_torus_as_a_revolution_is_the_same_surface() {
     let source = patch("TOROIDAL_SURFACE", 20.0, 5.0);
-    let torus = read_native(source.as_bytes(), &|_| false).unwrap().unwrap();
+    let torus = read_native(source.as_bytes(), &|_| false).unwrap().unwrap().0;
     assert_size(&torus, [25.0, 25.0, 5.0]);
     assert!(outward(&torus, 20.0) > 0.99, "{}", outward(&torus, 20.0));
     // The ring torus is read by monstertruck itself; as a revolution it is the same.
     let mut exchange = parse(&source);
     assert_eq!(spindles_as_revolutions(&mut exchange), 0);
     assert_eq!(revolve(&mut exchange, |_, _| true), 1);
-    let revolved = read_exchange(&exchange, &|_| false).unwrap();
+    let revolved = read_exchange(&exchange, &|_| false).unwrap().0;
     assert_size(&revolved, [25.0, 25.0, 5.0]);
     assert!(
         outward(&revolved, 20.0) > 0.99,
@@ -133,7 +133,7 @@ fn self_intersecting_tori_are_read_as_revolutions() {
             .losses()
             .any(|(_, reason, _)| reason == LossReason::SurfaceRefused));
         assert_eq!(spindles_as_revolutions(&mut exchange), 1);
-        let mesh = read_native(source.as_bytes(), &|_| false).unwrap().unwrap();
+        let mesh = read_native(source.as_bytes(), &|_| false).unwrap().unwrap().0;
         assert_size(&mesh, [25.0, 25.0, 15.0]);
         assert!(
             outward(&mesh, 10.0) > 0.99,

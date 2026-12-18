@@ -269,3 +269,19 @@ fn pairs_that_no_longer_fit_link_nothing_and_are_reported() {
     assert!((0..8).all(|i| openecraft_core::sizing::declared_partner(&k.prj, s, i).is_none()));
     assert!(messages(&k).iter().any(|m| m == "-P1: the pairs the current passes through do not fit the connection points of its function definition, the calculations stop there"), "{:?}", messages(&k));
 }
+
+/// The pole pairs of a breaker carry its potential on; the calculations keep following the
+/// breaker as a protective device, once (#1058).
+#[test]
+fn the_pole_pairs_of_a_breaker_change_no_fault() {
+    let mut k = feeder((FnKind::Breaker1, "16 A", "Characteristic: C\nBreaking capacity: 6 kA"), "1.5 mm²", 60.0);
+    let before = format!("{:?}", faults_of(&k));
+    let base = openecraft_core::functions::derive(&k.prj, openecraft_core::functions::builtin_def("fn.cb1").unwrap());
+    let key = base.key.clone();
+    openecraft_core::functions::define(&mut k.prj, openecraft_core::functions::FunctionDef { through: Some("1:2".into()), ..base }).unwrap();
+    k.prj.pages[0].symbols.iter_mut().find(|s| s.tag == "-F1").unwrap().function_def = key;
+    let s = k.prj.pages[0].symbols.iter().find(|s| s.tag == "-F1").unwrap();
+    assert_eq!(openecraft_core::potentials::potential_partner(&k.prj, s, 0), Some(1));
+    assert_eq!(openecraft_core::sizing::conductor_partner(&k.prj, s, 0), None);
+    assert_eq!(format!("{:?}", faults_of(&k)), before);
+}

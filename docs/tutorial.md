@@ -19,32 +19,39 @@ panel layout. Most steps below can be tried on it.
 - *File › New › New project* starts an empty project with one schematic page; the
   templates below it start from a built-in template (IEC or NFPA style frames,
   structure, potentials) and *From a template file…* from any saved project.
-  *File › Start*, where the editor opens, shows the same choices, the projects opened
-  last beside the demo and the example projects and the projects of the project server
-  (*File › Settings › On startup* reopens the last project instead).
+  The **welcome page**, a tab beside the page where the editor opens, shows the same
+  choices, the projects opened last beside the demo and the example projects, the
+  chapters of this tutorial and what is new (*File › Settings › On startup* reopens the
+  last project and switches the welcome page off). *File › Open project* lists the recent
+  projects by the day they were last opened and the projects of the project server.
 - *Project data › Project properties…* holds the project data shown in the title
   blocks (name, customer, creator) and the default plot frame and title block.
 - The project is saved as one `.oec` file (*File › Save*, Ctrl+S). In the browser the
-  project is kept in the browser storage and downloaded with *File › Download project*.
+  project is kept as a project folder in the browser's private file system, written file by
+  file (a project an earlier version kept in the browser storage moves there), and
+  downloaded with *File › Download project*. A project folder (`.oecproj`) opened there is
+  copied into that file system and saved on every change (*File › Save* downloads nothing for
+  it); *File › Open project* lists it.
   For version control (git) the desktop version also saves it as a split project
   (*File › Save as split project…*): a folder with the index `<name>.oecp` and one
   small file per page, device and part, so a change touches only the files it concerns.
 - The first *File › Save* of a new project on the desktop writes a **project folder** `Name.oecproj` (the folder holds the file `Name.oecproj` with the name, file format, project ID and
   standards, `project.json`, the folders `pages`, `data`, `documents` for embedded
-  files, `models` and, once the project uses them, `library` with one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set and labeling scheme, and one each for the plot style table and the dictionary, in `library/general/<kind>/`). From then on a project folder is saved on every change, also undo and redo: there is nothing more to save, and *File › Save as…* writes a new folder. That folder is a project of its own with a new project ID. A folder copied by hand (in the file manager) keeps the ID of its original: opened while the original is still where this computer last opened it, the editor asks whether the copy gets a new project ID (*Give new ID*) or keeps it (*Keep*, for a copy that is to go on as the same project); *File › Project information › New project ID* gives one later. A moved folder is not asked about, nor is any folder inside a git work tree, where a copy cannot be told from a clone. The folder this computer opened first counts as the original. *Archive project…* (`.oecz`) packs the folder, with its
+  files, `models` and, once the project uses them, `library` with one file per part, symbol, title block, plot frame, report scheme, macro, property arrangement, function definition, property definition, global replacement table, page template, layer, report form, rule set, labeling scheme and report definition, and one each for the plot style table and the dictionary, in `library/general/<kind>/`). From then on a project folder is saved on every change, also undo and redo: there is nothing more to save, and *File › Save as…* writes a new folder. That folder is a project of its own with a new project ID. A folder copied by hand (in the file manager) keeps the ID of its original: opened while the original is still where this computer last opened it, the editor asks whether the copy gets a new project ID (*Give new ID*) or keeps it (*Keep*, for a copy that is to go on as the same project); *File › Project information › New project ID* gives one later. A moved folder is not asked about, nor is any folder inside a git work tree, where a copy cannot be told from a clone. The folder this computer opened first counts as the original. *Archive project…* (`.oecz`) packs the folder, with its
   `library` files, into one file to send. Limits: a save writes several files one after
   the other and is not journaled across them yet, so a crash in the middle of a save can
   leave a mix of old and new files; keep a copy or use git. Before the first change of a
   day the folder keeps one backup of its project files, `backup.oecz` (opened like any
-  archive; one taken by another version is kept for seven days). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. A change made in the editor does not update it yet: the first open after a change reads the files and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup. A folder in which a git
+  archive; one taken by another version is kept for seven days). The published builds (built with a build ID, `OPENECRAFT_BUILD_ID`) also keep the project as read in `.cache/` (a file per user) when they open a folder to edit it and when they write it whole (`save_project` of the command line, a conversion in place), so that the next open of a folder left unchanged since is faster. The editor keeps it beside its window, so that neither the open nor a change waits for it: after the changes written to the folder at most once a minute and when it closes, always the project as the files hold it, never a change not written yet; it also reads a folder beside its window. The first open after a git checkout or pull, or after changes the editor did not keep, reads only the files changed since (all files but the pages when one of the other files changed) and keeps them again. The open of an older format and a tool that only reads a folder (the project management, `show_file`, `find_device`, a project read from a folder for a comparison, a project template or a subproject, a conversion into another file) keep none; an export runs on the open project, whose open keeps one. The cache files of other users not written for 30 days are removed. That folder may be deleted at any time and never goes into an archive or backup. A folder in which a git
   merge left a file with both versions, or a file that is no valid JSON, is not opened:
   the message names the file and the date of the backup. When files changed since the app
   last wrote them (a merge, a pull) and the project data has errors, opening warns;
   *Projects › Verification › Verify project* shows and repairs them. The
   web version keeps its single file.
 - *File › Close project* (Ctrl+Shift+F4) closes the project, asks to save unsaved
-  changes and closes its schematic pages, panel layouts and tools: only *File › Start*
-  is left until a project is opened or started.
+  changes and closes its schematic pages, panel layouts and tools: their panes stay
+  empty in their places, with the welcome page in front, until a project is opened or
+  started.
 
 ## 2. Pages and structure
 

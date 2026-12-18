@@ -123,3 +123,29 @@ fn typing_in_the_dictionary_is_one_step_when_the_typing_ends() {
     session.undo();
     assert_eq!(project(&session), before);
 }
+
+#[test]
+fn the_source_language_is_typed_letter_by_letter() {
+    let mut session = Session::new(Project::default(), None);
+    let mut st = LanguagesUi::default();
+    let source = session.prj.languages.source.clone();
+    assert_ne!(source, "fr");
+    let ctx = egui::Context::default();
+    let mut frame = |events: Vec<egui::Event>| {
+        let input = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(900., 700.))), events, ..Default::default() };
+        ctx.run_ui(input, |ui| {
+            languages_pane(&mut session, &mut st, ui);
+        })
+        .drop_without_applying_deltas();
+        session.prj.languages.source.clone()
+    };
+    ctx.memory_mut(|m| m.request_focus(egui::Id::unique("languages_source_edit")));
+    frame(Vec::new());
+    let back = egui::Event::Key { key: egui::Key::Backspace, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() };
+    for _ in 0..source.len() {
+        // What is left is no language code: the project keeps its own.
+        assert_eq!(frame(vec![back.clone()]), source);
+    }
+    assert_eq!(frame(vec![egui::Event::Text("f".into())]), source);
+    assert_eq!(frame(vec![egui::Event::Text("r".into())]), "fr");
+}

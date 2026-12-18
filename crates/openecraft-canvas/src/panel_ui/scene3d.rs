@@ -8,7 +8,7 @@
 
 use openecraft_core::panel::EnclosureExt;
 use super::routing_ui::RouteRef;
-use super::{door_swing, door_swing_dir, PanelUi, DOOR_OPEN_ANGLE, OUTER_WALLS, WIRE_HIGHLIGHT};
+use super::{door_swing, door_swing_dir, PanelUi, DOOR_OPEN_ANGLE, OUTER_WALLS, wire_highlight};
 use openecraft_core::analysis::Analysis;
 use openecraft_core::model::Project;
 use openecraft_core::panel::roofs::{self, Ceiling, Lin, RoofFaceKind};
@@ -900,7 +900,7 @@ impl PanelUi {
                     let (mut color, stripe, least) = earthing_look(line.what);
                     let selected = self.selected_earthing == Some((bi, line.owner));
                     if selected {
-                        color = Color32::from_rgb(255, 150, 40);
+                        color = crate::env::selection(Color32::from_rgb(255, 150, 40));
                     }
                     let (diameter, least) = (line.diameter, if selected { least + 1.5 } else { least });
                     let mut pts: Vec<V3> = line.points.iter().map(|&q| to_view(q)).collect();
@@ -1063,7 +1063,7 @@ impl PanelUi {
             for f in solar::faces_on(on, std::slice::from_ref(a)) {
                 let base = match f.kind {
                     RoofFaceKind::Module | RoofFaceKind::ModuleFrame if self.hide_pv_modules => continue,
-                    RoofFaceKind::Module if selected => Color32::from_rgb(255, 150, 40),
+                    RoofFaceKind::Module if selected => crate::env::selection(Color32::from_rgb(255, 150, 40)),
                     RoofFaceKind::Module => PV_CELLS,
                     RoofFaceKind::ModuleFrame => PV_FRAME,
                     RoofFaceKind::Earthing => PV_EARTH,
@@ -1159,6 +1159,9 @@ impl PanelUi {
             pose.angle.to_bits().hash(&mut h);
         }
         self.selection.hash(&mut h);
+        self.linked.hash(&mut h);
+        // The colours of the user (`crate::env`): a change shows at once.
+        (crate::env::selection(Color32::TRANSPARENT), wire_highlight()).hash(&mut h);
         self.wire_index(an).hash(&mut h);
         (self.show_wires, self.hide_ceiling, self.open_ducts, self.door_angle.to_bits(), self.frame_angle.to_bits()).hash(&mut h);
         (self.whole_site(), self.level_3d(), self.show_building, self.show_zones, self.open_walls).hash(&mut h);
@@ -1499,12 +1502,12 @@ impl PanelUi {
                 on_plates.push(seen(up_box(([lo[0], lo[1], lo[2].min(plate_z)], hi))));
             }
             for it in &e.items {
-                // Selected, at the end of the selected wire, with a problem or mounted:
+                // Selected, of the function selected, at the end of the selected wire, with a problem or mounted:
                 // the whole item in that colour, its model's own colours otherwise.
                 let highlight = if self.selection.contains(&it.id) && k == ei {
-                    Some(Color32::from_rgb(255, 150, 40))
-                } else if wire_ends.map(|(a, b)| a == it.id || b == it.id).unwrap_or(false) {
-                    Some(WIRE_HIGHLIGHT)
+                    Some(crate::env::selection(Color32::from_rgb(255, 150, 40)))
+                } else if self.linked.contains(&it.id) || wire_ends.map(|(a, b)| a == it.id || b == it.id).unwrap_or(false) {
+                    Some(wire_highlight())
                 } else if problems.contains(&it.id) {
                     Some(Color32::from_rgb(230, 70, 70))
                 } else if self.done_items.contains(&it.id) {
@@ -1693,7 +1696,7 @@ impl PanelUi {
                         continue;
                     }
                     let normal = pose.turn(n);
-                    let base = if selected { Color32::from_rgb(255, 150, 40) } else { Color32::from_rgb(r, g, b) };
+                    let base = if selected { crate::env::selection(Color32::from_rgb(255, 150, 40)) } else { Color32::from_rgb(r, g, b) };
                     let w = w.map(|q| pose.apply(q));
                     s.faces.push(SceneFace { pts: [w[0], w[1], w[2], w[2]], n: 3, normal, color: lit(base, normal), layer: EQUIPMENT, side: None, obj, item: Some((k, d.machine)), outline: false, decal: false, pv: None });
                 }

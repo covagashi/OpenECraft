@@ -185,11 +185,12 @@ impl Draw for Recorder {
 }
 
 /// What the items of page `page_i` draw as printed: without the frame, the revision marks,
-/// the reference drawings and what the kind of the page generates (reports, mounting
-/// layouts), with the layers that are printed.
+/// the reference drawings, the drawing (pictures, shapes, dimensions: graphics, which no check
+/// reads, so that a page on disk loads none) and what the kind of the page generates (reports,
+/// mounting layouts), with the layers that are printed.
 pub fn drawn(prj: &Project, idx: &Index, nets: &Netlist, open: &Netlist, page_i: usize) -> Drawn {
     let labels = core_labels_with_index(prj, idx, page_i);
-    let opts = Opts { hide_frame: true, hide_ref_drawings: true, hide_revision_marks: true, plain_wires: true, ..Default::default() };
+    let opts = Opts { hide_frame: true, hide_ref_drawings: true, hide_revision_marks: true, plain_wires: true, hide_drawing: true, ..Default::default() };
     let mut rec = Recorder::default();
     draw_sheet(&mut rec, prj, idx, (nets, open), page_i, &opts, &labels);
     rec.drawn

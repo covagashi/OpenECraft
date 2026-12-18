@@ -2,7 +2,7 @@
 //! change is written back to `--project` at once; the MCP server (`mcp`) keeps the
 //! project in memory instead.
 
-use crate::session::Session;
+use crate::session::{Session, Upgrade};
 use crate::{args, mcp, parts_server, tools, vault};
 use openecraft_i18n::{tr, tr_fmt, Lang};
 use serde_json::json;
@@ -66,6 +66,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
     if inv.options.version {
         return Ok(version());
     }
+    session.set_author(inv.options.author.clone());
     match command {
         "help" => match inv.words.first().map(String::as_str) {
             None | Some("help") => Ok(usage(&session)),
@@ -79,7 +80,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
                 mcp::attach(&url, &token, std::io::stdin().lock(), std::io::stdout().lock(), |r| openecraft_client::ehttp::fetch_blocking(&r))?;
                 return Ok(String::new());
             }
-            session.mcp_tools = mcp::tools_from_env();
+            (session.mcp_tools, session.mcp_tools_restricted) = mcp::tools_from_env();
             session.mcp_root = mcp::root_from_env();
             mcp::serve(&mut session, std::io::stdin().lock(), std::io::stdout().lock())?;
             Ok(String::new())
@@ -100,7 +101,7 @@ fn run_named(argv: &[String], name: &mut Option<String>) -> Result<String, Strin
             let params = tools::from_cli(tool.clone(), json.as_deref(), &inv.params)?;
             if tool.needs_project() {
                 let path = inv.options.project.as_deref().ok_or_else(|| tr("This command needs a project: --project <file>").to_string())?;
-                session.open(path)?;
+                session.open_as(path, if inv.options.upgrade { Upgrade::Agreed } else { Upgrade::Convert })?;
             }
             // A folder changed since this app wrote it (a merge, a pull): the files and
             // the data check as read, before the command writes the folder.
@@ -157,6 +158,7 @@ fn usage(session: &Session) -> String {
         let mark = if SESSION_ONLY.contains(&tool.name()) { format!(" {}", tr("(MCP server only)")) } else { String::new() };
         out.push_str(&format!("  {:<width$}{}{mark}\n", tool.name(), tool.help_text()));
     }
+    out.push_str(&format!("\n{}\n", tr("With --project, --upgrade agrees to write a project of an older file format in the newer one it needs; the original is kept beside it")));
     out
 }
 

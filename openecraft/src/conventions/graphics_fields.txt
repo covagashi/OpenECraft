@@ -2,10 +2,7 @@
 # call, and those names passed to a macro of the same file) outside tests, per file; holders of fields of the same names that
 # are no page (`OTHER_HOLDERS`: the clipboard, levels, model views, import results, `self`) are not counted. Read and write them
 # through `Page::graphics`, `graphics_mut`, `graphics_ready`, `graphics_if_loaded`, `has_graphics` and `with_graphics` (plan
-# 3.27 / 3.3, PR 7; the reader list in docs/architecture/storage.md). Checked by openecraft/src/conventions/tests.rs; the counts
-# may only fall. One line per file, sorted.
-crates/openecraft-model/src/engine/object.rs 8
-crates/openecraft-model/src/graphics.rs 13
+# 3.27 / 3.3, PR 7; the reader list in docs/architecture/storage.md). The fields are private since the last part of PR 7: only
+# the accessors themselves name them. Checked by openecraft/src/conventions/tests.rs; the counts may only fall. One line per
+# file, sorted.
 crates/openecraft-model/src/model/page_graphics.rs 5
-crates/openecraft-model/src/options.rs 6
-openecraft/src/app/pages_ui.rs 1

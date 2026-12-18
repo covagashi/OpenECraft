@@ -107,6 +107,7 @@ fn coincident_pin_records_keep_electrical_membership_without_a_phantom_wire() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn internal_component_bridges_are_not_external_wires_or_shared_cable_properties() {
     let mut prj = Project::default();
     prj.symbols.push(UserSymbol { key: "user:internal".into(),func:Func::Main {mirror:false},
@@ -178,6 +179,7 @@ fn spaced_junction_ports_preserve_the_authored_fanout_after_reopen() {
 }
 
 #[test]
+#[allow(deprecated)]
 fn a_traced_pair_without_wires_keeps_the_properties_of_its_net() {
     let mut prj=Project::default();
     prj.symbols.push(UserSymbol {key:"user:point".into(),pins:vec![UserPin::default()],..Default::default()});

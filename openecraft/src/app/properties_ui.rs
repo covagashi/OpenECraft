@@ -2,6 +2,7 @@ use openecraft_i18n::tr;
 use super::App;
 use crate::io::Purpose;
 use openecraft_core::properties::Library;
+use openecraft_ui::ui_kit::{segmented_tabs, toolbar};
 pub(crate) use openecraft_panes::app::properties_ui::*;
 
 impl App {
@@ -13,20 +14,29 @@ impl App {
         let commands = self.plugins.command("apply_property_scheme").is_some();
         ui.scope(|ui| {
             let st = &mut self.properties_ui;
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut st.tab, Tab::Definitions, tr("Property definitions"));
-                ui.selectable_value(&mut st.tab, Tab::Functions, tr("Function definitions"));
-                ui.selectable_value(&mut st.tab, Tab::Schemes, tr("Placement schemes"));
-                ui.selectable_value(&mut st.tab, Tab::Values, tr("Values"));
-                ui.separator();
-                if ui.button(tr("Import library…")).on_hover_text(tr("Adds user defined properties, function definitions and schemes of a property library file")).clicked() {
-                    action = Some(Action::Import);
-                }
-                if ui.button(tr("Export library…")).on_hover_text(tr("Saves the project's own properties, function definitions and schemes for other projects")).clicked() {
-                    action = Some(Action::Export);
-                }
+            segmented_tabs(
+                ui,
+                "property_db_tabs",
+                &[
+                    (Tab::Definitions, tr("Property definitions")),
+                    (Tab::Functions, tr("Function definitions")),
+                    (Tab::Schemes, tr("Placement schemes")),
+                    (Tab::Values, tr("Values")),
+                ],
+                &mut st.tab,
+            );
+            ui.add_space(4.0);
+            toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button(tr("Import library…")).on_hover_text(tr("Adds user defined properties, function definitions and schemes of a property library file")).clicked() {
+                        action = Some(Action::Import);
+                    }
+                    if ui.button(tr("Export library…")).on_hover_text(tr("Saves the project's own properties, function definitions and schemes for other projects")).clicked() {
+                        action = Some(Action::Export);
+                    }
+                });
             });
-            ui.separator();
+            ui.add_space(6.0);
             let prj = &self.session.prj;
             match st.tab {
                 Tab::Definitions => definitions_tab(ui, prj, st, &mut out, commands),

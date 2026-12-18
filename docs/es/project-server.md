@@ -203,16 +203,20 @@ Como contenedor: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOK
   de liberación se mantienen como todos los ajustes. El servidor registra quién creó la
   copia, cuándo, y a partir de qué proyecto y revisión.
 - *Archivo › Ajustes › Al iniciar* decide lo que abre el editor cuando se inicia: la página
-  de inicio con los archivos locales y los proyectos del servidor, el último proyecto (un
+  de bienvenida sin proyecto, el último proyecto (un
   proyecto del servidor se abre de nuevo en el servidor), la lista de proyectos del
   servidor o un archivo o proyecto del servidor elegido. Bajo *Volver a abrir el último
   proyecto*, *Mostrar la página mostrada por última vez en el proyecto reabierto* abre la
   página que se veía al cerrar el editor (archivo local, carpeta o proyecto del
-  servidor; solo en el escritorio). La elección es también el ajuste
+  servidor; solo en el escritorio). *Volver a abrir en el proyecto reabierto los
+  diálogos abiertos al salir* (`project.reopen_dialogs`) vuelve a abrir los diálogos que
+  estaban abiertos al cerrar el editor: *Ajustes* en el nodo mostrado, *Propiedades del
+  proyecto*, *Propiedades de la sección*, *Numeración de dispositivos*, *Renumerar
+  páginas* y *Mantenimiento del proyecto*. La elección es también el ajuste
   `project.reopen_last_project`: cuenta primero el valor del usuario, luego la elección
   hecha aquí, luego el puesto y la empresa, que solo cuentan mientras el usuario no ha
   elegido nunca aquí (cualquier clic en una elección cuenta; los ajustes de versiones
-  anteriores cuentan una elección distinta de la página de inicio); el nivel cuyo valor
+  anteriores cuentan una elección distinta de la página de bienvenida); el nivel cuyo valor
   decide se indica bajo la elección que hace. Cuando el archivo o la carpeta del último
   proyecto ya no existe, un aviso lo indica: sin cambios sin guardar, el editor se inicia
   sin proyecto o abre el archivo, el enlace o el proyecto con el que se inicia; los cambios

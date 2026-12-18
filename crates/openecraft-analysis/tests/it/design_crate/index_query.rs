@@ -175,3 +175,28 @@ fn a_project_replaced_by_a_smaller_one_keeps_nothing_of_the_old_pages() {
     assert_same(&small, &db.build(&small), "small");
     assert_eq!(db.entries(), fresh_entries(&small));
 }
+
+#[test]
+fn a_flag_of_a_page_type_reaches_the_index_without_a_page_edit() {
+    use openecraft_core::engine::Patch;
+    use openecraft_core::model::page_types::PageType;
+    let mut prj = sample::demo_project();
+    let i = prj.pages.iter().position(|pg| pg.kind == PageKind::Schematic && pg.symbols.iter().any(|s| !s.tag.is_empty())).unwrap();
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), analysed: true, ..Default::default() });
+    prj.pages[i].type_key = "draft".into();
+    let mut db = IndexDb::default();
+    let before = db.build(&prj);
+    let on_page = |idx: &Index| idx.devices.values().flat_map(|d| d.mains.iter().chain(&d.auxs).chain(&d.others)).filter(|l| l.page == i).count();
+    assert!(on_page(&before) > 0);
+    let mut off = prj.clone();
+    off.page_types[0].analysed = false;
+    let ran = db.recomputed("page_index");
+    let changes = ChangeSet::of_patch(&Patch::between(&prj, &off).unwrap());
+    let idx = db.build_changed(&off, Some(&changes));
+    assert_eq!(on_page(&idx), 0, "the page left the index");
+    assert_same(&off, &idx, "flag cleared");
+    assert_eq!(db.recomputed("page_index"), ran + 1, "only its page is read again");
+    // Back again, as an undo does.
+    let changes = ChangeSet::of_patch(&Patch::between(&off, &prj).unwrap());
+    assert_eq!(db.build_changed(&prj, Some(&changes)), before);
+}

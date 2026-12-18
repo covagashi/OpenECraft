@@ -110,102 +110,110 @@ pub fn plugs_pane(session: &mut Session, plugins: &Plugins, st: &mut PlugsUi, ui
             ui.weak(tr("No plugs: place plug pins (symbol group Plugs) in a schematic first."));
             return;
         }
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Plug"));
-            egui::ComboBox::from_id_salt("plug").selected_text(&plug).show_ui(ui, |ui| {
-                for t in &tags {
-                    ui.selectable_value(&mut st.plug, t.clone(), t);
-                }
-            });
-            ui.separator();
-            sort = ui.button(tr("Sort by designation")).clicked();
-            diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(match capacity {
-                Some(n) => tr_fmt!("{} of {} pins used", used, n),
-                None => tr_fmt!("{} pins used", used),
-            });
-            ui.separator();
-            if po.parts.is_empty() {
-                ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
-            } else {
-                ui.label(tr_fmt!("Parts: {}", po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
-            }
-        });
-        egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
-            egui::CollapsingHeader::new(RichText::new(tr("Pin-out")).strong()).id_salt("pinout").default_open(true).show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    match &po.layout {
-                        Some(l) => ui.label(tr_fmt!("Pin layout: {}", l.text())),
-                        None => ui.weak(tr("No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).")),
-                    };
-                    if !po.coding.is_empty() {
-                        ui.separator();
-                        ui.label(tr_fmt!("Coding: {}", po.coding));
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Plug"));
+                egui::ComboBox::from_id_salt("plug").selected_text(&plug).show_ui(ui, |ui| {
+                    for t in &tags {
+                        ui.selectable_value(&mut st.plug, t.clone(), t);
                     }
                 });
-                let width = ((ui.available_width() - 12.0) / 2.0).clamp(120.0, 320.0);
-                ui.horizontal_top(|ui| {
-                    for side in [Side::Pin, Side::Socket] {
-                        ui.vertical(|ui| {
-                            ui.set_width(width);
-                            let (h, clicked) = face_view(ui, &po, side, width, highlight);
-                            if let Some(i) = h {
-                                hover = Some(po.pins[i].label.clone());
-                                if clicked {
-                                    jump = po.pins[i].pins.first().map(|p| (p.page, p.id));
-                                }
-                            }
-                            ui.vertical_centered(|ui| ui.label(side.title()));
-                        });
-                    }
-                });
-                ui.weak(tr("Seen on the mating faces; the colours are those of the wires and cable cores at the pins."));
+                ui.separator();
+                sort = ui.button(tr("Sort by designation")).clicked();
+                diagram = icons::text_button(ui, Icon::Report, tr("Plug diagram")).clicked();
             });
-            ui.separator();
-            egui::Grid::new("plugpins").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
-                for h in ["", tr("Pin"), tr("Symbols"), tr("Socket side"), tr("Pin side"), tr("Potential"), tr("Cable core"), tr("Function text"), tr("Location")] {
-                    ui.label(RichText::new(h).strong());
+            ui.horizontal_wrapped(|ui| {
+                ui.label(match capacity {
+                    Some(n) => tr_fmt!("{} of {} pins used", used, n),
+                    None => tr_fmt!("{} pins used", used),
+                });
+                ui.separator();
+                if po.parts.is_empty() {
+                    ui.weak(tr("No parts: assign the housings in the properties of a pin (parts with the function Plug pin give the pin count)."));
+                } else {
+                    ui.label(tr_fmt!("Parts: {}", po.parts.iter().map(|p| p.0.as_str()).collect::<Vec<_>>().join(", ")));
                 }
-                ui.end_row();
-                let placed = rows.iter().filter(|r| !r.pins.is_empty()).count();
-                for (i, r) in rows.iter().enumerate() {
-                    let emphasised = st.hover.as_deref() == Some(r.label.as_str());
-                    let label = if emphasised { RichText::new(&r.label).monospace().strong().underline() } else { RichText::new(&r.label).monospace() };
-                    if r.pins.is_empty() {
-                        ui.label("");
-                        if ui.label(label.weak()).hovered() {
-                            hover = Some(r.label.clone());
-                        }
-                        ui.label("");
-                        ui.weak(tr("spare"));
-                        ui.end_row();
-                        continue;
-                    }
-                    ui.horizontal(|ui| {
-                        if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
-                            moved = Some((i, true));
-                        }
-                        if ui.add_enabled_ui(i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
-                            moved = Some((i, false));
+            });
+        });
+        egui::ScrollArea::vertical().id_salt("plugs_pane").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                egui::CollapsingHeader::new(RichText::new(tr("Pin-out")).strong()).id_salt("pinout").default_open(true).show(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        match &po.layout {
+                            Some(l) => ui.label(tr_fmt!("Pin layout: {}", l.text())),
+                            None => ui.weak(tr("No pin layout in the technical data of the part: the pins are shown in a row (Pin layout: circle 4, circle 7+1, row 8, zigzag 10, grid 2x8+PE, dsub 9).")),
+                        };
+                        if !po.coding.is_empty() {
+                            ui.separator();
+                            ui.label(tr_fmt!("Coding: {}", po.coding));
                         }
                     });
-                    if ui.label(label).hovered() {
-                        hover = Some(r.label.clone());
-                    }
-                    ui.label(kind_text(&r.pins.iter().map(|p| p.kind).collect::<Vec<_>>()));
-                    ui.label(&r.socket);
-                    ui.label(&r.pin);
-                    ui.label(&r.potential);
-                    let cores: Vec<&str> = po.pins.iter().filter(|p| p.label == r.label).flat_map(|p| [p.pin.core.as_str(), p.socket.core.as_str()]).filter(|c| !c.is_empty()).collect();
-                    ui.label(cores.join(", "));
-                    ui.label(&r.function_text);
-                    if ui.link(&r.location).clicked() {
-                        jump = r.pins.first().map(|p| (p.page, p.id));
-                    }
-                    ui.end_row();
-                }
+                    let width = ((ui.available_width() - 12.0) / 2.0).clamp(120.0, 320.0);
+                    ui.horizontal_top(|ui| {
+                        for side in [Side::Pin, Side::Socket] {
+                            ui.vertical(|ui| {
+                                ui.set_width(width);
+                                let (h, clicked) = face_view(ui, &po, side, width, highlight);
+                                if let Some(i) = h {
+                                    hover = Some(po.pins[i].label.clone());
+                                    if clicked {
+                                        jump = po.pins[i].pins.first().map(|p| (p.page, p.id));
+                                    }
+                                }
+                                ui.vertical_centered(|ui| ui.label(side.title()));
+                            });
+                        }
+                    });
+                    ui.weak(tr("Seen on the mating faces; the colours are those of the wires and cable cores at the pins."));
+                });
+            });
+            ui.add_space(6.0);
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                egui::ScrollArea::horizontal().id_salt("plugpins_scroll").auto_shrink([false, true]).show(ui, |ui| {
+                    egui::Grid::new("plugpins").striped(true).num_columns(9).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in ["", tr("Pin"), tr("Symbols"), tr("Socket side"), tr("Pin side"), tr("Potential"), tr("Cable core"), tr("Function text"), tr("Location")] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        let placed = rows.iter().filter(|r| !r.pins.is_empty()).count();
+                        for (i, r) in rows.iter().enumerate() {
+                            let emphasised = st.hover.as_deref() == Some(r.label.as_str());
+                            let label = if emphasised { RichText::new(&r.label).monospace().strong().underline() } else { RichText::new(&r.label).monospace() };
+                            if r.pins.is_empty() {
+                                ui.label("");
+                                if ui.label(label.weak()).hovered() {
+                                    hover = Some(r.label.clone());
+                                }
+                                ui.label("");
+                                ui.weak(tr("spare"));
+                                ui.end_row();
+                                continue;
+                            }
+                            ui.horizontal(|ui| {
+                                if ui.add_enabled_ui(i > 0, |ui| icons::button(ui, Icon::ChevronUp, tr("Move up"))).inner.clicked() {
+                                    moved = Some((i, true));
+                                }
+                                if ui.add_enabled_ui(i + 1 < placed, |ui| icons::button(ui, Icon::ChevronDown, tr("Move down"))).inner.clicked() {
+                                    moved = Some((i, false));
+                                }
+                            });
+                            if ui.label(label).hovered() {
+                                hover = Some(r.label.clone());
+                            }
+                            ui.label(kind_text(&r.pins.iter().map(|p| p.kind).collect::<Vec<_>>()));
+                            ui.label(&r.socket);
+                            ui.label(&r.pin);
+                            ui.label(&r.potential);
+                            let cores: Vec<&str> = po.pins.iter().filter(|p| p.label == r.label).flat_map(|p| [p.pin.core.as_str(), p.socket.core.as_str()]).filter(|c| !c.is_empty()).collect();
+                            ui.label(cores.join(", "));
+                            ui.label(&r.function_text);
+                            if ui.link(&r.location).clicked() {
+                                jump = r.pins.first().map(|p| (p.page, p.id));
+                            }
+                            ui.end_row();
+                        }
+                    });
+                });
             });
         });
     });

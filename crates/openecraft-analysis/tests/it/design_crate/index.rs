@@ -190,3 +190,75 @@ fn a_chain_runs_on_from_the_first_page_and_back_from_the_last_whatever_the_arrow
     assert_eq!(ids(first), [last]);
     assert_eq!(ids(last), [first]);
 }
+
+/// A coil on a schematic page (0), and on a schematic page of a type that is not analysed (1) and an overview page of one
+/// that is (2): its contact, another coil, an interruption point and a single-line breaker.
+fn typed_pages() -> Project {
+    use openecraft_core::model::page_types::PageType;
+    let mut prj = Project::default();
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    prj.page_types.push(PageType { key: "wired".into(), base: "overview".into(), analysed: true, ..Default::default() });
+    for (name, kind, ty) in [("2", PageKind::Schematic, "draft"), ("3", PageKind::Overview, "wired")] {
+        let id = prj.new_id();
+        let mut page = Page::new(id, name, "", kind);
+        page.type_key = ty.into();
+        prj.pages.push(page);
+    }
+    let symbols = [
+        (0, "coil", "-K1", ""),
+        (0, "intr", "", "A"),
+        (1, "no", "-K1", ""),
+        (1, "coil", "-K5", ""),
+        (1, "intr", "", "A"),
+        (1, "sl_cb", "-Q5", ""),
+        (2, "no", "-K1", ""),
+        (2, "coil", "-K6", ""),
+        (2, "intr", "", "A"),
+        (2, "sl_cb", "-Q6", ""),
+    ];
+    for (i, (page, sym, tag, label)) in symbols.into_iter().enumerate() {
+        let id = prj.new_id();
+        prj.pages[page].symbols.push(SymbolInst { id, sym: sym.into(), tag: tag.into(), label: label.into(), pos: p(60.0 + 20.0 * i as f32, 100.0), ..Default::default() });
+    }
+    prj
+}
+
+#[test]
+fn the_type_of_a_page_decides_what_the_index_takes_from_it() {
+    let prj = typed_pages();
+    let idx = Index::build(&prj);
+    assert_eq!(idx, IndexDb::default().build(&prj));
+    assert_eq!(idx.sorted_tags(), ["-K1", "-K6", "-Q5", "-Q6"], "single-line symbols count on a page that is not analysed too");
+    let pages = |locs: &[Loc]| locs.iter().map(|l| l.page).collect::<Vec<_>>();
+    assert_eq!((pages(&idx.devices["-K1"].mains), pages(&idx.devices["-K1"].auxs)), (vec![0], vec![2]));
+    assert_eq!(pages(&idx.devices["-K6"].mains), [2]);
+    assert_eq!((pages(&idx.devices["-Q5"].overviews), pages(&idx.devices["-Q6"].overviews)), (vec![1], vec![2]));
+    assert_eq!(pages(&idx.interruptions["A"]), [0, 2]);
+}
+
+#[test]
+fn cross_references_lead_to_the_functions_on_pages_of_an_analysed_type() {
+    let prj = typed_pages();
+    let idx = Index::build(&prj);
+    let shown = |page: usize, tag: &str| {
+        let s = prj.pages[page].symbols.iter().find(|s| s.tag == tag).unwrap();
+        openecraft_core::references::in_tag_block(&prj, &idx, page, &prj.symbol(&s.sym).unwrap(), s).iter().map(|r| r.page).collect::<Vec<_>>()
+    };
+    assert_eq!(shown(2, "-K1"), [Some(0)], "the contact names its coil");
+    let coil = &prj.pages[0].symbols[0];
+    let image = openecraft_core::render::contact_image(&prj, &idx, 0, &prj.symbol(&coil.sym).unwrap(), coil).expect("a contact");
+    assert_eq!(image.rows.iter().filter_map(|r| r.reference.as_ref()).map(|r| r.1).collect::<Vec<_>>(), [2], "and the coil only that contact");
+}
+
+#[test]
+fn the_place_of_a_device_goes_by_the_types_of_its_pages() {
+    use openecraft_core::properties::device_place;
+    let mut prj = typed_pages();
+    assert_eq!(device_place(&prj, "-K6").map(|(page, _)| page), Some(2));
+    // The same coil drawn on the draft before it is not the one the device list shows.
+    let mut coil = prj.pages[1].symbols.iter().find(|s| s.tag == "-K5").unwrap().clone();
+    coil.id = prj.new_id();
+    coil.tag = "-K6".into();
+    prj.pages[1].symbols.push(coil);
+    assert_eq!(device_place(&prj, "-K6").map(|(page, _)| page), Some(2));
+}

@@ -1,0 +1,8 @@
+{
+  "format": 8,
+  "info": { "name": "Points without a line (written before 2.20)" },
+  "pages": [ { "id": 1, "name": "1", "kind": "Schematic",
+    "wires": [ { "id": 2, "a": { "x": 20.0, "y": 20.0 }, "b": { "x": 60.0, "y": 20.0 } } ],
+    "conn_defs": [ { "id": 3, "pos": { "x": 30.0, "y": 20.0 }, "number": "W7" }, { "id": 4, "pos": { "x": 30.0, "y": 40.0 } } ] } ],
+  "next_id": 5
+}

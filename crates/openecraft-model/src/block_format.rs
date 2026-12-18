@@ -13,14 +13,16 @@
 //! inside a format sees the same budget and stack.
 
 use crate::format_lang::{self, Dialect, Elem, Expr, FormatError, Options, Program, Resolve, ResolveError, Seg, Step, Value};
+use crate::model::forms::ReportRoot;
 use crate::model::properties::{Binding, FormatDef, ObjectClass, PropDef, PropId};
-use crate::model::Project;
-use crate::properties::{self, Object, PropValue};
+use crate::model::{natural_cmp, Project};
+use crate::properties::{self, DerivedKind, Object, PropValue};
 use crate::schema::path::{self, Located, Node};
 use crate::schema::{self, Schema};
 use openecraft_i18n::tr_fmt;
 use openecraft_query::Fnv;
 use std::cell::{Cell, RefCell};
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -149,13 +151,14 @@ pub struct SetSizes {
     pub functions: u64,
     pub connection_points: u64,
     pub target: u64,
+    pub device_parts: u64,
 }
 
 impl Default for SetSizes {
     /// What a definition alone is estimated with: a device of some functions with a few
     /// connection points each, each wired to a few others.
     fn default() -> SetSizes {
-        SetSizes { functions: 8, connection_points: 16, target: 4 }
+        SetSizes { functions: 8, connection_points: 16, target: 4, device_parts: 4 }
     }
 }
 
@@ -184,7 +187,7 @@ fn most_landed(prj: &Project, pg: &crate::model::Page) -> u64 {
     }
     let mut landed: HashMap<usize, u64> = HashMap::new();
     for t in &pg.symbols {
-        let Some(d) = prj.symbol(&t.sym).filter(|d| d.func.has_tag() && !t.tag.is_empty()) else { continue };
+        let Some(d) = prj.symbol(&t.sym).filter(|d| t.func(d).has_tag() && !t.tag.is_empty()) else { continue };
         for j in (0..d.pins.len()).filter(|j| !d.pins[*j].internal) {
             if let Some(at) = index.get(&d.pin_world(j, t.pos, t.rot, t.mirror).key()).copied() {
                 *landed.entry(root(&mut parent, at)).or_default() += 1;
@@ -211,7 +214,8 @@ impl SetSizes {
         }
         let functions = by_device.values().map(|e| e.0).max().unwrap_or(1).max(1);
         let device_pins = by_device.values().map(|e| e.1).max().unwrap_or(1).max(most_pins);
-        SetSizes { functions, connection_points: device_pins, target: most_wires }
+        let device_parts = prj.devices.values().map(|d| d.parts.len() as u64).max().unwrap_or(1).max(1);
+        SetSizes { functions, connection_points: device_pins, target: most_wires, device_parts }
     }
 
     /// The most elements the set of a name may have, 1 for a name that is no set.
@@ -220,6 +224,7 @@ impl SetSizes {
             "device_functions" => self.functions,
             "connection_points" => self.connection_points,
             "target" => self.target,
+            "device_parts" => self.device_parts,
             _ => 1,
         }
     }
@@ -296,27 +301,44 @@ pub fn check_def(prj: &Project, d: &PropDef, text: &str) -> Checked {
 /// [`check_def`] with the sizes of the sets given, for a caller that checks often and asks
 /// [`SetSizes::of`] (a scan of the project) only when the project changed.
 pub fn check_def_with(prj: &Project, d: &PropDef, text: &str, sizes: &SetSizes) -> Checked {
+    check_names(prj, &classes_of(d), None, text, sizes)
+}
+
+/// [`check_def`] for a format of a report definition with this root, without the sizes of the sets: at the rows of an
+/// analysis the names are those of their kind ([`DerivedKind::names`]) and the paths from the project.
+pub fn check_report_format(prj: &Project, root: &ReportRoot, text: &str) -> Checked {
+    check_names(prj, &root_classes(root), root.derived(), text, &SetSizes::default())
+}
+
+fn check_names(prj: &Project, classes: &[ObjectClass], derived: Option<DerivedKind>, text: &str, sizes: &SetSizes) -> Checked {
     let expr = match parse(text) {
         Ok(e) => e,
         Err(e) => return Checked { errors: vec![describe(text, &e)], cost: 0, reads: Vec::new() },
     };
-    let classes = classes_of(d);
     let (mut errors, mut reads) = (Vec::new(), Vec::new());
     for (scope, segs) in places(&expr) {
         let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
         // Read at the elements of a set: their properties first, then as everywhere.
         if !scope.is_empty() {
-            if is_pin_property(scope, &names) {
+            if is_element_property(scope, &names) {
                 continue;
             }
-            if let Ok(Some((_, def))) = path::naming(prj, &scope_classes(scope, &classes).unwrap_or_default(), &names) {
+            if let Ok(Some((_, def))) = path::naming(prj, &scope_classes(scope, classes).unwrap_or_default(), &names) {
                 if !reads.contains(&def.key) {
                     reads.push(def.key.clone());
                 }
                 continue;
             }
         }
-        match path::naming(prj, &classes, &names) {
+        if derived.is_some_and(|k| k.property(&names).is_some()) {
+            continue;
+        }
+        // A row of the analysis has no other relation than the project.
+        let found = match derived {
+            Some(_) if names[0] != "project" => Ok(None),
+            _ => path::naming(prj, classes, &names),
+        };
+        match found {
             Ok(Some((_, def))) => {
                 if !reads.contains(&def.key) {
                     reads.push(def.key.clone());
@@ -324,7 +346,7 @@ pub fn check_def_with(prj: &Project, d: &PropDef, text: &str, sizes: &SetSizes) 
             }
             Ok(None) if matches!(names.as_slice(), [n] if n == "pi" || n == "e") => {}
             // A set, a relation or a property of a connection point: no property of the schema.
-            Ok(None) if path::navigates(&names) => {}
+            Ok(None) if path::navigates(&names) && (derived.is_none() || names[0] == "project") => {}
             Ok(None) => {
                 let m = tr_fmt!("Unknown property {} in the format", names.join("."));
                 if !errors.contains(&m) {
@@ -366,10 +388,10 @@ fn scope_classes(scope: &str, own: &[ObjectClass]) -> Option<Vec<ObjectClass>> {
     }
 }
 
-/// Whether the names are a property of a connection point (read at the elements of
-/// `connection_points`), which no definition of the schema stands for.
-fn is_pin_property(scope: &str, names: &[String]) -> bool {
-    scope == "connection_points" && matches!(names, [n] if path::PIN_PROPERTIES.contains(&n.as_str()))
+/// Whether the names are a property the elements of the set have themselves (`kind` at `connection_points`,
+/// `quantity` at `device_parts`), which no definition of the schema stands for.
+fn is_element_property(scope: &str, names: &[String]) -> bool {
+    matches!(names, [n] if path::is_element_property(scope, n))
 }
 
 /// The classes of the objects a definition's value is computed for, with the classes such
@@ -398,6 +420,12 @@ pub fn classes_of(d: &PropDef) -> Vec<ObjectClass> {
     out
 }
 
+/// The classes the formats of a report definition with this root read ([`classes_of`]); none for the rows of an
+/// analysis, so that a name of theirs is never taken for a property of the project.
+pub fn root_classes(root: &ReportRoot) -> Vec<ObjectClass> {
+    root.class().map(|class| classes_of(&PropDef { class, ..Default::default() })).unwrap_or_default()
+}
+
 /// The format of a definition for a text: the text checked and its names bound to the ids of
 /// the properties they stand for. `keep` are the bindings the definition had: those that
 /// still stand for a name of the text are kept as they are, only the other names are bound.
@@ -405,11 +433,15 @@ pub fn classes_of(d: &PropDef) -> Vec<ObjectClass> {
 /// evaluated, and gives an error there. Built-in properties are not bound, their ids and
 /// names never change.
 pub fn bind(prj: &Project, d: &PropDef, text: &str, keep: &[Binding]) -> Result<FormatDef, String> {
+    bind_in(prj, &classes_of(d), text, keep)
+}
+
+/// [`bind`] for a format read at objects of these classes.
+pub(crate) fn bind_in(prj: &Project, classes: &[ObjectClass], text: &str, keep: &[Binding]) -> Result<FormatDef, String> {
     if text.trim().is_empty() {
         return Ok(FormatDef::default());
     }
     let expr = parse(text).map_err(|e| describe(text, &e))?;
-    let classes = classes_of(d);
     let mut bindings: Vec<Binding> = Vec::new();
     let mut add = |b: Binding| {
         if !bindings.contains(&b) {
@@ -423,10 +455,10 @@ pub fn bind(prj: &Project, d: &PropDef, text: &str, keep: &[Binding]) -> Result<
             continue;
         }
         let names: Vec<String> = segs.iter().map(|s| s.name.clone()).collect();
-        if is_pin_property(scope, &names) {
+        if is_element_property(scope, &names) {
             continue;
         }
-        let Ok(Some((skipped, target))) = path::naming(prj, &scope_classes(scope, &classes).unwrap_or_default(), &names) else { continue };
+        let Ok(Some((skipped, target))) = path::naming(prj, &scope_classes(scope, classes).unwrap_or_default(), &names) else { continue };
         if target.id.is_none() || target.id.is_builtin() {
             continue;
         }
@@ -469,7 +501,7 @@ pub fn refreshed(prj: &Project) -> Vec<(usize, FormatDef)> {
         for id in ids {
             let Some(key) = schema.by_id(id).map(|x| x.key.clone()) else { continue };
             let (g, n) = rewrite(&f, |b, old| (b.id == id && !names_key(old, &key)).then(|| key.clone()));
-            if n > 0 && fits(prj, d, &g, id) {
+            if n > 0 && fits(prj, &classes_of(d), &g, id) {
                 f = g;
                 changed = true;
             }
@@ -491,13 +523,12 @@ fn names_key(text: &str, key: &str) -> bool {
 /// Whether every place of `f` bound to `id` is a name of the text that means that property
 /// where the format reads it: the text parses, the place is a whole path (or the tail of one
 /// after its hops), and the names, looked up the way a read finds them, give the id.
-fn fits(prj: &Project, d: &PropDef, f: &FormatDef, id: PropId) -> bool {
+fn fits(prj: &Project, classes: &[ObjectClass], f: &FormatDef, id: PropId) -> bool {
     let Ok(expr) = parse(&f.text) else { return false };
-    let classes = classes_of(d);
     let paths = places(&expr);
     f.bindings.iter().filter(|b| b.id == id).all(|b| {
         paths.iter().any(|(scope, segs)| {
-            let Some(classes) = scope_classes(scope, &classes) else { return false };
+            let Some(classes) = scope_classes(scope, classes) else { return false };
             let Some(k) = segs.iter().position(|s| s.span.start == b.start) else { return false };
             if segs[segs.len() - 1].span.end != b.end {
                 return false;
@@ -567,9 +598,14 @@ pub fn rename_in(f: &FormatDef, id: PropId, old_key: &str, new_key: &str, short:
 /// property, else the full key; an error when neither can be written in the text (a key
 /// with a `-`, or a word of the language as a part).
 pub(crate) fn renamed(prj: &Project, d: &PropDef, id: PropId, old_key: &str, new_key: &str) -> Result<FormatDef, String> {
+    renamed_in(prj, &classes_of(d), d, id, old_key, new_key)
+}
+
+/// [`renamed`] for a format read at objects of these classes.
+pub(crate) fn renamed_in(prj: &Project, classes: &[ObjectClass], d: &PropDef, id: PropId, old_key: &str, new_key: &str) -> Result<FormatDef, String> {
     for short in [true, false] {
         let (f, _) = rename_in(&d.format, id, old_key, new_key, short);
-        if fits(prj, d, &f, id) {
+        if fits(prj, classes, &f, id) {
             return Ok(f);
         }
     }
@@ -644,23 +680,50 @@ fn failed(message: String) -> Computed {
 /// property at `obj` (the one the format belongs to).
 pub fn compute(prj: &Project, obj: &Object, d: &PropDef, key: &str) -> Computed {
     match program(&d.format.text, &d.format.bindings) {
-        Ok(p) => run(prj, obj, Some(key), &p, &d.format.bindings),
+        Ok(p) => run(prj, None, obj, None, Some(key), &p, &d.format.bindings),
         Err(e) => failed(describe(&d.format.text, &e)),
     }
 }
 
-/// Evaluates a text as a format in the context of an object without a property of its own.
-pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
-    let program = program(text, &[])?;
-    Ok(run(prj, obj, None, &program, &[]))
+/// The values of the rows an analysis gives ([`Object::Derived`]); a report run passes them in.
+pub trait Derived {
+    /// The value of the property `name`, one of [`DerivedKind::names`], of the row `row`; none when the run has no such row.
+    fn value(&self, kind: DerivedKind, row: u32, name: &str) -> Option<Value>;
 }
 
-fn run(prj: &Project, obj: &Object, key: Option<&str>, program: &Program, bindings: &[Binding]) -> Computed {
+/// Evaluates a text as a format in the context of an object without a property of its own.
+pub fn evaluate_text(prj: &Project, obj: &Object, text: &str) -> Result<Computed, FormatError> {
+    evaluate_text_in(prj, None, obj, text)
+}
+
+/// [`evaluate_text`] with the properties of derived objects.
+pub fn evaluate_text_in(prj: &Project, derived: Option<&dyn Derived>, obj: &Object, text: &str) -> Result<Computed, FormatError> {
+    let program = program(text, &[])?;
+    Ok(run(prj, derived, obj, None, None, &program, &[]))
+}
+
+/// [`evaluate_text`] at an element of a set of the object ([`elements`]): the names are read at the element first,
+/// then at the object, as in `map`.
+pub fn evaluate_at(prj: &Project, obj: &Object, element: &Node, text: &str) -> Result<Computed, FormatError> {
+    let program = program(text, &[])?;
+    Ok(run(prj, None, obj, Some(element), None, &program, &[]))
+}
+
+/// The elements of a set of an object (`connection_points[kind = "PE"]`); a text that gives no set is refused.
+pub fn elements(prj: &Project, obj: &Object, text: &str) -> Result<Vec<Node>, String> {
+    let expr = parse(text).map_err(|e| describe(text, &e))?;
+    let (_guard, budget) = enter(None, format_lang::depth(&expr))?;
+    let mut reader = Reader { prj, obj, at: None, derived: None, bindings: &[], reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
+    let found = format_lang::members(&expr, &mut reader, budget)?.ok_or_else(|| tr_fmt!("{} does not lead to a set of objects", text))?;
+    Ok(found.iter().filter_map(|e| reader.nodes.get(e.0 as usize).cloned()).collect())
+}
+
+fn run(prj: &Project, derived: Option<&dyn Derived>, obj: &Object, at: Option<&Node>, key: Option<&str>, program: &Program, bindings: &[Binding]) -> Computed {
     let (_guard, budget) = match enter(key.map(|k| (obj, k)), program.depth()) {
         Ok(g) => g,
         Err(message) => return failed(message),
     };
-    let mut reader = Reader { prj, obj, bindings, reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
+    let mut reader = Reader { prj, obj, at, derived, bindings, reads: Vec::new(), pending: 0, nodes: Vec::new(), handles: HashMap::new() };
     let outcome = program.run(&mut reader, budget);
     let mut value = outcome.value;
     // A nested evaluation runs out of what is left of the whole budget: say so in its terms.
@@ -704,6 +767,15 @@ pub fn error(prj: &Project, obj: &Object, key: &str) -> Option<String> {
     text_of(d, &compute(prj, obj, d, key).value).err()
 }
 
+/// The order of two values in a sort by formats: numbers by value, everything else by its
+/// text in natural order.
+pub fn compare(a: &Value, b: &Value) -> Ordering {
+    match (a.num(), b.num()) {
+        (Ok(x), Ok(y)) => x.total_cmp(&y),
+        _ => natural_cmp(&a.text(), &b.text()),
+    }
+}
+
 // -------------------------------------------------------------------------- reading
 
 /// What following the steps of a path from a place found.
@@ -717,6 +789,10 @@ enum Found {
 pub struct Reader<'a> {
     pub prj: &'a Project,
     pub obj: &'a Object,
+    /// The element of a set of the object whose names come first.
+    pub at: Option<&'a Node>,
+    /// The properties of derived objects, in a report run.
+    pub derived: Option<&'a dyn Derived>,
     /// The names of the format that are bound to a property.
     pub bindings: &'a [Binding],
     pub reads: Vec<Read>,
@@ -754,6 +830,7 @@ impl<'a> Reader<'a> {
                 let title = o.title(self.prj);
                 Value::Text(if title.is_empty() { path::reference(self.prj, o) } else { title })
             }
+            Node::PartReference { .. } => Value::Text(node.object(self.prj).map(|o| o.title(self.prj)).unwrap_or_default()),
             Node::Pin { symbol, pin } => {
                 let tag = properties::find_symbol(self.prj, *symbol).map(|(_, s)| s.tag.clone()).unwrap_or_default();
                 let name = path::pin_value(self.prj, *symbol, *pin, "name").map(|v| v.to_text()).unwrap_or_default();
@@ -795,35 +872,45 @@ impl<'a> Reader<'a> {
         let prj = self.prj;
         let first = &steps[0];
         if let Some((_, def)) = bound.filter(|(k, _)| *k == at) {
-            let Node::Object(o) = node else { return Err(ResolveError::Unknown) };
+            let Some(o) = node.object(prj) else { return Err(ResolveError::Unknown) };
             let index = Self::index_of(steps)?;
-            let located = path::locate_def(prj, o, &[], def, index).map_err(ResolveError::Message)?.ok_or(ResolveError::Unknown)?;
+            let located = path::locate_def(prj, &o, &[], def, index).map_err(ResolveError::Message)?.ok_or(ResolveError::Unknown)?;
             self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
             return Ok(Found::Value(self.value_of(&located)));
+        }
+        if let Node::Object(o @ Object::Derived(kind, row)) = node {
+            let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
+            if let Some(name) = kind.property(&names) {
+                if let Some(index) = steps.iter().find_map(|s| s.index.as_ref()) {
+                    return Err(ResolveError::Message(tr_fmt!("{} is not an index of {}", index.text(), names.join("."))));
+                }
+                let v = self.derived.and_then(|d| d.value(*kind, *row, name)).ok_or(ResolveError::Unknown)?;
+                self.note(Read { object: path::reference(prj, o), key: name.into() });
+                return Ok(Found::Value(v));
+            }
+            // Besides its own properties a row has the project alone.
+            if first.name != "project" {
+                return Err(ResolveError::Unknown);
+            }
         }
         // A relation that leads to a set wins over a property of the same name.
         let set_first = path::SET_HOPS.contains(&first.name.as_str()) && path::hop(prj, node, &first.name).is_some();
         if !set_first {
-            match node {
-                Node::Object(o) if steps[..steps.len() - 1].iter().all(|s| s.index.is_none()) => {
-                    let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
-                    let index = Self::index_of(steps)?;
-                    if let Some(located) = path::property_at(prj, o, &names, index).map_err(ResolveError::Message)? {
-                        self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
-                        return Ok(Found::Value(self.value_of(&located)));
-                    }
+            if let Some(v) = path::element_value(prj, node, &first.name).filter(|_| steps.len() == 1) {
+                self.note(Read { object: path::node_reference(prj, node), key: first.name.clone() });
+                return Ok(Found::Value(match v {
+                    PropValue::Int(n) => Value::Num(n as f64),
+                    PropValue::Text(t) if t.is_empty() => Value::Empty,
+                    other => Value::Text(other.to_text()),
+                }));
+            }
+            if let Some(o) = node.object(prj).filter(|_| steps[..steps.len() - 1].iter().all(|s| s.index.is_none())) {
+                let names: Vec<String> = steps.iter().map(|s| s.name.clone()).collect();
+                let index = Self::index_of(steps)?;
+                if let Some(located) = path::property_at(prj, &o, &names, index).map_err(ResolveError::Message)? {
+                    self.note(Read { object: path::reference(prj, &located.object), key: located.key.clone() });
+                    return Ok(Found::Value(self.value_of(&located)));
                 }
-                Node::Pin { symbol, pin } if steps.len() == 1 => {
-                    if let Some(v) = path::pin_value(prj, *symbol, *pin, &first.name) {
-                        self.note(Read { object: path::node_reference(prj, node), key: first.name.clone() });
-                        return Ok(Found::Value(match v {
-                            PropValue::Int(n) => Value::Num(n as f64),
-                            PropValue::Text(t) if t.is_empty() => Value::Empty,
-                            other => Value::Text(other.to_text()),
-                        }));
-                    }
-                }
-                _ => {}
             }
         }
         let Some(hopped) = path::hop(prj, node, &first.name) else {
@@ -917,6 +1004,12 @@ impl<'a> Reader<'a> {
             Some(b) => Some(b?),
             None => None,
         };
+        if let Some(at) = self.at.filter(|_| from.is_none()) {
+            match self.walk(at, steps, 0, bound, relations) {
+                Err(ResolveError::Unknown) => {}
+                found => return found,
+            }
+        }
         self.walk(&node, steps, 0, bound, relations)
     }
 }

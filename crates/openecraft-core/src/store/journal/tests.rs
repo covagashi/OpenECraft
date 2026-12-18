@@ -1,5 +1,6 @@
 use super::*;
 use crate::engine::{ClientId, FieldValue, Op, Origin, PropRef, TypedOp, Value};
+use crate::fsys::mirror::{self, Batch, Change, MirrorFs};
 use crate::fsys::MemoryFs;
 use crate::model::Page;
 use std::collections::HashSet;
@@ -20,8 +21,22 @@ fn line(seq: u64, session: &str, command: &str) -> Line {
     Line::at(seq, 1, session, &txn(command), TIME)
 }
 
+thread_local! {
+    /// The mirrors the folders of a test are on, while it runs on the mirror of the
+    /// browser's private file system ([`the_journal_tests_pass_on_the_mirror_of_the_browser`]).
+    static MIRRORS: std::cell::RefCell<Option<Vec<Arc<MirrorFs>>>> = const { std::cell::RefCell::new(None) };
+}
+
 fn folder() -> (Fs, PathBuf) {
-    let fs: Fs = MemoryFs::shared();
+    let mirror = MIRRORS.with_borrow_mut(|m| {
+        let m = m.as_mut()?;
+        m.push(Arc::new(MirrorFs::new(m.len() as u64 + 1)));
+        m.last().cloned()
+    });
+    let fs: Fs = match mirror {
+        Some(mirror) => mirror,
+        None => MemoryFs::shared(),
+    };
     let dir = PathBuf::from("/Plant A");
     fs.create_dir_all(&dir).unwrap();
     (fs, dir)
@@ -683,4 +698,178 @@ fn lines_written_again_after_a_failed_flush_are_flushed_by_the_thread() {
     }
     assert!(!journal.is_read_only());
     assert_eq!(names(&*disk.fs, &disk.dir), vec!["1-2026-12-03-s.jsonl", "1-2026-12-03-s-1.jsonl"]);
+}
+
+/// The journal on the mirror of the browser's private file system (`fsys::mirror`, plan
+/// 3.30): the tests above with their folders on mirrors; the log of each, replayed through
+/// its encoding on an empty disk as the worker makes it, ends as the mirror, and a mirror
+/// that loads the disk reads the same journal.
+#[test]
+fn the_journal_tests_pass_on_the_mirror_of_the_browser() {
+    let tests: [(&str, fn()); 30] = [
+        ("lines_go_to_the_segment_of_client_day_and_session", lines_go_to_the_segment_of_client_day_and_session),
+        ("the_sequence_goes_on_after_a_reopen", the_sequence_goes_on_after_a_reopen),
+        ("the_session_is_named_by_a_random_number", the_session_is_named_by_a_random_number),
+        ("the_sequence_goes_on_after_the_folded_number", the_sequence_goes_on_after_the_folded_number),
+        ("lines_of_a_newer_build_count_for_the_sequence", lines_of_a_newer_build_count_for_the_sequence),
+        ("a_replacement_starts_a_new_segment_and_the_numbers_go_on", a_replacement_starts_a_new_segment_and_the_numbers_go_on),
+        ("whole_objects_are_journaled_as_field_names", whole_objects_are_journaled_as_field_names),
+        ("a_transaction_without_a_time_gets_the_time_of_the_clock", a_transaction_without_a_time_gets_the_time_of_the_clock),
+        ("a_clock_set_back_keeps_the_day_of_the_segment", a_clock_set_back_keeps_the_day_of_the_segment),
+        ("the_caller_never_waits_for_a_slow_writer", the_caller_never_waits_for_a_slow_writer),
+        ("lines_that_arrive_together_are_appended_and_flushed_together", lines_that_arrive_together_are_appended_and_flushed_together),
+        ("appended_lines_reach_the_disk_within_the_sync_time", appended_lines_reach_the_disk_within_the_sync_time),
+        ("a_full_disk_keeps_the_lines_and_loses_nothing", a_full_disk_keeps_the_lines_and_loses_nothing),
+        ("a_failed_flush_writes_the_lines_again_and_a_retry_clears_it", a_failed_flush_writes_the_lines_again_and_a_retry_clears_it),
+        ("a_journal_folder_removed_before_its_flush_gets_the_lines_again", a_journal_folder_removed_before_its_flush_gets_the_lines_again),
+        ("the_writer_tries_failed_lines_again_by_itself", the_writer_tries_failed_lines_again_by_itself),
+        ("an_inline_journal_writes_at_once", an_inline_journal_writes_at_once),
+        ("a_bad_line_before_the_end_of_a_segment_is_reported", a_bad_line_before_the_end_of_a_segment_is_reported),
+        ("an_unreadable_or_damaged_number_file_refuses_the_journal", an_unreadable_or_damaged_number_file_refuses_the_journal),
+        ("two_sessions_with_the_same_numbers_keep_all_their_lines", two_sessions_with_the_same_numbers_keep_all_their_lines),
+        ("a_writer_never_continues_a_segment_it_did_not_start", a_writer_never_continues_a_segment_it_did_not_start),
+        ("a_failed_append_keeps_the_boundary_of_a_replacement_and_adds_one_part", a_failed_append_keeps_the_boundary_of_a_replacement_and_adds_one_part),
+        ("a_journal_folder_that_is_a_file_is_an_error_not_an_endless_loop", a_journal_folder_that_is_a_file_is_an_error_not_an_endless_loop),
+        ("a_project_folder_moved_away_is_not_made_again", a_project_folder_moved_away_is_not_made_again),
+        ("a_number_that_is_not_finite_is_refused_and_takes_no_number", a_number_that_is_not_finite_is_refused_and_takes_no_number),
+        ("a_file_held_for_a_moment_is_tried_again_in_the_same_part_without_an_error", a_file_held_for_a_moment_is_tried_again_in_the_same_part_without_an_error),
+        ("the_last_sequence_number_there_is_refuses_the_journal", the_last_sequence_number_there_is_refuses_the_journal),
+        ("times_too_long_for_the_clock_mean_never", times_too_long_for_the_clock_mean_never),
+        ("lines_written_again_after_a_failed_flush_count_as_flushed_only_once_they_are", lines_written_again_after_a_failed_flush_count_as_flushed_only_once_they_are),
+        ("lines_written_again_after_a_failed_flush_are_flushed_by_the_thread", lines_written_again_after_a_failed_flush_are_flushed_by_the_thread),
+    ];
+    // Every test of this file is above or named here with the reason, so that a new one
+    // is not left out of the run on mirrors unnoticed.
+    let not_on_a_mirror = [
+        // A file system of its own: a fault, a link or the folders it flushed.
+        "an_unreadable_segment_refuses_the_journal",
+        "a_journal_folder_removed_meanwhile_is_made_again_and_flushed",
+        "a_new_segment_flushes_its_folder",
+        "a_file_system_that_cannot_flush_folders_does_not_stop_the_journal",
+        // No file system.
+        "segments_are_ordered_by_client_day_session_and_part_as_numbers",
+        "a_stopped_writer_has_a_message_of_its_own",
+        // On mirrors already.
+        "the_journal_tests_pass_on_the_mirror_of_the_browser",
+        "every_prefix_of_the_log_of_a_journal_on_the_mirror_is_a_journal",
+        "a_failure_of_the_worker_turns_the_journal_read_only_and_keeps_its_lines",
+        "a_line_on_the_mirror_is_durable_once_the_worker_confirmed_its_flush",
+        "an_inline_journal_of_a_folder_goes_on_after_its_numbers",
+    ];
+    let source = include_str!("tests.rs").replace("\r\n", "\n");
+    let mut all: Vec<&str> = source.split("#[test]\nfn ").skip(1).filter_map(|rest| rest.split('(').next()).collect();
+    let mut listed: Vec<&str> = tests.iter().map(|(name, _)| *name).chain(not_on_a_mirror).collect();
+    all.sort_unstable();
+    listed.sort_unstable();
+    assert_eq!(listed, all, "each test of the journal runs on mirrors or is named as one that does not");
+    let root = Path::new("/");
+    let journal = |fs: &dyn FileSystem, dir: &Path| segments(fs, dir).map(|s| s.segments).map_err(|e| e.kind());
+    for (name, test) in tests {
+        MIRRORS.set(Some(Vec::new()));
+        test();
+        let mirrors = MIRRORS.take().unwrap();
+        assert!(!mirrors.is_empty(), "{name} made no folder");
+        for mirror in mirrors {
+            let batch = Batch::decode(&mirror.take().encode().unwrap()).unwrap();
+            let disk = MemoryFs::new();
+            for change in &batch.changes {
+                mirror::apply(&disk, change).unwrap_or_else(|e| panic!("{name}: {change:?} fails on the disk: {e}"));
+            }
+            assert!(mirror.confirm(batch.mirror, batch.last()) || batch.changes.is_empty());
+            let on_disk = mirror::snapshot(&disk, root).unwrap();
+            assert_eq!(on_disk, mirror::snapshot(&*mirror, root).unwrap(), "{name}: the disk ends as the mirror");
+            let fresh = MirrorFs::new(1);
+            fresh.load(fresh.id(), 0, on_disk).unwrap();
+            let dir = Path::new("/Plant A");
+            assert_eq!(journal(&fresh, dir), journal(&*mirror, dir), "{name}: the reloaded mirror reads the journal");
+        }
+    }
+}
+
+/// A journal on a mirror and the changes it logged: five lines and a flush.
+fn journal_on_a_mirror() -> (Arc<MirrorFs>, PathBuf, Journal) {
+    let mirror = Arc::new(MirrorFs::new(1));
+    let dir = PathBuf::from("/Plant A");
+    mirror.create_dir_all(&dir).unwrap();
+    let fs: Fs = mirror.clone();
+    let mut journal = Journal::inline(FolderSink::new(fs, &dir), 1, "s", 0);
+    for n in 1..=5 {
+        journal.record(&txn(&format!("line {n}"))).unwrap();
+    }
+    journal.flush().unwrap();
+    (mirror, dir, journal)
+}
+
+/// A page killed at any time leaves a prefix of the log on the disk: each is a journal
+/// with the lines up to some number, and the lines are durable once the worker confirmed
+/// the barrier of the journal's flush after them.
+#[test]
+fn every_prefix_of_the_log_of_a_journal_on_the_mirror_is_a_journal() {
+    let (mirror, dir, _journal) = journal_on_a_mirror();
+    let batch = mirror.take();
+    for cut in 0..=batch.changes.len() {
+        let disk = MemoryFs::new();
+        for change in &batch.changes[..cut] {
+            mirror::apply(&disk, change).unwrap();
+        }
+        let seqs: Vec<u64> = if disk.is_dir(&dir) { list(&disk, &dir).into_iter().flat_map(|s| s.lines).map(|l| l.seq).collect() } else { Vec::new() };
+        assert_eq!(seqs, (1..=seqs.len() as u64).collect::<Vec<_>>(), "after {cut} changes");
+    }
+    let barrier = batch.changes.iter().rposition(|c| matches!(c, Change::Flush { .. })).expect("the flush of the journal is a barrier");
+    let last_write = batch.changes.iter().rposition(|c| matches!(c, Change::Write { .. } | Change::Append { .. })).unwrap();
+    assert!(barrier > last_write, "the barrier follows the lines");
+    assert!(mirror.confirm(batch.mirror, batch.first + barrier as u64));
+    assert_eq!(mirror.confirmed(), batch.last());
+}
+
+/// The worker could not make a change (the quota of the browser is used up): the mirror
+/// refuses every later change, so the journal turns read-only and keeps its lines.
+#[test]
+fn a_failure_of_the_worker_turns_the_journal_read_only_and_keeps_its_lines() {
+    let (mirror, _dir, mut journal) = journal_on_a_mirror();
+    let batch = mirror.take();
+    assert!(mirror.fail(batch.mirror, batch.last(), "QuotaExceededError"));
+    // The barrier of the last flush was the change that failed: the fifth line never became durable.
+    assert!(journal.is_read_only());
+    assert_eq!(journal.status().durable, 4, "each line was flushed: the barriers before were made");
+    journal.record(&txn("six")).unwrap();
+    assert!(journal.is_read_only());
+    assert_eq!(journal.status().unwritten, 1, "the line waits in memory");
+    journal.retry();
+    assert!(journal.is_read_only(), "the mirror refuses for good");
+    assert!(journal.flush().unwrap_err().message().contains("QuotaExceededError"));
+}
+
+/// A line flushed on the mirror is handed to the worker, not yet on the disk: it is durable
+/// only once the worker confirmed the barrier of its flush (plan 3.26: the browser's
+/// journal waits for the worker). In memory or on the desktop a flush waits for the disk.
+#[test]
+fn a_line_on_the_mirror_is_durable_once_the_worker_confirmed_its_flush() {
+    let (mirror, _dir, journal) = journal_on_a_mirror();
+    let status = journal.status();
+    assert_eq!((status.synced, status.durable), (5, 0), "flushed on the mirror, not yet made by the worker");
+    assert!(!journal.is_read_only());
+    let batch = mirror.take();
+    assert!(mirror.confirm(batch.mirror, batch.last() - 1));
+    assert_eq!(journal.status().durable, 4, "the barrier of the last line is not confirmed yet");
+    assert!(mirror.confirm(batch.mirror, batch.last()));
+    assert_eq!(journal.status().durable, 5);
+    let (fs, dir) = (MemoryFs::shared(), PathBuf::from("/Plant B"));
+    fs.create_dir_all(&dir).unwrap();
+    let mut journal = Journal::inline(FolderSink::new(fs, &dir), 1, "s", 0);
+    journal.record(&txn("one")).unwrap();
+    assert_eq!(journal.status().durable, 1, "in memory a flush waits for nothing");
+}
+
+/// The journal of a folder on the caller's thread (the browser has no threads): its numbers
+/// go on after those of the folder, as [`Journal::open`]'s do.
+#[test]
+fn an_inline_journal_of_a_folder_goes_on_after_its_numbers() {
+    let (mirror, dir, journal) = journal_on_a_mirror();
+    drop(journal);
+    let fs: Fs = mirror.clone();
+    let mut again = Journal::open_inline(fs, &dir, 1).unwrap();
+    assert_eq!(again.record(&txn("six")).unwrap(), 6);
+    assert_eq!(again.status().synced, 6, "written and flushed before it returned");
+    assert_eq!(commands(&*mirror, &dir).last().map(|(seq, _)| *seq), Some(6));
 }

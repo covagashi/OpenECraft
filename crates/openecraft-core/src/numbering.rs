@@ -105,11 +105,12 @@ pub fn plan_devices(prj: &Project, opts: &DeviceNumbering) -> Vec<(String, Strin
         }
     }
     // Cables and harnesses share the tag space, devices that are not placed (or not
-    // on schematic pages) keep their tags.
+    // on analysed pages) keep their tags.
     keep.extend(prj.cables.iter().map(|c| c.tag.clone()));
     keep.extend(prj.harnesses.iter().map(|h| h.tag.clone()));
     let moving: HashSet<&str> = todo.iter().map(|t| t.1.as_str()).collect();
     keep.extend(prj.unplaced_tags().filter(|t| !moving.contains(t)).map(String::from));
+    keep.extend(prj.all_tags().into_iter().filter(|t| !moving.contains(t.as_str())));
     todo.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
     // Counted in u64: a start near the largest u32 cannot overflow.
     let step = u64::from(opts.step.max(1));

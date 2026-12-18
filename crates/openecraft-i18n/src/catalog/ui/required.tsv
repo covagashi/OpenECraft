@@ -32,6 +32,8 @@ Clearance front	Abstand vorne	Dégagement à l'avant	Distancia delantera
 Clearance left	Abstand links	Dégagement à gauche	Distancia izquierda
 Clearance right	Abstand rechts	Dégagement à droite	Distancia derecha
 Click a face, edge or corner to look from there; drag to orbit	Auf eine Fläche, Kante oder Ecke klicken, um von dort zu schauen; ziehen zum Drehen	Cliquer sur une face, une arête ou un coin pour regarder depuis là ; faire glisser pour tourner autour	Haga clic en una cara, una arista o una esquina para mirar desde allí; arrastre para orbitar
+Comfortable	Komfortabel	Confortable	Cómoda
+Compact (desktop)	Kompakt (Desktop)	Compacte (bureau)	Compacta (escritorio)
 Compared with {} parts of the server	Mit {} Artikeln des Servers verglichen	Comparé avec {} articles du serveur	Comparado con {} artículos del servidor
 Compares the local parts with the parts server: newer versions, phase-out, discontinued and removed parts	Vergleicht die lokalen Artikel mit dem Artikelserver: neuere Versionen, auslaufende, abgekündigte und entfernte Artikel	Compare les articles locaux avec le serveur d'articles : versions plus récentes, articles en fin de série, arrêtés et supprimés	Compara los artículos locales con el servidor de artículos: versiones más recientes, artículos en retirada, descatalogados y eliminados
 Connect to a parts server and search.	Verbinden Sie sich mit einem Artikelserver und suchen Sie.	Connectez-vous à un serveur d'articles et lancez une recherche.	Conéctese a un servidor de artículos y busque.
@@ -185,6 +187,7 @@ This part is an accessory	Dieser Artikel ist Zubehör	Cet article est un accesso
 To find updates, OpenECraft asks GitHub for the latest release when it starts, unless you switch that off in the settings; GitHub receives the IP address of your computer.	Um Updates zu finden, fragt OpenECraft beim Start GitHub nach der neuesten Version, sofern Sie das nicht in den Einstellungen abschalten; GitHub erhält dabei die IP-Adresse Ihres Computers.	Pour trouver les mises à jour, OpenECraft demande à GitHub la dernière version au démarrage, sauf si vous le désactivez dans les paramètres ; GitHub reçoit l'adresse IP de votre ordinateur.	Para buscar actualizaciones, OpenECraft pregunta a GitHub por la última versión al iniciarse, salvo que lo desactive en los ajustes; GitHub recibe la dirección IP de su equipo.
 Top group	Hauptgruppe	Groupe principal	Grupo principal
 Top group {}, product group {}, subgroup {}	Hauptgruppe {}, Produktgruppe {}, Untergruppe {}	Groupe principal {}, groupe de produits {}, sous-groupe {}	Grupo principal {}, grupo de productos {}, subgrupo {}
+Touch (tablet)	Touch (Tablet)	Tactile (tablette)	Táctil (tableta)
 Turn the model so that its front faces the viewer (+Z) and its top is +Y	Drehe das Modell so, dass die Vorderseite zum Betrachter zeigt (+Z) und die Oberseite +Y ist	Orientez le modèle pour que sa face avant regarde l'observateur (+Z) et que son dessus soit +Y	Gira el modelo para que su frente mire al observador (+Z) y su parte superior sea +Y
 Turn the view 90° to the left	Ansicht um 90° nach links drehen	Tourner la vue de 90° vers la gauche	Girar la vista 90° a la izquierda
 Turn the view 90° to the right	Ansicht um 90° nach rechts drehen	Tourner la vue de 90° vers la droite	Girar la vista 90° a la derecha
@@ -244,6 +247,7 @@ up to {} mm²	bis {} mm²	jusqu'à {} mm²	hasta {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} Elemente	{} × {} mm, {} éléments	{} × {} mm, {} elementos
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} Elemente, aus dem EPLAN-Makro des Artikels	{} × {} mm, {} éléments, issus de la macro EPLAN de l'article	{} × {} mm, {} elementos, de la macro EPLAN del artículo
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} Dreiecke	{} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triángulos
+{} – unreadable faces left out: {}	{} – nicht lesbare Flächen ausgelassen: {}	{} – faces illisibles omises : {}	{} – caras ilegibles omitidas: {}
 {} – {} mm²	{} – {} mm²	{} – {} mm²	{} – {} mm²
 {}, {} wires per connection point	{}, {} Leiter je Anschluss	{}, {} fils par point de connexion	{}, {} cables por punto de conexión
 {}: 2D front view with {} elements assigned to {}	{}: 2D-Frontansicht mit {} Elementen {} zugewiesen	{} : vue de face 2D avec {} éléments affectée à {}	{}: vista frontal 2D con {} elementos asignada a {}

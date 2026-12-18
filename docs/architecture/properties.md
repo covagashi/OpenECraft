@@ -114,7 +114,8 @@ self.representation(multi_line).connection_point(2).connection.target.name
 ```
 
 reads as "the name of whatever connection point 2 of my multi-line symbol is wired to". Paths support filters, such
-as `connection_points[kind = "PE"]`, and aggregates.
+as `connection_points[kind = "PE"]`, and aggregates, such as `sum(device_parts.quantity)` over the part references
+of a device.
 
 **The language.**
 

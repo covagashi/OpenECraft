@@ -18,7 +18,7 @@ fn styled_cube(extra: &str) -> Mesh3d {
     );
     let at = CUBOID.rfind("ENDSEC;").unwrap();
     let file = format!("{}{}{}", &CUBOID[..at], data, &CUBOID[at..]);
-    super::super::read(file.as_bytes(), &|_| false).unwrap()
+    super::super::read(file.as_bytes(), &|_| false, &ImportOptions::default()).unwrap().0
 }
 
 #[test]

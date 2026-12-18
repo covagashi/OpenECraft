@@ -203,6 +203,12 @@ tuyaux. Les projets d'exemple `conveyor`, `cabinet_lineup`, `electrical_room` et
   fois) ; les armoires à la pièce. La légende de l'armoire liste chaque rail, goulotte
   et jeu de barres après les appareils avec sa référence d'article, sa section
   (largeur × hauteur) et sa longueur de coupe.
+- Une page d'implantation peut montrer une seule face (`set_page --mounting_face door`,
+  `all` pour toutes les faces) : seulement la partie de la face qu'occupent ses
+  appareils, avec 40 mm autour, tracée en tirets à la plus grande échelle qui tient, et
+  sous chaque appareil son porte-étiquette avec le texte de la propriété *Texte de
+  l'étiquette* (`device.legend`, lignes séparées par `|`), pour imprimer une porte
+  avec ses voyants et commutateurs et des étiquettes lisibles.
 - Pages de vue du modèle (*Nouvelle page de vue du modèle*) : l'armoire, ou avec
   *Juxtaposition entière* les armoires juxtaposées avec elle, dessinée en 3D en polygones
   à ombrage plat, pour que le PDF, le SVG et le DXF montrent l'armoire construite. Une

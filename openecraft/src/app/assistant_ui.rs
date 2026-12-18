@@ -47,6 +47,23 @@ impl Workspace for Tools<'_> {
         Ok(value)
     }
 
+    fn folder(&self) -> Option<(openecraft_core::fsys::Fs, std::path::PathBuf)> {
+        let manifest = self.0.file_name.as_deref().map(std::path::Path::new).filter(|f| openecraft_core::store::layout::is_manifest(f) && f.is_file())?;
+        Some((openecraft_core::fsys::native(), manifest.parent()?.to_path_buf()))
+    }
+
+    fn fold(&mut self) -> Result<(), String> {
+        self.0.fold_committed();
+        if self.0.dirty() {
+            return Err("The project folder lacks the last changes of the project (it could not be written, or the user has not agreed to its newer file format), so its library history is out of date: ask the user to save the project in the editor, then try again".into());
+        }
+        Ok(())
+    }
+
+    fn note_sync(&mut self, notes: Vec<openecraft_core::store::history::Synced>) {
+        self.0.writer.note_sync(notes);
+    }
+
     fn undo(&mut self) -> Result<Value, String> {
         self.settle()?;
         let next = self.0.history.next_undo().map(|t| (t.origin, t.command.clone()));
@@ -417,42 +434,47 @@ impl App {
     }
 
     pub(super) fn assistant_pane(&mut self, ui: &mut egui::Ui) {
-        self.assistant_header(ui);
-        ui.separator();
+        openecraft_ui::ui_kit::toolbar(ui, |ui| self.assistant_header(ui));
         if self.assistant.settings.providers.is_empty() {
-            ui.label(tr("Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface."));
-            if openecraft_ui::io::has_file_system() {
-                ui.label(tr("With a Claude, ChatGPT or Gemini subscription, use its agent program on this computer instead: Claude Code, Codex or Gemini CLI."));
-            }
-            if icons::text_button(ui, Icon::Settings, tr("Connect an AI service…")).clicked() {
-                self.settings.open_at(super::settings_ui::Node::Assistant);
-            }
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.label(tr("Connect the AI service of your choice: Anthropic (Claude), OpenAI, Google Gemini, Mistral, OpenRouter, a model on this computer (Ollama, LM Studio) or any service with the OpenAI interface."));
+                if openecraft_ui::io::has_file_system() {
+                    ui.label(tr("With a Claude, ChatGPT or Gemini subscription, use its agent program on this computer instead: Claude Code, Codex or Gemini CLI."));
+                }
+                if icons::text_button(ui, Icon::Settings, tr("Connect an AI service…")).clicked() {
+                    self.settings.open_at(super::settings_ui::Node::Assistant);
+                }
+            });
             return;
         }
         if !self.assistant.settings.consent {
-            ui.label(tr("The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them."));
-            if ui.button(tr("Understood")).clicked() {
-                self.assistant.settings.consent = true;
-            }
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.label(tr("The assistant sends your requests, what goes along with them (page, selection, messages of the check) and the results of its tools to the AI service you chose. Its terms decide what happens with them."));
+                if ui.button(tr("Understood")).clicked() {
+                    self.assistant.settings.consent = true;
+                }
+            });
             return;
         }
-        let input_height = 170.0;
-        let list_height = (ui.available_height() - input_height).max(80.0);
         let mut restore = None;
         let mut decision = None;
         let mut external = None;
         let mut asked = None;
-        egui::ScrollArea::vertical().id_salt("assistant_chat").max_height(list_height).auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
-            restore = self.chat_messages(ui);
-            decision = self.approval_card(ui);
-            asked = self.program_card(ui);
-            external = self.external_card(ui);
-            if let Some(n) = &self.assistant.agent.notice {
-                ui.label(RichText::new(n).color(crate::style::error()));
-            }
+        egui::Panel::bottom("assistant_input_panel").frame(egui::Frame::NONE).show(ui, |ui| {
+            ui.add_space(4.0);
+            openecraft_ui::ui_kit::card(ui, |ui| self.assistant_input(ui));
         });
-        ui.separator();
-        self.assistant_input(ui);
+        egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("assistant_chat").auto_shrink([false, false]).stick_to_bottom(true).show(ui, |ui| {
+                restore = self.chat_messages(ui);
+                decision = self.approval_card(ui);
+                asked = self.program_card(ui);
+                external = self.external_card(ui);
+                if let Some(n) = &self.assistant.agent.notice {
+                    ui.label(RichText::new(n).color(crate::style::error()));
+                }
+            });
+        });
         // What was chosen runs once the pane is drawn.
         if let Some(at) = restore {
             self.restore_checkpoint(at);
@@ -555,8 +577,7 @@ impl App {
             match m.role {
                 Role::User if m.is_request() => {
                     ui.add_space(6.0);
-                    egui::Frame::group(ui.style()).fill(ui.visuals().faint_bg_color).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
+                    openecraft_ui::ui_kit::card(ui, |ui| {
                         ui.label(RichText::new(m.text()).strong());
                         if let Some(Block::Context { text }) = m.blocks.iter().find(|b| matches!(b, Block::Context { .. })) {
                             egui::CollapsingHeader::new(RichText::new(tr("Context")).weak()).id_salt(("assistant_context", i)).show(ui, |ui| {
@@ -794,16 +815,16 @@ impl App {
         let mut keys = Vec::new();
         let with_key: Vec<String> = self.assistant.settings.providers.iter().filter(|p| self.assistant.has_key(&p.id)).map(|p| p.id.clone()).collect();
         for p in self.assistant.settings.providers.iter_mut() {
-            ui.add_space(6.0);
-            egui::Frame::group(ui.style()).show(ui, |ui| {
-                ui.set_width(ui.available_width());
-                ui.horizontal(|ui| {
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.radio_value(&mut self.assistant.settings.current, p.id.clone(), "");
                     ui.add(egui::TextEdit::singleline(&mut p.name).desired_width(200.0));
                     ui.weak(tr(p.kind.title()));
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        remove = Some(p.id.clone());
-                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            remove = Some(p.id.clone());
+                        }
+                    });
                 });
                 if p.kind.program().is_some() {
                     if program_settings(ui, p, self.assistant.checking.contains(&p.id), self.assistant.versions.get(&p.id)) {
@@ -811,18 +832,18 @@ impl App {
                     }
                     return;
                 }
-                egui::Grid::new(("assistant_provider", &p.id)).num_columns(2).show(ui, |ui| {
+                egui::Grid::new(("assistant_provider", &p.id)).num_columns(2).min_col_width(80.0).spacing([12.0, 6.0]).show(ui, |ui| {
                     ui.label(tr("Address"));
-                    ui.add(egui::TextEdit::singleline(&mut p.url).desired_width(320.0));
+                    ui.add(egui::TextEdit::singleline(&mut p.url).desired_width(ui.available_width().min(360.0)));
                     ui.end_row();
                     ui.label(tr("Model"));
-                    ui.horizontal(|ui| {
-                        egui::ComboBox::from_id_salt(("assistant_models", &p.id)).selected_text(p.model.clone()).width(220.0).show_ui(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        egui::ComboBox::from_id_salt(("assistant_models", &p.id)).selected_text(p.model.clone()).width(190.0).show_ui(ui, |ui| {
                             for m in p.models.clone() {
                                 ui.selectable_value(&mut p.model, m.clone(), m);
                             }
                         });
-                        ui.add(egui::TextEdit::singleline(&mut p.model).desired_width(160.0));
+                        ui.add(egui::TextEdit::singleline(&mut p.model).desired_width(150.0));
                         let loading = self.assistant.models_loading.contains(&p.id);
                         if ui.add_enabled(!loading, egui::Button::new(tr("Load models"))).clicked() {
                             load = Some(p.id.clone());
@@ -834,11 +855,11 @@ impl App {
                     ui.end_row();
                     if !p.kind.local() || p.kind == Kind::Custom {
                         ui.label(tr("Key"));
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             let has = with_key.contains(&p.id);
                             let (typed, keep) = self.assistant.key_edit.entry(p.id.clone()).or_insert_with(|| (String::new(), openecraft_client::assistant_keys::available()));
                             let hint = if has { tr("(set, type to replace)") } else { tr("API key of the service") };
-                            ui.add(egui::TextEdit::singleline(typed).password(true).hint_text(hint).desired_width(220.0));
+                            ui.add(egui::TextEdit::singleline(typed).password(true).hint_text(hint).desired_width(210.0));
                             ui.add_enabled(openecraft_client::assistant_keys::available(), egui::Checkbox::new(keep, tr("Keep")))
                                 .on_hover_text(tr("Keep the key in the credential store of the system; otherwise it lasts until the editor closes"));
                             if ui.button(tr("Use key")).clicked() {
@@ -887,25 +908,26 @@ impl App {
         });
         ui.weak(tr("In the browser only services that allow requests from web pages work (Anthropic does; for Ollama set OLLAMA_ORIGINS)."));
 
-        ui.add_space(10.0);
-        ui.strong(tr("Changes"));
-        let approvals = &mut self.assistant.settings.approvals;
-        ui.checkbox(&mut approvals.everything, tr("Run every change of the assistant without asking"))
-            .on_hover_text(tr("Each request can still be taken back with one undo or Restore"));
-        if !approvals.always.is_empty() {
-            ui.weak(tr("Always allowed:"));
-            let mut drop = None;
-            ui.horizontal_wrapped(|ui| {
-                for t in &approvals.always {
-                    if ui.small_button(format!("{} ×", openecraft_api::title(t))).on_hover_text(tr("Ask again before this change")).clicked() {
-                        drop = Some(t.clone());
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("Changes"));
+            let approvals = &mut self.assistant.settings.approvals;
+            ui.checkbox(&mut approvals.everything, tr("Run every change of the assistant without asking"))
+                .on_hover_text(tr("Each request can still be taken back with one undo or Restore"));
+            if !approvals.always.is_empty() {
+                ui.weak(tr("Always allowed:"));
+                let mut drop = None;
+                ui.horizontal_wrapped(|ui| {
+                    for t in &approvals.always {
+                        if ui.small_button(format!("{} ×", openecraft_api::title(t))).on_hover_text(tr("Ask again before this change")).clicked() {
+                            drop = Some(t.clone());
+                        }
                     }
+                });
+                if let Some(t) = drop {
+                    approvals.always.remove(&t);
                 }
-            });
-            if let Some(t) = drop {
-                approvals.always.remove(&t);
             }
-        }
+        });
 
         if openecraft_ui::io::has_file_system() {
             self.endpoint_settings(ui);
@@ -915,45 +937,46 @@ impl App {
     /// The MCP endpoint for agents on this computer.
     fn endpoint_settings(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        ui.add_space(10.0);
-        ui.strong(tr("AI agents on this computer (MCP)"));
-        ui.weak(tr("Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it."));
-        let s = &mut self.assistant.settings;
-        let before = (s.endpoint, s.port);
-        ui.checkbox(&mut s.endpoint, tr("Let AI agents use the open project"));
-        ui.horizontal(|ui| {
-            ui.label(tr("Port"));
-            ui.add(egui::DragValue::new(&mut s.port).range(1024..=65535).clamp_existing_to_range(false));
-            if s.port != DEFAULT_PORT && ui.small_button(tr("Default")).clicked() {
-                s.port = DEFAULT_PORT;
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, tr("AI agents on this computer (MCP)"));
+            ui.weak(tr("Claude Code, Claude Desktop, VS Code, Cursor and other agents can use the project open in the editor through the Model Context Protocol. Only programs on this computer with the token reach it."));
+            let s = &mut self.assistant.settings;
+            let before = (s.endpoint, s.port);
+            ui.checkbox(&mut s.endpoint, tr("Let AI agents use the open project"));
+            ui.horizontal(|ui| {
+                ui.label(tr("Port"));
+                ui.add(egui::DragValue::new(&mut s.port).range(1024..=65535).clamp_existing_to_range(false));
+                if s.port != DEFAULT_PORT && ui.small_button(tr("Default")).clicked() {
+                    s.port = DEFAULT_PORT;
+                }
+            });
+            ui.checkbox(&mut s.endpoint_trusted, tr("Changes of agents run without asking"));
+            if before != (s.endpoint, s.port) {
+                self.assistant.endpoint_error = None;
+            }
+            if let Some(e) = &self.assistant.endpoint_error {
+                ui.label(RichText::new(tr_fmt!("The endpoint cannot start: {}", e)).color(crate::style::error()));
+            }
+            let Some(endpoint) = &self.assistant.endpoint else { return };
+            let (url, token) = (endpoint.url(), self.assistant.token.clone());
+            ui.label(RichText::new(tr_fmt!("Listening on {}", url)).color(crate::style::ok()));
+            let snippets = [
+                ("Claude Code", format!("claude mcp add --transport http openecraft {url} --header \"Authorization: Bearer {token}\"")),
+                ("VS Code, Cursor (mcp.json)", format!("{{ \"servers\": {{ \"openecraft\": {{ \"type\": \"http\", \"url\": \"{url}\", \"headers\": {{ \"Authorization\": \"Bearer {token}\" }} }} }} }}")),
+                (tr("Agents that start a program (Claude Desktop)"), format!("openecraft-cli mcp --attach {url} --token {token}")),
+            ];
+            for (title, text) in snippets {
+                ui.horizontal(|ui| {
+                    if icons::button(ui, Icon::Copy, tr("Copy")).clicked() {
+                        ctx.copy_text(text.clone());
+                    }
+                    ui.label(title);
+                });
+            }
+            if ui.button(tr("New token")).on_hover_text(tr("Agents set up with the old token lose access")).clicked() {
+                self.assistant.new_token();
             }
         });
-        ui.checkbox(&mut s.endpoint_trusted, tr("Changes of agents run without asking"));
-        if before != (s.endpoint, s.port) {
-            self.assistant.endpoint_error = None;
-        }
-        if let Some(e) = &self.assistant.endpoint_error {
-            ui.label(RichText::new(tr_fmt!("The endpoint cannot start: {}", e)).color(crate::style::error()));
-        }
-        let Some(endpoint) = &self.assistant.endpoint else { return };
-        let (url, token) = (endpoint.url(), self.assistant.token.clone());
-        ui.label(RichText::new(tr_fmt!("Listening on {}", url)).color(crate::style::ok()));
-        let snippets = [
-            ("Claude Code", format!("claude mcp add --transport http openecraft {url} --header \"Authorization: Bearer {token}\"")),
-            ("VS Code, Cursor (mcp.json)", format!("{{ \"servers\": {{ \"openecraft\": {{ \"type\": \"http\", \"url\": \"{url}\", \"headers\": {{ \"Authorization\": \"Bearer {token}\" }} }} }} }}")),
-            (tr("Agents that start a program (Claude Desktop)"), format!("openecraft-cli mcp --attach {url} --token {token}")),
-        ];
-        for (title, text) in snippets {
-            ui.horizontal(|ui| {
-                if icons::button(ui, Icon::Copy, tr("Copy")).clicked() {
-                    ctx.copy_text(text.clone());
-                }
-                ui.label(title);
-            });
-        }
-        if ui.button(tr("New token")).on_hover_text(tr("Agents set up with the old token lose access")).clicked() {
-            self.assistant.new_token();
-        }
     }
 }
 

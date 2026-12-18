@@ -65,7 +65,7 @@ pub fn landings(prj: &Project, page_i: usize) -> HashMap<u64, PinRef> {
     for j in page.junctions.iter().filter(|j| j.connects()) {
         ends.entry(j.pos.key()).or_insert((j.pos, 0));
     }
-    let defs: Vec<_> = page.symbols.iter().map(|s| prj.symbol(&s.sym).filter(|d| !matches!(d.func, Func::Overview | Func::Graphic))).collect();
+    let defs: Vec<_> = page.symbols.iter().map(|s| prj.symbol(&s.sym).filter(|d| !matches!(s.func(d), Func::Overview | Func::Graphic))).collect();
     for (s, def) in page.symbols.iter().zip(&defs) {
         let Some(def) = def else { continue };
         for i in (0..def.pins.len()).filter(|&i| def.pins[i].internal) {

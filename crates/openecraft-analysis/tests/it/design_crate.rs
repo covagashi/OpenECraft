@@ -1,6 +1,7 @@
 //! Tests of `openecraft-design` that need the rest of core (the sample project, edits, the analysis).
 
 mod climate;
+mod conndef;
 mod device_boxes;
 mod electrical;
 mod harness;

@@ -273,7 +273,7 @@ pub fn level_field(ui: &mut egui::Ui, id: egui::Id, current: u8) -> (egui::Respo
 pub fn number_field(ui: &mut egui::Ui, slot: egui::Id, id: u64, current: &str, width: f32) -> Option<String> {
     let typed: Option<(u64, String)> = ui.data(|d| d.get_temp(slot));
     let mut text = typed.filter(|(t, _)| *t == id).map_or_else(|| current.to_string(), |(_, text)| text);
-    let field = ui.add_sized([width, 20.0], egui::TextEdit::singleline(&mut text));
+    let field = ui.add_sized([width, ui.spacing().interact_size.y], egui::TextEdit::singleline(&mut text));
     let escape = ui.input(|i| i.key_pressed(egui::Key::Escape));
     // Only the field of `id` clears what is kept for `id`.
     let mine = ui.data(|d| d.get_temp::<(u64, String)>(slot)).is_some_and(|(t, _)| t == id);

@@ -1,0 +1,3 @@
+- **Page tabs:** many open page tabs scroll sideways; *Freeze page* and *New schematic page* stay at the right end.
+- **Find:** the found texts take the whole height of the pane, under column headings.
+- **Navigators:** the bars of the messages, review, layers, devices, connections and cables wrap or fill the width of a narrow pane; every layer is a card with its settings named, and the layers for new items scroll with the list.

@@ -114,9 +114,11 @@ de la otra cuando son de un mismo tipo, dan un mismo aspecto o un valor de una m
 propiedad; las regiones que solapan así un recuadro de estructura cuando ambos fijan un
 mismo aspecto; los dispositivos en el borde común de dos regiones que les dan valores
 distintos; y los dispositivos dentro de una región cuyo identificador tiene otro valor
-para un aspecto que la región da. Las regiones se dibujan con un contorno de trazo y
-punto; aún no se pueden pulsar, un marco de selección que cruza su contorno las
-selecciona, y su dibujo en el editor vendrá después. Un proyecto con regiones se escribe
+para un aspecto que la región da. *Insertar › Región* dibuja una: haz clic en sus esquinas, completa el contorno con doble
+clic, Enter o clic derecho y luego define su nombre, tipo, identificadores y valores en
+las *Propiedades*; una región se selecciona por su contorno y sus esquinas se arrastran
+por sus tiradores. Las regiones se dibujan en pantalla con un contorno de trazo y punto,
+su nombre y sus identificadores, y se omiten en las impresiones y exportaciones. Un proyecto con regiones se escribe
 en el formato de archivo 10. Comandos `add_region`, `update_region`, `delete_region`,
 `list_regions`, `get_regions_at`.
 
@@ -200,7 +202,7 @@ páginas según ella. Comandos: `define_structure` (aspecto `document`), `set_pa
 Los contactos muestran dónde está su bobina (`/3.4`), las bobinas muestran una
 imagen de contactos con todos los contactos y sus posiciones, y los puntos de
 interrupción remiten a sus homólogos en otras páginas. *Conexiones › Referencias
-cruzadas…* fija el formato (prefijo, separador, fila: `/3.4`, `3-4`, `/3.4.B`), cuándo
+cruzadas…* fija el formato (prefijo, separador, fila, separador de fila: `/3.4`, `3-4`, `/3.4.B`, `/3.4B`), cuándo
 se muestra la estructura de la página de destino (cuando difiere, siempre, nunca), cómo
 se nombra la página de destino (su nombre completo, o solo su número dentro de la sección
 cuando está en la sección de la página de la referencia: `/19.4` en lugar de `/1.4.19.4`
@@ -249,7 +251,8 @@ del símbolo* o *En la parte inferior de la página* fija dónde va; un símbolo
 su propia posición en *Colocación de propiedades*, y arrastrar la imagen de contactos de
 un símbolo seleccionado la coloca a mano (*Restablecer* la devuelve). *Contactos con
 puntos de conexión* dibuja una fila por contacto con sus puntos de conexión y su
-referencia cruzada; *Cruz con referencias cruzadas* dibuja en su lugar la cruz clásica: un
+referencia cruzada, y una fila con su propio símbolo para una función auxiliar que no es un
+contacto (un disparador, un mando motorizado), que la cruz deja al bloque del identificador; *Cruz con referencias cruzadas* dibuja en su lugar la cruz clásica: un
 contacto NA y un contacto NC sobre una línea (los contactos principales a su izquierda, si
 los hay) y debajo las referencias cruzadas de los contactos en sus columnas, un contacto
 conmutado en ambas. Comandos:
@@ -396,11 +399,29 @@ tiene el suyo. La barra de estado muestra entonces la posición del cursor en es
 respecto a él, marcada con Δ, hasta *Restablecer punto base*. *Coordenadas en unidades de
 rejilla* cuenta las coordenadas de la barra de estado en pasos de la rejilla, marcadas con
 × y el tamaño de la rejilla. *Incremento* es el paso de las teclas de flecha que mueven la
-selección: el tamaño de la rejilla, salvo que se elija otro paso. El punto base, el
+selección o el cursor de teclado: el tamaño de la rejilla, salvo que se elija otro paso. El punto base, el
 incremento y las unidades de rejilla pertenecen al editor, como el zoom, y no se guardan
 en el proyecto; abrir o crear un proyecto olvida el punto base. F8 y la ventana actúan
 para una página de la ventana principal y están desactivados mientras la página en uso
 está en una ventana propia; allí, use el campo de coordenadas de la barra de estado.
+
+**Cursor de teclado** (*Edición › Coordenadas › Cursor de teclado*, F9): un punto de la
+página que mueven las teclas, dibujado como un cuadrado con cuatro brazos, distinto de la
+cruz del puntero. Las teclas de flecha lo mueven el incremento. Mientras haya algo
+seleccionado y el cursor esté oculto, mueven la selección como antes; si no, la primera
+tecla de flecha muestra el cursor en el puntero (si no, en el último punto o en el centro
+de la página), sobre los pasos del incremento desde el punto base. Mayús con una tecla de
+flecha salta al siguiente punto de inserción o de elemento en esa dirección: puntos de
+inserción y de conexión de los símbolos, uniones, extremos de las conexiones, textos y
+los puntos de las formas, primero el más cercano a menos de 45 grados de la dirección
+(Alt con una tecla de flecha sigue siendo *Vista anterior* y *Vista siguiente*). Intro
+hace clic en el cursor con la herramienta en uso: selecciona, coloca un símbolo o un
+texto o añade un punto a una conexión o una forma; Intro de nuevo sobre el último punto
+colocado termina la conexión, la polilínea o el polígono. La barra de estado muestra la
+posición del cursor respecto al punto base, y la vista sigue al cursor cuando sale del
+panel de la página. Mover o pulsar el ratón sobre la página devuelve la página al
+puntero; F9 muestra u oculta el cursor. Las teclas se quedan con un campo de texto que
+tiene el teclado; se cambian en *Archivo › Ajustes › Teclas y gestos*.
 
 ## Textos
 
@@ -423,8 +444,11 @@ MCP: `add_text`, `update_text`.
 ## Gráficos del esquema
 
 Líneas, rectángulos, círculos, elipses, arcos, sectores (*Insertar › Gráficos › Sector*:
-centro, punto inicial y punto final, cerrado por los dos radios), polilíneas y
-polígonos (grosor, color, discontinuo, relleno), cotas (alineadas / horizontales /
+centro, punto inicial y punto final, cerrado por los dos radios), polilíneas,
+polígonos, splines (*Insertar › Gráficos › Spline*: una curva suave que pasa por los puntos
+pulsados, una curva de Catmull-Rom centrípeta, abierta o cerrada con *Curva cerrada* en sus
+propiedades; curvas de Bézier en la exportación PDF y SVG, una polilínea a lo largo de la
+curva en la exportación DXF y DWG) (grosor, color, discontinuo, relleno), cotas (alineadas / horizontales /
 verticales, escala, unidad), imágenes PNG / JPEG (también en la exportación PDF y SVG).
 **Capas** (navegador › Capas): visible, bloqueada, impresa, color, tipo de línea, grosor, altura de texto,
 negrita / cursiva, transparencia y nombre del estilo de trazado; los elementos nuevos van a la capa
@@ -433,11 +457,42 @@ predeterminada de su tipo; exportación DXF / DWG por capa. *Subir* y *Bajar* ca
 mostrarlas y no cambia lo que se dibuja encima. *Exportar…* e *Importar…* del panel Capas llevan las capas con sus ajustes a
 otros proyectos como esquema de ajustes (el esquema completo también las incluye).
 
+**Extremos en flecha:** las líneas, arcos, polilíneas y splines abiertos llevan una punta
+de flecha al inicio y al final (*Flecha al inicio* y *Flecha al final* en sus propiedades:
+sin flecha, flecha abierta, cerrada o rellena; línea de comandos / MCP: `set_shape_arrows`).
+La punta crece con el grosor de la línea (2,5 mm de largo, diez veces el grosor de las
+líneas más anchas), sigue una curva y se dibuja igual en pantalla y en la exportación PDF,
+SVG y DXF / DWG; la línea termina en la base de una punta cerrada o rellena.
+
+**Tipos de línea:** además de las líneas incluidas continua, discontinua, de trazo y punto,
+punteada y de trazo y dos puntos, un proyecto tiene una **tabla de tipos de línea** (panel
+Capas, *Tipos de línea*; línea de comandos / MCP: `list_line_types`, `set_line_type`,
+`remove_line_type`). Una entrada tiene un patrón en mm (por encima de 0 un trazo, por debajo
+de 0 un hueco, 0 un punto, p. ej. `6 -1.2 0.4 -1.2`), una longitud de patrón que lo estira,
+un índice de color (color de AutoCAD de 1 a 255) para las líneas sin color propio y una
+proyección: de nuevo en cada esquina o seguido a lo largo de todo el contorno (las curvas
+siempre siguen). Una forma toma un tipo de línea y su propia longitud de patrón en sus
+propiedades (*Tipo de línea*, *Longitud del patrón*; `set_shape_line_type`), una capa en el
+panel Capas (`set_layer_line_type`). Los patrones se dibujan como trazos, igual en pantalla y
+en la exportación PDF, SVG y DXF / DWG. Los proyectos sin la tabla se escriben como antes;
+las versiones anteriores dibujan una línea así discontinua.
+
+**Tabla de segmentos:** las propiedades de una línea, polilínea, polígono, spline,
+rectángulo, círculo, elipse, arco o sector listan sus puntos con sus coordenadas (desde el
+punto base de la página si hay uno) y los tramos rectos entre ellos con su longitud y su
+ángulo, todos editables: una longitud o un ángulo escrito mueve el punto final de su tramo,
+el centro mueve toda la forma, una esquina de un rectángulo conserva la esquina opuesta. Los
+puntos de polilíneas, polígonos y splines se insertan en el centro de un tramo y se eliminan
+allí. Los arcos y los sectores toman un *Ángulo inicial* y un *Ángulo final* escritos; los
+ángulos cuentan en sentido antihorario desde 0 hacia la derecha. Línea de comandos / MCP:
+`get_shape_segments`, `set_shape_point`, `set_shape_segment`, `set_arc_angles`,
+`insert_shape_point` y `remove_shape_point`.
+
 Un elemento seleccionado muestra **tiradores** que cambian su tamaño o su forma al
 arrastrarlos, sobre la rejilla: las esquinas y los centros de los bordes de rectángulos,
 elipses, recuadros de estructura y cajas de dispositivo, las esquinas de las imágenes (se
 mantiene la relación de aspecto), los extremos y vértices de líneas, polilíneas, polígonos
-y cotas, cuatro puntos de un círculo para su radio y ambos extremos de un arco o de un sector. Un
+y cotas, los puntos por los que pasa una spline, cuatro puntos de un círculo para su radio y ambos extremos de un arco o de un sector. Un
 **tirador de giro** redondo sobre una forma, imagen o texto seleccionado lo gira
 alrededor de su centro, en pasos de 15° (1° con Alt pulsada), con el ángulo junto al
 puntero; los rectángulos, elipses e imágenes guardan el ángulo (*Rotación* en sus
@@ -452,7 +507,8 @@ planos de implantación y planos de planta sencillos dibujados a escala.
 Línea de comandos / MCP: `add_shape` dibuja una línea, un rectángulo, un círculo, una
 elipse, un arco, un sector, una polilínea o un polígono con sus puntos, tipo de línea
 (continuo o discontinuo), grosor de línea, color, relleno y capa, y devuelve su ID;
-`update_shape` cambia sus puntos y su pluma. Una forma se dibuja en trazo y punto en una
+`update_shape` cambia sus puntos y su pluma. `spline` convierte una polilínea o un polígono
+en la curva suave que pasa por sus puntos. Una forma se dibuja en trazo y punto en una
 capa de ese tipo de línea.
 
 ## Cruces de hilos y conexiones en T
@@ -550,6 +606,12 @@ arrastre uno a la página (o haga clic en él y después en la página) para col
 identificador, dirección y designaciones. Comando:
 `list_unplaced`.
 
+El comando `list_placements` enumera dónde aparece un dispositivo: sus símbolos en las
+páginas y sus elementos en el diseño del armario, cada uno con su tipo de representación
+(`multi_line`, `single_line`, `overview`, `pid`, `fluid`, `graphics`, `panel_2d`), su
+posición y si se evalúan sus puntos de conexión (`analysed`); un dispositivo que no está
+colocado en ninguna parte tiene una lista vacía.
+
 ## Idiomas
 
 Inglés, alemán, francés, español, portugués (Brasil), italiano, neerlandés,
@@ -629,7 +691,7 @@ vuelve a descargar un proyecto soltado en lugar de escribir el archivo. En Linux
 requiere X11 o XWayland hasta que la biblioteca de ventanas lo admita en Wayland: inicie
 el programa sin `WAYLAND_DISPLAY` (`env -u WAYLAND_DISPLAY openecraft`), el Flatpak con
 `flatpak run --nosocket=wayland --socket=x11 io.github.nilres.OpenECraft`; *Archivo › Abrir* funciona en todas partes. Los proyectos recientes de
-*Archivo › Abrir* y de la página de inicio muestran el día en que cada uno se abrió por
+*Archivo › Abrir* (agrupados por ese día) y de la página de bienvenida muestran el día en que cada uno se abrió por
 última vez y cómo está guardado (carpeta de proyecto, archivo de proyecto, proyecto
 dividido, archivo comprimido); la estrella fija uno al principio de la lista. *Archivo ›
 Copiar proyecto…* guarda una copia con otro nombre con lo que debe contener: el proyecto

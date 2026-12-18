@@ -32,6 +32,7 @@ pub mod canonical;
 pub mod file_check;
 pub mod folder;
 pub mod graphics;
+pub mod indexes;
 pub mod library;
 pub mod merge;
 pub mod part_file;
@@ -47,7 +48,7 @@ use crate::model::structure_refs::{self, Rows};
 use crate::model::{Page, Project};
 use crate::objectid;
 use graphics::Graphics;
-use openecraft_i18n::tr_fmt;
+use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::Shared;
 use serde::ser::{Impossible, SerializeMap, SerializeStruct};
 use serde::{Deserialize, Serialize, Serializer};
@@ -182,6 +183,12 @@ fn same_fields(a: &Project, b: &Project) -> Vec<&'static str> {
     )
 }
 
+/// The fields with a rule that differ between the projects (their files differ).
+pub fn other_fields(a: &Project, b: &Project) -> Vec<&'static str> {
+    let same = same_fields(a, b);
+    RULES.iter().map(|(field, _)| *field).filter(|field| !same.contains(field)).collect()
+}
+
 #[derive(Default, Serialize, Deserialize)]
 #[serde(default)]
 struct Index {
@@ -242,11 +249,12 @@ pub(crate) fn index_with_library(content: &[u8], library: u32, filed: Filed) -> 
     canonical(&index).map(Some)
 }
 
-/// The index `content` without the version of the library files: it no longer claims that every
-/// record was written without the items of the library files (`library::restore`).
-pub(crate) fn index_unmarked(content: &[u8]) -> Result<Vec<u8>, String> {
+/// The index `content` with the version `library` of the library files the folder had before (0: none):
+/// it does not claim that every record was written without the items of the kinds filed since
+/// (`library::restore`).
+pub(crate) fn index_unmarked(content: &[u8], library: u32) -> Result<Vec<u8>, String> {
     let mut index: Index = serde_json::from_slice(content).map_err(|e| e.to_string())?;
-    index.library = 0;
+    index.library = library;
     canonical(&index)
 }
 
@@ -383,7 +391,7 @@ pub fn split_in(prj: &Project, present: Present) -> Result<Files, String> {
 /// The files of the fields `only` of the project and of the index, without the pages and the
 /// other records: what [`split`] writes for them (`storage::library::items`).
 pub fn split_only(prj: &Project, only: &[&str]) -> Result<Files, String> {
-    crate::model::split_form(|| split_files(prj, None, &nothing_present, Some(only))).map(|(files, _)| files)
+    crate::model::split_form(|| split_files(prj, None, &nothing_present, Some(only), None)).map(|(files, _)| files)
 }
 
 /// The project cannot be written as files (nothing is written then: an empty set
@@ -409,7 +417,22 @@ pub fn split_since_as(prj: &Project, last: Option<&Project>, upgrade: bool) -> R
 /// [`split_since_as`] for the store whose files `present` names.
 pub fn split_since_in(prj: &Project, last: Option<&Project>, upgrade: bool, present: Present) -> Result<(Files, Kept), String> {
     let last = last.filter(|_| !upgrade);
-    crate::model::split_form(|| split_files(prj, last, present, None)).map(|(files, kept)| (files, Kept { embedded: upgrade || kept.embedded, ..kept }))
+    crate::model::split_form(|| split_files(prj, last, present, None, None)).map(|(files, kept)| (files, Kept { embedded: upgrade || kept.embedded, ..kept }))
+}
+
+/// [`split_since_in`] of a project whose pages differ from those of `last` only where `pages`
+/// names them (the pages the operations since `last` touched, plan 3.26 PR 2): the other
+/// pages are left out without a comparison, so the cost follows the pages touched. The
+/// rows of the structures must be those of `last` (otherwise every page may name others).
+pub fn split_touched_in(prj: &Project, last: &Project, pages: &BTreeSet<u64>, present: Present) -> Result<(Files, Kept), String> {
+    crate::model::split_form(|| split_files(prj, Some(last), present, None, Some(pages)))
+}
+
+/// The files of the pages `pages` and of the fields `only` of the project and the index, as
+/// [`split`] writes them: what a store held of them, to find the files the changes of those
+/// remove ([`split_touched_in`]).
+pub fn split_scope(prj: &Project, pages: &BTreeSet<u64>, only: &[&str], present: Present) -> Result<Files, String> {
+    crate::model::split_form(|| split_files(prj, None, present, Some(only), Some(pages))).map(|(files, _)| files)
 }
 
 /// The files of the project as layout 2 wrote them: one line each, the values at their
@@ -419,7 +442,7 @@ pub(crate) fn layout_2_files(prj: &Project) -> Files {
     fn line<T: Serialize + ?Sized>(value: &T) -> Vec<u8> {
         format!("{}\n", serde_json::to_string(value).unwrap()).into_bytes()
     }
-    let (mut spelled, _) = split_files(prj, None, &nothing_present, None).unwrap();
+    let (mut spelled, _) = split_files(prj, None, &nothing_present, None, None).unwrap();
     ungroup(&mut spelled);
     let rows = Rows::of_project(&prj.complete());
     let mut old = Files::new();
@@ -545,7 +568,7 @@ pub(crate) fn layout_3_files(prj: &Project) -> Files {
 }
 
 /// With `only` the pages and the records of the fields not in `only` are left out.
-fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Option<&[&str]>) -> Result<(Files, Kept), String> {
+fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Option<&[&str]>, scope: Option<&BTreeSet<u64>>) -> Result<(Files, Kept), String> {
     let completed = prj.complete();
     let prj = &*completed;
     let mut kept = Kept { embedded: last.is_some(), fields: last.map(|last| same_fields(prj, last)).unwrap_or_default(), ..Default::default() };
@@ -574,33 +597,29 @@ fn split_files(prj: &Project, last: Option<&Project>, present: Present, only: Op
     let unchanged = |pg: &Page, was: &Page| pg == was && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg));
     let mut project = structure_refs::store_form(&rows, || {
         with_writer(Box::new(move |doc| take_out(doc, &mut sink.borrow_mut())), || {
-            if own_pages && only.is_none() {
+            if own_pages && (only.is_none() || scope.is_some()) {
                 for pg in &prj.pages {
                     let (name, drawn) = (format!("{PAGES}/{}.json", pg.id), graphics::path(pg.id));
                     let was = before.get(&pg.id);
-                    if was.is_some_and(|was| unchanged(pg, was)) {
+                    // A page the operations did not touch is as the store has it.
+                    if scope.is_some_and(|scope| !scope.contains(&pg.id)) || was.is_some_and(|was| unchanged(pg, was)) {
                         kept.pages.extend([name, drawn]);
                     } else {
                         // Each file of the page is written only if its side changed.
-                        let gfx = Graphics::of(pg);
                         if was.is_some_and(|was| graphics::engineering_eq(pg, was) && last_rows.as_ref().is_none_or(|last| rows.agree(last, pg))) {
                             kept.pages.insert(name);
                         } else {
                             files.insert(name, structure_refs::pages_scope(|| graphics::engineering_file(pg))?);
                         }
-                        match gfx {
-                            // Graphics on disk stay as their file is (none until pages load on demand).
-                            None => {
-                                kept.pages.insert(drawn);
-                            }
-                            Some(gfx) if was.and_then(|was| Graphics::of(was)).is_some_and(|was| was == gfx) => {
-                                kept.pages.insert(drawn);
-                            }
+                        // Graphics on disk stay as their file is, as do unchanged ones; a drawing on
+                        // disk is read for the file and not kept loaded (`graphics::file_of`).
+                        if pg.graphics_stay() || was.is_some_and(|was| graphics::same_drawing(pg, was).unwrap_or(false)) {
+                            kept.pages.insert(drawn);
+                        } else if pg.has_graphics() || was.is_some() {
                             // A page that had drawn content keeps its file ([`graphics::stay`]).
-                            Some(gfx) if pg.has_graphics() || was.is_some() => {
-                                files.insert(drawn, structure_refs::pages_scope(|| canonical(&gfx))?);
+                            if let Some(gfx) = graphics::file_of(pg)? {
+                                files.insert(drawn, gfx);
                             }
-                            Some(_) => {}
                         }
                     }
                     index.pages.push(pg.id.to_string());
@@ -840,12 +859,58 @@ impl<'a> Serializer for Capture<'a> {
 
 /// The project of the files written by [`split`].
 pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
+    let (text, embedded) = crate::phases::time("join", || join_text(files))?;
+    let missing = Rc::new(RefCell::new(None::<String>));
+    let (content, noted) = (embedded.clone(), missing.clone());
+    let reader = move |stored: &str| {
+        let path = stored.strip_prefix(FILE_REF)?;
+        let data = content.borrow().get(path).cloned();
+        if data.is_none() {
+            noted.borrow_mut().get_or_insert_with(|| path.to_string());
+        }
+        data
+    };
+    let (prj, conv) = crate::phases::time("convert", || with_reader(Box::new(reader), || archive::convert(&text)))?;
+    let missing = missing.borrow_mut().take();
+    match missing {
+        Some(path) => Err(missing_file(&path)),
+        None => Ok((prj, conv)),
+    }
+}
+
+/// The embedded files of a project, encoded, by their paths (`files/<hash>.<ext>`).
+type Embedded = Rc<RefCell<BTreeMap<String, Shared<String>>>>;
+
+/// The JSON text of the whole project of the split files `files` and the embedded files it
+/// names, encoded, by their paths.
+fn join_text(files: &Files) -> Result<(String, Embedded), String> {
     let index: Index = parse(files, INDEX)?;
     check_layout(index.layout)?;
     let mut project = index.project;
     if !project.contains_key(PAGES) {
         project.insert(PAGES.into(), raw(&join_pages(files, &index.pages)?));
     }
+    join_data(files, &mut project)?;
+    // Embedded files are read wherever the project holds one; a file used several
+    // times is decoded once and shared.
+    let embedded: Embedded = Rc::default();
+    // The reader must own what it reads from: the files the project names are
+    // encoded before, found by their names in the JSON files.
+    for (_, content) in files.iter().filter(|(name, _)| !name.starts_with(EMBEDDED)) {
+        let Ok(text) = std::str::from_utf8(content) else { continue };
+        for name in embedded_refs(text) {
+            let path = format!("{EMBEDDED}{name}");
+            if let Some(bytes) = files.get(&path).filter(|_| !embedded.borrow().contains_key(&path)) {
+                embedded.borrow_mut().insert(path, base64_encode(bytes).into());
+            }
+        }
+    }
+    let text = serde_json::to_string(&project).map_err(unwritable)?;
+    Ok((text, embedded))
+}
+
+/// The fields of the project stored apart in `data/` put into `project`, the fields of the index.
+fn join_data(files: &Files, project: &mut Fields) -> Result<(), String> {
     for (field, rule) in RULES {
         let folder = format!("data/{field}");
         let whole = format!("{folder}.json");
@@ -875,37 +940,33 @@ pub fn join(files: &Files) -> Result<(Project, Conversion), String> {
             project.insert((*field).into(), value);
         }
     }
-    // Embedded files are read wherever the project holds one; a file used several
-    // times is decoded once and shared.
-    let embedded: Rc<RefCell<BTreeMap<String, Shared<String>>>> = Rc::default();
-    let missing = Rc::new(RefCell::new(None::<String>));
-    // The reader must own what it reads from: the files the project names are
-    // encoded before, found by their names in the JSON files.
-    for (_, content) in files.iter().filter(|(name, _)| !name.starts_with(EMBEDDED)) {
-        let Ok(text) = std::str::from_utf8(content) else { continue };
-        for name in embedded_refs(text) {
-            let path = format!("{EMBEDDED}{name}");
-            if let Some(bytes) = files.get(&path).filter(|_| !embedded.borrow().contains_key(&path)) {
-                embedded.borrow_mut().insert(path, base64_encode(bytes).into());
-            }
-        }
-    }
-    let text = serde_json::to_string(&project).map_err(unwritable)?;
-    let (content, noted) = (embedded.clone(), missing.clone());
-    let reader = move |stored: &str| {
-        let path = stored.strip_prefix(FILE_REF)?;
-        let data = content.borrow().get(path).cloned();
-        if data.is_none() {
-            noted.borrow_mut().get_or_insert_with(|| path.to_string());
-        }
-        data
-    };
-    let (prj, conv) = with_reader(Box::new(reader), || archive::convert(&text))?;
-    let missing = missing.borrow_mut().take();
-    match missing {
-        Some(path) => Err(missing_file(&path)),
-        None => Ok((prj, conv)),
-    }
+    Ok(())
+}
+
+/// The index `content` when its files can be taken one by one (the open cache, plan 3.27,
+/// section 3): of this layout and format, its pages in files of their own.
+fn current_index(content: &[u8]) -> Option<Index> {
+    let index: Index = serde_json::from_slice(content).ok()?;
+    (is_current(content) == Ok(true) && !index.project.contains_key(PAGES)).then_some(index)
+}
+
+/// The page files of the files below `pages/` named `names` in the order of the pages, as
+/// [`join`] takes them: those of the index `index` first. None when the index is not one
+/// whose files can be taken one by one ([`current_index`]).
+pub(crate) fn page_order<'a>(index: &[u8], names: impl IntoIterator<Item = &'a String>) -> Option<Vec<String>> {
+    let index = current_index(index)?;
+    Some(list_paths_of(names, PAGES, &index.pages, false))
+}
+
+/// The project of `files` without its pages, as one JSON text in the store form that
+/// [`join`] would read with the pages: the index and `data/` (library items restored into
+/// them, `library::restore`). None when the index is not one whose files can be taken one
+/// by one ([`current_index`]). For the open cache, whose pages stay as they were.
+pub(crate) fn join_rest(files: &Files) -> Result<Option<Vec<u8>>, String> {
+    let Some(index) = files.get(INDEX).and_then(|content| current_index(content)) else { return Ok(None) };
+    let mut project = index.project;
+    join_data(files, &mut project)?;
+    serde_json::to_vec(&project).map(Some).map_err(unwritable)
 }
 
 /// The layout version of an index must be one this version knows. An index that
@@ -990,7 +1051,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
     }
     out.pages = pages;
     // The working copy goes on as the client it is, after the ids of its client it now holds.
-    (out.client, out.next_id, out.id_floor) = (prj.client, prj.next_id, prj.id_floor);
+    (out.client, out.next_id, out.id_floor) = (prj.client, prj.next_id, prj.id_floor.clone());
     // Client 0 (a subproject) keeps its counter in the files: one another program raised stays.
     if prj.client == 0 && theirs(NEXT_ID) {
         out.next_id = out.next_id.max(from.next_id);
@@ -1004,7 +1065,7 @@ pub fn take_over(prj: &Project, from: &Project, names: &BTreeSet<String>) -> Pro
     out
 }
 
-fn missing_file(path: &str) -> String {
+pub(crate) fn missing_file(path: &str) -> String {
     tr_fmt!("The project file {} is missing", path)
 }
 
@@ -1050,10 +1111,14 @@ fn raw<T: Serialize>(value: &T) -> Raw {
 /// has the hash where the number has a lower-case letter).
 fn records<'a>(files: &'a Files, folder: &str) -> impl Iterator<Item = &'a String> {
     let prefix = format!("{folder}/");
-    let order = format!("{prefix}{ORDER}.json");
-    files.range(prefix.clone()..).map_while(move |(path, _)| Some((path, path.strip_prefix(&prefix)?))).filter_map(move |(path, name)| {
-        (name.ends_with(".json") && !name.ends_with(graphics::EXT) && name.matches('/').count() <= 1 && *path != order).then_some(path)
-    })
+    let folder = folder.to_string();
+    files.range(prefix.clone()..).map(|(path, _)| path).take_while(move |path| path.starts_with(&prefix)).filter(move |path| is_record(&folder, path))
+}
+
+/// Whether `path` is a record file of `folder` ([`records`]).
+fn is_record(folder: &str, path: &str) -> bool {
+    let Some(name) = path.strip_prefix(folder).and_then(|rest| rest.strip_prefix('/')) else { return false };
+    name.ends_with(".json") && !name.ends_with(graphics::EXT) && name.matches('/').count() <= 1 && name != format!("{ORDER}.json")
 }
 
 /// File name (without extension) of the record with this key. Keys are device tags and
@@ -1204,10 +1269,16 @@ fn part_number(content: &[u8]) -> Option<String> {
 
 /// The paths of the records of [`join_list`].
 fn list_paths(files: &Files, folder: &str, order: &[String], spread: bool) -> Vec<String> {
+    list_paths_of(files.keys(), folder, order, spread)
+}
+
+/// [`list_paths`] of the files named `names`: the paths of `order`, then the other record
+/// files of the folder among `names` ([`is_record`]) in the order of their names.
+fn list_paths_of<'a>(names: impl IntoIterator<Item = &'a String>, folder: &str, order: &[String], spread: bool) -> Vec<String> {
     let ordered: Vec<String> = order.iter().map(|stem| list_path(folder, stem, spread)).collect();
     let listed: BTreeSet<&String> = ordered.iter().collect();
-    let other: Vec<String> = records(files, folder).filter(|path| !listed.contains(path)).cloned().collect();
-    ordered.into_iter().chain(other).collect()
+    let other: BTreeSet<&String> = names.into_iter().filter(|path| is_record(folder, path) && !listed.contains(path)).collect();
+    ordered.iter().cloned().chain(other.into_iter().cloned()).collect()
 }
 
 /// The text of an id in the files: `client.counter` (`"3.17"`).
@@ -1490,6 +1561,41 @@ fn join_group(files: &Files, folder: &str) -> Result<Option<Raw>, String> {
     }
     list.extend(by_id.into_values().flatten());
     Ok((!list.is_empty()).then(|| raw(&list)))
+}
+
+/// The drawing of the graphics file `content` of a page on disk (plan 3.27, section 6), its
+/// embedded files taken from `embedded` (`files/<name>`); an error names what is missing or
+/// cannot be read, or a field that is none of the graphics: the open of the project keeps it
+/// with the page (`graphics::unknown_fields`), here it would be lost.
+pub(crate) fn read_drawing(content: &[u8], embedded: &Files) -> Result<crate::model::page_graphics::Drawing, String> {
+    if graphics::unknown_fields(content) {
+        return Err(tr("It holds data of a newer version of OpenECraft: open the project again").to_string());
+    }
+    let encoded: BTreeMap<String, Shared<String>> = embedded.iter().map(|(path, bytes)| (path.clone(), base64_encode(bytes).into())).collect();
+    let missing = Rc::new(RefCell::new(None::<String>));
+    let noted = missing.clone();
+    let reader = move |stored: &str| {
+        let path = stored.strip_prefix(FILE_REF)?;
+        let data = encoded.get(path).cloned();
+        if data.is_none() {
+            noted.borrow_mut().get_or_insert_with(|| path.to_string());
+        }
+        data
+    };
+    let read = with_reader(Box::new(reader), || serde_json::from_slice::<Graphics>(content)).map_err(|e| e.to_string())?;
+    let missing = missing.borrow_mut().take();
+    match missing {
+        Some(path) => Err(missing_file(&path)),
+        None => Ok(read.into_drawing()),
+    }
+}
+
+/// The graphics file of drawn fields `g` as the split files write it (its embedded files
+/// apart, named by their content): what the hash of a graphics file on disk is compared with.
+pub fn graphics_file(g: crate::model::PageGraphics<'_>) -> Result<Vec<u8>, String> {
+    let sink = Rc::new(RefCell::new(Files::new()));
+    let taken = sink.clone();
+    with_writer(Box::new(move |doc| take_out(doc, &mut taken.borrow_mut())), || structure_refs::pages_scope(|| canonical(&Graphics::from(g))))
 }
 
 /// The pages: each page file joined with its graphics file, if it has one.

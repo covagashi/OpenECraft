@@ -1,5 +1,5 @@
 //! Speed budgets of `docs/architecture.md` ("Benchmarks"): measures opening (also of a project
-//! folder with the open cache), an edit with
+//! folder with the open cache, and one page of a drawn copy of it shown from the cache: the page and graphics files read, the drawings loaded and memory), an edit with
 //! the analysis refresh, drawing and switching a page and the full checks on the benchmark projects of
 //! `sample::bench_project` and fails when one is over its budget; before them an own edit on 500 pages
 //! (with `all` and `scaling` also on 2,000, which fails when its time grows with the project).
@@ -18,7 +18,8 @@ use openecraft_core::engine::{Op, PropRef, TypedOp, Value};
 use openecraft_core::geom::P;
 use openecraft_core::history::History;
 use openecraft_core::model::prop_value::PropValue;
-use openecraft_core::model::Project;
+use openecraft_core::model::{Project, Shape};
+use openecraft_core::phases;
 use openecraft_core::render::{draw_page, Draw, Ink, Opts, VAnchor};
 use openecraft_core::symbols::Anchor;
 use openecraft_jobs::Runner;
@@ -26,7 +27,14 @@ use openecraft_session::session::Session;
 use openecraft_core::sample::{bench_project, BENCH_SEED, BENCH_SIZES};
 use openecraft_core::store::cache::{self, Context};
 use openecraft_core::store::layout::with_open_cache;
+use openecraft_core::fsys::{self, Entry, FileSystem, Fs, Stat};
+use openecraft_core::storage::{graphics, stamps};
 use openecraft_core::store::{ProjectFolderStore, ProjectStore};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::io;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicIsize, AtomicUsize, Ordering};
+use std::sync::Arc;
 use std::time::Instant;
 
 /// `target_ms`: the budget of `docs/architecture.md` (None: the document names none); only
@@ -42,6 +50,7 @@ struct Budget {
 const OPEN: Budget = Budget { name: "open", target_ms: Some(1000.0), limit_ms: [40_000.0, 400_000.0] };
 const FOLDER_MISS: Budget = Budget { name: "open folder, cache written", target_ms: None, limit_ms: [120_000.0, 1_200_000.0] };
 const FOLDER_HIT: Budget = Budget { name: "open folder from its cache", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
+const FOLDER_SHOW: Budget = Budget { name: "open from cache, page shown", target_ms: Some(1000.0), limit_ms: [30_000.0, 300_000.0] };
 const FOLDER_SAVE: Budget = Budget { name: "save folder, cache written", target_ms: None, limit_ms: [180_000.0, 1_800_000.0] };
 const EDIT: Budget = Budget { name: "edit + analysis refresh", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
 const EDIT_FRAME_WORKER: Budget = Budget { name: "edit frame, analysis on worker", target_ms: Some(100.0), limit_ms: [30_000.0, 200_000.0] };
@@ -60,6 +69,163 @@ const COLLAB: Budget = Budget { name: "collab changes (property rows)", target_m
 const SYNC: Budget = Budget { name: "sync ids (current)", target_ms: None, limit_ms: [1_000.0, 10_000.0] };
 const SYNC_STRUCTURE: Budget = Budget { name: "  of it: structure rows", target_ms: None, limit_ms: [500.0, 5_000.0] };
 const CHECKS: Budget = Budget { name: "full checks", target_ms: None, limit_ms: [15_000.0, 120_000.0] };
+
+/// The global allocator, counting the bytes allocated and freed while [`COUNTING`] is on: what
+/// an open project holds is what dropping it frees (plan 3.27, done-when 5). Off, an allocation
+/// only reads a flag no thread writes, so the other budgets are measured as without it.
+struct Counting;
+
+static COUNTING: AtomicBool = AtomicBool::new(false);
+static LIVE: AtomicIsize = AtomicIsize::new(0);
+
+fn counted(bytes: isize) {
+    if COUNTING.load(Ordering::Relaxed) {
+        LIVE.fetch_add(bytes, Ordering::Relaxed);
+    }
+}
+
+// SAFETY: every call is passed on to the system allocator unchanged; only the sizes are counted.
+unsafe impl GlobalAlloc for Counting {
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+        let p = unsafe { System.alloc(layout) };
+        if !p.is_null() {
+            counted(layout.size() as isize);
+        }
+        p
+    }
+    unsafe fn dealloc(&self, p: *mut u8, layout: Layout) {
+        unsafe { System.dealloc(p, layout) };
+        counted(-(layout.size() as isize));
+    }
+    unsafe fn realloc(&self, p: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+        let q = unsafe { System.realloc(p, layout, size) };
+        if !q.is_null() {
+            counted(size as isize - layout.size() as isize);
+        }
+        q
+    }
+}
+
+#[global_allocator]
+static ALLOC: Counting = Counting;
+
+/// The bytes `drop` frees, less those it allocates: what the values it drops held.
+fn freed_by(drop: impl FnOnce()) -> isize {
+    COUNTING.store(true, Ordering::SeqCst);
+    let before = LIVE.load(Ordering::SeqCst);
+    drop();
+    let freed = before - LIVE.load(Ordering::SeqCst);
+    COUNTING.store(false, Ordering::SeqCst);
+    freed
+}
+
+/// The file system of the computer, counting the page files and the graphics files read.
+#[derive(Debug)]
+struct PagesRead {
+    disk: Fs,
+    pages: AtomicUsize,
+    drawings: AtomicUsize,
+}
+
+impl PagesRead {
+    /// The page files and the graphics files read so far.
+    fn read(&self) -> (usize, usize) {
+        (self.pages.load(Ordering::SeqCst), self.drawings.load(Ordering::SeqCst))
+    }
+}
+
+impl FileSystem for PagesRead {
+    fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if path.to_string_lossy().ends_with(graphics::EXT) {
+            self.drawings.fetch_add(1, Ordering::SeqCst);
+        } else if path.parent().and_then(Path::file_name).is_some_and(|dir| dir == "pages") {
+            self.pages.fetch_add(1, Ordering::SeqCst);
+        }
+        self.disk.read(path)
+    }
+    fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.disk.write(path, bytes)
+    }
+    fn create_new(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.disk.create_new(path, bytes)
+    }
+    fn rename(&self, from: &Path, to: &Path) -> io::Result<()> {
+        self.disk.rename(from, to)
+    }
+    fn append(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.disk.append(path, bytes)
+    }
+    fn remove_file(&self, path: &Path) -> io::Result<()> {
+        self.disk.remove_file(path)
+    }
+    fn remove_dir(&self, path: &Path) -> io::Result<()> {
+        self.disk.remove_dir(path)
+    }
+    fn create_dir_all(&self, path: &Path) -> io::Result<()> {
+        self.disk.create_dir_all(path)
+    }
+    fn list(&self, dir: &Path) -> io::Result<Vec<Entry>> {
+        self.disk.list(dir)
+    }
+    fn stat(&self, path: &Path) -> io::Result<Stat> {
+        self.disk.stat(path)
+    }
+    fn flush(&self, path: &Path) -> io::Result<()> {
+        self.disk.flush(path)
+    }
+    fn canonicalize(&self, path: &Path) -> io::Result<PathBuf> {
+        self.disk.canonicalize(path)
+    }
+    fn copy(&self, from: &Path, to: &Path) -> io::Result<u64> {
+        self.disk.copy(from, to)
+    }
+    fn link_target(&self, path: &Path) -> Option<PathBuf> {
+        self.disk.link_target(path)
+    }
+    fn id(&self) -> u64 {
+        self.disk.id()
+    }
+    fn hold(&self, path: &Path) -> io::Result<Box<dyn Send>> {
+        self.disk.hold(path)
+    }
+}
+
+/// One open of [`open_and_show`].
+struct Shown {
+    ms: f64,
+    /// The page files and the graphics files the open read.
+    read_by_open: (usize, usize),
+    /// The graphics files read by the open and the page shown.
+    drawings_read: usize,
+    /// The pages whose drawing was loaded (`FolderGraphics::loaded`).
+    loaded: usize,
+    /// The pages left on disk, not loaded.
+    on_disk: usize,
+    /// The bytes the open project held (freed when it is dropped), without the stamps of the
+    /// folder the process keeps for its saves.
+    held: isize,
+}
+
+/// Opens the folder `manifest` from its open cache and shows one page (loads its drawing, as the
+/// editor's canvas does): the time, the files read, the pages whose drawing was loaded and the
+/// bytes the open project holds (plan 3.27 / 3.3 PR 11, done-when 1, 3 and 5 together).
+fn open_and_show(manifest: &Path) -> Shown {
+    let fs = Arc::new(PagesRead { disk: fsys::native(), pages: AtomicUsize::new(0), drawings: AtomicUsize::new(0) });
+    let disk: Fs = fs.clone();
+    let at = Instant::now();
+    let store = ProjectFolderStore::open_in(&disk, manifest).expect("open");
+    let prj = store.load().expect("load").project;
+    let read_by_open = fs.read();
+    let shown = prj.pages.iter().position(|pg| pg.graphics_on_disk().is_some()).expect("a page with a drawing on disk");
+    let drawn = prj.pages[shown].graphics().is_empty();
+    let ms = at.elapsed().as_secs_f64() * 1000.0;
+    std::hint::black_box(drawn);
+    let on_disk = prj.pages.iter().filter(|pg| pg.graphics_on_disk().is_some_and(|cell| !cell.is_loaded())).count();
+    let loaded = store.graphics().loaded();
+    drop(disk);
+    let held = freed_by(|| drop((prj, store)));
+    Shown { ms, read_by_open, drawings_read: fs.read().1, loaded, on_disk, held }
+}
 
 /// A Draw that only counts what it is given.
 #[derive(Default)]
@@ -81,13 +247,17 @@ impl Draw for Count {
 }
 
 fn median_ms(runs: usize, mut f: impl FnMut()) -> f64 {
-    let mut t: Vec<f64> = (0..runs)
+    let t = (0..runs)
         .map(|_| {
             let at = Instant::now();
             f();
             at.elapsed().as_secs_f64() * 1000.0
         })
         .collect();
+    median(t)
+}
+
+fn median(mut t: Vec<f64>) -> f64 {
     t.sort_by(f64::total_cmp);
     t[t.len() / 2]
 }
@@ -101,9 +271,42 @@ fn report(pages: usize, size: usize, b: &Budget, ms: f64) -> bool {
     ms <= limit
 }
 
+/// The lines drawn on every page of [`drawn_folder`], on three layers: as many drawn items as a
+/// page of a real project has, so that the open cache holds as many drawn IDs and layers.
+const DRAWN_PER_PAGE: usize = 200;
+
+/// A project folder in `dir` of `prj` with [`DRAWN_PER_PAGE`] lines drawn on every page, opened
+/// twice: the first open writes its open cache, the second, a time step of the file system after
+/// the files were written (`stamps::resolution`: 2 s on FAT or a share of whole seconds), takes
+/// their stamps anew, so that the opens after it hash no file (as a person's next open). Its
+/// manifest.
+fn drawn_folder(dir: &Path, prj: &Project) -> PathBuf {
+    let mut drawn = prj.clone();
+    for i in 0..drawn.pages.len() {
+        let lines: Vec<Shape> = (0..DRAWN_PER_PAGE)
+            .map(|n| {
+                let (x, y) = ((n % 20) as f32 * 10.0, (n / 20) as f32 * 10.0);
+                Shape { id: drawn.new_id(), a: P { x, y }, b: P { x: x + 8.0, y }, layer: format!("Layer {}", n % 3), ..Default::default() }
+            })
+            .collect();
+        drawn.pages[i].graphics_mut().shapes_mut().extend(lines);
+    }
+    let _ = std::fs::remove_dir_all(dir);
+    let manifest = dir.join("Drawn.oecproj");
+    ProjectFolderStore::create(&manifest, &drawn).expect("project folder");
+    let graphics_files = dir.join(graphics::path(drawn.pages[0].id)).parent().expect("folder of the pages").to_path_buf();
+    let stats: Vec<Stat> = fsys::native().list(&graphics_files).expect("graphics files").into_iter().map(|e| e.stat).collect();
+    let step = stamps::resolution(&stats);
+    drop(ProjectFolderStore::open(&manifest).expect("open").load().expect("load"));
+    std::thread::sleep(step + std::time::Duration::from_millis(50));
+    drop(ProjectFolderStore::open(&manifest).expect("open").load().expect("load"));
+    manifest
+}
+
 /// A project folder of `prj` opened and saved the way the published builds do (built with a build ID: with
-/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache, and
-/// saved whole, which writes it again. The files only, without the analysis.
+/// the open cache, `store::cache`): opened from its files, which writes the cache, opened from the cache,
+/// opened from the cache with one page shown (the drawings loaded and the memory of the open project
+/// printed), and saved whole, which writes it again. The files only, without the analysis.
 fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool {
     let dir = std::env::temp_dir().join(format!("openecraft-speed-{}-{pages}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -118,6 +321,30 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
         }));
         assert!(cached(), "an open of the files writes the open cache");
         ok &= report(pages, size, &FOLDER_HIT, median_ms(runs, open));
+        // Done-when 1, 3 and 5 together, on the project with `DRAWN_PER_PAGE` lines drawn on every
+        // page (a graphics file each, whose drawn IDs and layers the cache keeps; the benchmark
+        // project has none): from the cache, no page or graphics file is
+        // read until a page is shown, showing one reads and loads that drawing only; the memory
+        // the open project holds.
+        let drawn_dir = dir.with_extension("drawn");
+        let drawn = drawn_folder(&drawn_dir, prj);
+        let shown: Vec<Shown> = (0..runs).map(|_| open_and_show(&drawn)).collect();
+        let _ = std::fs::remove_dir_all(&drawn_dir);
+        ok &= report(pages, size, &FOLDER_SHOW, median(shown.iter().map(|s| s.ms).collect()));
+        let last = shown.last().expect("a run");
+        println!(
+            "{pages:>5} pages    read by the open: {} page, {} graphics files; drawings loaded {}, on disk {}; open project {:.1} MB",
+            last.read_by_open.0,
+            last.read_by_open.1,
+            last.loaded,
+            last.on_disk,
+            last.held as f64 / 1e6
+        );
+        for s in &shown {
+            assert_eq!(s.read_by_open, (0, 0), "an open from the cache reads no page or graphics file");
+            assert_eq!((s.loaded, s.drawings_read), (1, 1), "showing one page reads and loads one drawing");
+        }
+        open_phases(pages, &manifest);
         ok &= report(pages, size, &FOLDER_SAVE, median_ms(runs, || {
             let _ = std::fs::remove_dir_all(dir.join(cache::DIR));
             ProjectFolderStore::open(&manifest).expect("open").save(prj).expect("save");
@@ -127,6 +354,18 @@ fn folder_budgets(pages: usize, size: usize, runs: usize, prj: &Project) -> bool
     });
     let _ = std::fs::remove_dir_all(&dir);
     ok
+}
+
+/// Prints the phases of an open of the project folder of `manifest` from its cache as the editor opens it
+/// (`openecraft_core::phases`): the store, the session (which normalises again) and the analysis.
+fn open_phases(pages: usize, manifest: &std::path::Path) {
+    let plugins = Plugins::new(Vec::<String>::new());
+    let ((), phases) = phases::measure(|| {
+        let loaded = phases::time("store", || ProjectFolderStore::open(manifest).expect("open").load().expect("load"));
+        let mut session = phases::time("session", || Session::new(loaded.project, None));
+        phases::time("analysis", || session.wait_opened(&plugins));
+    });
+    println!("{pages:>5} pages  open folder from its cache, in phases: {phases}");
 }
 
 /// Moves one symbol and refreshes the session the way a frame of the editor does after an edit (typed ops, known

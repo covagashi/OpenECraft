@@ -841,11 +841,11 @@ impl PanelUi {
             if !panel::mount_ok(prj, e, it) {
                 problems.push(tr_fmt!("{}: {} does not stand on the floor, choose a floor-standing part", e.name, name));
             }
-            let selected = self.selection.contains(&it.id);
+            let (selected, linked) = (self.selection.contains(&it.id), self.linked.contains(&it.id));
             let warn = crate::style::warning();
-            let frame = if selected { pal.selected } else if problems.is_empty() { pal.frame } else { warn };
+            let frame = if selected { pal.selected } else if linked { pal.highlight } else if problems.is_empty() { pal.frame } else { warn };
             let fill = if problems.is_empty() { pal.plate.gamma_multiply(0.7) } else { warn.gamma_multiply(0.25) };
-            painter.add(Shape::convex_polygon(pts.clone(), fill, Stroke::new(if selected || !problems.is_empty() { 2.5 } else { 1.0 }, frame)));
+            painter.add(Shape::convex_polygon(pts.clone(), fill, Stroke::new(if selected || linked || !problems.is_empty() { 2.5 } else { 1.0 }, frame)));
             if hit_floor == Some(it.id) && self.plan_drag.is_none() {
                 let mut lines = vec![tr_fmt!("{}: drag to move it, a double-click shows the floor", name)];
                 lines.extend(problems);

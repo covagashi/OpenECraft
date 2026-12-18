@@ -4,13 +4,14 @@ use openecraft_api::params::{text, Kind};
 use openecraft_api::{Command, Origin, PLUGIN_PATH_VAR};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::ui_kit::{card, chip, row_from_right, toolbar};
 use serde_json::Value;
 pub(crate) use openecraft_panes::app::plugins_ui::*;
 
 impl App {
     /// The commands of the plugins act on the open project: without one they are greyed out
-    /// (File › Start), except those that need none (`Command::needs_project`), which run on
-    /// the empty project behind File › Start.
+    /// (the welcome page), except those that need none (`Command::needs_project`), which run on
+    /// the empty project behind the welcome page.
     pub(super) fn plugin_command_enabled(&self, c: &Command) -> bool {
         !self.closed || !c.needs_project
     }
@@ -66,34 +67,47 @@ impl App {
         let mut toggled = Vec::new();
         let mut loaded = false;
         ui.scope(|ui| {
-            ui.weak(tr_fmt!("Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).", PLUGIN_PATH_VAR));
-            ui.label(tr("Plugin folder"));
-            ui.add(egui::TextEdit::singleline(&mut self.plugins_ui.folder).desired_width(f32::INFINITY))
-                .on_hover_text(tr("Folder containing plugin subfolders with plugin.json files"));
-            if ui.add_enabled(!self.plugins_ui.folder.trim().is_empty(), egui::Button::new(tr("Load plugins"))).clicked() {
-                loaded = self.plugins_ui.load_folder(&mut self.plugins);
-            }
-            ui.separator();
+            card(ui, |ui| {
+                ui.weak(tr_fmt!("Plugins add commands, checks, reports and exports. External plugins are loaded from the folders in the environment variable {} (one subfolder with a plugin.json per plugin).", PLUGIN_PATH_VAR));
+                ui.add_space(4.0);
+                ui.label(tr("Plugin folder"));
+                row_from_right(ui, |ui| {
+                    if ui.add_enabled(!self.plugins_ui.folder.trim().is_empty(), egui::Button::new(tr("Load plugins"))).clicked() {
+                        loaded = self.plugins_ui.load_folder(&mut self.plugins);
+                    }
+                    let w = ui.available_width().max(120.0);
+                    ui.add(egui::TextEdit::singleline(&mut self.plugins_ui.folder).desired_width(w))
+                        .on_hover_text(tr("Folder containing plugin subfolders with plugin.json files"));
+                });
+            });
+            ui.add_space(6.0);
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 for l in self.plugins.list() {
-                    ui.horizontal(|ui| {
-                        let mut on = l.enabled;
-                        if ui.checkbox(&mut on, RichText::new(text(&l.info.name)).strong()).changed() {
-                            toggled.push((l.info.id.clone(), on));
-                        }
-                        ui.weak(&l.info.version);
-                        match &l.origin {
-                            Origin::BuiltIn => ui.weak(tr("built-in")),
-                            Origin::External(dir) => ui.weak(dir.display().to_string()),
-                        };
-                    });
-                    ui.indent(&l.info.id, |ui| {
+                    card(ui, |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            let mut on = l.enabled;
+                            if ui.checkbox(&mut on, RichText::new(text(&l.info.name)).strong()).changed() {
+                                toggled.push((l.info.id.clone(), on));
+                            }
+                            if !l.info.version.is_empty() {
+                                chip(ui, &l.info.version);
+                            }
+                            match &l.origin {
+                                Origin::BuiltIn => {
+                                    chip(ui, tr("built-in"));
+                                }
+                                Origin::External(dir) => {
+                                    ui.weak(dir.display().to_string());
+                                }
+                            }
+                        });
                         if !l.info.description.is_empty() {
                             ui.label(text(&l.info.description));
                         }
                         let r = &l.registry;
                         ui.weak(tr_fmt!("{} commands, {} checks, {} reports, {} exports", r.commands.len(), r.checks.len(), r.reports.len(), r.exporters.len()));
                     });
+                    ui.add_space(6.0);
                 }
                 for e in &self.plugins.errors {
                     ui.label(RichText::new(e).color(crate::style::error()));
@@ -118,53 +132,57 @@ impl App {
         let groups = self.plugin_groups();
         let all: Vec<&Command> = groups.iter().flat_map(|(_, c)| c).collect();
         let favorites: Vec<String> = crate::plugin_commands::pick(&self.plugin_cmds.favorites, &all, |c| &c.name).into_iter().map(|c| c.name.clone()).collect();
-        ui.horizontal(|ui| {
-            icons::show(ui, Icon::Find, 16.0);
-            ui.add(egui::TextEdit::singleline(&mut self.plugin_cmds.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(f32::INFINITY));
+        toolbar(ui, |ui| {
+            ui.horizontal(|ui| {
+                icons::show(ui, Icon::Find, 16.0);
+                ui.add(egui::TextEdit::singleline(&mut self.plugin_cmds.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(f32::INFINITY));
+            });
         });
-        ui.separator();
+        ui.add_space(6.0);
         let searching = !self.plugin_cmds.query.trim().is_empty();
         let mut found = 0;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            for (plugin, commands) in &groups {
-                let hits: Vec<&Command> = commands
-                    .iter()
-                    .filter(|c| self.plugin_cmds.matches(&[&super::ribbon_ui::humanize(&c.name), text(&c.help), plugin, &c.name]))
-                    .collect();
-                if hits.is_empty() {
-                    continue;
-                }
-                found += hits.len();
-                let header = format!("{plugin} ({})", hits.len());
-                egui::CollapsingHeader::new(header).id_salt(("plugin_commands", &plugin)).open(searching.then_some(true)).show(ui, |ui| {
-                    for c in hits {
-                        ui.horizontal(|ui| {
-                            let fav = self.plugin_cmds.is_favorite(&c.name);
-                            let tip = if fav { tr("Remove from favorites") } else { tr("Add to favorites") };
-                            if icons::toggle_button(ui, if fav { Icon::StarFilled } else { Icon::Star }, tip, fav).clicked() {
-                                star = Some(c.name.clone());
-                            }
-                            if let Some(i) = favorites.iter().position(|f| *f == c.name) {
-                                for (up, icon, tip) in [(true, Icon::Upload, tr("Move up")), (false, Icon::Download, tr("Move down"))] {
-                                    let step = openecraft_core::model::list_step(&favorites, i, up);
-                                    if ui.add_enabled_ui(step.is_some(), |ui| icons::button(ui, icon, tip)).inner.clicked() {
-                                        moved = step;
+        card(ui, |ui| {
+            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+                for (plugin, commands) in &groups {
+                    let hits: Vec<&Command> = commands
+                        .iter()
+                        .filter(|c| self.plugin_cmds.matches(&[&super::ribbon_ui::humanize(&c.name), text(&c.help), plugin, &c.name]))
+                        .collect();
+                    if hits.is_empty() {
+                        continue;
+                    }
+                    found += hits.len();
+                    let header = format!("{plugin} ({})", hits.len());
+                    egui::CollapsingHeader::new(header).id_salt(("plugin_commands", &plugin)).open(searching.then_some(true)).show(ui, |ui| {
+                        for c in hits {
+                            ui.horizontal(|ui| {
+                                let fav = self.plugin_cmds.is_favorite(&c.name);
+                                let tip = if fav { tr("Remove from favorites") } else { tr("Add to favorites") };
+                                if icons::toggle_button(ui, if fav { Icon::StarFilled } else { Icon::Star }, tip, fav).clicked() {
+                                    star = Some(c.name.clone());
+                                }
+                                if let Some(i) = favorites.iter().position(|f| *f == c.name) {
+                                    for (up, icon, tip) in [(true, Icon::Upload, tr("Move up")), (false, Icon::Download, tr("Move down"))] {
+                                        let step = openecraft_core::model::list_step(&favorites, i, up);
+                                        if ui.add_enabled_ui(step.is_some(), |ui| icons::button(ui, icon, tip)).inner.clicked() {
+                                            moved = step;
+                                        }
                                     }
                                 }
-                            }
-                            let enabled = self.plugin_command_enabled(c);
-                            let r = ui.add_enabled_ui(enabled, |ui| icons::text_button(ui, Icon::Plugin, &super::ribbon_ui::humanize(&c.name))).inner;
-                            if r.on_hover_text(text(&c.help)).on_disabled_hover_text(tr("Open or create a project first")).clicked() {
-                                start = Some(c.clone());
-                            }
-                            ui.add(egui::Label::new(RichText::new(text(&c.help)).weak()).truncate());
-                        });
-                    }
-                });
-            }
-            if found == 0 {
-                ui.weak(tr("(no entries)"));
-            }
+                                let enabled = self.plugin_command_enabled(c);
+                                let r = ui.add_enabled_ui(enabled, |ui| icons::text_button(ui, Icon::Plugin, &super::ribbon_ui::humanize(&c.name))).inner;
+                                if r.on_hover_text(text(&c.help)).on_disabled_hover_text(tr("Open or create a project first")).clicked() {
+                                    start = Some(c.clone());
+                                }
+                                ui.add(egui::Label::new(RichText::new(text(&c.help)).weak()).truncate());
+                            });
+                        }
+                    });
+                }
+                if found == 0 {
+                    ui.weak(tr("(no entries)"));
+                }
+            });
         });
         if let Some(name) = star {
             self.plugin_cmds.toggle_favorite(&name);

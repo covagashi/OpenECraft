@@ -10,8 +10,8 @@ with the narration as the sound track. Needs Edge, Node and Python; no ffmpeg.
 | File | What it is |
 | --- | --- |
 | `record.mjs` | Recorder of a tutorial (16:9): browser, mouse and keys, the narration, the encoding |
-| `video-<name>.mjs` | A tutorial: its steps (`play`), each said with one text, and what it sets up before the camera starts (`prepare`). `first-circuit` draws the first example project, `self-holding-relay` the second; `star-delta` and `conveyor` walk through the third and the fourth and run them in the simulation; `ai-symbol` shows an AI agent making the symbol of a part |
-| `narration.json`, `self-holding-relay.json`, `star-delta.json`, `conveyor.json`, `ai-symbol.json` | The texts of the tutorials, one per step (`narration.json`: "first circuit") |
+| `video-<name>.mjs` | A tutorial: its steps (`play`), each said with one text, and what it sets up before the camera starts (`prepare`). `first-circuit` draws the first example project, `self-holding-relay` the second; `star-delta`, `conveyor`, `press` and `pump-station` walk through the third to the sixth and run them in the simulation; `ai-symbol` shows an AI agent making the symbol of a part |
+| `narration.json`, `self-holding-relay.json`, `star-delta.json`, `conveyor.json`, `press.json`, `pump-station.json`, `ai-symbol.json` | The texts of the tutorials, one per step (`narration.json`: "first circuit") |
 | `walk.mjs` | What the videos that walk through an example share: the places of the window, the views of a page (`near`), a pointer that keeps time with the text of its step (`point`) and a step that waits for what the simulation shows (`shows`); the Shorts of the simulation use it too |
 | `ai-symbol/` | The session of the agent of `ai-symbol`: `symbols.py` (the symbol definitions, from the data sheet of the part), `session.py` (sends the tool calls to `openecraft-cli mcp` and writes the project, its page and `transcript.json` into `session/`), `replay.html` (shows the transcript in the video) |
 | `make_short.py` | Writes `short.mjs`: the head of `record.mjs` with the engine of the Shorts |
@@ -31,6 +31,8 @@ again by the steps below. All commands are run in `website/video/`.
 1. Serve the web editor: `trunk serve --config openecraft/Trunk.toml --release --port 8083 --dist target/dist-release`
    (the launch configuration `web-release`). A change of the branch rebuilds it, which
    takes a quarter of an hour.
+   A video about the released version is recorded against the public editor,
+   `https://editor.openecraft.org/`, in the same commands: it then shows what viewers get.
 2. Write the texts (`<name>.json`, one entry per step; "Open E Craft" is spoken right).
 3. Speak them: `python tts_edge.py en-US-AndrewNeural <name>`. It needs the package
    `edge-tts` (`pip install edge-tts` in an environment of Python 3.12) and sends the
@@ -74,7 +76,7 @@ recorder:
 ## A video that walks through an example
 
 From the third example on, the projects are too large to be drawn in a video:
-`star-delta` and `conveyor` open the finished example from the start page, look at it
+`star-delta`, `conveyor`, `press` and `pump-station` open the finished example from the start page, look at it
 and run it in the simulation (`walk.mjs`).
 
 - **The camera** is Ctrl and the mouse wheel on a fitted page: `near(FIT, at, steps)` is
@@ -101,6 +103,15 @@ and run it in the simulation (`walk.mjs`).
   shows its voltage, current and power in a box that covers what is beside it: the
   pointer waits beside a symbol unless the box is what the step shows
   (`scene-meter.mjs`), and `shows` looks at a place the box does not cover.
+- **An example below the edge of the start page**: `openExample(api, level)` of `walk.mjs`
+  drags the bar of the list and clicks the title (the wheel does not move that list). A
+  new example, or a longer description, moves those below it (`EXAMPLES`).
+- **A push button that stays pressed** is a click with the Shift key (`shiftClick`); a
+  plain click presses it for a moment only.
+- **A short row of page tabs.** Every page opened adds a tab, and a row longer than the
+  pane moves the fitted page to the right (editor 0.1.6, fixed after it), so clicks land beside their
+  symbols. `video-pump-station.mjs` closes the tab in front before it opens the next page
+  (`turn`), with the ribbon: Ctrl+W closes the tab of the browser.
 - **The panes of a workspace** are its own: the Messages pane is closed in each
   workspace a video shows (`prepare` of `video-conveyor.mjs`).
 
@@ -138,7 +149,8 @@ The status bar of a screenshot shows the coordinates of the pointer on the page.
   A scene that shows it gets it back with *View › Reset pane layout* (`scene-checks.mjs`).
 - **The ribbon changes.** The recorders click at fixed places, so a command added to a
   tab moves the ones after it: *UI scale*, which every take needs, moved when the View
-  tab got its windows, and again with its workspaces. Run `check` first and look at its
+  tab got its windows, again with its workspaces, and into the menu *Appearance* with
+  0.1.6. The menu of a pane (`…`, *Close*) opens upwards when there is no room below. Run `check` first and look at its
   screenshots: a window twice as large with texts of the usual size is a take whose
   click on *UI scale* missed (`record.mjs`, "the UI scale of the editor").
 - **A turned symbol stays turned.** R turns the symbol being placed, and devices picked
@@ -178,6 +190,9 @@ The status bar of a screenshot shows the coordinates of the pointer on the page.
 - **The recorder moves the pointer** 3 to the right and 30 down once a view is in
   front, for a first picture of it: a view that ends on a menu entry aims that much
   beside it, or the entry below lights up (`scene-theme.mjs`).
+- **Turning a 3D view** goes around its middle: a double click on a thing (`twice`) puts
+  it there and comes nearer, so it stays in the picture (`scene-house.mjs`). The drag has
+  to begin in the view, not in the Messages pane below it.
 - **Fit page depends on the pane.** In the wide page pane of the window as it opens
   the page is fitted at 42 %, beside the 3D view at 30 %: the same number of *Zoom in*
   gives another size, and the pan after it another place.
@@ -196,7 +211,8 @@ The status bar of a screenshot shows the coordinates of the pointer on the page.
   began (`scene-fault.mjs`).
 - **One take at a time.** A recorder deletes the profile folder of its browser when it
   starts: a second one of the same kind ends the take of the first, or fails because
-  a headless Edge of the take before is still there (`EPERM`). Before a take, no
+  a headless Edge of the take before is still there (`EPERM`; the recorders try for a
+  while). Before a take, no
   `node short.mjs` and no Edge with `edge-profile-short` in its command line is left.
 - **Scenes from before the start page** (those whose `prepare` opens no example)
   were written for an editor that opened with the demo project: to record one of

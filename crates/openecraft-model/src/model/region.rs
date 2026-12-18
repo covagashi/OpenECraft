@@ -135,6 +135,15 @@ impl Region {
         on_outline(&self.polygon, q)
     }
 
+    /// Distance of `q` from the nearest edge of the outline (infinite without edges): where a
+    /// click picks the region.
+    pub fn outline_distance(&self, q: P) -> f32 {
+        if self.polygon.len() < 2 {
+            return f32::INFINITY;
+        }
+        edges(&self.polygon).map(|(a, b)| dist_to_segment(q, a, b)).fold(f32::INFINITY, f32::min)
+    }
+
     /// Whether the region gives a structure identifier.
     pub fn gives_structure(&self) -> bool {
         !self.assigns.structure().is_empty()

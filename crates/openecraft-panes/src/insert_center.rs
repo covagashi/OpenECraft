@@ -412,7 +412,15 @@ pub fn listed_user_symbols(prj: &Project, db: &PartsDb) -> Vec<SymbolRef> {
         })
         .filter_map(|u| prj.symbol(&u.key))
         .collect();
-    v.sort_by(|a, b| a.library.cmp(b.library).then(natural_cmp(a.name, b.name)));
+    // In a library the manual order of the symbols (2.15), else by name.
+    let own: std::collections::HashMap<&str, &openecraft_core::symlib::UserSymbol> = prj.symbols.iter().map(|s| (s.key.as_str(), s)).collect();
+    v.sort_by(|a, b| {
+        let order = match (own.get(a.key), own.get(b.key)) {
+            (Some(x), Some(y)) => openecraft_core::symlib::order_cmp(x, y),
+            _ => natural_cmp(a.name, b.name),
+        };
+        a.library.cmp(b.library).then(order)
+    });
     v
 }
 

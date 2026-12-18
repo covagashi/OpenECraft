@@ -115,13 +115,13 @@ pub static TABS: &[Tab] = &[
                 tr_const!("Connections"),
                 &[L(C::WireTool), S(C::JunctionTool), S(C::CornerTool), S(C::CrossingTool), S(C::BridgeTool), S(C::ConnDefTool), S(C::CableDefTool), S(C::InterruptionPoint), S(C::PotentialPoint)],
             ),
-            g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool)]),
+            g("structure", tr_const!("Structure"), &[L(C::StructureBoxTool), S(C::RegionTool)]),
             g("macros", tr_const!("Macros"), &[L(C::InsertMacro), S(C::SaveSelectionAsMacro), S(C::SavePageAsMacro)]),
             g("text", tr_const!("Text"), &[L(C::TextTool), S(C::PathFunctionText), S(C::SpecialText)]),
             g(
                 "graphics",
                 tr_const!("Graphics"),
-                &[S(C::LineTool), S(C::RectTool), S(C::CircleTool), S(C::EllipseTool), S(C::ArcTool), S(C::SectorTool), S(C::PolylineTool), S(C::PolygonTool), S(C::InsertImage)],
+                &[S(C::LineTool), S(C::RectTool), S(C::CircleTool), S(C::EllipseTool), S(C::ArcTool), S(C::SectorTool), S(C::SplineTool), S(C::PolylineTool), S(C::PolygonTool), S(C::InsertImage)],
             ),
             g("dimensions", tr_const!("Dimension"), &[S(C::DimAligned), S(C::DimHorizontal), S(C::DimVertical)]),
             g("review", tr_const!("Review"), &[L(C::CommentTool), S(C::Markup)]),
@@ -141,7 +141,7 @@ pub static TABS: &[Tab] = &[
                 &[S(C::AutoConnect), S(C::KeepConnections), S(C::Route), S(C::AutoConnectSelection), S(C::JoinCollinear), S(C::ApplyConnDefs)],
             ),
             g("object_snap", tr_const!("Object snap"), &[S(C::SnapEndpoint), S(C::SnapMidpoint), S(C::SnapIntersection), S(C::SnapPerpendicular), S(C::SnapTangent), S(C::SnapCentre)]),
-            g("coordinates", tr_const!("Coordinates"), &[L(C::EnterCoordinates), S(C::SetBasePoint), S(C::ResetBasePoint), S(C::Increment), S(C::GridUnits)]),
+            g("coordinates", tr_const!("Coordinates"), &[L(C::EnterCoordinates), S(C::SetBasePoint), S(C::ResetBasePoint), S(C::Increment), S(C::GridUnits), S(C::KeyboardCursor)]),
             g("layer", tr_const!("Layer"), &[L(C::ActiveLayer), S(C::LayersPane)]),
             g("properties", tr_const!("Properties"), &[L(C::Properties), S(C::PropertiesPane)]),
         ],
@@ -223,7 +223,7 @@ pub static TABS: &[Tab] = &[
         context: false,
         groups: &[
             g("check", tr_const!("Check"), &[L(C::MessagesPane), S(C::CheckSettings), S(C::CheckAgain)]),
-            g("reports", tr_const!("Reports"), &[L(C::ReportsPane), S(C::ReportBlocks), S(C::UpdateReportBlocks)]),
+            g("reports", tr_const!("Reports"), &[L(C::ReportsPane), S(C::ReportBlocks), S(C::UpdateReportBlocks), S(C::ReportDesigner)]),
             g("revisions", tr_const!("Revisions"), &[L(C::Revisions), S(C::Compare), S(C::ChangeRequests)]),
             g("review", tr_const!("Review"), &[L(C::ReviewPane)]),
             g("languages", tr_const!("Languages"), &[L(C::ProjectLanguages), S(C::PdfInLanguage)]),
@@ -258,8 +258,9 @@ pub static TABS: &[Tab] = &[
         key_tip: 'M',
         context: false,
         groups: &[
-            g("symbols", tr_const!("Symbols"), &[L(C::SymbolEditor), S(C::ImportSymbols)]),
+            g("symbols", tr_const!("Symbols"), &[L(C::SymbolEditor), S(C::EditSymbol), S(C::ImportSymbols)]),
             g("forms", tr_const!("Forms"), &[L(C::Forms), S(C::ImportPageTemplates)]),
+            g("library", tr_const!("Library"), &[L(C::LibraryItems), S(C::SyncLibrary)]),
             g("macros", tr_const!("Macros"), &[L(C::Macros), S(C::ImportMacros)]),
             g("parts", tr_const!("Parts"), &[L(C::PartsManagement), S(C::DataPortal), S(C::ImportParts)]),
             g("properties", tr_const!("Properties"), &[L(C::PropertyDatabase), S(C::EditFormat)]),
@@ -272,7 +273,7 @@ pub static TABS: &[Tab] = &[
         title: tr_const!("Plugins"),
         key_tip: 'G',
         context: false,
-        groups: &[g("plugin_commands", tr_const!("Plugins"), &[L(C::Assistant), L(C::PluginCommands), L(C::ManagePlugins)])],
+        groups: &[g("plugin_commands", tr_const!("Plugins"), &[L(C::Assistant), L(C::PluginCommands), L(C::PluginPanes), L(C::AddPluginSymbols), L(C::ManagePlugins)])],
     },
     Tab {
         id: TabId::Help,
@@ -399,9 +400,6 @@ pub fn collapsed(full: &[f32], short: &[f32], available: f32) -> Vec<bool> {
 /// A page of the backstage view (File tab).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Page {
-    /// The start page: new, recent, demo and example projects, the tutorial; shown
-    /// alone while no project is open.
-    Start,
     New,
     Open,
     Import,
@@ -420,7 +418,6 @@ pub enum Entry {
 }
 
 pub static BACKSTAGE: &[Entry] = &[
-    Entry::Page(Page::Start),
     Entry::Page(Page::New),
     Entry::Page(Page::Open),
     Entry::Command(C::Save),
@@ -443,7 +440,6 @@ pub static BACKSTAGE: &[Entry] = &[
 impl Page {
     pub fn title(self) -> &'static str {
         match self {
-            Page::Start => tr_const!("Start"),
             Page::New => tr_const!("New"),
             Page::Open => tr_const!("Open project"),
             Page::Import => tr_const!("Import"),
@@ -457,7 +453,6 @@ impl Page {
     pub fn icon(self) -> openecraft_ui::icons::Icon {
         use openecraft_ui::icons::Icon as I;
         match self {
-            Page::Start => I::Home,
             Page::New => I::FileNew,
             Page::Open => I::FolderOpen,
             Page::Import => I::Download,
@@ -472,7 +467,6 @@ impl Page {
     /// templates, exporters).
     pub fn commands(self) -> &'static [Cmd] {
         match self {
-            Page::Start => &[C::NewProject, C::ProjectWizard, C::Open, C::OpenDemo, C::NewFromTemplateFile, C::OpenExample, C::StartPage],
             Page::New => &[C::NewProject, C::ProjectWizard, C::NewFromTemplateFile, C::OpenDemo, C::OpenExample],
             Page::Open => &[C::Open, C::OpenInNewWindow, C::ProjectServer, C::Vault, C::ProjectManagement],
             Page::Import => &[C::ImportProject, C::ImportInto, C::ImportDrawing, C::ImportKicadBoard, C::NewDocumentPage, C::ImportSettings, C::ImportPlotStyles, C::ImportParts, C::ImportMacros, C::ImportSymbols, C::ImportPageTemplates, C::ImportWorkspaces],

@@ -15,23 +15,24 @@ impl App {
     /// One navigator tab (a docked pane), with the work area chooser above it.
     pub(super) fn navigator(&mut self, ui: &mut egui::Ui, idx: &Index, tab: LeftTab) {
         let area = self.session.prj.structures.work_area(&self.work_area).cloned();
-        self.navigator_header(ui, tab);
         match tab {
             LeftTab::Pages => {
                 let stamp = self.page_stamp();
                 self.page_marks.follow(stamp);
                 self.page_rows_shown.borrow_mut().clear();
-                ui.horizontal(|ui| {
-                    self.icon_cmd(ui, Cmd::NewSchematicPage);
-                    self.icon_cmd(ui, Cmd::NewSection);
-                    self.icon_cmd(ui, Cmd::PageProperties);
-                    let tree = self.page_tree;
-                    if icons::toggle_button(ui, Icon::Tree, tr("Group the pages by structure"), tree).clicked() {
-                        self.page_tree = !tree;
-                    }
-                    self.icon_cmd(ui, Cmd::MovePageUp);
-                    self.icon_cmd(ui, Cmd::MovePageDown);
-                    self.icon_cmd(ui, Cmd::RenumberPages);
+                openecraft_ui::ui_kit::toolbar(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        self.icon_cmd(ui, Cmd::NewSchematicPage);
+                        self.icon_cmd(ui, Cmd::NewSection);
+                        self.icon_cmd(ui, Cmd::PageProperties);
+                        let tree = self.page_tree;
+                        if icons::toggle_button(ui, Icon::Tree, tr("Group the pages by structure"), tree).clicked() {
+                            self.page_tree = !tree;
+                        }
+                        self.icon_cmd(ui, Cmd::MovePageUp);
+                        self.icon_cmd(ui, Cmd::MovePageDown);
+                        self.icon_cmd(ui, Cmd::RenumberPages);
+                    });
                 });
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     let mut action = PageAction::None;
@@ -116,12 +117,15 @@ impl App {
                 });
             }
             LeftTab::Devices => {
-                ui.horizontal(|ui| {
-                    ui.add(egui::TextEdit::singleline(&mut self.device_filter).hint_text(tr("Filter devices…")));
-                    let by_type = self.devices_by_type;
-                    if icons::toggle_button(ui, Icon::Parts, tr("Group the devices by their type (%, the type number of their part)"), by_type).clicked() {
-                        self.devices_by_type = !by_type;
-                    }
+                openecraft_ui::ui_kit::toolbar(ui, |ui| {
+                    openecraft_ui::ui_kit::row_from_right(ui, |ui| {
+                        let by_type = self.devices_by_type;
+                        if icons::toggle_button(ui, Icon::Parts, tr("Group the devices by their type (%, the type number of their part)"), by_type).clicked() {
+                            self.devices_by_type = !by_type;
+                        }
+                        let w = ui.available_width().max(80.0);
+                        ui.add(egui::TextEdit::singleline(&mut self.device_filter).hint_text(tr("Filter devices…")).desired_width(w));
+                    });
                 });
                 egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                     let mut jump = None;
@@ -134,15 +138,19 @@ impl App {
                     let structured = !by_type && groups.iter().any(|g| !g.0.is_empty());
                     let prj = &self.session.prj;
                     let placing = self.editor.place_tag.clone();
-                    let selected = self.selected_tag();
+                    let selected = self.tree_tag();
                     let scroll = self.scroll_nav;
                     let mut menu: Option<(String, drawing_ui::DeviceAction)> = None;
                     let mut device = |ui: &mut egui::Ui, tag: &String| {
                         let dev = &idx.devices[tag];
                         let title = openecraft_view::device_title(tag, structured);
-                        let title = if placing.as_deref() == Some(tag.as_str()) { format!("{title}  ✏") } else { title };
+                        let is_placing = placing.as_deref() == Some(tag.as_str());
+                        let title = if is_placing { format!("{title}  ✏") } else { title };
                         let is_sel = selected.as_deref() == Some(tag.as_str());
                         let mut text = RichText::new(title).monospace().strong();
+                        if is_placing {
+                            text = text.color(openecraft_shell::style::tones(ui.visuals()).accent_fg);
+                        }
                         if is_sel {
                             text = text.background_color(ui.visuals().selection.bg_fill);
                         }
@@ -209,10 +217,10 @@ impl App {
 }
 
 impl App {
-    /// Title of a navigator with its Edit in table and help buttons.
-    fn navigator_header(&mut self, ui: &mut egui::Ui, tab: LeftTab) {
+    /// The table *Edit in table* of the pane menu opens for a navigator.
+    pub(super) fn navigator_table(tab: LeftTab) -> Option<openecraft_core::tables::TableKind> {
         use openecraft_core::tables::TableKind;
-        let table = match tab {
+        match tab {
             LeftTab::Pages => Some(TableKind::Pages),
             LeftTab::Devices => Some(TableKind::Devices),
             LeftTab::Connections => Some(TableKind::Connections),
@@ -220,21 +228,7 @@ impl App {
             LeftTab::Plc => Some(TableKind::Plc),
             LeftTab::Strips => Some(TableKind::Terminals),
             _ => None,
-        };
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(self.pane_title(Pane::Navigator(tab)).text()).strong());
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icons::button(ui, Icon::Help, tr("Help")).clicked() {
-                    self.help_for(Pane::Navigator(tab));
-                }
-                if let Some(k) = table {
-                    if icons::button(ui, Icon::Table, tr("Edit in table…")).clicked() {
-                        self.open_table(k, "");
-                    }
-                }
-            });
-        });
-        ui.separator();
+        }
     }
 
     /// Opens Edit in table with a kind of rows (and a filter).
@@ -477,7 +471,7 @@ impl App {
                         } else if let Some(u) = u {
                             let payload = crate::editor::PlacePayload { symbol: u.symbol, tag: u.tag.clone(), label: u.label.clone(), pins: u.pins.clone() };
                             let r = super::drag_source(ui, ui.make_persistent_id(("plc_free", &u.tag, &u.label)), payload, |ui| {
-                                ui.add(egui::Label::new(RichText::new(format!("{}  –", u.label)).weak()).sense(egui::Sense::click())).on_hover_text(tr("Click, or drag it into the page"))
+                                ui.selectable_label(false, RichText::new(format!("{}  –", u.label)).weak()).on_hover_text(tr("Click, or drag it into the page"))
                             });
                             if r.clicked() {
                                 start = Some(u.clone());
@@ -509,20 +503,24 @@ impl App {
         // Placed terminal symbols by strip and designation.
         let placed = |tag: &str, label: &str| {
             prj.pages.iter().enumerate().find_map(|(pi, pg)| {
-                pg.symbols.iter().find(|s| s.tag == tag && s.label == label && prj.symbol(&s.sym).is_some_and(|d| d.func == openecraft_core::symbols::Func::Terminal)).map(|s| (pi, s.id))
+                pg.symbols.iter().find(|s| s.tag == tag && s.label == label && prj.symbol(&s.sym).is_some_and(|d| s.func(&d) == openecraft_core::symbols::Func::Terminal)).map(|s| (pi, s.id))
             })
         };
         let free = |ui: &mut egui::Ui, id: (&str, &str, &str), payload: crate::editor::PlacePayload, text: String| -> bool {
             super::drag_source(ui, ui.make_persistent_id(id), payload, |ui| {
-                ui.add(egui::Label::new(RichText::new(text).weak()).sense(egui::Sense::click())).on_hover_text(tr("Click, or drag it into the page"))
+                ui.selectable_label(false, RichText::new(text).weak()).on_hover_text(tr("Click, or drag it into the page"))
             })
             .clicked()
         };
-        egui::ScrollArea::vertical().id_salt("strips_nav").auto_shrink([false, false]).show(ui, |ui| {
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(RichText::new(tr("Terminal strips")).strong());
-                new_strip = ui.add_enabled_ui(can_add, |ui| icons::button(ui, Icon::Plus, tr("New terminal strip…"))).inner.clicked();
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    new_strip = ui.add_enabled_ui(can_add, |ui| icons::button(ui, Icon::Plus, tr("New terminal strip…"))).inner.clicked();
+                });
             });
+        });
+        egui::ScrollArea::vertical().id_salt("strips_nav").auto_shrink([false, false]).show(ui, |ui| {
             let tags = strips::strip_tags(prj);
             if tags.is_empty() {
                 ui.weak(tr("(no entries)"));

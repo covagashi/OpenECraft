@@ -269,7 +269,7 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     };
     let (mut places, mut remove_view) = (m.places(), None);
     for (i, v) in places.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(tr_fmt!("View {}", i + 1));
             egui::ComboBox::from_id_salt(("mvdir", i)).selected_text(tr(v.dir.title())).show_ui(ui, |ui| {
                 for d in ViewDir::ALL {
@@ -323,9 +323,9 @@ pub fn model_page_options(ui: &mut egui::Ui, pg: &mut openecraft_core::model::Pa
     });
     let mut remove = None;
     for (i, dim) in m.dimensions.iter_mut().enumerate() {
-        ui.horizontal(|ui| {
-            for v in dim.a.iter_mut().chain(dim.b.iter_mut()) {
-                ui.add(egui::DragValue::new(v).speed(1.0));
+        ui.horizontal_wrapped(|ui| {
+            for (prefix, v) in ["x1 ", "y1 ", "z1 ", "x2 ", "y2 ", "z2 "].into_iter().zip(dim.a.iter_mut().chain(dim.b.iter_mut())) {
+                ui.add(egui::DragValue::new(v).speed(1.0).prefix(prefix));
             }
             ui.label(format!("= {:.0} mm", openecraft_core::modelview::length(dim)));
             if ui.small_button(tr("Delete")).clicked() {
@@ -599,28 +599,23 @@ impl PageFields {
     /// A page to draw the controls on: these fields, and the structure, page aspects and lock of `pg` they show;
     /// nothing of its contents.
     pub fn page(&self, pg: &Page) -> Page {
-        Page {
-            id: pg.id,
-            name: self.name.clone(),
-            description: self.description.clone(),
-            kind: self.kind,
-            title_block: self.title_block.clone(),
-            frame: self.frame.clone(),
-            scale: self.scale,
-            generated: self.generated,
-            plan: self.plan.clone(),
-            model: self.model.clone(),
-            report: self.report.clone(),
-            assignment: pg.assignment.clone(),
-            function: pg.function.clone(),
-            installation: pg.installation.clone(),
-            location: pg.location.clone(),
-            other: pg.other.clone(),
-            product: pg.product.clone(),
-            designation: pg.designation.clone(),
-            locked: pg.locked,
-            ..Page::default()
-        }
+        let mut out = Page::new(pg.id, &self.name, &self.description, self.kind);
+        out.title_block = self.title_block.clone();
+        out.frame = self.frame.clone();
+        out.scale = self.scale;
+        out.generated = self.generated;
+        out.plan = self.plan.clone();
+        out.model = self.model.clone();
+        out.report = self.report.clone();
+        out.assignment = pg.assignment.clone();
+        out.function = pg.function.clone();
+        out.installation = pg.installation.clone();
+        out.location = pg.location.clone();
+        out.other = pg.other.clone();
+        out.product = pg.product.clone();
+        out.designation = pg.designation.clone();
+        out.locked = pg.locked;
+        out
     }
 
     /// Equal, a number that is not a number too.

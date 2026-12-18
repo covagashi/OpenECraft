@@ -39,6 +39,8 @@ device 1 ── n function 1 ── n placement n ── 1 representation type
 | `template_id` | ID, null | The function template slot it fills ([Part references and function templates](#part-references-and-function-templates)) |
 | `sort_key` | text | Order among the functions of the device |
 
+Step 1 of [plan 2.19](../roadmap/plans/2-19-placements.md) has no function row yet: a symbol of a main function that is not the main one of its device carries the flag `auxiliary` (`SymbolInst::auxiliary`), which `set_main_function` sets and clears. A device without the flag keeps its main function as before.
+
 **`representation_types`** is a library kind ([library items](ids-and-names.md#ids), default item number `representation.<n>`): built-in types plus types of a company, a standard or a plugin.
 
 | Field | Type | Meaning |
@@ -79,6 +81,8 @@ A project setting `active_representation_types` lists the types that are enabled
 | `set_main_function(device, function)` | Moves the role in one operation | The function has no placement of a type with `main_allowed` |
 | `set_function_definition(function, definition)` | Changes the logic; the drawing stays | The definition does not fit the symbol ([object-model.md](object-model.md#object-model)) |
 
+Until functions have connection points of their own, `replace_symbol` compares the number of connection points of the new symbol with that of the symbol drawn now.
+
 **Queries**
 
 - `placements_of(function)`, `functions_on(container)`, `placements_of_type(function, type)`.
@@ -114,7 +118,7 @@ A function has **connection points**. A point is a row with a permanent ID, so t
 | `termination` | standards list | How a conductor ends here (screw, spring, plug and so on) |
 | `max_targets` | int, null | How many connections the point accepts; null for any |
 | `jumper_kinds` | list of text | Jumper kinds the point accepts ([Compound devices](#compound-devices)) |
-| `potential_transfer` | bool | The point passes its potential to the neighbouring point |
+| `potential_transfer` | point | The point of the same function the potential continues to (EPLAN's "Transfer potential to", 1 to 2 on a pole); empty: it ends here. Replaces the pairs (`through`) and the switch (`pass_potential`) of the function definition |
 | `fluid_port_type` | standards list | Kind of port, for `type = fluid` |
 
 **Operations:** `set_property(point, attribute, value)` and `reset_property(point, attribute)` (drops the override), like any property edit.

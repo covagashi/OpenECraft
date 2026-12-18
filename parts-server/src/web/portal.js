@@ -12,6 +12,8 @@ let favorites = [];
 let catalogNames = {};
 let catalogManufacturers = {};
 let expanded = {};
+/// The part the removal form is prefilled with (`#remove=<number>`).
+let submitNumber = "";
 /// The server's `/info` (version, whether the dashboard is shown).
 let serverInfo = null;
 
@@ -38,6 +40,7 @@ function exportUrl() {
 function stateHash() {
   if (view === "catalogs") return "catalogs";
   if (view === "dashboard") return "dashboard";
+  if (view === "submit") return submitNumber ? "remove=" + encodeURIComponent(submitNumber) : "submit";
   if (view === "admin") return "admin/" + adminTab;
   const p = new URLSearchParams();
   if (view === "favorites") p.set("view", "favorites");
@@ -53,6 +56,8 @@ function readHash() {
   const h = location.hash.replace(/^#/, "");
   if (h === "catalogs") { view = "catalogs"; return; }
   if (h === "dashboard") { view = "dashboard"; return; }
+  if (h === "submit") { view = "submit"; submitNumber = ""; return; }
+  if (h.startsWith("remove=")) { view = "submit"; submitNumber = decodeURIComponent(h.slice(7)); return; }
   if (h === "admin" || h.startsWith("admin/")) { view = "admin"; adminTab = h.slice(6) || "overview"; return; }
   const p = new URLSearchParams(h);
   view = p.get("view") === "favorites" ? "favorites" : "parts";
@@ -146,7 +151,7 @@ async function signedIn() { await loadFavorites(); }
 function signedOut(left) {
   favorites = [];
   if (!left) return;
-  if (view === "favorites" || view === "admin") view = "parts";
+  if (view === "favorites" || view === "admin" || view === "submit") view = "parts";
   go();
 }
 
@@ -236,7 +241,8 @@ function renderResults(r) {
     '</select></label><label><input type="checkbox" id="desc"' + (query.descending ? " checked" : "") + "> " + esc(t("Descending")) + "</label>" +
     "<label>" + esc(t("Per page")) + ' <select id="limit">' + LIMITS.map(n => '<option value="' + n + '"' + (query.limit === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
     (view === "favorites" || query.attributes.length ? "" : '<a href="' + esc(exportUrl()) + '">' + esc(t("Export (CSV)")) + "</a>") +
-    (mayCreateParts() ? '<button class="primary" id="new-part">' + esc(t("New part")) + "</button>" : "") + "</span></div>";
+    (mayCreateParts() ? '<button class="primary" id="new-part">' + esc(t("New part")) + "</button>" : "") +
+    (session ? '<button id="suggest-part">' + esc(t("Suggest a new part")) + "</button>" : "") + "</span></div>";
   if (!r.parts.length) html += '<div class="status">' + esc(t("No parts found")) + "</div>";
   else {
     html += '<div class="table-wrap"><table><thead><tr><th></th><th>' + esc(t("Part number")) + "</th><th>" + esc(t("Description")) + '</th><th class="hide-narrow">' + esc(t("Manufacturer")) + '</th><th class="hide-narrow">' + esc(t("Product group")) + '</th><th class="num">' + esc(t("Price")) + "</th><th>" + esc(t("Lifecycle")) + "</th></tr></thead><tbody>";
@@ -258,6 +264,7 @@ function renderResults(r) {
   // The page that shows the first part of the current one.
   el("limit").onchange = e => { const n = +e.target.value; save("limit", n); query.offset = Math.floor(query.offset / n) * n; query.limit = n; go(); };
   if (el("new-part")) el("new-part").onclick = () => partForm(null);
+  if (el("suggest-part")) el("suggest-part").onclick = () => { view = "submit"; submitNumber = ""; go(); };
   if (el("prev")) el("prev").onclick = () => { query.offset = Math.max(0, query.offset - query.limit); go(); };
   if (el("next")) el("next").onclick = () => { query.offset += query.limit; go(); };
   document.querySelectorAll("tbody tr").forEach(tr => tr.onclick = async e => {
@@ -298,7 +305,8 @@ async function showPart(number) {
   const files = p.attachments || [];
   let html = '<div class="detail"><div class="head"><div class="with-logo">' + logoImg(p.catalog || "", "logo-medium") + '<div><a href="#" id="back">← ' + esc(t("Back to the results")) + "</a><h2>" + esc(p.number) + "</h2><div>" + esc(p.description) + " " +
     '<span class="badge ' + life + '">' + esc(key("lifecycle", life)) + "</span>" + (p.successor ? " " + tf("Replaced by {}", "\u0001") .replace("\u0001", partLink(p.successor)) : "") + "</div></div></div>";
-  const actions = (session ? '<button id="fav">' + (fav ? "★ " + esc(t("Remove from favorites")) : "☆ " + esc(t("Add to favorites"))) + "</button>" : "") +
+  const actions = (session ? '<button id="fav">' + (fav ? "★ " + esc(t("Remove from favorites")) : "☆ " + esc(t("Add to favorites"))) + "</button>" +
+    '<button id="suggest-removal">' + esc(t("Request removal")) + "</button>" : "") +
     (mayOnPart("edit_parts", p) ? '<button id="edit-part">' + esc(t("Edit")) + "</button>" : "") +
     (mayOnPart("delete_parts", p) ? '<button class="danger" id="delete-part">' + esc(t("Delete")) + "</button>" : "");
   html += actions ? '<div class="buttons" style="margin-top:0">' + actions + '<span id="part-msg"></span></div>' : "";
@@ -306,7 +314,7 @@ async function showPart(number) {
   html += box(t("General"), rows([
     ["Type number", esc(p.type_number)], ["Order number", esc(p.order_number)], ["Manufacturer", esc(p.manufacturer)], ["Supplier", esc(p.supplier)],
     ["Product top group", esc(key("top_group", p.top_group || "Electrical"))], ["Product group", esc(t(p.group))], ["Product subgroup", esc(t(p.subgroup))],
-    ["Catalog", esc(catalogNames[(p.catalog || "").toLowerCase()] || p.catalog || "")], ["Identifier", esc(p.identifier)], ["Note", esc(p.note)],
+    ["Catalog", esc(catalogNames[(p.catalog || "").toLowerCase()] || p.catalog || "")], ["Identifier", esc(p.identifier)], ["Note", esc(p.note)], ["Licence or source", esc(p.licence)],
     ["Last change", esc(date(p.modified))]]));
   html += box(t("Technical data"), rows([
     ["Voltage", esc(p.voltage)], ["Current", esc(p.current)], ["Power", esc(p.power)], ["Technical data", esc(p.tech_data)], ["Certificates", esc(p.certificates)],
@@ -348,6 +356,8 @@ async function showPart(number) {
   if (fb) fb.onclick = async () => { await toggleFavorite(p.number); showPart(p.number); };
   const eb = document.getElementById("edit-part");
   if (eb) eb.onclick = () => partForm(p);
+  const rb = document.getElementById("suggest-removal");
+  if (rb) rb.onclick = () => { location.hash = "remove=" + encodeURIComponent(p.number); };
   const db = document.getElementById("delete-part");
   if (db) db.onclick = async () => {
     if (!confirm(tp("Delete part {}?", p.number))) return;
@@ -514,7 +524,7 @@ function route() {
   if (m) { showPart(decodeURIComponent(m[1])); return; }
   readHash();
   if (view === "dashboard" && !(serverInfo && serverInfo.dashboard)) view = "parts";
-  if (view === "catalogs") showCatalogs(); else if (view === "admin") showAdmin(); else if (view === "dashboard") showDashboard(); else search();
+  if (view === "catalogs") showCatalogs(); else if (view === "admin") showAdmin(); else if (view === "dashboard") showDashboard(); else if (view === "submit") submissionForm(); else search();
 }
 
 async function footer() {
@@ -534,6 +544,7 @@ async function footer() {
 function privacy() {
   return [
     t("The server records who changed a part and when (the history of the part)."),
+    t("The server records who suggested a part or asked for its removal."),
     t("The favorites of a user are stored with the account."),
   ];
 }
@@ -552,7 +563,7 @@ async function start() {
     e.preventDefault();
     query.q = document.getElementById("q").value.trim() || null;
     query.offset = 0;
-    if (view === "catalogs" || view === "admin" || view === "dashboard") view = "parts";
+    if (view === "catalogs" || view === "admin" || view === "dashboard" || view === "submit") view = "parts";
     go();
   };
   document.getElementById("home").onclick = e => { e.preventDefault(); home(); };

@@ -126,6 +126,14 @@ fn cross_references_follow_the_strips() {
     assert_eq!(reference(&prj, 0, p(53.5, 52.0)), format!("/3{}1{}A", prj.xref.separator, prj.xref.separator));
     // In the right strip the last column still counts.
     assert_eq!(reference(&prj, 0, p(407.0, 250.0)), format!("/3{}10{}F", prj.xref.separator, prj.xref.separator));
+    // Empty row_separator joins column and row directly (`/3.2B`); a custom one sits between them.
+    prj.xref.row_separator = Some(String::new());
+    assert_eq!(reference(&prj, 0, p(55.0, 54.0)), "/3.2B");
+    assert_eq!(reference(&prj, 0, p(407.0, 250.0)), "/3.10F");
+    prj.xref.row_separator = Some("-".into());
+    assert_eq!(reference(&prj, 0, p(55.0, 54.0)), "/3.2-B");
+    // Default CrossRefs omits row_separator so older readers see nothing new.
+    assert!(!serde_json::to_string(&crate::model::CrossRefs::default()).unwrap().contains("row_separator"));
 }
 
 #[test]

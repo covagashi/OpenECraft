@@ -2,7 +2,7 @@ use openecraft_core::error_kind::{coded, ErrorKind};
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_parts::access::Policy;
 use openecraft_parts::api::{self, PartQuery, API_PREFIX, PUBLIC_URL};
-use openecraft_parts::portal::{AttachmentKind, Catalog, PartsRight};
+use openecraft_parts::portal::{AttachmentKind, Catalog, PartsRight, Submission};
 use openecraft_parts::Part;
 use serde::de::DeserializeOwned;
 
@@ -172,6 +172,26 @@ impl Endpoint {
     /// DELETE /api/v1/users/{name} (administrator)
     pub fn delete_user(&self, name: &str) -> ehttp::Request {
         self.authorized(ehttp::Request::delete(&self.url(&api::user_path(name))))
+    }
+
+    /// GET /api/v1/submissions: suggested parts and removals, newest first (administrator)
+    pub fn submissions(&self) -> ehttp::Request {
+        self.authorized(ehttp::Request::get(self.url(&format!("{API_PREFIX}/submissions"))))
+    }
+
+    /// POST /api/v1/submissions: suggests a new part or the removal of one (signed in)
+    pub fn submit(&self, submission: &Submission) -> ehttp::Request {
+        self.json(ehttp::Method::POST, &format!("{API_PREFIX}/submissions"), submission)
+    }
+
+    /// POST /api/v1/submissions/{id}/approval: applies a suggestion (administrator)
+    pub fn approve_submission(&self, id: &str) -> ehttp::Request {
+        self.authorized(ehttp::Request::post(self.url(&format!("{}/approval", api::submission_path(id))), Vec::new()))
+    }
+
+    /// DELETE /api/v1/submissions/{id}: rejects a suggestion (administrator)
+    pub fn reject_submission(&self, id: &str) -> ehttp::Request {
+        self.authorized(ehttp::Request::delete(&self.url(&api::submission_path(id))))
     }
 
     /// GET /api/v1/access: roles, grants and directories (administrator)

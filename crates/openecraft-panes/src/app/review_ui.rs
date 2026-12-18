@@ -59,9 +59,9 @@ impl ReviewUi {
 pub fn status_color(s: Status) -> Color32 {
     match s {
         Status::Open => crate::style::lock(),
-        Status::InProgress => Color32::from_rgb(70, 130, 220),
+        Status::InProgress => crate::style::info(),
         Status::Resolved => crate::style::ok(),
-        Status::Rejected => Color32::GRAY,
+        Status::Rejected => crate::style::neutral(),
     }
 }
 

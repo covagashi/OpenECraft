@@ -175,6 +175,7 @@ pub fn run_step(session: &mut crate::session::Session, step: Step) -> Result<Opt
             let mut copy = symbol_at(prj, index, &key)?.clone();
             copy.name = format!("{} (copy)", copy.name);
             copy.key = symlib::new_key(&prj.symbols, &copy.name);
+            copy.sort_key.clear();
             shown = Some(copy.key.clone());
             prj.symbols.push(copy);
             Ok(())
@@ -215,11 +216,15 @@ pub fn same_symbol(a: &UserSymbol, b: &UserSymbol) -> bool {
 
 /// The symbol at `index` with the key of `after` becomes `after`, as an edit that stays open while the user
 /// drags or types: one undo step at the commit after the gesture. A symbol no longer there is refused.
-pub fn open_symbol(session: &mut crate::session::Session, index: usize, after: UserSymbol) -> Result<(), String> {
+/// In another library it has no place in the manual order yet.
+pub fn open_symbol(session: &mut crate::session::Session, index: usize, mut after: UserSymbol) -> Result<(), String> {
     let prj: &Project = &session.prj;
     let now = symbol_at(prj, index, &after.key)?;
     if same_symbol(now, &after) {
         return Ok(());
+    }
+    if now.library != after.library {
+        after.sort_key.clear();
     }
     let mut symbols = prj.symbols.clone();
     symbols[index] = after;
@@ -248,13 +253,13 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
     ui.label(RichText::new(tr("Symbol")).strong());
     egui::Grid::new("symprops_grid").num_columns(2).spacing([8.0, 4.0]).show(ui, |ui| {
         ui.label(tr("Name"));
-        ui.text_edit_singleline(&mut u.name);
+        ui.add(egui::TextEdit::singleline(&mut u.name).desired_width(180.0));
         ui.end_row();
         ui.label(tr("Library"));
-        ui.text_edit_singleline(&mut u.library).on_hover_text(tr("Group in the symbol list, e.g. your company"));
+        ui.add(egui::TextEdit::singleline(&mut u.library).desired_width(180.0)).on_hover_text(tr("Group in the symbol list, e.g. your company"));
         ui.end_row();
         ui.label(tr("Function"));
-        egui::ComboBox::from_id_salt("symfunc").selected_text(u.func.title()).width(200.0).show_ui(ui, |ui| {
+        egui::ComboBox::from_id_salt("symfunc").selected_text(u.func.title()).width(180.0).show_ui(ui, |ui| {
             for f in Func::ALL {
                 ui.selectable_value(&mut u.func, f, f.title());
             }
@@ -263,7 +268,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         if u.func == Func::Plc && u.plc_channel.is_none() && u.plc_channels.is_empty() {
             ui.label(tr("Signal type"));
             let shown = u.plc_point.unwrap_or(PlcPoint::DigitalInput);
-            egui::ComboBox::from_id_salt("symplcpoint").selected_text(shown.title()).width(200.0).show_ui(ui, |ui| {
+            egui::ComboBox::from_id_salt("symplcpoint").selected_text(shown.title()).width(180.0).show_ui(ui, |ui| {
                 for point in PlcPoint::ALL {
                     if ui.selectable_label(shown == point, point.title()).clicked() {
                         u.plc_point = Some(point);
@@ -279,7 +284,7 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         let shown = if u.class.is_empty() { tr("None").to_string() } else { letter_codes::class_title_in(prj, &u.class) };
         egui::ComboBox::from_id_salt("symclass")
             .selected_text(shown)
-            .width(200.0)
+            .width(180.0)
             .show_ui(ui, |ui| {
                 ui.selectable_value(&mut u.class, String::new(), tr("None"));
                 for (key, title) in letter_codes::classes(prj) {
@@ -293,18 +298,19 @@ pub fn symbol_properties(ui: &mut egui::Ui, prj: &Project, u: &mut UserSymbol) {
         ui.add(egui::TextEdit::singleline(&mut u.default_label).desired_width(80.0)).on_hover_text(tr("Terminal number, PLC address, potential name …"));
         ui.end_row();
         ui.label(tr("Default function text"));
-        ui.text_edit_multiline(&mut u.default_function_text);
+        ui.add(egui::TextEdit::multiline(&mut u.default_function_text).desired_width(180.0));
         ui.end_row();
     });
     ui.checkbox(&mut u.show_tag, tr("Show device tag and cross references"));
     ui.collapsing(tr("Default properties"), |ui| {
         let mut changes = Vec::new();
+        let width = ui.available_width().min(280.0);
         for (key, value) in &mut u.default_values {
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 let mut next_key = key.clone();
                 let title = properties::valid_key(prj, key).map(|d| d.title_of(key)).unwrap_or_else(|| key.clone());
                 if let Some(key) = super::properties_ui::key_picker(ui, prj, &[ObjectClass::Function, ObjectClass::Terminal, ObjectClass::PlcPoint], true, &title) { next_key = key; }
-                ui.text_edit_multiline(value);
+                ui.add(egui::TextEdit::multiline(value).desired_width(width));
                 if ui.small_button(tr("Delete")).clicked() { next_key.clear(); }
                 if next_key != *key { changes.push((key.clone(), next_key, value.clone())); }
             });
@@ -413,8 +419,19 @@ pub fn block_properties(ui: &mut egui::Ui, prj: &Project, block: &mut PropertyBl
                     if let Some(picked) = super::properties_ui::key_picker(ui, prj, &[ObjectClass::Function, ObjectClass::Terminal, ObjectClass::PlcPoint, ObjectClass::Part, ObjectClass::Cable, ObjectClass::Page, ObjectClass::Project], false, &title) { *key = picked; }
                     if super::format_ui::formattable(prj).any(|d| d.key == *key) && ui.small_button(tr("Format…")).on_hover_text(tr("Edits the format of a block property as text or as a list of elements")).clicked() { format = Some(key.clone()); }
                 }
-                BlockRow::Text(text) => { ui.text_edit_multiline(text); }
-                BlockRow::Field(kind) => { ui.push_id(i, |ui| { field_kind_edit(ui, kind); }); }
+                BlockRow::Text(text) => { ui.add(egui::TextEdit::multiline(text).desired_width(140.0)); }
+                BlockRow::Field(kind) => {
+                    field_kind_combo(ui, ("block_field_kind", i), kind);
+                    match kind {
+                        FieldKind::Product(levels) => {
+                            ui.add(egui::DragValue::new(levels).range(1..=usize::MAX).clamp_existing_to_range(false).speed(1));
+                        }
+                        FieldKind::Pin(index) => {
+                            ui.add(egui::DragValue::new(index).speed(1));
+                        }
+                        _ => {}
+                    }
+                }
             }
             if ui.small_button(tr("Delete")).clicked() { remove = Some(i); }
         });
@@ -437,7 +454,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
             ui.label(RichText::new(tr_fmt!("Connection point {}", i + 1)).strong());
             egui::Grid::new("pinprops").num_columns(2).show(ui, |ui| {
                 ui.label(tr("Designation"));
-                ui.text_edit_singleline(&mut u.pins[i].label);
+                ui.add(egui::TextEdit::singleline(&mut u.pins[i].label).desired_width(120.0));
                 ui.end_row();
                 point_edit(ui, tr("Position"), &mut u.pins[i].pos, GRID);
             });
@@ -519,7 +536,7 @@ pub fn element_properties(ui: &mut egui::Ui, prj: &Project, se: &mut SymbolEdito
                 }
                 Prim::Text { pos, text, size, anchor, .. } => {
                     ui.label(tr("Text"));
-                    ui.text_edit_singleline(text);
+                    ui.add(egui::TextEdit::singleline(text).desired_width(160.0));
                     ui.end_row();
                     point_edit(ui, tr("Position"), pos, 0.1);
                     ui.label(tr("Size"));
@@ -603,11 +620,12 @@ pub fn part_picture_properties(ui: &mut egui::Ui, source: &mut PictureSource, na
     }
     ui.label(tr("Without picture"));
     let mut choose = false;
-    ui.horizontal(|ui| {
+    ui.vertical(|ui| {
+        ui.set_max_width(160.0);
         if data.is_empty() {
             ui.weak(tr("None"));
         } else {
-            ui.label(name.as_str());
+            ui.add(egui::Label::new(name.as_str()).truncate());
         }
         choose = ui.button(tr("Choose image…")).on_hover_text(tr("Image drawn when the part has no picture")).clicked();
         if !data.is_empty() && ui.small_button(tr("Remove")).clicked() {
@@ -645,17 +663,33 @@ pub fn size_rows(ui: &mut egui::Ui, prim: &mut Prim) {
     }
 }
 
-pub fn field_kind_edit(ui: &mut egui::Ui, kind: &mut FieldKind) {
-    ui.label(tr("Shows"));
-    ui.horizontal(|ui| {
+fn field_kind_title(kind: FieldKind) -> &'static str {
+    match kind {
+        FieldKind::Tag => tr("Device tag"),
+        FieldKind::TagName => tr("Device name only"),
+        FieldKind::Product(_) => tr("Product designation levels"),
+        FieldKind::Label => tr("Label"),
+        FieldKind::FunctionText => tr("Function text"),
+        FieldKind::Pin(_) => tr("Connection point"),
+    }
+}
+
+fn field_kind_combo(ui: &mut egui::Ui, id: impl std::hash::Hash + std::fmt::Debug, kind: &mut FieldKind) {
+    let product = if let FieldKind::Product(n) = *kind { n } else { 2 };
+    let pin = if let FieldKind::Pin(n) = *kind { n } else { 0 };
+    egui::ComboBox::from_id_salt(id).selected_text(field_kind_title(*kind)).width(160.0).show_ui(ui, |ui| {
         ui.selectable_value(kind, FieldKind::Tag, tr("Device tag"));
         ui.selectable_value(kind, FieldKind::TagName, tr("Device name only"));
-        let product = if let FieldKind::Product(n) = *kind { n } else { 2 };
         ui.selectable_value(kind, FieldKind::Product(product), tr("Product designation levels"));
         ui.selectable_value(kind, FieldKind::Label, tr("Label"));
         ui.selectable_value(kind, FieldKind::FunctionText, tr("Function text"));
-        ui.selectable_value(kind, FieldKind::Pin(0), tr("Connection point"));
+        ui.selectable_value(kind, FieldKind::Pin(pin), tr("Connection point"));
     });
+}
+
+pub fn field_kind_edit(ui: &mut egui::Ui, kind: &mut FieldKind) {
+    ui.label(tr("Shows"));
+    field_kind_combo(ui, "field_kind", kind);
     ui.end_row();
     match kind {
         FieldKind::Product(levels) => {

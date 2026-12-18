@@ -1,0 +1,7 @@
+{
+  "hook": "Which pin is which?",
+  "mirror": "Pin side and socket side are mirrored. An easy way to wire a plug wrong.",
+  "faces": "Open E Craft draws both faces, with the colour of every wire.",
+  "more": "Round plugs, D-sub, or ribbon cable.",
+  "end": "Open E Craft. Free, open source, and it runs in your browser."
+}

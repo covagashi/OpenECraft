@@ -103,21 +103,35 @@ impl Source<'_> {
         }
         None
     }
-    /// The surface of a face, through its `ORIENTED_FACE`s.
-    pub(super) fn surface(&self, mut id: u64) -> Option<u64> {
-        let mut seen = HashSet::new();
-        while seen.len() < 64 && seen.insert(id) {
-            if let Some(p) = self.part(id, "ORIENTED_FACE") {
-                id = p.get(2).and_then(reference)?;
-            } else {
-                return self
-                    .part(id, "ADVANCED_FACE")
-                    .or_else(|| self.part(id, "FACE_SURFACE"))?
-                    .get(2)
-                    .and_then(reference);
+    /// The types of the entities below `id` that were not read into the table: the first
+    /// on each way down, `#n` for one the file lacks.
+    pub(super) fn unread(&self, table: &Table, id: u64) -> BTreeSet<String> {
+        let (mut pending, mut seen, mut types) = (vec![id], HashSet::new(), BTreeSet::new());
+        while let Some(id) = pending.pop() {
+            if !seen.insert(id) {
+                continue;
             }
+            let Some(parts) = self.records.get(&id) else {
+                types.insert(format!("#{id}"));
+                continue;
+            };
+            if table.dummy.contains_key(&id) {
+                let name = parts
+                    .iter()
+                    .map(|r| r.name.as_str())
+                    .collect::<Vec<_>>()
+                    .join("+");
+                // The context of a parameter space curve is not read and not needed.
+                if !name.contains("_CONTEXT") {
+                    types.insert(name);
+                }
+                continue;
+            }
+            parts
+                .iter()
+                .for_each(|r| references(&r.parameter, &mut pending));
         }
-        None
+        types
     }
 }
 

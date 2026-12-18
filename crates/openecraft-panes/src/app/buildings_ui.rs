@@ -26,6 +26,7 @@ use openecraft_core::panel::{self, buildings as bld, earthing, floorplan, lightn
 use openecraft_core::wallscan::Scan;
 use openecraft_i18n::{tr, tr_fmt};
 use openecraft_ui::icons::{self, Icon};
+use openecraft_ui::ui_kit;
 use serde_json::json;
 use std::collections::HashMap;
 use std::fmt::Debug;
@@ -662,12 +663,14 @@ pub fn buildings_pane(session: &mut Session, plugins: &Plugins, st: &mut Buildin
     let (prj, an): (&Project, _) = (&session.prj, &session.analysis);
     let mut site = site_of(&prj.layout);
     let on = buildings_on(plugins);
-    ui.horizontal_wrapped(|ui| {
-        let add = ui.add_enabled_ui(on, |ui| icons::text_button(ui, Icon::Plus, tr("New building"))).inner;
-        if add.on_hover_text(tr("A building with one level at ground level, beside what stands in the plant")).on_disabled_hover_text(plugin_off()).clicked() {
-            steps.push(Step::AddBuilding);
-        }
-        ui.weak(tr("Rooms stand on the levels of a building; shafts join rooms on different levels, links join the building entries of different buildings."));
+    ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            let add = ui.add_enabled_ui(on, |ui| icons::text_button(ui, Icon::Plus, tr("New building"))).inner;
+            if add.on_hover_text(tr("A building with one level at ground level, beside what stands in the plant")).on_disabled_hover_text(plugin_off()).clicked() {
+                steps.push(Step::AddBuilding);
+            }
+            ui.weak(tr("Rooms stand on the levels of a building; shafts join rooms on different levels, links join the building entries of different buildings."));
+        });
     });
     if !on {
         ui.colored_label(crate::style::warning(), plugin_off());
@@ -683,21 +686,21 @@ pub fn buildings_pane(session: &mut Session, plugins: &Plugins, st: &mut Buildin
             }
         });
     }
-    ui.horizontal_wrapped(|ui| {
-        for tab in Tab::ALL {
-            ui.selectable_value(&mut st.tab, tab, tab.title()).on_hover_text(tab.tip());
-        }
-    });
-    ui.separator();
+    let tabs: Vec<(Tab, &str, &str)> = Tab::ALL.into_iter().map(|t| (t, t.title(), t.tip())).collect();
+    ui_kit::segmented_tabs_with_tips(ui, "bld_tabs", &tabs, &mut st.tab);
+    ui.add_space(6.0);
     egui::ScrollArea::vertical().id_salt(("bldscroll", st.tab as u8)).auto_shrink([false, false]).show(ui, |ui| {
+        ui.spacing_mut().item_spacing.y = 8.0;
         // With the plugin switched off the buildings are shown, not changed; the installation stays.
         ui.add_enabled_ui(on || st.tab == Tab::Installation, |ui| {
             if st.tab == Tab::Site {
-                out.site_tool = plot_section(ui, prj, &mut site, &mut steps).or(ground_section(ui, prj, &mut site, &mut steps));
-                ui.separator();
+                out.site_tool = ui_kit::card(ui, |ui| {
+                    plot_section(ui, prj, &mut site, &mut steps).or(ground_section(ui, prj, &mut site, &mut steps))
+                });
                 if !prj.layout.buildings.is_empty() {
-                    links_section(ui, prj, &mut site, st, &mut steps);
-                    ui.separator();
+                    ui_kit::card(ui, |ui| {
+                        links_section(ui, prj, &mut site, st, &mut steps);
+                    });
                 }
             }
             if prj.layout.buildings.is_empty() {
@@ -706,33 +709,32 @@ pub fn buildings_pane(session: &mut Session, plugins: &Plugins, st: &mut Buildin
             }
             st.sel = st.sel.min(prj.layout.buildings.len() - 1);
             if st.tab != Tab::Site {
-                ui.horizontal_wrapped(|ui| {
-                    for (bi, b) in prj.layout.buildings.iter().enumerate() {
-                        if ui.selectable_label(st.sel == bi, b.name.as_str()).clicked() {
-                            st.sel = bi;
-                            st.level = 0;
+                ui_kit::toolbar(ui, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        for (bi, b) in prj.layout.buildings.iter().enumerate() {
+                            if ui.selectable_label(st.sel == bi, b.name.as_str()).clicked() {
+                                st.sel = bi;
+                                st.level = 0;
+                            }
                         }
-                    }
+                    });
                 });
-                ui.separator();
             }
             let b = At::new(st.sel, prj.layout.buildings[st.sel].id);
             match st.tab {
                 Tab::Site | Tab::FloorPlan | Tab::Installation => {}
                 Tab::Building => {
-                    building_section(ui, &mut site, b, &mut steps);
-                    ui.separator();
-                    levels_section(ui, prj, &mut site, b, &mut steps, &mut changes);
-                    ui.separator();
-                    shafts_section(ui, prj, &mut site, b, &mut steps);
-                    ui.separator();
-                    stairs_section(ui, prj, &mut site, st, b, &mut steps);
+                    ui_kit::card(ui, |ui| building_section(ui, &mut site, b, &mut steps));
+                    ui_kit::card(ui, |ui| levels_section(ui, prj, &mut site, b, &mut steps, &mut changes));
+                    ui_kit::card(ui, |ui| shafts_section(ui, prj, &mut site, b, &mut steps));
+                    ui_kit::card(ui, |ui| stairs_section(ui, prj, &mut site, st, b, &mut steps));
                 }
-                Tab::Roofs => roofs_section(ui, prj, &mut site, st, b, &mut steps),
-                Tab::Earthing => earthing_section(ui, prj, &mut site, b, &mut steps),
+                Tab::Roofs => ui_kit::card(ui, |ui| roofs_section(ui, prj, &mut site, st, b, &mut steps)),
+                Tab::Earthing => ui_kit::card(ui, |ui| earthing_section(ui, prj, &mut site, b, &mut steps)),
             }
-            ui.separator();
-            out.open_plan = site_plan_section(ui, prj, st, an, folder, &mut out.ref_action, &mut steps, &mut changes);
+            out.open_plan = ui_kit::card(ui, |ui| {
+                site_plan_section(ui, prj, st, an, folder, &mut out.ref_action, &mut steps, &mut changes)
+            });
         });
     });
     // Without input nothing was typed or dragged: the copy drawn is not compared.
@@ -1334,49 +1336,51 @@ pub fn levels_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
     let room = |r: usize| At::new(r, prj.layout.enclosures[r].id);
     let free_rooms: Vec<(At, String)> = panel::rooms(&prj.layout).into_iter().filter(|&r| prj.layout.enclosures[r].level == 0).map(|r| (room(r), prj.layout.enclosures[r].name.clone())).collect();
     let levels = &prj.layout.buildings[bi].levels;
-    egui::Grid::new("bldlevels").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
-        ui.label(RichText::new(tr("Name")).weak());
-        ui.label(RichText::new(tr("Floor above ground")).weak());
-        ui.label(RichText::new(tr("Height")).weak());
-        ui.label(RichText::new(tr("Rooms")).weak());
-        ui.label("");
-        ui.end_row();
-        for (k, l) in levels.iter().enumerate().rev() {
-            // The name is edited in place (designations, not checked while typing).
-            ui.add(egui::TextEdit::singleline(&mut site.buildings[bi].levels[k].name).desired_width(60.0));
-            let mut elevation = l.elevation;
-            if ui.add(egui::DragValue::new(&mut elevation).speed(50.0).suffix(" mm")).changed() {
-                changes.push(Change::Level { building: b, id: l.id, elevation: Some(elevation), height: None });
-            }
-            let mut height = l.height;
-            if ui.add(egui::DragValue::new(&mut height).speed(50.0).range(1000.0..=50_000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
-                changes.push(Change::Level { building: b, id: l.id, elevation: None, height: Some(height) });
-            }
-            ui.horizontal(|ui| {
-                for r in bld::rooms_on(&prj.layout, l.id) {
-                    ui.label(prj.layout.enclosures[r].name.as_str());
-                    if icons::button(ui, Icon::Close, tr("Take the room out of the building; it stays where it stands")).clicked() {
-                        steps.push(Step::TakeOutRoom(room(r)));
-                    }
-                }
-                if icons::button(ui, Icon::Wall, tr("New room on this level")).clicked() {
-                    steps.push(Step::AddRoom(l.id));
-                }
-                if !free_rooms.is_empty() {
-                    egui::ComboBox::from_id_salt(("bldput", l.id)).selected_text(tr("Put a room here")).width(140.0).show_ui(ui, |ui| {
-                        for (r, n) in &free_rooms {
-                            if ui.selectable_label(false, n.as_str()).clicked() {
-                                steps.push(Step::PutRoom(*r, l.id));
-                            }
-                        }
-                    });
-                }
-            });
-            if icons::button(ui, Icon::Delete, tr("Delete level; its rooms stay where they stand")).clicked() {
-                steps.push(Step::RemoveLevel(b, l.id));
-            }
+    egui::ScrollArea::horizontal().id_salt("bldlevels_scroll").show(ui, |ui| {
+        egui::Grid::new("bldlevels").num_columns(5).striped(true).spacing([10.0, 4.0]).show(ui, |ui| {
+            ui.label(RichText::new(tr("Name")).weak());
+            ui.label(RichText::new(tr("Floor above ground")).weak());
+            ui.label(RichText::new(tr("Height")).weak());
+            ui.label(RichText::new(tr("Rooms")).weak());
+            ui.label("");
             ui.end_row();
-        }
+            for (k, l) in levels.iter().enumerate().rev() {
+                // The name is edited in place (designations, not checked while typing).
+                ui.add(egui::TextEdit::singleline(&mut site.buildings[bi].levels[k].name).desired_width(60.0));
+                let mut elevation = l.elevation;
+                if ui.add(egui::DragValue::new(&mut elevation).speed(50.0).suffix(" mm")).changed() {
+                    changes.push(Change::Level { building: b, id: l.id, elevation: Some(elevation), height: None });
+                }
+                let mut height = l.height;
+                if ui.add(egui::DragValue::new(&mut height).speed(50.0).range(1000.0..=50_000.0).clamp_existing_to_range(false).suffix(" mm")).changed() {
+                    changes.push(Change::Level { building: b, id: l.id, elevation: None, height: Some(height) });
+                }
+                ui.horizontal(|ui| {
+                    for r in bld::rooms_on(&prj.layout, l.id) {
+                        ui.label(prj.layout.enclosures[r].name.as_str());
+                        if icons::button(ui, Icon::Close, tr("Take the room out of the building; it stays where it stands")).clicked() {
+                            steps.push(Step::TakeOutRoom(room(r)));
+                        }
+                    }
+                    if icons::button(ui, Icon::Wall, tr("New room on this level")).clicked() {
+                        steps.push(Step::AddRoom(l.id));
+                    }
+                    if !free_rooms.is_empty() {
+                        egui::ComboBox::from_id_salt(("bldput", l.id)).selected_text(tr("Put a room here")).width(140.0).show_ui(ui, |ui| {
+                            for (r, n) in &free_rooms {
+                                if ui.selectable_label(false, n.as_str()).clicked() {
+                                    steps.push(Step::PutRoom(*r, l.id));
+                                }
+                            }
+                        });
+                    }
+                });
+                if icons::button(ui, Icon::Delete, tr("Delete level; its rooms stay where they stand")).clicked() {
+                    steps.push(Step::RemoveLevel(b, l.id));
+                }
+                ui.end_row();
+            }
+        });
     });
     ui.weak(tr("A room on a level stands at its place in the building's floor plan (Layout space › room properties); without one next to the other rooms of the level."));
 }
@@ -1399,40 +1403,42 @@ pub fn shafts_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, b: At
     let levels: Vec<(u64, String)> = was.levels.iter().map(|l| (l.id, l.name.clone())).collect();
     let level_name = |id: u64| levels.iter().find(|l| l.0 == id).map_or_else(String::new, |l| l.1.clone());
     let bd = &mut site.buildings[bi];
-    egui::Grid::new("bldshafts").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-        for t in [tr("Name"), tr("Place"), tr("Size"), tr("Levels"), tr("Joins"), ""] {
-            ui.label(RichText::new(t).weak());
-        }
-        ui.end_row();
-        for (k, s) in bd.shafts.iter_mut().enumerate() {
-            ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
-                ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
-            });
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false));
-                ui.add(egui::DragValue::new(&mut s.depth).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false).suffix(" mm"));
-            });
-            ui.horizontal(|ui| {
-                for (id_source, value) in [("bot", &mut s.bottom), ("top", &mut s.top)] {
-                    egui::ComboBox::from_id_salt(("bldshaft", id_source, k)).selected_text(level_name(*value)).width(60.0).show_ui(ui, |ui| {
-                        for (id, n) in &levels {
-                            ui.selectable_value(value, *id, n.as_str());
-                        }
-                    });
-                }
-            });
-            if joins[k].is_empty() {
-                ui.colored_label(crate::style::warning(), tr("no rooms"));
-            } else {
-                ui.label(joins[k].as_str());
-            }
-            if icons::button(ui, Icon::Delete, tr("Delete shaft")).clicked() {
-                steps.push(Step::RemoveShaft(b, At::new(k, s.id)));
+    egui::ScrollArea::horizontal().id_salt("bldshafts_scroll").show(ui, |ui| {
+        egui::Grid::new("bldshafts").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+            for t in [tr("Name"), tr("Place"), tr("Size"), tr("Levels"), tr("Joins"), ""] {
+                ui.label(RichText::new(t).weak());
             }
             ui.end_row();
-        }
+            for (k, s) in bd.shafts.iter_mut().enumerate() {
+                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(50.0));
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
+                    ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
+                });
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut s.depth).speed(10.0).range(100.0..=20_000.0).clamp_existing_to_range(false).suffix(" mm"));
+                });
+                ui.horizontal(|ui| {
+                    for (id_source, value) in [("bot", &mut s.bottom), ("top", &mut s.top)] {
+                        egui::ComboBox::from_id_salt(("bldshaft", id_source, k)).selected_text(level_name(*value)).width(60.0).show_ui(ui, |ui| {
+                            for (id, n) in &levels {
+                                ui.selectable_value(value, *id, n.as_str());
+                            }
+                        });
+                    }
+                });
+                if joins[k].is_empty() {
+                    ui.colored_label(crate::style::warning(), tr("no rooms"));
+                } else {
+                    ui.label(joins[k].as_str());
+                }
+                if icons::button(ui, Icon::Delete, tr("Delete shaft")).clicked() {
+                    steps.push(Step::RemoveShaft(b, At::new(k, s.id)));
+                }
+                ui.end_row();
+            }
+        });
     });
     // Levels chosen from the top down are turned round, in a shaft changed.
     for k in 0..bd.shafts.len() {
@@ -1475,48 +1481,50 @@ pub fn stairs_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &
     let levels: Vec<(u64, String)> = was.levels.iter().map(|l| (l.id, l.name.clone())).collect();
     let risers: Vec<String> = was.stairs.iter().map(|s| stairs::geometry(was, s).map_or_else(|| tr("no valid levels").to_string(), |g| tr_fmt!("{} × {} mm", g.risers, format!("{:.0}", g.rise)))).collect();
     let bd = &mut site.buildings[bi];
-    egui::Grid::new("bldstairs").num_columns(7).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-        for t in [tr("Name"), tr("Kind"), tr("Foot"), tr("Width / going"), tr("Levels"), tr("Risers"), ""] {
-            ui.label(RichText::new(t).weak());
-        }
-        ui.end_row();
-        for (k, s) in bd.stairs.iter_mut().enumerate() {
-            ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(40.0));
-            ui.horizontal(|ui| {
-                egui::ComboBox::from_id_salt(("bldstair", k)).selected_text(tr(s.kind.title())).width(120.0).show_ui(ui, |ui| {
-                    for kind in StairKind::ALL {
-                        ui.selectable_value(&mut s.kind, kind, tr(kind.title()));
-                    }
-                });
-                if s.kind != StairKind::Straight {
-                    egui::ComboBox::from_id_salt(("bldstairturn", k)).selected_text(tr(s.turn.title())).width(60.0).show_ui(ui, |ui| {
-                        for turn in [Turn::Left, Turn::Right] {
-                            ui.selectable_value(&mut s.turn, turn, tr(turn.title()));
-                        }
-                    });
-                }
-            });
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
-                ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
-                ui.add(egui::DragValue::new(&mut s.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix(" °"));
-            })
-            .response
-            .on_hover_text(tr("Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight"));
-            ui.horizontal(|ui| {
-                ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(500.0..=5000.0).clamp_existing_to_range(false));
-                ui.add(egui::DragValue::new(&mut s.tread).speed(1.0).range(150.0..=500.0).clamp_existing_to_range(false).suffix(" mm"));
-            });
-            ui.horizontal(|ui| {
-                level_combo(ui, ("bldstairbot", k), &levels, &mut s.bottom);
-                level_combo(ui, ("bldstairtop", k), &levels, &mut s.top);
-            });
-            ui.label(risers[k].as_str());
-            if icons::button(ui, Icon::Delete, tr("Delete stair")).clicked() {
-                steps.push(Step::RemoveStair(b, At::new(k, s.id)));
+    egui::ScrollArea::horizontal().id_salt("bldstairs_scroll").show(ui, |ui| {
+        egui::Grid::new("bldstairs").num_columns(7).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+            for t in [tr("Name"), tr("Kind"), tr("Foot"), tr("Width / going"), tr("Levels"), tr("Risers"), ""] {
+                ui.label(RichText::new(t).weak());
             }
             ui.end_row();
-        }
+            for (k, s) in bd.stairs.iter_mut().enumerate() {
+                ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(40.0));
+                ui.horizontal(|ui| {
+                    egui::ComboBox::from_id_salt(("bldstair", k)).selected_text(tr(s.kind.title())).width(120.0).show_ui(ui, |ui| {
+                        for kind in StairKind::ALL {
+                            ui.selectable_value(&mut s.kind, kind, tr(kind.title()));
+                        }
+                    });
+                    if s.kind != StairKind::Straight {
+                        egui::ComboBox::from_id_salt(("bldstairturn", k)).selected_text(tr(s.turn.title())).width(60.0).show_ui(ui, |ui| {
+                            for turn in [Turn::Left, Turn::Right] {
+                                ui.selectable_value(&mut s.turn, turn, tr(turn.title()));
+                            }
+                        });
+                    }
+                });
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut s.x).speed(10.0).prefix("x ").suffix(" mm"));
+                    ui.add(egui::DragValue::new(&mut s.z).speed(10.0).prefix("z ").suffix(" mm"));
+                    ui.add(egui::DragValue::new(&mut s.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix(" °"));
+                })
+                .response
+                .on_hover_text(tr("Middle of the front edge of the lowest step in the building's floor plan, and the direction of the first flight"));
+                ui.horizontal(|ui| {
+                    ui.add(egui::DragValue::new(&mut s.width).speed(10.0).range(500.0..=5000.0).clamp_existing_to_range(false));
+                    ui.add(egui::DragValue::new(&mut s.tread).speed(1.0).range(150.0..=500.0).clamp_existing_to_range(false).suffix(" mm"));
+                });
+                ui.horizontal(|ui| {
+                    level_combo(ui, ("bldstairbot", k), &levels, &mut s.bottom);
+                    level_combo(ui, ("bldstairtop", k), &levels, &mut s.top);
+                });
+                ui.label(risers[k].as_str());
+                if icons::button(ui, Icon::Delete, tr("Delete stair")).clicked() {
+                    steps.push(Step::RemoveStair(b, At::new(k, s.id)));
+                }
+                ui.end_row();
+            }
+        });
     });
 }
 
@@ -1685,36 +1693,38 @@ pub fn links_section(ui: &mut egui::Ui, prj: &Project, site: &mut Layout, st: &m
     let poses = panel::site_poses(prj);
     let lengths: Vec<Option<f32>> = prj.layout.site_links.iter().map(|l| bld::site_link_length(prj, &poses, l)).collect();
     if !site.site_links.is_empty() {
-        egui::Grid::new("bldlinks").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            for t in [tr("Name"), tr("Kind"), tr("From"), tr("To"), tr("Length"), ""] {
-                ui.label(RichText::new(t).weak());
-            }
-            ui.end_row();
-            for (k, l) in site.site_links.iter_mut().enumerate() {
-                ui.add(egui::TextEdit::singleline(&mut l.name).desired_width(50.0));
-                egui::ComboBox::from_id_salt(("bldlinkkind", k)).selected_text(l.kind.title()).show_ui(ui, |ui| {
-                    for kind in LinkKind::ALL {
-                        ui.selectable_value(&mut l.kind, kind, kind.title());
-                    }
-                });
-                ui.label(entry_label(&choices, l.a));
-                ui.label(entry_label(&choices, l.b));
-                ui.horizontal(|ui| {
-                    let mut given = l.length > 0.0;
-                    if ui.checkbox(&mut given, tr("given")).on_hover_text(tr("Otherwise along its way from entry to entry")).changed() {
-                        l.length = if given { lengths[k].unwrap_or(1000.0).round() } else { 0.0 };
-                    }
-                    if given {
-                        ui.add(egui::DragValue::new(&mut l.length).speed(100.0).range(1.0..=10_000_000.0).clamp_existing_to_range(false).suffix(" mm"));
-                    } else {
-                        ui.label(lengths[k].map_or_else(|| tr("unknown").to_string(), |v| format!("{:.1} m", v / 1000.0)));
-                    }
-                });
-                if icons::button(ui, Icon::Delete, tr("Delete link")).clicked() {
-                    steps.push(Step::RemoveLink(At::new(k, l.id)));
+        egui::ScrollArea::horizontal().id_salt("bldlinks_scroll").show(ui, |ui| {
+            egui::Grid::new("bldlinks").num_columns(6).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+                for t in [tr("Name"), tr("Kind"), tr("From"), tr("To"), tr("Length"), ""] {
+                    ui.label(RichText::new(t).weak());
                 }
                 ui.end_row();
-            }
+                for (k, l) in site.site_links.iter_mut().enumerate() {
+                    ui.add(egui::TextEdit::singleline(&mut l.name).desired_width(50.0));
+                    egui::ComboBox::from_id_salt(("bldlinkkind", k)).selected_text(l.kind.title()).show_ui(ui, |ui| {
+                        for kind in LinkKind::ALL {
+                            ui.selectable_value(&mut l.kind, kind, kind.title());
+                        }
+                    });
+                    ui.label(entry_label(&choices, l.a));
+                    ui.label(entry_label(&choices, l.b));
+                    ui.horizontal(|ui| {
+                        let mut given = l.length > 0.0;
+                        if ui.checkbox(&mut given, tr("given")).on_hover_text(tr("Otherwise along its way from entry to entry")).changed() {
+                            l.length = if given { lengths[k].unwrap_or(1000.0).round() } else { 0.0 };
+                        }
+                        if given {
+                            ui.add(egui::DragValue::new(&mut l.length).speed(100.0).range(1.0..=10_000_000.0).clamp_existing_to_range(false).suffix(" mm"));
+                        } else {
+                            ui.label(lengths[k].map_or_else(|| tr("unknown").to_string(), |v| format!("{:.1} m", v / 1000.0)));
+                        }
+                    });
+                    if icons::button(ui, Icon::Delete, tr("Delete link")).clicked() {
+                        steps.push(Step::RemoveLink(At::new(k, l.id)));
+                    }
+                    ui.end_row();
+                }
+            });
         });
     }
     if choices.len() < 2 {

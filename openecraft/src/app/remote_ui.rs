@@ -40,7 +40,7 @@ impl App {
         // The server's id counter, which opening moved on (`normalize`): no change of the user.
         self.session.sync(|p| openecraft_core::model::Project { next_id, ..p.clone() });
         // Undo must not go back to the project opened before.
-        self.session.history.replace(&self.session.prj, "open_remote");
+        self.session.restart_history("open_remote");
         let rev = self.session.history.rev;
         self.session.mark_saved();
         self.remote.checked_rev = rev;
@@ -298,6 +298,11 @@ impl App {
                 self.notify_warning(ctx, tr_fmt!("Not changed: {}. Your version is kept in the Project server pane.", who.join(", ")));
             }
         }
+        // What went back with the refused changes needs no lock.
+        let free: Vec<Target> = match &self.remote.shared {
+            Some(sh) if !held.is_empty() => sh.unlocked_changes(&self.session.prj).into_iter().filter(|t| free.contains(t)).collect(),
+            _ => free,
+        };
         if !free.is_empty() {
             self.remote.lock(free);
         }
@@ -396,15 +401,20 @@ impl App {
         sh.owns(Target::Page(id)).then(|| ("✏".to_string(), crate::style::ok()))
     }
 
-    /// The user holding the lock of the current page (another session).
     /// Page `page` is locked by another user of the shared project.
     pub(super) fn page_held_by_other(&self, page: usize) -> bool {
         let Some(id) = self.session.prj.pages.get(page).map(|p| p.id) else { return false };
         self.front_shared().is_some_and(|sh| sh.holder(Target::Page(id)).is_some())
     }
 
+    /// The user holding the lock of the current page (another session).
     pub(super) fn page_locked_by(&self) -> Option<String> {
-        let id = self.session.prj.pages.get(self.session.page)?.id;
+        self.page_holder(self.session.page)
+    }
+
+    /// The other user holding the lock of page `page`.
+    pub(super) fn page_holder(&self, page: usize) -> Option<String> {
+        let id = self.session.prj.pages.get(page)?.id;
         Some(self.front_shared()?.holder(Target::Page(id))?.user.clone())
     }
 
@@ -424,109 +434,119 @@ impl App {
 
     pub(super) fn remote_pane(&mut self, ui: &mut egui::Ui) {
         let step = ui.scope(|ui| {
-            let connected = self.remote.shared.is_some();
-            let editable = !connected && !self.remote.sign_in.signed_in;
-            let previous = (self.remote.url.clone(), self.remote.user.clone(), self.remote.token.clone());
-            let mut login = false;
-            let mut remember_changed = false;
-            let sign_in = editable || self.remote.link == Link::SignedOut;
-            let mut retry_token = false;
-            egui::Grid::new("remote_login").num_columns(2).show(ui, |ui| {
-                ui.label(tr("Server"));
-                ui.add_enabled(editable, egui::TextEdit::singleline(&mut self.remote.url).desired_width(300.0));
-                ui.end_row();
-                ui.label(tr("User name"));
-                ui.add_enabled(editable, egui::TextEdit::singleline(&mut self.remote.user).desired_width(300.0));
-                ui.end_row();
-                ui.label(tr("Password"));
-                ui.horizontal(|ui| {
-                    let r = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut self.remote.password).password(true).desired_width(200.0));
-                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                    let can = sign_in && !self.remote.password.is_empty() && !self.remote.user.trim().is_empty() && !self.remote.busy();
-                    if (ui.add_enabled(can, egui::Button::new(tr("Sign in"))).on_hover_text(tr("With a user account of the server; replaces the access token")).clicked() || enter) && can {
-                        login = true;
-                    }
-                });
-                ui.end_row();
-                ui.label(tr("Sign-in"));
-                let can_remember = self.remote.can_remember();
-                remember_changed = ui.add_enabled_ui(can_remember && !self.remote.busy(), |ui| ui.checkbox(&mut self.remote.sign_in.remember, tr("Keep me signed in"))).inner.changed();
-                ui.end_row();
-                ui.label(tr("Access token"));
-                let token = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut self.remote.token).password(true).desired_width(300.0));
-                if connected && token.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                    retry_token = true;
-                }
-                ui.end_row();
-                if let Some(role) = self.remote.role {
-                    ui.label(tr("Role"));
-                    ui.label(tr(role.title()));
-                    ui.end_row();
-                }
-                if connected && !self.remote.rights.is_empty() {
-                    ui.label(tr("Rights"));
-                    let rights: Vec<&str> = self.remote.rights.iter().map(|r| tr(r.title())).collect();
-                    ui.add(egui::Label::new(rights.join(", ")).wrap());
-                    ui.end_row();
-                }
-            });
-            if previous.0 != self.remote.url { self.reconnect = None; }
-            self.remote.credentials_edited(&previous.0, &previous.1, &previous.2);
-            if retry_token { self.remote.retry(); }
-            if login { self.remote.sign_in(); }
-            if remember_changed { self.remote.remember_changed(); }
-            ui.weak(self.remote.remember_hint());
-            ui.horizontal_wrapped(|ui| {
-                let can_sign_out = self.remote.sign_in.signed_in || !self.remote.token.is_empty() || self.remote.busy();
-                if ui.add_enabled(can_sign_out, egui::Button::new(tr("Sign out"))).clicked() {
-                    self.sign_out_remote(false);
-                }
-                if ui.add_enabled(can_sign_out || !self.remote.user.is_empty(), egui::Button::new(tr("Change user…"))).clicked() {
-                    self.sign_out_remote(true);
-                }
-                if !self.remote.sign_in.signed_in && self.remote.has_saved_sign_in() && ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Use saved sign-in"))).clicked() {
-                    self.remote.use_saved_sign_in();
-                }
-            });
-            if self.remote.cloudflare_shown() {
-                ui.horizontal_wrapped(|ui| {
-                    if self.remote.cloudflare_signed_in() {
-                        ui.label(tr("Signed in with Cloudflare Access"));
-                        if ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Sign out of Cloudflare Access"))).clicked() {
-                            self.remote.sign_out_cloudflare();
+            egui::ScrollArea::vertical().id_salt("remote_pane").auto_shrink([false, false]).show(ui, |ui| {
+                let connected = self.remote.shared.is_some();
+                let editable = !connected && !self.remote.sign_in.signed_in;
+                let previous = (self.remote.url.clone(), self.remote.user.clone(), self.remote.token.clone());
+                let mut login = false;
+                let mut remember_changed = false;
+                let sign_in = editable || self.remote.link == Link::SignedOut;
+                let mut retry_token = false;
+                // Signed out of an open project: the sign-in is what is asked for.
+                let signed_out = (connected && sign_in).then_some(true);
+                openecraft_ui::ui_kit::card(ui, |ui| {
+                    let field_w = (ui.available_width() - 130.0).clamp(150.0, 300.0);
+                    egui::CollapsingHeader::new(RichText::new(tr("Sign-in")).strong()).id_salt("remote_login_card").default_open(!connected).open(signed_out).show(ui, |ui| {
+                        egui::Grid::new("remote_login").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                            ui.label(tr("Server"));
+                            ui.add_enabled(editable, egui::TextEdit::singleline(&mut self.remote.url).desired_width(field_w));
+                            ui.end_row();
+                            ui.label(tr("User name"));
+                            ui.add_enabled(editable, egui::TextEdit::singleline(&mut self.remote.user).desired_width(field_w));
+                            ui.end_row();
+                            ui.label(tr("Password"));
+                            ui.horizontal_wrapped(|ui| {
+                                let r = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut self.remote.password).password(true).desired_width((field_w - 80.0).max(120.0)));
+                                let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                                let can = sign_in && !self.remote.password.is_empty() && !self.remote.user.trim().is_empty() && !self.remote.busy();
+                                if (ui.add_enabled(can, egui::Button::new(tr("Sign in"))).on_hover_text(tr("With a user account of the server; replaces the access token")).clicked() || enter) && can {
+                                    login = true;
+                                }
+                            });
+                            ui.end_row();
+                            ui.label(tr("Sign-in"));
+                            let can_remember = self.remote.can_remember();
+                            remember_changed = ui.add_enabled_ui(can_remember && !self.remote.busy(), |ui| ui.checkbox(&mut self.remote.sign_in.remember, tr("Keep me signed in"))).inner.changed();
+                            ui.end_row();
+                            ui.label(tr("Access token"));
+                            let token = ui.add_enabled(sign_in, egui::TextEdit::singleline(&mut self.remote.token).password(true).desired_width(field_w));
+                            if connected && token.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                                retry_token = true;
+                            }
+                            ui.end_row();
+                            if let Some(role) = self.remote.role {
+                                ui.label(tr("Role"));
+                                ui.label(tr(role.title()));
+                                ui.end_row();
+                            }
+                            if connected && !self.remote.rights.is_empty() {
+                                ui.label(tr("Rights"));
+                                let rights: Vec<&str> = self.remote.rights.iter().map(|r| tr(r.title())).collect();
+                                ui.add(egui::Label::new(rights.join(", ")).wrap());
+                                ui.end_row();
+                            }
+                        });
+                        if previous.0 != self.remote.url { self.reconnect = None; }
+                        self.remote.credentials_edited(&previous.0, &previous.1, &previous.2);
+                        if retry_token { self.remote.retry(); }
+                        if login { self.remote.sign_in(); }
+                        if remember_changed { self.remote.remember_changed(); }
+                        ui.weak(self.remote.remember_hint());
+                        ui.horizontal_wrapped(|ui| {
+                            let can_sign_out = self.remote.sign_in.signed_in || !self.remote.token.is_empty() || self.remote.busy();
+                            if ui.add_enabled(can_sign_out, egui::Button::new(tr("Sign out"))).clicked() {
+                                self.sign_out_remote(false);
+                            }
+                            if ui.add_enabled(can_sign_out || !self.remote.user.is_empty(), egui::Button::new(tr("Change user…"))).clicked() {
+                                self.sign_out_remote(true);
+                            }
+                            if !self.remote.sign_in.signed_in && self.remote.has_saved_sign_in() && ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Use saved sign-in"))).clicked() {
+                                self.remote.use_saved_sign_in();
+                            }
+                        });
+                        if self.remote.cloudflare_shown() {
+                            ui.horizontal_wrapped(|ui| {
+                                if self.remote.cloudflare_signed_in() {
+                                    ui.label(tr("Signed in with Cloudflare Access"));
+                                    if ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Sign out of Cloudflare Access"))).clicked() {
+                                        self.remote.sign_out_cloudflare();
+                                    }
+                                } else if self.remote.cloudflare.signing_in() {
+                                    ui.spinner();
+                                    ui.label(tr("Sign in with Cloudflare Access in the web browser…"));
+                                    if ui.button(tr("Cancel")).clicked() {
+                                        self.remote.cancel_cloudflare_sign_in();
+                                    }
+                                } else if ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Sign in with Cloudflare Access")))
+                                    .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it."))
+                                    .clicked()
+                                {
+                                    self.remote.sign_in_cloudflare();
+                                }
+                            });
                         }
-                    } else if self.remote.cloudflare.signing_in() {
-                        ui.spinner();
-                        ui.label(tr("Sign in with Cloudflare Access in the web browser…"));
-                        if ui.button(tr("Cancel")).clicked() {
-                            self.remote.cancel_cloudflare_sign_in();
+                    });
+                    // Outside of the header, so that they are seen with the sign-in closed.
+                    if !self.remote.sign_in.notice.is_empty() { ui.label(&self.remote.sign_in.notice); }
+                    if !self.remote.sign_in.preference_error.is_empty() { ui.colored_label(crate::style::error(), &self.remote.sign_in.preference_error); }
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.add_enabled_ui(!self.remote.busy(), |ui| icons::text_button(ui, Icon::Rotate, tr("List projects"))).inner.clicked() {
+                            self.remote.list();
                         }
-                    } else if ui.add_enabled(!self.remote.busy(), egui::Button::new(tr("Sign in with Cloudflare Access")))
-                        .on_hover_text(tr("Signs in with Cloudflare Access in the web browser and saves the sign-in for this Windows user; signing out removes it."))
-                        .clicked()
-                    {
-                        self.remote.sign_in_cloudflare();
-                    }
+                        if self.remote.busy() {
+                            ui.spinner();
+                        }
+                        ui.label(&self.remote.status);
+                    });
                 });
-            }
-            if !self.remote.sign_in.notice.is_empty() { ui.label(&self.remote.sign_in.notice); }
-            if !self.remote.sign_in.preference_error.is_empty() { ui.colored_label(crate::style::error(), &self.remote.sign_in.preference_error); }
-            ui.horizontal(|ui| {
-                if ui.add_enabled_ui(!self.remote.busy(), |ui| icons::text_button(ui, Icon::Rotate, tr("List projects"))).inner.clicked() {
-                    self.remote.list();
+                ui.add_space(6.0);
+                if connected {
+                    openecraft_ui::ui_kit::card(ui, |ui| self.shared_section(ui))
+                } else {
+                    openecraft_ui::ui_kit::card(ui, |ui| self.projects_section(ui));
+                    None
                 }
-                if self.remote.busy() {
-                    ui.spinner();
-                }
-                ui.label(&self.remote.status);
-            });
-            ui.separator();
-            if connected {
-                self.shared_section(ui)
-            } else {
-                self.projects_section(ui);
-                None
-            }
+            }).inner
         })
         .inner;
         // After drawing: the clicks that change the project.
@@ -556,7 +576,7 @@ impl App {
         let mut open = None;
         let mut select = None;
         let selected = self.remote.selected.clone().filter(|s| self.remote.projects.iter().any(|p| &p.name == s));
-        egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("remote_projects_scroll").max_height(260.0).auto_shrink([false, true]).show(ui, |ui| {
             egui::Grid::new("remote_projects").striped(true).num_columns(7).show(ui, |ui| {
                 for h in [tr("Name"), tr("Project"), tr("Pages"), tr("Users"), tr("Created by"), tr("Last changed by"), tr("Last changed")] {
                     ui.strong(h);
@@ -738,7 +758,7 @@ impl App {
             KeptAction::TakeOver => {}
             KeptAction::Export => {
                 let name = format!("{} r{}.{}", k.name, k.revision, crate::io::PROJECT_EXT);
-                match self.io.save_as(&name, (tr("OpenECraft project"), crate::io::PROJECT_EXT), &k.project.to_json()) {
+                match k.project.checked_json().and_then(|json| self.io.save_as(&name, (tr("OpenECraft project"), crate::io::PROJECT_EXT), &json)) {
                     Ok(Some(path)) => self.notify_ok(&ctx, tr_fmt!("Saved {}", crate::io::short_name(&path))),
                     Ok(None) => {}
                     Err(e) => self.notify_error(&ctx, e),

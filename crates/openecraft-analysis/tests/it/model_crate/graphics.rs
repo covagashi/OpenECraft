@@ -46,7 +46,7 @@ fn a_sector_is_its_arc_closed_by_the_two_radii() {
 #[test]
 fn a_sector_is_stored_as_an_arc_that_older_versions_read() {
     let page: Page = serde_json::from_str(r#"{"shapes":[{"id":1,"kind":"Arc","b":{"x":10.0,"y":0.0},"sweep":90.0,"pie":true},{"id":2,"kind":"Arc","b":{"x":10.0,"y":0.0},"sweep":90.0}]}"#).unwrap();
-    let shapes = &page.shapes;
+    let shapes = page.graphics().shapes();
     assert!(is_sector(&shapes[0]));
     assert!(!shapes[1].pie && !is_sector(&shapes[1]), "without pie: a plain arc");
     let text = serde_json::to_string(&shapes[0]).unwrap();
@@ -148,7 +148,7 @@ fn layers_hide_rename_remove() {
 fn layer_names_include_used_ones() {
     let mut prj = Project::default();
     prj.layers.push(Layer::new("A"));
-    prj.pages[0].shapes.push(Shape { layer: "B".into(), ..Default::default() });
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { layer: "B".into(), ..Default::default() });
     assert_eq!(layer_names(&prj), vec!["A".to_string(), "B".to_string()]);
 }
 
@@ -170,7 +170,7 @@ fn image_keeps_aspect_ratio() {
     png.extend_from_slice(&200u32.to_be_bytes());
     png.extend_from_slice(&100u32.to_be_bytes());
     let id = add_image(&mut prj, 0, p(10.0, 10.0), "logo.png", &png, 60.0, "");
-    let img = prj.pages[0].images.iter().find(|i| i.id == id).unwrap();
+    let img = prj.pages[0].graphics().images().iter().find(|i| i.id == id).unwrap();
     assert_eq!(img.b, p(70.0, 40.0));
     assert_eq!(img.file.bytes().unwrap(), png);
 }
@@ -233,9 +233,9 @@ fn project_with_styled_items(layer: &str) -> Project {
     let mut prj = Project::default();
     prj.layers.push(styled_layer());
     let pg = &mut prj.pages[0];
-    pg.shapes.push(Shape { id: 90, kind: ShapeKind::Line, a: p(20.0, 50.0), b: p(60.0, 50.0), layer: layer.into(), ..Default::default() });
+    pg.graphics_mut().shapes_mut().push(Shape { id: 90, kind: ShapeKind::Line, a: p(20.0, 50.0), b: p(60.0, 50.0), layer: layer.into(), ..Default::default() });
     pg.texts.push(TextItem { id: 91, pos: p(20.0, 70.0), text: "Note".into(), size: 3.0, layer: layer.into(), ..Default::default() });
-    pg.dimensions.push(Dimension { id: 92, a: p(20.0, 100.0), b: p(60.0, 100.0), layer: layer.into(), ..Default::default() });
+    pg.graphics_mut().dimensions_mut().push(Dimension { id: 92, a: p(20.0, 100.0), b: p(60.0, 100.0), layer: layer.into(), ..Default::default() });
     prj
 }
 
@@ -252,7 +252,7 @@ fn layer_settings_change_the_drawing_and_the_exports() {
     assert!(svg.matches("stroke-width=\"0.77\"").count() >= 3);
     // Items with their own weight and dashes keep them.
     let mut prj = project_with_styled_items("Styled");
-    prj.pages[0].shapes[0].width = 1.9;
+    prj.pages[0].graphics_mut().shapes_mut()[0].width = 1.9;
     assert!(openecraft_core::svg::page_svg_with(&prj, &openecraft_core::analysis::Analysis::build(&prj), 0).contains("stroke-width=\"1.90\""));
 
     let dxf = openecraft_core::dxf::pages_dxf_with(&project_with_styled_items("Styled"), &openecraft_core::analysis::Analysis::build(&project_with_styled_items("Styled")), &[0], true);
@@ -361,4 +361,188 @@ fn a_layer_only_items_use_is_defined_and_moved() {
     move_layer(&mut prj, "Used", Some("A")).unwrap();
     let names: Vec<_> = prj.layers.iter().map(|l| l.name.as_str()).collect();
     assert_eq!(names, ["Used", "A"]);
+}
+
+#[test]
+fn a_spline_runs_through_its_points_and_a_closed_one_encloses_an_area() {
+    let pts = vec![p(0.0, 0.0), p(10.0, -10.0), p(20.0, 0.0), p(10.0, 10.0)];
+    let open = Shape { kind: ShapeKind::Polyline, pts: pts.clone(), spline: true, ..Default::default() };
+    let (curve, closed) = outline(&open);
+    assert!(is_spline(&open) && !closed && !shape_closed(&open));
+    for q in &pts {
+        assert!(curve.iter().any(|c| c.dist(*q) < 1e-3), "through {q:?}");
+    }
+    assert!(curve[0].dist(pts[0]) < 1e-3 && curve.last().unwrap().dist(pts[3]) < 1e-3);
+    // Round, not the straight corner line: the middle of the first piece lies outside it.
+    assert!(curve.iter().any(|q| dist_to_segment(*q, pts[0], pts[1]) > 0.5));
+    let ring = Shape { kind: ShapeKind::Polygon, fill: true, ..open.clone() };
+    let (curve, closed) = outline(&ring);
+    assert!(closed && shape_closed(&ring));
+    assert!(curve.last().unwrap().dist(curve[0]) > 1e-3, "the closing point is not repeated");
+    assert!(shape_hit(&ring, p(10.0, 0.0), 0.1), "filled: hit inside");
+    assert!(!shape_hit(&Shape { fill: false, ..ring.clone() }, p(10.0, 0.0), 0.1));
+    assert!(shape_hit(&ring, p(20.0, 0.0), 0.1), "on a point it runs through");
+    // A circle-like ring through four points of a circle of radius 10 is about as long as the circle.
+    let (size, len) = shape_size(&ring);
+    assert!((size.x - 20.0).abs() < 1.0 && (size.y - 20.0).abs() < 1.0, "{size:?}");
+    let corners = 4.0 * 200f32.sqrt();
+    assert!(len > corners + 1.0 && len < 2.0 * std::f32::consts::PI * 10.0, "{len}");
+    // Without the flag the same points are the polygon through them.
+    assert_eq!(outline(&Shape { spline: false, ..ring }).0, pts);
+}
+
+#[test]
+fn a_spline_is_stored_as_a_polyline_or_polygon_that_older_versions_read() {
+    let open = Shape { id: 1, kind: ShapeKind::Polyline, pts: vec![p(0.0, 0.0), p(10.0, 5.0)], spline: true, ..Default::default() };
+    let text = serde_json::to_string(&open).unwrap();
+    assert_eq!(text, r#"{"id":1,"kind":"Polyline","a":{"x":0.0,"y":0.0},"b":{"x":0.0,"y":0.0},"dashed":false,"pts":[{"x":0.0,"y":0.0},{"x":10.0,"y":5.0}],"spline":true}"#);
+    assert_eq!(serde_json::from_str::<Shape>(&text).unwrap(), open);
+    let closed = Shape { kind: ShapeKind::Polygon, ..open.clone() };
+    assert!(serde_json::to_string(&closed).unwrap().contains(r#""kind":"Polygon""#));
+    // Without the field: the straight polyline of before.
+    assert!(!serde_json::to_string(&Shape { spline: false, ..open }).unwrap().contains("spline"));
+}
+
+#[test]
+fn a_shape_kind_of_a_later_version_is_kept_through_a_save() {
+    let text = r#"{"id":7,"kind":"Hatch","pts":[{"x":1.0,"y":2.0},{"x":3.0,"y":4.0}],"pattern":"ANSI31"}"#;
+    let s: Shape = serde_json::from_str(text).unwrap();
+    assert_eq!(s.kind, ShapeKind::Other("Hatch"));
+    assert_eq!(s.kind, ShapeKind::named("Hatch"), "one name, one kind");
+    assert_eq!(s.kind.name(), "Hatch");
+    assert_eq!(serde_json::to_string(&s).unwrap(), r#"{"id":7,"kind":"Hatch","a":{"x":0.0,"y":0.0},"b":{"x":0.0,"y":0.0},"dashed":false,"pts":[{"x":1.0,"y":2.0},{"x":3.0,"y":4.0}],"pattern":"ANSI31"}"#);
+    // Drawn as the line through its points, so it can be seen, picked and deleted.
+    assert_eq!(outline(&s), (vec![p(1.0, 2.0), p(3.0, 4.0)], false));
+    for k in ["Line", "Rect", "Circle", "Ellipse", "Arc", "Polyline", "Polygon"] {
+        assert_eq!(ShapeKind::named(k).name(), k);
+        assert!(!matches!(ShapeKind::named(k), ShapeKind::Other(_)), "{k}");
+    }
+}
+
+/// A project as the version before splines writes it, with every kind of shape.
+const SHAPES_BEFORE_SPLINES: &str = r#"{"pages":[{"shapes":[{"id":1,"kind":"Line","b":{"x":10.0,"y":0.0}},{"id":2,"kind":"Rect","b":{"x":10.0,"y":5.0},"fill":true},{"id":3,"kind":"Circle","b":{"x":3.0,"y":0.0}},{"id":4,"kind":"Ellipse","b":{"x":8.0,"y":4.0},"angle":30.0},{"id":5,"kind":"Arc","b":{"x":10.0,"y":0.0},"sweep":90.0,"pie":true},{"id":6,"kind":"Polyline","pts":[{"x":0.0,"y":0.0},{"x":5.0,"y":5.0},{"x":10.0,"y":0.0}],"dashed":true},{"id":7,"kind":"Polygon","pts":[{"x":0.0,"y":0.0},{"x":5.0,"y":5.0},{"x":10.0,"y":0.0}],"color":[200,0,0]}]}]}"#;
+
+#[test]
+fn a_project_of_the_version_before_splines_loads_and_saves_unchanged() {
+    let read = |text: &str| Project::from_json(text).unwrap_or_else(|e| panic!("{e}"));
+    let before = read(SHAPES_BEFORE_SPLINES);
+    let shapes = before.pages[0].graphics().shapes();
+    assert_eq!(shapes.len(), 7);
+    assert!(shapes.iter().all(|s| !s.spline && !matches!(s.kind, ShapeKind::Other(_))));
+    let saved = before.to_json();
+    assert_eq!(read(&saved).to_json(), saved, "a second save writes the same");
+    assert!(!saved.contains("spline"));
+    // The demo project too.
+    let demo = openecraft_core::sample::demo_project().to_json();
+    assert_eq!(read(&demo).to_json(), demo);
+}
+
+#[test]
+fn a_project_with_splines_round_trips_byte_for_byte() {
+    let mut prj = Project::from_json(SHAPES_BEFORE_SPLINES).unwrap();
+    let format = prj.file_format();
+    let pts = vec![p(0.0, 0.0), p(5.0, 5.0), p(10.0, 0.0)];
+    let ids = [prj.new_id(), prj.new_id(), prj.new_id()];
+    let shapes = prj.pages[0].graphics_mut().shapes_mut();
+    shapes.push(Shape { id: ids[0], kind: ShapeKind::Polyline, pts: pts.clone(), spline: true, ..Default::default() });
+    shapes.push(Shape { id: ids[1], kind: ShapeKind::Polygon, pts, spline: true, fill: true, ..Default::default() });
+    shapes.push(Shape { id: ids[2], ..serde_json::from_str::<Shape>(r#"{"kind":"Hatch","pattern":"ANSI31"}"#).unwrap() });
+    let saved = prj.to_json();
+    let again = Project::from_json(&saved).unwrap();
+    let resaved = again.to_json();
+    let diff = saved.lines().zip(resaved.lines()).enumerate().find(|(_, (a, b))| a != b);
+    assert!(diff.is_none(), "{diff:?}");
+    assert_eq!(resaved, saved);
+    assert_eq!(again.pages[0].graphics().shapes()[7..], prj.pages[0].graphics().shapes()[7..]);
+    assert_eq!(again.file_format(), format, "a spline needs no newer file format");
+}
+
+#[test]
+fn arrow_ends_are_stored_only_when_set_and_an_end_of_a_later_version_is_kept() {
+    let line = Shape { id: 1, b: p(10.0, 0.0), ..Default::default() };
+    assert!(!serde_json::to_string(&line).unwrap().contains("arrow"));
+    let arrows = Shape { start_arrow: LineEnd::Open, end_arrow: LineEnd::Filled, ..line.clone() };
+    let text = serde_json::to_string(&arrows).unwrap();
+    assert!(text.ends_with(r#""start_arrow":"open","end_arrow":"filled"}"#), "{text}");
+    assert_eq!(serde_json::from_str::<Shape>(&text).unwrap(), arrows);
+    let later: Shape = serde_json::from_str(r#"{"id":1,"b":{"x":10.0,"y":0.0},"end_arrow":"dot"}"#).unwrap();
+    assert_eq!(later.end_arrow, LineEnd::Other("dot"));
+    assert!(arrows_of(&later).is_empty(), "drawn without a head");
+    assert!(serde_json::to_string(&later).unwrap().contains(r#""end_arrow":"dot""#));
+    for e in LineEnd::KNOWN {
+        assert_eq!(LineEnd::named(e.name()), e);
+    }
+    // The project of the version before arrows saves as before.
+    let before = Project::from_json(SHAPES_BEFORE_SPLINES).unwrap();
+    assert!(!before.to_json().contains("arrow"));
+}
+
+fn arrows_of(s: &Shape) -> Vec<ArrowHead> {
+    arrows(s, 0.25)
+}
+
+#[test]
+fn arrow_heads_sit_on_the_ends_of_open_shapes_only() {
+    let line = Shape { b: p(10.0, 0.0), start_arrow: LineEnd::Closed, end_arrow: LineEnd::Open, ..Default::default() };
+    let heads = arrows_of(&line);
+    assert_eq!(heads.len(), 2);
+    assert_eq!((heads[0].end, heads[0].tip, heads[0].base), (LineEnd::Closed, p(0.0, 0.0), p(2.5, 0.0)));
+    assert_eq!((heads[1].end, heads[1].tip, heads[1].base), (LineEnd::Open, p(10.0, 0.0), p(7.5, 0.0)));
+    assert!((heads[0].left.dist(heads[0].right) - 2.5 * 2.0 / 3.0).abs() < 1e-4);
+    // Wider lines, longer heads.
+    assert_eq!(arrows(&line, 0.5)[0].base, p(5.0, 0.0));
+    // Closed shapes and sectors take none.
+    for kind in [ShapeKind::Rect, ShapeKind::Circle, ShapeKind::Ellipse, ShapeKind::Polygon] {
+        let s = Shape { kind, pts: vec![p(0.0, 0.0), p(10.0, 0.0), p(10.0, 10.0)], ..line.clone() };
+        assert!(!takes_arrows(&s) && arrows_of(&s).is_empty(), "{kind:?}");
+    }
+    let sector = Shape { kind: ShapeKind::Arc, sweep: 90.0, pie: true, ..line.clone() };
+    assert!(arrows_of(&sector).is_empty());
+    // The area drawn covers the heads.
+    let r = drawn_bounds(&line, 0.25);
+    assert!(r.min.y < -0.8 && r.max.y > 0.8, "{r:?}");
+    assert_eq!(shape_bounds(&line).min.y, 0.0);
+}
+
+#[test]
+fn an_arrow_head_on_a_curve_has_its_base_on_the_curve() {
+    // A quarter circle of radius 10 from (10, 0) counter-clockwise to (0, -10).
+    let arc = Shape { kind: ShapeKind::Arc, b: p(10.0, 0.0), sweep: 90.0, end_arrow: LineEnd::Filled, ..Default::default() };
+    let head = arrows_of(&arc)[0];
+    assert!(head.tip.dist(p(0.0, -10.0)) < 1e-3, "{head:?}");
+    assert!((head.tip.dist(head.base) - 2.5).abs() < 1e-3);
+    assert!((head.base.len() - 10.0).abs() < 0.05, "the base lies on the arc: {head:?}");
+    // The arc drawn beside it stops at the base.
+    let cut = arrow_cut(&arc, 0.25).unwrap();
+    assert_eq!(cut[0], outline(&arc).0[0]);
+    assert!(cut.last().unwrap().dist(head.base) < 1e-4);
+}
+
+#[test]
+fn a_line_too_short_for_its_heads_is_drawn_whole() {
+    let line = Shape { b: p(4.0, 0.0), start_arrow: LineEnd::Filled, end_arrow: LineEnd::Filled, ..Default::default() };
+    assert_eq!(arrow_cut(&line, 0.25), None);
+    let heads = arrows_of(&line);
+    assert_eq!(heads.len(), 2);
+    assert_eq!(heads[1].base, p(1.5, 0.0));
+    // One head on a line shorter than it points along the line.
+    let short = Shape { b: p(1.0, 0.0), end_arrow: LineEnd::Open, ..Default::default() };
+    assert_eq!(arrows_of(&short)[0].base, p(-1.5, 0.0));
+    // A line of one point has none.
+    assert!(arrows_of(&Shape { end_arrow: LineEnd::Open, ..Default::default() }).is_empty());
+    // Long enough, both ends are cut.
+    let long = Shape { b: p(10.0, 0.0), ..line };
+    assert_eq!(arrow_cut(&long, 0.25), Some(vec![p(2.5, 0.0), p(7.5, 0.0)]));
+}
+
+/// Review of #849: a closed spline of equal points had no outline, so it could not be picked.
+#[test]
+fn a_spline_of_equal_points_keeps_a_place_on_the_page() {
+    for kind in [ShapeKind::Polyline, ShapeKind::Polygon] {
+        let s = Shape { kind, pts: vec![p(5.0, 5.0); 3], spline: true, ..Default::default() };
+        assert_eq!(outline(&s).0, vec![p(5.0, 5.0)], "{kind:?}");
+        assert!(shape_bounds(&s).width() == 0.0 && shape_bounds(&s).min == p(5.0, 5.0));
+    }
+    let ring = Shape { kind: ShapeKind::Polygon, pts: vec![p(5.0, 5.0); 3], spline: true, ..Default::default() };
+    assert!(shape_hit(&ring, p(5.2, 5.0), 0.5));
 }

@@ -6,9 +6,10 @@ description = "The drawing views of the OpenECraft editor: the page editor (sche
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-# The 3D view draws with glow (src/panel_ui/gpu3d.rs).
-eframe = { version = "0.37", default-features = false, features = ["glow"] }
 egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+# The 3D view draws with glow (src/panel_ui/gpu3d.rs); both at the versions eframe has.
+egui_glow = { version = "0.37", default-features = false }
+glow = "0.17"
 serde = { version = "1", features = ["derive", "rc"] }
 serde_json = "1"
 log = "0.4"

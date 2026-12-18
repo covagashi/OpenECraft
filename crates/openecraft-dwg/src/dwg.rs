@@ -204,7 +204,7 @@ pub fn sheets(prj: &Project, an: &openecraft_core::analysis::Analysis, pages: &[
                 continue;
             }
             let mut own = Layer::new(l.name.clone());
-            (own.color, own.line_type) = (l.color, l.line_type.clone());
+            (own.color, own.line_type, own.flags) = (l.color, l.line_type.clone(), l.flags);
             doc.layers.add_or_replace(own);
         }
         for t in page.line_types.iter() {

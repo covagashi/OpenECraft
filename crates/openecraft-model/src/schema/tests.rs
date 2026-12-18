@@ -95,6 +95,68 @@ fn rename_moves_indexed_keys_function_defaults_and_scheme_entries() {
 }
 
 #[test]
+fn rename_follows_into_the_formats_of_report_definitions() {
+    use crate::model::forms::{ReportColumn, ReportDef, ReportRoot, ReportSort};
+    let mut prj = project();
+    define(&mut prj, user("user.colour_code", ObjectClass::Device)).unwrap();
+    let id = Schema::of(&prj).by_name("user.colour_code").unwrap().id;
+    let column = |format: &str| ReportColumn { format: format.into(), ..Default::default() };
+    prj.forms.report_defs = vec![
+        ReportDef { name: "other".into(), root: ReportRoot::Device, columns: vec![column("device.description"), column("broken &")], ..Default::default() },
+        ReportDef {
+            name: "colours".into(),
+            root: ReportRoot::Device,
+            filter: "user.colour_code <> \"\"".into(),
+            sorts: vec![ReportSort { format: "colour_code".into(), descending: true }],
+            groups: vec!["user.colour_code".into()],
+            columns: vec![column("\"user.colour_code: \" & user.colour_code"), column("device.description")],
+            ..Default::default()
+        },
+    ];
+    let other = prj.forms.report_defs[0].clone();
+    rename(&mut prj, id, "user.colour").unwrap();
+    assert_eq!(prj.forms.report_defs[0], other);
+    let formats: Vec<&str> = prj.forms.report_defs[1].formats().map(String::as_str).collect();
+    // `colour` alone is the built-in colour of a device there.
+    assert_eq!(formats, ["user.colour <> \"\"", "", "user.colour", "user.colour", "\"user.colour_code: \" & user.colour", "device.description"]);
+}
+
+#[test]
+fn rename_follows_into_the_set_of_a_report_definition_and_the_formats_at_its_elements() {
+    use crate::model::forms::{ReportColumn, ReportDef, ReportRoot};
+    let mut prj = project();
+    // Not `note`, which is also the built-in note of a function.
+    define(&mut prj, user("user.memo", ObjectClass::Function)).unwrap();
+    let id = Schema::of(&prj).by_name("user.memo").unwrap().id;
+    let column = |format: &str| ReportColumn { format: format.into(), ..Default::default() };
+    prj.forms.report_defs = vec![ReportDef {
+        name: "notes".into(),
+        root: ReportRoot::Device,
+        each: "device_functions[user.memo <> \"\"]".into(),
+        groups: vec!["memo".into()],
+        columns: vec![column("memo & \"; note\" -- the note"), column("user.memo"), column("device.description")],
+        ..Default::default()
+    }];
+    rename(&mut prj, id, "user.long_remark").unwrap();
+    let formats: Vec<&str> = prj.forms.report_defs[0].formats().map(String::as_str).collect();
+    assert_eq!(formats, ["", "device_functions[user.long_remark <> \"\"]", "long_remark", "long_remark & \"; note\" -- the note", "user.long_remark", "device.description"]);
+}
+
+#[test]
+fn rename_leaves_the_names_of_the_rows_of_an_analysis_and_follows_at_the_project() {
+    use crate::model::forms::{ReportColumn, ReportDef, ReportRoot};
+    let mut prj = project();
+    define(&mut prj, user("user.voltage", ObjectClass::Project)).unwrap();
+    let id = Schema::of(&prj).by_name("user.voltage").unwrap().id;
+    let column = |format: &str| ReportColumn { format: format.into(), ..Default::default() };
+    let columns = vec![column("voltage"), column("net.voltage"), column("project.user.voltage")];
+    prj.forms.report_defs = vec![ReportDef { name: "nets".into(), root: ReportRoot::Net, columns, ..Default::default() }];
+    rename(&mut prj, id, "user.supply").unwrap();
+    let formats: Vec<&str> = prj.forms.report_defs[0].columns.iter().map(|c| c.format.as_str()).collect();
+    assert_eq!(formats, ["voltage", "net.voltage", "project.user.supply"]);
+}
+
+#[test]
 fn rename_is_refused_when_an_orphaned_value_holds_the_new_key() {
     let mut prj = project();
     define(&mut prj, user("user.a", ObjectClass::Device)).unwrap();

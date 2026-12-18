@@ -31,6 +31,8 @@ jobs:
   youtube:
     if: ${{ github.event_name != 'release' && github.repository == 'nilres/OpenECraft' }}
     runs-on: ubuntu-24.04
+    # The feed is tried up to six times, 19.5 minutes of waits between them.
+    timeout-minutes: 30
     concurrency: discord-youtube
     steps:
       - uses: actions/checkout@v7

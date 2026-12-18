@@ -73,7 +73,7 @@ fn the_first_drawing_on_a_page_fits_at_a_standard_scale_and_the_next_shares_its_
     assert_eq!((read.elements, read.layers), (4, 2));
     let scale = prj.pages[0].scale;
     assert!(SCALES.contains(&scale) && scale > 1.0, "the page takes a scale: {scale}");
-    let r = &prj.pages[0].ref_drawings[0];
+    let r = &prj.pages[0].graphics().ref_drawings()[0];
     assert_eq!((r.id, r.name.as_str(), r.path.as_str(), r.scale), (id, "Ground floor", "../architect/Ground floor.dwg", scale));
     // The middle of the drawing lies in the middle of the drawing area.
     let area = crate::frame::of_page(&prj, 0).area();
@@ -83,9 +83,9 @@ fn the_first_drawing_on_a_page_fits_at_a_standard_scale_and_the_next_shares_its_
     for q in [p(0.0, 0.0), p(10000.0, 6000.0)] {
         assert!(area.contains(r.place(q)), "{q:?} at {:?}", r.place(q));
     }
-    prj.pages[0].ref_drawings[0].at = p(30.0, 40.0);
+    prj.pages[0].graphics_mut().ref_drawings_mut()[0].at = p(30.0, 40.0);
     let (other, _) = add(&mut prj, Owner::Page(0), "hvac.dxf", &plan()).unwrap();
-    let r2 = prj.pages[0].ref_drawings.iter().find(|r| r.id == other).unwrap();
+    let r2 = prj.pages[0].graphics().ref_drawings().iter().find(|r| r.id == other).unwrap();
     assert_eq!((r2.at, r2.scale, r2.name.as_str()), (p(30.0, 40.0), scale, "hvac"));
 }
 
@@ -94,7 +94,7 @@ fn a_page_with_a_scale_keeps_it() {
     let mut prj = project();
     prj.pages[0].scale = 20.0;
     add(&mut prj, Owner::Page(0), "plan.dxf", &plan()).unwrap();
-    assert_eq!((prj.pages[0].scale, prj.pages[0].ref_drawings[0].scale), (20.0, 20.0));
+    assert_eq!((prj.pages[0].scale, prj.pages[0].graphics().ref_drawings()[0].scale), (20.0, 20.0));
 }
 
 #[test]
@@ -159,4 +159,37 @@ fn linked_files_are_found_relative_to_the_project_folder() {
     assert_eq!(file_path(&r, Some(folder)), Some(folder.join("../architect/a.dwg")));
     assert_eq!(file_path(&r, None), None);
     assert_eq!(file_path(&RefDrawing::default(), Some(folder)), None);
+}
+
+/// A source that counts its loads and hands out a reference drawing on page 2 alone.
+#[derive(Default)]
+struct Counted(std::sync::atomic::AtomicUsize);
+
+impl crate::model::page_graphics::GraphicsSource for Counted {
+    fn load(&self, page: u64, hash: &str) -> Result<(crate::model::page_graphics::Drawing, String), String> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let mut pg = Page::default();
+        if page == 2 {
+            pg.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
+        }
+        Ok((pg.graphics().to_drawing(), hash.to_string()))
+    }
+}
+
+/// Review of PR 9: the list of the reference drawings loads only the pages on disk that have
+/// one (their summary), not every drawing of the project.
+#[test]
+fn the_list_loads_only_the_pages_with_a_reference_drawing() {
+    let source = std::sync::Arc::new(Counted::default());
+    let mut with = Page::default();
+    with.graphics_mut().ref_drawings_mut().push(RefDrawing { id: 7, ..Default::default() });
+    let summary = with.graphics().summary();
+    let mut prj = Project { pages: vec![Page::default(); 3], ..Default::default() };
+    for (i, pg) in prj.pages.iter_mut().enumerate() {
+        pg.id = i as u64 + 1;
+        let summary = if i == 1 { summary.clone() } else { Default::default() };
+        pg.put_on_disk(source.clone(), "h".into(), summary);
+    }
+    assert_eq!(all(&prj).iter().map(|(owner, r)| (*owner, r.id)).collect::<Vec<_>>(), [(Owner::Page(1), 7)]);
+    assert_eq!(source.0.load(std::sync::atomic::Ordering::SeqCst), 1, "only the page with a reference drawing is loaded");
 }

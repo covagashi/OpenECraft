@@ -116,5 +116,37 @@ A **script** is a library item (`scripts/`): a sequence of registered commands r
   can call only commands that user may call), and the author field of its operations names the script.
 - **Where it lives:** the user's profile, the project (travels with it) or a master library, at the override levels of
   [properties.md](properties.md#property-definitions); schemes of automated actions of a user are the user-level ones.
-- **Code is not stored in a script.** Programs in a language ([E-24-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)) are
-  external or WASM plugins; a script may call their commands.
+- **Code in a script runs only in the sandbox of code mode.** A script is either a list of steps (above) or a
+  program saved from [code mode](#code-mode), which runs in its sandbox with the same limits. Programs that need
+  more than the commands ([E-24-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)), such as files,
+  the network or a library of their own, are external or WASM plugins; a script may call their commands.
+
+## Code mode
+
+Agents work better when they write a short program that calls many commands than when they call one tool at a time
+(programmatic tool calling, "code mode"): the project data stays in the engine, and only the result goes back to the
+model. Code mode builds this on the command registry, so it adds no second API.
+
+- **One tool, `run_code`,** for the command line, MCP, the editor's assistant and the editor's script pane. It takes a
+  JavaScript program and returns its result and the changes it made. The ordinary tools stay for single actions and
+  for clients without code.
+- **A typed API generated from the registry.** Every command is a function (`project.setTerminal({strip, number,
+  points})`) with its help text as a doc comment and its parameters typed from `openecraft_api::params`: kinds,
+  allowed values, ranges and defaults, taken from the enums and the schema registry (2.6), never typed by hand.
+  `find_tools` and `describe_tool` return these signatures, so an agent reads only the ones its task needs.
+- **A sandbox inside the engine.** A JavaScript engine written in Rust that also builds for the browser (one engine;
+  which one is the first decision of the item). The program sees only the commands: no files, no network, no clock
+  beyond the job. A step budget, a memory limit and the job's cancel stop it ([Speed](speed.md#editing-speed)).
+- **One batch.** The whole program is one batch ([2.18](../roadmap/phase-2-object-model.md#2-18)): one recompute,
+  one undo step, the author field naming the program. On request it runs as a **dry run** and returns the diff as a
+  proposal to accept, like an import.
+- **Rights per command.** Each command inside the program is checked as if it were called alone: the invoker's
+  rights, the tool allowlist of the MCP server, and later the rights per operation ([4.11](../roadmap/phase-4-parity/README.md#4-11)).
+  Code mode never widens what its caller may do.
+- **From one run to company automation.** A program the user accepts can be saved as a stored script, registered as
+  a command and shared through the library like any other script.
+
+EPLAN's scripting runs C# inside the program with the rights of the program
+([E-24-013](https://github.com/Wildness7471/OpenECraft/blob/docs/eplan-reference/docs/eplan-reference/24-automation.md)). Here a program
+uses exactly the commands its caller may use, is one undo step, can be previewed first, and runs the same in the
+editor, the command line, MCP and the browser.

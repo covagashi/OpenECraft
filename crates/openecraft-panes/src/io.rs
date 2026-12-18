@@ -4,6 +4,8 @@
 pub use openecraft_ui::io::short_name;
 use openecraft_core::archive::{self, Conversion};
 use openecraft_core::model::Project;
+use openecraft_core::engine::Origin;
+use openecraft_core::store::history::Writer;
 use openecraft_core::store::layout::{self, ProjectFolderStore};
 use openecraft_core::store::ProjectStore as _;
 use openecraft_core::store::split_folder::{self as folder, Tracked};
@@ -121,6 +123,10 @@ impl FileKind for Purpose {
         self == Purpose::Project
     }
 
+    fn start_folder(self) -> Option<String> {
+        openecraft_core::settings::folder(self.default_folder()?)
+    }
+
     fn filter(self) -> (&'static str, &'static [&'static str]) {
         match self {
             Purpose::Project | Purpose::ProjectInWindow | Purpose::Dropped(_) => (tr("OpenECraft project or archive"), &[PROJECT_EXT, "oecz", INDEX_EXT, layout::EXT, "json"]),
@@ -165,6 +171,37 @@ impl FileKind for Purpose {
     }
 }
 
+impl Purpose {
+    /// The default folder of the user its dialog starts in (roadmap F27B.9): projects,
+    /// templates or libraries; none for the other files.
+    pub fn default_folder(self) -> Option<&'static str> {
+        use openecraft_core::settings::{LIBRARIES_FOLDER, PROJECTS_FOLDER, TEMPLATES_FOLDER};
+        match self {
+            Purpose::Project | Purpose::ProjectInWindow | Purpose::Compare | Purpose::Subproject | Purpose::OutputTarget => Some(PROJECTS_FOLDER),
+            Purpose::ProjectTemplate | Purpose::StructureTemplate | Purpose::PageTemplates | Purpose::Forms => Some(TEMPLATES_FOLDER),
+            Purpose::Parts | Purpose::Macros | Purpose::Symbols | Purpose::RuleSets | Purpose::PropertyLibrary => Some(LIBRARIES_FOLDER),
+            _ => None,
+        }
+    }
+}
+
+/// The default folder of projects of the user (roadmap F27B.9): where Save as starts.
+pub fn projects_folder() -> Option<String> {
+    openecraft_core::settings::folder(openecraft_core::settings::PROJECTS_FOLDER)
+}
+
+/// Keeps the project file at `path` as `<path>.bak` before it is saved over, when the
+/// user asked for a backup (`backup`, roadmap F27B.9: auto backup). Returns the backup
+/// written; none without a file there (a new file, the browser).
+pub fn keep_backup(path: &str, backup: bool) -> Result<Option<std::path::PathBuf>, String> {
+    if !backup || !Path::new(path).is_file() {
+        return Ok(None);
+    }
+    let to = std::path::PathBuf::from(format!("{path}.bak"));
+    std::fs::copy(path, &to).map_err(|e| tr_fmt!("Cannot keep the backup {}: {}", to.display(), e))?;
+    Ok(Some(to))
+}
+
 pub type FileIo = openecraft_ui::io::FileIo<Purpose>;
 pub type Loaded = openecraft_ui::io::Loaded<Purpose>;
 
@@ -203,9 +240,19 @@ pub fn install_computer() {
 /// files of the user, the workstation and the company the command line reads too. The
 /// browser has none: there a setting comes from the project or the program default.
 pub fn install_settings() {
-    for note in openecraft_client::places::install_settings() {
+    let notes = openecraft_client::places::install_settings();
+    for note in &notes {
         log::warn!("{note}");
     }
+    *SETTINGS_NOTES.lock().unwrap_or_else(|e| e.into_inner()) = notes;
+}
+
+static SETTINGS_NOTES: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+/// The notes of reading the settings files at start ([`install_settings`]), once: the
+/// editor shows them as a message.
+pub fn take_settings_notes() -> Vec<String> {
+    std::mem::take(&mut *SETTINGS_NOTES.lock().unwrap_or_else(|e| e.into_inner()))
 }
 
 /// Keeps a setting as the user's default for every project: the user's settings file.
@@ -249,6 +296,13 @@ pub struct Opened {
 /// project as they were read, for saving it.
 pub fn open_project(name: &str, bytes: &[u8]) -> Result<Opened, String> {
     open_as(name, bytes, true)
+}
+
+/// The project `name` is a project folder the editor reads beside its window
+/// ([`open_project`] on a job): its files, or its open cache, can take long on a slow disk
+/// or share. In the browser, which has no folders, it is refused at once.
+pub fn reads_beside(name: &str) -> bool {
+    layout::is_manifest(Path::new(name)) && openecraft_ui::io::has_file_system()
 }
 
 /// [`open_project`] (`edit`: a project folder is loaded for its saves) or [`read_project`].
@@ -302,8 +356,8 @@ pub fn open_folder_target(index: &str, files: Vec<(String, Vec<u8>)>, handle: Ha
 
 /// Where Save writes a project the browser opened with a [`Handle`].
 pub enum WebTarget {
-    /// A project file or (`archive`) an archive.
-    File { handle: Handle, archive: bool },
+    /// A project file or (`archive`) an archive, of the file format `format` as it was read.
+    File { handle: Handle, archive: bool, format: u32 },
     /// The folder of a split project: the folder of the index below the picked one
     /// (`dir`: empty or ending in `/`), the name of the index and the files of the
     /// project as they were read or last saved.
@@ -317,12 +371,20 @@ impl WebTarget {
         }
     }
 
+    /// The file format of the file or folder as it was read or last saved (a file: as it was read).
+    pub fn format(&self) -> Option<u32> {
+        match self {
+            WebTarget::File { format, .. } => Some(*format),
+            WebTarget::Folder { index, files, .. } => files.get(index).and_then(|f| openecraft_core::storage::index_format(f)),
+        }
+    }
+
     /// What saving `prj` writes (`archive`: the archive of the project) and, for a
     /// folder, its files after that.
-    pub fn write(&self, prj: &Project, archive: impl FnOnce() -> Vec<u8>) -> Result<(Write, Option<Files>), String> {
+    pub fn write(&self, prj: &Project, archive: impl FnOnce() -> Result<Vec<u8>, String>) -> Result<(Write, Option<Files>), String> {
         match self {
-            WebTarget::File { archive: true, .. } => Ok((Write::File(archive()), None)),
-            WebTarget::File { .. } => Ok((Write::File(prj.to_json().into_bytes()), None)),
+            WebTarget::File { archive: true, .. } => Ok((Write::File(archive()?), None)),
+            WebTarget::File { .. } => Ok((Write::File(prj.checked_json()?.into_bytes()), None)),
             WebTarget::Folder { dir, index, files, .. } => {
                 // A large record keeps the file of its own it has (`storage::split_in`).
                 let mut new = openecraft_core::storage::split_in(prj, &|name| files.contains_key(name))?;
@@ -404,12 +466,20 @@ pub fn folder_files(index: &str, paths: &[String]) -> Vec<usize> {
 /// Writes the project to `path`: a project file, or for an index file the changes
 /// to the folder of a split project (`tracked`: its files as the project was read,
 /// see [`folder::save_tracked`]). Returns the number of files of the folder another
-/// program changed meanwhile: they were kept and are not in `prj`.
-pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>) -> Result<usize, String> {
+/// program changed meanwhile: they were kept and are not in `prj`. A project folder saved
+/// over gives its library revisions to `writer` (`store::history`), as a `save`.
+pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Option<Tracked>, writer: Option<&mut Writer>) -> Result<usize, String> {
     if layout::is_manifest(Path::new(path)) {
         let file = Path::new(path);
+        let mut writer = writer;
+        // Save and Save as are the user's: named `editor` whatever the last step was (the lines
+        // of the steps are written by their commits, with their own front end).
+        if let Some(w) = writer.as_deref_mut() {
+            w.set_origin(Origin::Editor);
+            w.command = "save".into();
+        }
         // A manifest that is not there yet makes a project folder.
-        let saved = ProjectFolderStore::save_to(file, prj)?;
+        let saved = ProjectFolderStore::save_to(file, prj, writer)?;
         Ok(saved.foreign)
     } else if is_split(path) {
         folder::save_tracked(Path::new(path), prj, tracked).map(|saved| saved.foreign)
@@ -418,7 +488,8 @@ pub fn write_project(io: &FileIo, path: &str, prj: &Project, tracked: &mut Optio
         if let Ok(bytes) = std::fs::read(path) {
             openecraft_core::archive::refuse_newer_file(&bytes)?;
         }
-        io.save_to(path, &prj.to_json()).map(|_| 0)
+        keep_backup(path, openecraft_core::settings::auto_backup())?;
+        io.save_to(path, &prj.checked_json()?).map(|_| 0)
     }
 }
 

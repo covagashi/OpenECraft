@@ -41,8 +41,10 @@ impl RibbonUi {
     }
 }
 
-/// Height of a small button; a group is three of them high.
-pub const ROW: f32 = 22.0;
+/// Height of a small button in the density of `ui`; a group is three of them high.
+pub fn row(ui: &egui::Ui) -> f32 {
+    crate::style::ribbon_row(ui.spacing())
+}
 pub const LARGE_W: f32 = 54.0;
 
 /// The title below a group, as wide as the group.

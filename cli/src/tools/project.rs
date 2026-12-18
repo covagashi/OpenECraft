@@ -9,7 +9,7 @@ use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
 
 const DISCARD: Param = optional("discard", Kind::Bool, tr_const!("Discard unsaved changes of the open project"));
-const UPGRADE: Param = optional("upgrade", Kind::Bool, tr_const!("Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak"));
+pub(super) const UPGRADE: Param = optional("upgrade", Kind::Bool, tr_const!("Upgrade a project of an older file format to the current one; the original is kept as <file>.format<N>.bak"));
 
 pub static TOOLS: &[Tool] = &[
     Tool {
@@ -136,6 +136,10 @@ fn new_project(s: &mut Session, a: &Args) -> Result<Value, String> {
     } else {
         Project::new_with_id()
     };
+    // A template opened to be edited keeps its own creator: no one signs it.
+    if !(a.str("template").is_some() && a.flag("edit")) {
+        openecraft_api::sign_new_project(&mut prj);
+    }
     if let Some(name) = a.str("name") {
         prj.info.name = name.into();
     }

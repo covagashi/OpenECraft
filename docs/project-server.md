@@ -188,15 +188,19 @@ As a container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKE
   settings. The server records who created the copy, when, and from which project and
   revision.
 - *File › Settings › On startup* decides what the editor opens when it starts: the
-  start page with local files and server projects, the last project (a server project
+  welcome page without a project, the last project (a server project
   is opened on the server again), the project list of the server or a chosen file or
   server project. Under *Reopen last project*, *Show the page that was open last in the
   reopened project* opens the page shown when the editor ended (a local file, a folder or
-  a server project; desktop only). The choice is also the setting
+  a server project; desktop only). *Open the dialogs again
+  that were open at exit in the reopened project* (`project.reopen_dialogs`) opens the
+  dialogs again that were open when the editor ended: *Settings* on the node shown,
+  *Project properties*, *Section properties*, *Device numbering*, *Renumber pages* and
+  *Project maintenance*. The choice is also the setting
   `project.reopen_last_project`: the user's value counts first, then the choice made
   here, then the workstation and the company, which count only while the user never
   chose here (any click on a choice counts; settings of earlier versions count a choice
-  other than the start page); the level whose value decides is shown under the choice it
+  other than the welcome page); the level whose value decides is shown under the choice it
   makes. When the file or folder of the last project is gone, a warning tells so: without
   unsaved changes the editor starts without a project, or opens the file, link or project
   it starts with; unsaved changes stay open, and Save asks where to keep them. Only a file

@@ -17,3 +17,4 @@ openecraft-aml = { path = "../openecraft-aml" }
 openecraft-dxf = { path = "../openecraft-dxf" }
 openecraft-harness-formats = { path = "../openecraft-harness-formats" }
 openecraft-integration = { path = "../openecraft-integration" }
+openecraft-view = { path = "../openecraft-view" }

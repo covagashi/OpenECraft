@@ -149,8 +149,8 @@ fn group(a: Action) -> u8 {
 fn action_color(a: Action) -> Color32 {
     match a {
         Action::Add => crate::style::ok(),
-        Action::Change => Color32::from_rgb(70, 130, 220),
-        Action::Unchanged => Color32::GRAY,
+        Action::Change => crate::style::changed(),
+        Action::Unchanged => crate::style::neutral(),
         Action::Ambiguous | Action::Missing => crate::style::warning(),
         Action::Delete => crate::style::error(),
     }
@@ -324,19 +324,22 @@ pub struct ImportPreviewOut {
 }
 
 /// Draws the pane.
+#[allow(clippy::too_many_lines)]
 pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: &mut egui::Ui) -> ImportPreviewOut {
     st.refresh(session);
     let mut out = ImportPreviewOut::default();
     let mut apply = false;
     let mut discard = false;
-    ui.horizontal_wrapped(|ui| {
-        if icons::text_button(ui, Icon::FolderOpen, tr("File…")).clicked() {
-            out.open_file = true;
-        }
-        if let Some(src) = &st.source {
-            ui.label(RichText::new(&src.name).strong());
-            ui.weak(src.title());
-        }
+    openecraft_ui::ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            if icons::text_button(ui, Icon::FolderOpen, tr("File…")).clicked() {
+                out.open_file = true;
+            }
+            if let Some(src) = &st.source {
+                ui.label(RichText::new(&src.name).strong());
+                ui.weak(src.title());
+            }
+        });
     });
     let Some(src) = &st.source else {
         ui.weak(tr("Choose a file of another system, e.g. a device list, to see what importing it into the open project would change."));
@@ -345,119 +348,134 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
     let file_name = src.name.clone();
     let whole = st.whole();
     let params = src.params().to_vec();
-    for (p, t) in params.iter().zip(st.texts.iter_mut()) {
-        if super::plugins_ui::param_row(ui, p, t) {
-            st.dirty = true;
-        }
+    if !params.is_empty() || !whole {
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            for (p, t) in params.iter().zip(st.texts.iter_mut()) {
+                if super::plugins_ui::param_row(ui, p, t) {
+                    st.dirty = true;
+                }
+            }
+            if !whole {
+                scheme_bar(session, st, ui, &mut out);
+            }
+        });
+        ui.add_space(6.0);
     }
-    if !whole {
-        scheme_bar(session, st, ui, &mut out);
-    }
-    ui.separator();
-    match &st.proposal {
+    egui::Panel::bottom("import_preview_footer").frame(egui::Frame::NONE).show(ui, |ui| {
+        ui.add_space(4.0);
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                let n = st.checked.len();
+                apply = if whole {
+                    ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import all ({})", n))).on_hover_text(tr("Imports the file into the open project as one step that can be undone")).clicked()
+                } else {
+                    ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import selected ({})", n)))
+                        .on_hover_text(tr("Imports the ticked rows into the open project as one step that can be undone"))
+                        .clicked()
+                };
+                discard = ui.button(tr("Discard")).clicked();
+            });
+        });
+    });
+    egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| match &st.proposal {
         None => {}
         Some(Err(e)) => {
             ui.colored_label(crate::style::error(), tr_fmt!("{} cannot be read: {}", file_name, e));
         }
         Some(Ok(p)) => {
-            ui.label(tr_fmt!(
-                "System {}: {} new, {} changed, {} unchanged, {} ambiguous",
-                p.system,
-                p.count(Action::Add),
-                p.count(Action::Change),
-                p.count(Action::Unchanged),
-                p.count(Action::Ambiguous)
-            ));
-            if !p.columns.is_empty() {
-                ui.horizontal_wrapped(|ui| {
-                    for c in p.columns.iter().filter(|c| c.status != Status::Ignored) {
-                        let (color, hover) = match c.status {
-                            Status::Found => (crate::style::ok(), tr("Found in the file")),
-                            _ => (crate::style::warning(), tr("The file has no column of this name")),
-                        };
-                        ui.label(RichText::new(tr_fmt!("{} from {}", field_title(&c.field), c.column)).color(color)).on_hover_text(hover);
-                    }
-                });
-                let ignored: Vec<&str> = p.columns.iter().filter(|c| c.status == Status::Ignored).map(|c| c.column.as_str()).collect();
-                if !ignored.is_empty() {
-                    ui.weak(tr_fmt!("Columns not imported: {}", ignored.join(", ")));
-                }
-            }
-            if p.count(Action::Missing) + p.count(Action::Delete) > 0 {
-                ui.label(tr_fmt!("{} devices of the system are no longer in the file", p.count(Action::Missing) + p.count(Action::Delete)));
-            }
-            if !p.ignored.is_empty() {
-                ui.weak(tr_fmt!("Columns not imported: {}", p.ignored.iter().cloned().collect::<Vec<_>>().join(", ")));
-            }
-            for note in &p.left_out {
-                ui.weak(tr_fmt!("Not imported: {}", note));
-            }
-            for note in &p.notes {
-                ui.weak(note);
-            }
-            if p.whole {
-                ui.weak(tr("The file is imported as a whole: the rows show what changes."));
-            }
-            ui.horizontal(|ui| {
-                if !p.whole && ui.small_button(tr("All")).clicked() {
-                    st.checked = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
-                }
-                if !p.whole && ui.small_button(tr("None")).clicked() {
-                    st.checked.clear();
-                }
-                ui.checkbox(&mut st.show_unchanged, tr("Show unchanged"));
-                ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(160.0));
-            });
-            let filter = st.filter.trim().to_lowercase();
-            let mut rows: Vec<&Row> = p
-                .rows
-                .iter()
-                .filter(|r| st.show_unchanged || r.action != Action::Unchanged || r.records_key)
-                .filter(|r| filter.is_empty() || r.key.to_lowercase().contains(&filter) || r.foreign.to_lowercase().contains(&filter))
-                .collect();
-            // Grouped by what happens to them, in the order of the file within a group.
-            rows.sort_by_key(|r| group(r.action));
-            egui::ScrollArea::vertical().auto_shrink([false, false]).max_height(ui.available_height() - 32.0).show(ui, |ui| {
-                egui::Grid::new("import_preview_rows").striped(true).num_columns(4).show(ui, |ui| {
-                    for r in rows {
-                        let mut on = st.checked.contains(&r.key);
-                        if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).changed() {
-                            if on {
-                                st.checked.insert(r.key.clone());
-                            } else {
-                                st.checked.remove(&r.key);
-                            }
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                ui.label(tr_fmt!(
+                    "System {}: {} new, {} changed, {} unchanged, {} ambiguous",
+                    p.system,
+                    p.count(Action::Add),
+                    p.count(Action::Change),
+                    p.count(Action::Unchanged),
+                    p.count(Action::Ambiguous)
+                ));
+                if !p.columns.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        for c in p.columns.iter().filter(|c| c.status != Status::Ignored) {
+                            let (color, hover) = match c.status {
+                                Status::Found => (crate::style::ok(), tr("Found in the file")),
+                                _ => (crate::style::warning(), tr("The file has no column of this name")),
+                            };
+                            ui.label(RichText::new(tr_fmt!("{} from {}", field_title(&c.field), c.column)).color(color)).on_hover_text(hover);
                         }
-                        ui.label(RichText::new(action_title(r.action)).color(action_color(r.action)));
-                        let key = if p.whole { format!("{} {}", kind_title(r.kind), r.key) } else { r.key.clone() };
-                        ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
-                        ui.vertical(|ui| {
-                            for c in &r.changes {
-                                let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
-                                ui.label(tr_fmt!("{}: {} becomes {}", field_title(&c.field), old, c.new));
-                            }
-                            if !r.reason.is_empty() {
-                                ui.weak(&r.reason);
-                            } else if r.records_key {
-                                ui.weak(tr_fmt!("Remembers the ID {}", r.foreign));
-                            }
-                        });
-                        ui.end_row();
+                    });
+                    let ignored: Vec<&str> = p.columns.iter().filter(|c| c.status == Status::Ignored).map(|c| c.column.as_str()).collect();
+                    if !ignored.is_empty() {
+                        ui.weak(tr_fmt!("Columns not imported: {}", ignored.join(", ")));
                     }
+                }
+                if p.count(Action::Missing) + p.count(Action::Delete) > 0 {
+                    ui.label(tr_fmt!("{} devices of the system are no longer in the file", p.count(Action::Missing) + p.count(Action::Delete)));
+                }
+                if !p.ignored.is_empty() {
+                    ui.weak(tr_fmt!("Columns not imported: {}", p.ignored.iter().cloned().collect::<Vec<_>>().join(", ")));
+                }
+                for note in &p.left_out {
+                    ui.weak(tr_fmt!("Not imported: {}", note));
+                }
+                for note in &p.notes {
+                    ui.weak(note);
+                }
+                if p.whole {
+                    ui.weak(tr("The file is imported as a whole: the rows show what changes."));
+                }
+                ui.horizontal_wrapped(|ui| {
+                    if !p.whole && ui.small_button(tr("All")).clicked() {
+                        st.checked = p.rows.iter().filter(|r| selectable(r)).map(|r| r.key.clone()).collect();
+                    }
+                    if !p.whole && ui.small_button(tr("None")).clicked() {
+                        st.checked.clear();
+                    }
+                    ui.checkbox(&mut st.show_unchanged, tr("Show unchanged"));
+                    ui.add(egui::TextEdit::singleline(&mut st.filter).hint_text(tr("Filter")).desired_width(160.0));
+                });
+                let filter = st.filter.trim().to_lowercase();
+                let mut rows: Vec<&Row> = p
+                    .rows
+                    .iter()
+                    .filter(|r| st.show_unchanged || r.action != Action::Unchanged || r.records_key)
+                    .filter(|r| filter.is_empty() || r.key.to_lowercase().contains(&filter) || r.foreign.to_lowercase().contains(&filter))
+                    .collect();
+                // Grouped by what happens to them, in the order of the file within a group.
+                rows.sort_by_key(|r| group(r.action));
+                egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
+                    egui::Grid::new("import_preview_rows").striped(true).num_columns(4).spacing([10.0, 4.0]).show(ui, |ui| {
+                        for h in ["", tr("Status"), tr("Object"), tr("Changes")] {
+                            ui.label(RichText::new(h).strong());
+                        }
+                        ui.end_row();
+                        for r in rows {
+                            let mut on = st.checked.contains(&r.key);
+                            if ui.add_enabled(selectable(r) && !p.whole, egui::Checkbox::without_text(&mut on)).changed() {
+                                if on {
+                                    st.checked.insert(r.key.clone());
+                                } else {
+                                    st.checked.remove(&r.key);
+                                }
+                            }
+                            ui.label(RichText::new(action_title(r.action)).color(action_color(r.action)));
+                            let key = if p.whole { format!("{} {}", kind_title(r.kind), r.key) } else { r.key.clone() };
+                            ui.label(key).on_hover_text(if r.foreign.is_empty() { String::new() } else { tr_fmt!("ID {}", r.foreign) });
+                            ui.vertical(|ui| {
+                                for c in &r.changes {
+                                    let old = if c.old.is_empty() { "-" } else { c.old.as_str() };
+                                    ui.label(tr_fmt!("{}: {} becomes {}", field_title(&c.field), old, c.new));
+                                }
+                                if !r.reason.is_empty() {
+                                    ui.weak(&r.reason);
+                                } else if r.records_key {
+                                    ui.weak(tr_fmt!("Remembers the ID {}", r.foreign));
+                                }
+                            });
+                            ui.end_row();
+                        }
+                    });
                 });
             });
         }
-    }
-    ui.horizontal(|ui| {
-        let n = st.checked.len();
-        apply = if whole {
-            ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import all ({})", n))).on_hover_text(tr("Imports the file into the open project as one step that can be undone")).clicked()
-        } else {
-            ui.add_enabled(n > 0, egui::Button::new(tr_fmt!("Import selected ({})", n)))
-                .on_hover_text(tr("Imports the ticked rows into the open project as one step that can be undone"))
-                .clicked()
-        };
-        discard = ui.button(tr("Discard")).clicked();
     });
     if apply {
         match st.apply(session) {
@@ -475,7 +493,7 @@ pub fn import_preview_pane(session: &mut Session, st: &mut ImportPreviewUi, ui: 
 fn scheme_bar(session: &mut Session, st: &mut ImportPreviewUi, ui: &mut egui::Ui, out: &mut ImportPreviewOut) {
     let mut chosen = None;
     let mut edit = false;
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.label(tr("Import scheme"));
         let shown = if st.scheme.is_empty() { tr("(none: columns tag, id, description, part)").to_string() } else { st.scheme.clone() };
         egui::ComboBox::from_id_salt("import_scheme").selected_text(shown).width(220.0).show_ui(ui, |ui| {
@@ -561,8 +579,9 @@ fn column_row(ui: &mut egui::Ui, id: &str, title: &str, c: &mut ColumnMap, colum
 /// The editor of an import scheme; `stored`: the project has a scheme of its name.
 fn scheme_editor(ui: &mut egui::Ui, s: &mut ImportScheme, columns: &[String], stored: bool) -> Option<SchemeClick> {
     let mut click = None;
-    egui::Frame::group(ui.style()).show(ui, |ui| {
-        egui::Grid::new("import_scheme_editor").num_columns(3).show(ui, |ui| {
+    openecraft_ui::ui_kit::hairline(ui);
+    egui::ScrollArea::horizontal().id_salt("import_scheme_editor_scroll").auto_shrink([false, true]).show(ui, |ui| {
+        egui::Grid::new("import_scheme_editor").num_columns(3).spacing([10.0, 4.0]).show(ui, |ui| {
             ui.label(tr("Name"));
             ui.add(egui::TextEdit::singleline(&mut s.name).desired_width(160.0));
             ui.end_row();
@@ -583,17 +602,17 @@ fn scheme_editor(ui: &mut egui::Ui, s: &mut ImportScheme, columns: &[String], st
             });
             ui.end_row();
         });
-        ui.horizontal(|ui| {
-            if ui.button(tr("Save scheme")).clicked() {
-                click = Some(SchemeClick::Save);
-            }
-            if stored && ui.button(tr("Delete scheme")).clicked() {
-                click = Some(SchemeClick::Remove);
-            }
-            if ui.button(tr("Close")).clicked() {
-                click = Some(SchemeClick::Close);
-            }
-        });
+    });
+    ui.horizontal_wrapped(|ui| {
+        if ui.button(tr("Save scheme")).clicked() {
+            click = Some(SchemeClick::Save);
+        }
+        if stored && ui.button(tr("Delete scheme")).clicked() {
+            click = Some(SchemeClick::Remove);
+        }
+        if ui.button(tr("Close")).clicked() {
+            click = Some(SchemeClick::Close);
+        }
     });
     click
 }

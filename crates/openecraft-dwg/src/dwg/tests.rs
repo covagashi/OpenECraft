@@ -233,6 +233,16 @@ fn pages_as_a_drawing_of_autocad_2004() {
     assert_eq!((back.header.insertion_units, back.header.measurement), (4, 1));
     let r12 = DxfReader::from_reader(Cursor::new(openecraft_core::dxf::pages_dxf_with(&demo, &an, &pages, true).into_bytes())).unwrap().read().unwrap();
     assert_eq!(back.model_space_entities().count(), r12.model_space_entities().count());
+    // #1023: the layer of the hidden attributes is off, texts start on their baseline.
+    let off = |doc: &CadDocument| doc.layers.iter().filter(|l| l.is_off()).map(|l| l.name.clone()).collect::<Vec<_>>();
+    assert_eq!(off(&back), [openecraft_core::dxf::HIDDEN_LAYER]);
+    let shifted = |doc: &CadDocument| doc.entities().filter(|e| match e {
+        EntityType::Insert(i) => i.attributes.iter().any(|a| a.insertion_point.distance(&a.alignment_point) > 0.5),
+        EntityType::Text(t) => t.alignment_point.is_some_and(|p| t.insertion_point.distance(&p) > 0.5),
+        _ => false,
+    }).count();
+    assert!(shifted(&r12) > 20);
+    assert_eq!(shifted(&back), shifted(&r12));
     // OpenECraft's layers, line types and text style, used by every text.
     assert!(back.layers.contains("OEC_WIRES") && back.line_types.contains("DASHED"));
     assert!(back.text_styles.get(openecraft_core::dxf::TEXT_STYLE).is_some_and(|s| s.font_file == "arial.ttf"));
@@ -244,6 +254,8 @@ fn pages_as_a_drawing_of_autocad_2004() {
     // The DWG is the same drawing.
     let dwg = DwgReader::from_stream(Cursor::new(pages_dwg_with(&demo, &an, &pages, true).unwrap())).read().unwrap();
     assert_eq!(dwg.model_space_entities().count(), back.model_space_entities().count());
+    assert_eq!((off(&dwg), shifted(&dwg)), (off(&back), shifted(&back)));
+    assert_eq!(off(&sheets(&demo, &an, &pages, true).unwrap()), off(&back));
     assert!(dwg.text_styles.get(openecraft_core::dxf::TEXT_STYLE).is_some());
     // Sheets have the text style too.
     assert!(sheets(&demo, &an, &pages, true).unwrap().text_styles.get(openecraft_core::dxf::TEXT_STYLE).is_some());

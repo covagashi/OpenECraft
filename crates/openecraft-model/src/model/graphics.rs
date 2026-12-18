@@ -18,6 +18,10 @@ pub struct Layer {
     /// Line type of shapes and dimensions that are not dashed themselves.
     #[serde(skip_serializing_if = "LineType::is_solid")]
     pub line_type: LineType,
+    /// An entry of the line-type table ([`LineTypeDef`]) that replaces `line_type`, which
+    /// then holds the nearest of the three older versions draw; empty = `line_type`.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub line_type_name: String,
     /// Line weight in mm of shapes that have none of their own; 0 = the normal one.
     #[serde(skip_serializing_if = "is_zero")]
     pub weight: f32,
@@ -59,6 +63,63 @@ impl LineType {
     pub fn is_solid(&self) -> bool {
         *self == LineType::Solid
     }
+
+    /// The name of its entry of the built-in line types.
+    pub fn name(self) -> &'static str {
+        match self {
+            LineType::Solid => "solid",
+            LineType::Dashed => "dashed",
+            LineType::DashDot => "dash_dot",
+        }
+    }
+}
+
+/// How the pattern of a line type lies on an outline of straight segments (curves always
+/// run it on along the whole curve).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Projection {
+    /// Anew at every corner, so that each segment starts with the pattern.
+    #[default]
+    Segment,
+    /// On along the whole outline, across its corners.
+    Continuous,
+}
+
+impl Projection {
+    pub const ALL: [Projection; 2] = [Projection::Segment, Projection::Continuous];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Projection::Segment => "segment",
+            Projection::Continuous => "continuous",
+        }
+    }
+
+    fn is_segment(&self) -> bool {
+        *self == Projection::Segment
+    }
+}
+
+/// An entry of the line-type table of a project: a pattern of strokes and gaps, the
+/// length it is drawn at, the colour of its lines and how it lies on an outline.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LineTypeDef {
+    pub name: String,
+    /// One pattern in mm: above 0 a stroke, below 0 a gap, 0 a dot; without a gap the
+    /// line is solid.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub pattern: Vec<f32>,
+    /// Length in mm one pattern is stretched to; 0 = the sum of `pattern`.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub length: f32,
+    /// AutoCAD colour index (1 to 255) of the lines that have no colour of their own;
+    /// 0 = the colour of the layer.
+    #[serde(skip_serializing_if = "is_zero_u8")]
+    pub color_index: u8,
+    #[serde(skip_serializing_if = "Projection::is_segment")]
+    pub projection: Projection,
 }
 
 /// Layer that new items of each kind land on (empty = the default layer); the editor's

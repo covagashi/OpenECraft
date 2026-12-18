@@ -4,12 +4,13 @@ use cadmpeg_ir::transform::Transform;
 use cadmpeg_ir::geometry::CurveGeometry;
 use cadmpeg_ir::math::{Point3 as IrPoint, Vector3 as IrVector};
 use cadmpeg_ir::CadIr;
-use monstertruck_io::cadmpeg::{to_bodies, ImportedBody, ImportedSheet};
+use monstertruck_io::cadmpeg::{to_bodies, ImportedBody};
 use monstertruck_meshing::prelude::*;
+use openecraft_parts::import3d::ImportOptions;
 use openecraft_parts::Mesh3d;
 use std::collections::{HashMap, HashSet};
 
-use super::{body_shells, mesh_shells};
+use super::{body_shells, mesh_shells_with, Missing, Placed};
 
 fn matrix(t: &Transform) -> Matrix4 {
     let r = &t.rows;
@@ -18,9 +19,11 @@ fn matrix(t: &Transform) -> Matrix4 {
     )
 }
 
-/// The number of a STEP entity reference (`#123`, also at the end of an id).
+/// The number of a STEP entity reference (`#123`, also in an id, where the body of one shell
+/// of several is `#123-shell-124`).
 fn entity(reference: &str) -> Option<u64> {
-    reference.rsplit_once('#').and_then(|(_, n)| n.parse().ok())
+    let (_, n) = reference.rsplit_once('#')?;
+    n.split('-').next()?.parse().ok()
 }
 
 /// The entities of a STEP file by number: the type (empty for a complex entity) and
@@ -132,11 +135,13 @@ fn representation_links(entities: &Entities) -> HashMap<u64, Vec<u64>> {
     out
 }
 
-/// All shells of the solids and surface models with their placement: once per use
+/// All shells of the solids and surface models with their placements: one per use
 /// in the assembly structure; bodies of no product where they are. Uses of a product
-/// whose name `skip` accepts are left out with everything below them. `links` gives a
-/// product the solids the decoder left without one ([`representation_links`]).
-fn placed_shells(ir: &CadIr, links: &HashMap<u64, Vec<u64>>, skip: &dyn Fn(&str) -> bool) -> Result<Vec<(ImportedSheet, Matrix4)>, String> {
+/// whose name `skip` accepts are left out with everything below them. A product
+/// the decoder left without solids gets those of [`representation_links`]. Also gives the
+/// number of faces the file lists that are in none of the shells.
+fn placed_shells(ir: &CadIr, entities: &Entities, skip: &dyn Fn(&str) -> bool) -> Result<(Vec<Placed>, usize), String> {
+    let links = representation_links(entities);
     let mut uses: HashMap<_, Vec<Matrix4>> = HashMap::new();
     let mut left_out = HashSet::new();
     let owned: HashSet<_> = ir.model.product_definitions.iter().flat_map(|p| &p.bodies).collect();
@@ -182,14 +187,44 @@ fn placed_shells(ir: &CadIr, links: &HashMap<u64, Vec<u64>>, skip: &dyn Fn(&str)
             }
         }
     }
+    let keep = |b: &Body| uses.contains_key(&b.id) || !left_out.contains(&b.id);
+    let skipped = ir.model.bodies.iter().filter(|b| !keep(b)).filter_map(|b| entity(b.id.as_str())).collect();
     let mut out = Vec::new();
-    for (body, imported) in convert(ir, &|b| uses.contains_key(&b.id) || !left_out.contains(&b.id))? {
+    let mut read: HashMap<u64, usize> = HashMap::new();
+    for (body, imported) in convert(ir, &keep)? {
         let placements = uses.get(&body.id).cloned().unwrap_or_else(|| vec![Matrix4::identity()]);
         for shell in body_shells(imported) {
-            out.extend(placements.iter().map(|&m| (shell.clone(), m)));
+            if let Some(id) = entity(body.id.as_str()) {
+                *read.entry(id).or_default() += shell.faces.len();
+            }
+            out.push((shell, placements.clone()));
         }
     }
-    Ok(out)
+    Ok((out, missing_faces(entities, &read, &skipped)))
+}
+
+/// How many faces the bodies of the file list that are not among those `read` of each. The
+/// decoder and the conversion leave out bodies and faces without an error.
+fn missing_faces(entities: &Entities, read: &HashMap<u64, usize>, skipped: &HashSet<u64>) -> usize {
+    let kinds = ["MANIFOLD_SOLID_BREP", "BREP_WITH_VOIDS", "SHELL_BASED_SURFACE_MODEL"];
+    let mut bodies: Vec<u64> = kinds.into_iter().flat_map(|kind| of_kind(entities, kind)).map(|(id, _)| id).filter(|id| !skipped.contains(id)).collect();
+    // A second body of the same shells is not decoded: count each shell with the body read.
+    bodies.sort_by_key(|id| (!read.contains_key(id), *id));
+    let mut seen = HashSet::new();
+    bodies.into_iter().map(|id| listed_faces(entities, id, &mut seen).saturating_sub(read.get(&id).copied().unwrap_or(0))).sum()
+}
+
+/// How many faces the shells of a body list that are not `seen` yet.
+fn listed_faces(entities: &Entities, body: u64, seen: &mut HashSet<u64>) -> usize {
+    let (mut pending, mut count) = (vec![body], 0);
+    while let Some(id) = pending.pop() {
+        let Some((kind, refs)) = entities.get(&id).filter(|_| seen.insert(id)) else { continue };
+        match kind.as_str() {
+            "CLOSED_SHELL" | "OPEN_SHELL" => count += refs.len(),
+            _ => pending.extend(refs),
+        }
+    }
+    count
 }
 
 /// Converts the bodies `keep` accepts. A body `cadmpeg` cannot convert (e.g. a
@@ -270,7 +305,7 @@ fn fill_arc_ranges(ir: &mut CadIr) {
 
 /// Reads a STEP file into a mesh in mm without the products whose name `skip` accepts
 /// (and everything they are assembled from), e.g. the keep-out bodies of an enclosure.
-pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool) -> Result<Mesh3d, String> {
+pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool, options: &ImportOptions) -> Result<(Mesh3d, Missing), String> {
     let mut ir = monstertruck_io::cadmpeg::step::decode_to_ir(&mut std::io::Cursor::new(bytes))
         .map_err(|e| format!("not a readable STEP file: {e}"))?;
     ir.model.bodies.retain(|b| matches!(b.kind, BodyKind::Solid | BodyKind::Sheet));
@@ -286,9 +321,14 @@ pub(super) fn read(bytes: &[u8], skip: &dyn Fn(&str) -> bool) -> Result<Mesh3d, 
             occurrence.transform = occurrence.transform.try_inverse_affine().unwrap_or(occurrence.transform);
         }
     }
-    // cadmpeg converts lengths to millimetres while decoding.
-    let links = representation_links(&entities);
-    mesh_shells(&placed_shells(&ir, &links, skip)?, 1.0)
+    let (shells, left_out) = placed_shells(&ir, &entities, skip)?;
+    // cadmpeg converts lengths to millimetres while decoding; it reads a file without a
+    // length unit in millimetres: in the unit of the settings, scaled before the mesh
+    // merges its corners, which are compared in millimetres.
+    let unitless = !String::from_utf8_lossy(bytes).contains("LENGTH_UNIT");
+    let unit = if unitless { options.unit.mm() } else { 1.0 };
+    let (mesh, missing) = mesh_shells_with(&shells, unit, &[], options.tessellation.factor())?;
+    Ok((mesh, Missing { faces: left_out + missing, ..Default::default() }))
 }
 
 

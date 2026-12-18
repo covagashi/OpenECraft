@@ -206,13 +206,13 @@ fn saved_windows_are_read_and_tidied() {
 }
 
 #[test]
-fn the_start_page_of_earlier_versions_leaves_the_windows() {
+fn the_welcome_page_stays_in_its_window() {
     let mut main = default_tree_for(Workspace::Schematic);
     let mut w = PaneWindows::default();
     let a = w.open(&mut main, Pane::Tool(ToolPane::Reports)).unwrap();
     dock::show(&mut w.get_mut(a).unwrap().tree, Pane::Tool(ToolPane::Start));
     let read = PaneWindows::from_json(&w.to_json(), &main);
-    assert_eq!(read.panes(), vec![Pane::Tool(ToolPane::Reports)], "File › Start took its place");
+    assert_eq!(read.panes(), vec![Pane::Tool(ToolPane::Reports), Pane::Tool(ToolPane::Start)]);
 }
 
 #[test]

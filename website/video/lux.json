@@ -1,0 +1,7 @@
+{
+  "hook": "Is this office bright enough?",
+  "map": "Open E Craft calculates the light in the room, and colours the plan with it.",
+  "result": "Required: 500 lux. Reached: 613, on average.",
+  "move": "Move a lamp, and the map follows.",
+  "end": "Open E Craft. Free, open source, and it runs in your browser."
+}

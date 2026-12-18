@@ -112,6 +112,7 @@ pub fn rows_in(prj: &Project, nl: &Netlist, open: &Netlist, kind: TableKind, uni
     let mut out = rows(prj, nl, open, kind);
     let cols = property_columns(prj, kind, units);
     if !cols.is_empty() {
+        let _kept = (kind == TableKind::Devices).then(|| properties::keep_device_symbols(prj));
         for r in &mut out {
             let obj = object_of(prj, kind, &r.key);
             r.cells.extend(cols.iter().map(|c| obj.as_ref().map(|o| property_cell(prj, o, c)).unwrap_or_default()));

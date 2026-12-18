@@ -63,6 +63,34 @@ impl PartFilter {
     }
 }
 
+/// The category tree of the part browser (roadmap F27B.9): the categories named in it
+/// come first, in its order, on every level of the part tree (top group, manufacturer or
+/// supplier, product group, subgroup); the others follow in their own order. Written one
+/// category a line or separated by `;`, compared without regard to case.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct CategoryOrder(Vec<String>);
+
+impl CategoryOrder {
+    pub fn parse(text: &str) -> CategoryOrder {
+        CategoryOrder(text.split([';', '\n']).map(|c| c.trim().to_lowercase()).filter(|c| !c.is_empty()).collect())
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// The place of a category known by any of `names` (its stored and its shown name):
+    /// the first entry naming it, after all entries for one not named.
+    pub fn rank(&self, names: &[&str]) -> usize {
+        // Asked for every part in every frame: without a tree nothing is compared.
+        if self.0.is_empty() {
+            return 0;
+        }
+        let names: Vec<String> = names.iter().map(|n| n.trim().to_lowercase()).collect();
+        self.0.iter().position(|c| names.contains(c)).unwrap_or(self.0.len())
+    }
+}
+
 /// Where an enclosure part is mounted (filter of the new enclosure dialog).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum EnclosureMounting {

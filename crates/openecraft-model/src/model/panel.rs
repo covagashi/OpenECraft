@@ -2165,7 +2165,10 @@ impl Align {
 impl ElectrodeKind {
     pub const ALL: [ElectrodeKind; 3] = [ElectrodeKind::Foundation, ElectrodeKind::Ring, ElectrodeKind::Rod];
 
-    pub fn key(&self) -> &'static str {
+    /// The keys of all kinds, for parameters of commands.
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(ElectrodeKind);
+
+    pub const fn key(&self) -> &'static str {
         match self {
             ElectrodeKind::Foundation => "foundation",
             ElectrodeKind::Ring => "ring",

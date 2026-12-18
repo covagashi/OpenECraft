@@ -29,6 +29,24 @@ export const REPORT = [409, 282];
 // The colours of the simulation: live, the return path, working, actuated.
 export const [RED, BLUE, ORANGE, GREEN] = [[214, 48, 49], [38, 110, 214], [232, 150, 0], [30, 150, 70]];
 
+// The examples of the start page that are below its edge: where the bar of the list is
+// dragged to, from its top, and the pixel of the title then (the start page as the
+// recorders leave it, above a project).
+const EXAMPLES = { 5: [0, 637], 6: [260, 174], 7: [260, 247], 8: [260, 320], 9: [260, 392], 10: [260, 466], 11: [260, 554], 12: [350, 340], 13: [350, 428], 14: [440, 199], 15: [440, 361], 16: [440, 464], 17: [440, 583], 19: [600, 173] };
+export async function openExample({ click, move, drag, sleep }, level, wait = 4500) {
+    const [to, y] = EXAMPLES[level];
+    if (to) {
+        // The bar is only there once the pointer has been beside it.
+        await move(1100, 400, 300);
+        await move(1262, 130, 400);
+        await sleep(600);
+        await drag(1262, 130, 1262, to, "left", 900);
+        await sleep(700);
+    }
+    await click(860, y, 300);
+    await sleep(wait);
+}
+
 // The helpers of a video, from what record.mjs gives its steps.
 export function walk(api) {
     const { click, move, sleep, count, log, lengths } = api;

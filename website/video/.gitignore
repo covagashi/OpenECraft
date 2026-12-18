@@ -8,6 +8,8 @@ cues.json
 short.mjs
 # The pieces a video over 10 MB is uploaded in.
 parts/
+# Finished videos with their titles and descriptions, before they are uploaded.
+takes/
 audio/
 audio-*/
 edge-profile*/

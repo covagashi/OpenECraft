@@ -25,7 +25,7 @@ pub struct PreplanningUi {
 
 pub fn state_color(s: State) -> Color32 {
     match s {
-        State::Planned => Color32::GRAY,
+        State::Planned => crate::style::neutral(),
         State::Engineered => crate::style::ok(),
         State::PartDiffers => crate::style::warning(),
     }
@@ -67,40 +67,41 @@ pub fn preplanning_pane(session: &mut Session, plugins: &Plugins, st: &mut Prepl
     let mut pre = session.prj.preplanning.clone();
     let mut edited = Edited::default();
     ui.scope(|ui| {
-        ui.horizontal_wrapped(|ui| {
-            if icons::text_button(ui, Icon::Plus, tr("Segment")).on_hover_text(tr("At the top level")).clicked() {
-                actions.push(Action::AddSegment(None));
-            }
-            let sel = st.selected.filter(|id| pp::segment(&session.prj, *id).is_some());
-            if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Sub-segment"))).inner.clicked() {
-                actions.extend(sel.map(|p| Action::AddSegment(Some(p))));
-            }
-            if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Remove segment"))).inner.on_hover_text(tr("With everything below it")).clicked() {
-                actions.extend(sel.map(Action::RemoveSegment));
-            }
-            ui.separator();
-            out.import = ui.button(tr("Import CSV / Excel…")).clicked();
-            if ui.button(tr("Export CSV…")).clicked() {
-                export = Some(false);
-            }
-            if ui.button(tr("Export Excel…")).clicked() {
-                export = Some(true);
-            }
-            if ui.button(tr("Generate pages")).on_hover_text(tr("A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)")).clicked() {
-                actions.push(Action::Generate(sel));
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                if icons::text_button(ui, Icon::Plus, tr("Segment")).on_hover_text(tr("At the top level")).clicked() {
+                    actions.push(Action::AddSegment(None));
+                }
+                let sel = st.selected.filter(|id| pp::segment(&session.prj, *id).is_some());
+                if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Plus, tr("Sub-segment"))).inner.clicked() {
+                    actions.extend(sel.map(|p| Action::AddSegment(Some(p))));
+                }
+                if ui.add_enabled_ui(sel.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Remove segment"))).inner.on_hover_text(tr("With everything below it")).clicked() {
+                    actions.extend(sel.map(Action::RemoveSegment));
+                }
+                ui.separator();
+                out.import = ui.button(tr("Import CSV / Excel…")).clicked();
+                if ui.button(tr("Export CSV…")).clicked() {
+                    export = Some(false);
+                }
+                if ui.button(tr("Export Excel…")).clicked() {
+                    export = Some(true);
+                }
+                if ui.button(tr("Generate pages")).on_hover_text(tr("A schematic page per planned device with a page macro that is not in the schematic yet (selected segment, otherwise all)")).clicked() {
+                    actions.push(Action::Generate(sel));
+                }
+            });
+            if !st.message.is_empty() {
+                ui.weak(&st.message);
             }
         });
-        if !st.message.is_empty() {
-            ui.weak(&st.message);
-        }
-        ui.separator();
-        ui.horizontal_top(|ui| {
-            ui.vertical(|ui| {
-                ui.set_width(220.0);
-                preplanning_tree(session, st, ui);
+        egui::Panel::left("preplanning_tree").resizable(true).default_size(220.0).min_size(140.0).frame(egui::Frame::NONE.inner_margin(egui::Margin { right: 6, ..Default::default() })).show(ui, |ui| {
+            openecraft_ui::ui_kit::card(ui, |ui| preplanning_tree(session, st, ui));
+        });
+        egui::CentralPanel::default().frame(egui::Frame::NONE.inner_margin(egui::Margin { left: 6, ..Default::default() })).show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("pp_detail").auto_shrink([false, false]).show(ui, |ui| {
+                preplanning_segment(session, st, macros, &mut pre, &mut edited, &mut actions, ui);
             });
-            ui.separator();
-            ui.vertical(|ui| preplanning_segment(session, st, macros, &mut pre, &mut edited, &mut actions, ui));
         });
     });
     match export {
@@ -286,8 +287,8 @@ fn generate(session: &mut Session, macros: &MacroLibrary, root: Option<u64>) -> 
 }
 
 pub fn preplanning_tree(session: &Session, st: &mut PreplanningUi, ui: &mut egui::Ui) {
-    ui.label(RichText::new(tr("Segments")).strong());
-    egui::ScrollArea::vertical().id_salt("pp_tree").max_height(400.0).show(ui, |ui| {
+    openecraft_ui::ui_kit::card_header(ui, tr("Segments"));
+    egui::ScrollArea::vertical().id_salt("pp_tree").auto_shrink([false, false]).show(ui, |ui| {
         let rows: Vec<(usize, u64, String, f32, usize)> =
             pp::tree(&session.prj).into_iter().map(|(d, s)| (d, s.id, s.name.clone(), pp::power(&session.prj, s.id), s.devices.len())).collect();
         if rows.is_empty() {
@@ -338,98 +339,105 @@ pub fn preplanning_segment(session: &Session, st: &mut PreplanningUi, macros: &M
         .unwrap_or_default();
     let (inh_f, inh_l) = pp::structure(prj, id);
     let templates: Vec<String> = prj.preplanning.templates.iter().map(|t| t.name.clone()).collect();
-    ui.label(RichText::new(pp::path(prj, id)).strong());
     let editable = exact(prj, id);
+    // Outside of what is greyed out, so the reason stays legible.
     if let Err(e) = &editable {
         ui.colored_label(crate::style::warning(), e);
     }
     let Some(s) = pre.segments.iter_mut().find(|s| s.id == id) else { return };
     ui.add_enabled_ui(editable.is_ok(), |ui| {
-        egui::Grid::new("pp_seg").num_columns(2).show(ui, |ui| {
-            ui.label(tr("Name"));
-            if let Some(t) = edited.text(typed_text(ui, ("pp_name", id), &s.name, trimmed, "", 200.0)) {
-                let t = trimmed(&t);
-                if !t.is_empty() && !t.contains(pp::PATH_SEP) {
-                    s.name = t;
-                }
-            }
-            ui.end_row();
-            ui.label(tr("Description"));
-            if let Some(t) = edited.text(typed_text(ui, ("pp_description", id), &s.description, trimmed, "", 200.0)) {
-                s.description = trimmed(&t);
-            }
-            ui.end_row();
-            ui.label(tr("Function (=)"));
-            if let Some(t) = edited.text(typed_text(ui, ("pp_function", id), &s.function, unsigned, &inh_f, 200.0)) {
-                s.function = unsigned(&t);
-            }
-            ui.end_row();
-            ui.label(tr("Location (+)"));
-            if let Some(t) = edited.text(typed_text(ui, ("pp_location", id), &s.location, unsigned, &inh_l, 200.0)) {
-                s.location = unsigned(&t);
-            }
-            ui.end_row();
-        });
-        ui.separator();
-        egui::ScrollArea::both().id_salt("pp_devices").max_height(260.0).show(ui, |ui| {
-            egui::Grid::new("pp_dev").striped(true).num_columns(9).spacing([6.0, 3.0]).show(ui, |ui| {
-                for h in [tr("Tag"), tr("Kind"), tr("Description"), tr("kW"), tr("Voltage"), tr("Part"), tr("Page macro"), tr("State"), ""] {
-                    ui.label(RichText::new(h).strong());
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::card_header(ui, &pp::path(prj, id));
+            egui::Grid::new("pp_seg").num_columns(2).spacing([10.0, 4.0]).show(ui, |ui| {
+                ui.label(tr("Name"));
+                if let Some(t) = edited.text(typed_text(ui, ("pp_name", id), &s.name, trimmed, "", 200.0)) {
+                    let t = trimmed(&t);
+                    if !t.is_empty() && !t.contains(pp::PATH_SEP) {
+                        s.name = t;
+                    }
                 }
                 ui.end_row();
-                for (i, d) in s.devices.iter_mut().enumerate() {
-                    for (key, field, width) in [("tag", &mut d.tag, 60.0), ("kind", &mut d.kind, 70.0), ("description", &mut d.description, 120.0)] {
-                        if let Some(t) = edited.text(typed_text(ui, ("pp_device", id, i, key), field, trimmed, "", width)) {
-                            *field = trimmed(&t);
-                        }
-                    }
-                    // A power that is no number shows as 0 and is kept until the user sets one.
-                    let mut power = if d.power.is_finite() { d.power } else { 0.0 };
-                    let r = ui.add(egui::DragValue::new(&mut power).speed(0.1).range(0.0..=100000.0).clamp_existing_to_range(false));
-                    if r.changed() {
-                        d.power = power;
-                    }
-                    edited.widget(&r, false);
-                    for (key, field, width) in [("voltage", &mut d.voltage, 55.0), ("part", &mut d.part, 90.0)] {
-                        if let Some(t) = edited.text(typed_text(ui, ("pp_device", id, i, key), field, trimmed, "", width)) {
-                            *field = trimmed(&t);
-                        }
-                    }
-                    egui::ComboBox::from_id_salt(("pp_macro", id, i)).width(110.0).selected_text(d.macro_name.as_str()).show_ui(ui, |ui| {
-                        edited.widget(&ui.selectable_value(&mut d.macro_name, String::new(), "–"), true);
-                        for m in &page_macros {
-                            edited.widget(&ui.selectable_value(&mut d.macro_name, m.clone(), m), true);
-                        }
-                    });
-                    match tags.get(i) {
-                        Some((t, st)) => ui.label(RichText::new(st.title()).color(state_color(*st))).on_hover_text(t),
-                        None => ui.label(""),
-                    };
-                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                        actions.push(Action::RemoveDevice(id, i));
-                    }
-                    ui.end_row();
+                ui.label(tr("Description"));
+                if let Some(t) = edited.text(typed_text(ui, ("pp_description", id), &s.description, trimmed, "", 200.0)) {
+                    s.description = trimmed(&t);
                 }
+                ui.end_row();
+                ui.label(tr("Function (=)"));
+                if let Some(t) = edited.text(typed_text(ui, ("pp_function", id), &s.function, unsigned, &inh_f, 200.0)) {
+                    s.function = unsigned(&t);
+                }
+                ui.end_row();
+                ui.label(tr("Location (+)"));
+                if let Some(t) = edited.text(typed_text(ui, ("pp_location", id), &s.location, unsigned, &inh_l, 200.0)) {
+                    s.location = unsigned(&t);
+                }
+                ui.end_row();
             });
         });
-        if icons::text_button(ui, Icon::Plus, tr("Device")).clicked() {
-            actions.push(Action::AddDevice(id));
-        }
-        ui.separator();
-        ui.horizontal(|ui| {
-            ui.label(tr("Template"));
-            egui::ComboBox::from_id_salt("pp_template").selected_text(st.template.as_str()).show_ui(ui, |ui| {
-                for t in &templates {
-                    ui.selectable_value(&mut st.template, t.clone(), t);
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            egui::ScrollArea::horizontal().id_salt("pp_devices").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("pp_dev").striped(true).num_columns(9).spacing([6.0, 3.0]).show(ui, |ui| {
+                    for h in [tr("Tag"), tr("Kind"), tr("Description"), tr("kW"), tr("Voltage"), tr("Part"), tr("Page macro"), tr("State"), ""] {
+                        ui.label(RichText::new(h).strong());
+                    }
+                    ui.end_row();
+                    for (i, d) in s.devices.iter_mut().enumerate() {
+                        for (key, field, width) in [("tag", &mut d.tag, 60.0), ("kind", &mut d.kind, 70.0), ("description", &mut d.description, 120.0)] {
+                            if let Some(t) = edited.text(typed_text(ui, ("pp_device", id, i, key), field, trimmed, "", width)) {
+                                *field = trimmed(&t);
+                            }
+                        }
+                        // A power that is no number shows as 0 and is kept until the user sets one.
+                        let mut power = if d.power.is_finite() { d.power } else { 0.0 };
+                        let r = ui.add(egui::DragValue::new(&mut power).speed(0.1).range(0.0..=100000.0).clamp_existing_to_range(false));
+                        if r.changed() {
+                            d.power = power;
+                        }
+                        edited.widget(&r, false);
+                        for (key, field, width) in [("voltage", &mut d.voltage, 55.0), ("part", &mut d.part, 90.0)] {
+                            if let Some(t) = edited.text(typed_text(ui, ("pp_device", id, i, key), field, trimmed, "", width)) {
+                                *field = trimmed(&t);
+                            }
+                        }
+                        egui::ComboBox::from_id_salt(("pp_macro", id, i)).width(110.0).selected_text(d.macro_name.as_str()).show_ui(ui, |ui| {
+                            edited.widget(&ui.selectable_value(&mut d.macro_name, String::new(), "–"), true);
+                            for m in &page_macros {
+                                edited.widget(&ui.selectable_value(&mut d.macro_name, m.clone(), m), true);
+                            }
+                        });
+                        match tags.get(i) {
+                            Some((t, st)) => ui.label(RichText::new(st.title()).color(state_color(*st))).on_hover_text(t),
+                            None => ui.label(""),
+                        };
+                        if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                            actions.push(Action::RemoveDevice(id, i));
+                        }
+                        ui.end_row();
+                    }
+                });
+            });
+            if icons::text_button(ui, Icon::Plus, tr("Device")).clicked() {
+                actions.push(Action::AddDevice(id));
+            }
+        });
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Template"));
+                egui::ComboBox::from_id_salt("pp_template").selected_text(st.template.as_str()).show_ui(ui, |ui| {
+                    for t in &templates {
+                        ui.selectable_value(&mut st.template, t.clone(), t);
+                    }
+                });
+                if ui.add_enabled(templates.contains(&st.template), egui::Button::new(tr("Apply"))).clicked() {
+                    actions.push(Action::ApplyTemplate(id, st.template.clone()));
+                }
+                ui.add(egui::TextEdit::singleline(&mut st.template).desired_width(120.0).hint_text(tr("name")));
+                if ui.add_enabled(!st.template.trim().is_empty(), egui::Button::new(tr("Save as template"))).clicked() {
+                    actions.push(Action::SaveTemplate(id, st.template.clone()));
                 }
             });
-            if ui.add_enabled(templates.contains(&st.template), egui::Button::new(tr("Apply"))).clicked() {
-                actions.push(Action::ApplyTemplate(id, st.template.clone()));
-            }
-            ui.add(egui::TextEdit::singleline(&mut st.template).desired_width(120.0).hint_text(tr("name")));
-            if ui.add_enabled(!st.template.trim().is_empty(), egui::Button::new(tr("Save as template"))).clicked() {
-                actions.push(Action::SaveTemplate(id, st.template.clone()));
-            }
         });
     });
 }

@@ -210,9 +210,16 @@ pub enum Owner {
 
 /// All reference drawings of the project: those of the pages, then those of the levels.
 pub fn all(prj: &Project) -> Vec<(Owner, &RefDrawing)> {
-    let pages = prj.pages.iter().enumerate().flat_map(|(i, pg)| pg.graphics().ref_drawings().iter().map(move |r| (Owner::Page(i), r)));
+    // Only the pages that have one are loaded (`Page::drawn_counts`, as by `any`).
+    let pages = prj.pages.iter().enumerate().filter(|(_, pg)| pg.drawn_unread() || pg.drawn_counts()[3] > 0).flat_map(|(i, pg)| pg.graphics().ref_drawings().iter().map(move |r| (Owner::Page(i), r)));
     let levels = prj.layout.buildings.iter().flat_map(|b| b.levels.iter()).flat_map(|l| l.ref_drawings.iter().map(move |r| (Owner::Level(l.id), r)));
     pages.chain(levels).collect()
+}
+
+/// Whether the project has a reference drawing, without loading the drawings of the pages on
+/// disk (`Page::drawn_counts`): what a command asks every frame.
+pub fn any(prj: &Project) -> bool {
+    prj.pages.iter().any(|pg| pg.drawn_counts()[3] > 0) || prj.layout.buildings.iter().flat_map(|b| b.levels.iter()).any(|l| !l.ref_drawings.is_empty())
 }
 
 /// The reference drawings of a page or a level.

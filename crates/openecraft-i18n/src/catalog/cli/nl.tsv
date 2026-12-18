@@ -23,7 +23,7 @@ Applies a CSV exported with table_get (and changed in a spreadsheet): the change
 Applies a structure template: the aspects of the pages, its identifiers and the codes of its page aspects (document kinds)	Past een structuursjabloon toe: de aspecten van de pagina's, de aanduidingen ervan en de codes van de pagina-aspecten (documentsoorten)
 Approves a user who registered on the parts server, so that they can sign in (administrators only)	Keurt een gebruiker goed die zich op de artikelserver heeft geregistreerd, zodat die zich kan aanmelden (alleen beheerders)
 Archive file (.oecz)	Archiefbestand (.oecz)
-Author of comments without one (default: the user name)	Auteur van opmerkingen zonder auteur (standaard: de gebruikersnaam)
+Author of comments without one (default: the setting project.identity, else the user name)	Auteur van opmerkingen zonder auteur (standaard: de instelling project.identity, anders de gebruikersnaam)
 AutomationML file	AutomationML-bestand
 Before a merge of a project folder or split project in git, after git fetch or after a pull that stopped on the client file and was aborted: when the other side took the client number of this working copy too (two copies that took it before either pushed), this copy takes a new number and renumbers its objects that were not pushed (that the merge base with the revision given does not have: objects pushed only to another branch are renumbered too), with every reference to them; commit the changed files, then merge (git pull --no-rebase: a rebase replays the commits from before the renumbering)	Vóór een merge van een projectmap of gesplitst project in git, na git fetch of na een pull die op het clientbestand stopte en werd afgebroken: als de andere kant het clientnummer van deze werkkopie ook nam (twee kopieën die het namen voordat een van beide pushte), neemt deze kopie een nieuw nummer en hernummert haar niet-gepushte objecten (die de mergebasis met de opgegeven revisie niet heeft: objecten die alleen naar een andere branch zijn gepusht, worden ook hernummerd), met alle verwijzingen ernaar; commit de gewijzigde bestanden en merge dan (git pull --no-rebase: een rebase speelt de commits van vóór de hernummering opnieuw af)
 Built-in workspace: schematic, panel, wiring, mounting, review, preplanning, simulation or lighting	Ingebouwde werkruimte: schematic, panel, wiring, mounting, review, preplanning, simulation of lighting
@@ -70,9 +70,9 @@ Deletes a part from the parts server	Verwijdert een artikel van de artikelserver
 Deletes a template of the user from the templates folder (a bundled one of the same name comes back)	Verwijdert een sjabloon van de gebruiker uit de sjablonenmap (een meegeleverde met dezelfde naam komt terug)
 Deletes a user of the parts server (administrators only)	Verwijdert een gebruiker van de artikelserver (alleen beheerders)
 Descending order	Aflopende volgorde
-Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
 Description (default: the one the workspace has)	Beschrijving (standaard: die van de werkruimte)
 Description of the copy (default: the one of the workspace)	Beschrijving van de kopie (standaard: die van de werkruimte)
+Dictionary file instead of the system dictionary's (OPENECRAFT_DICTIONARY or dictionary.csv in the data folder)	Woordenboekbestand in plaats van dat van het systeemwoordenboek (OPENECRAFT_DICTIONARY of dictionary.csv in de gegevensmap)
 Discard unsaved changes of the open project	Niet-opgeslagen wijzigingen van het geopende project negeren
 Downloads a file of a part from the parts server	Downloadt een bestand van een artikel van de artikelserver
 Downloads a file version from the vault	Downloadt een bestandsversie uit de vault
@@ -170,6 +170,7 @@ Name of a template (list_project_templates) or a template file	Naam van een sjab
 Name of the copy and its file (one project only), without the characters file systems refuse	Naam van de kopie en het bestand ervan (slechts één project), zonder de tekens die bestandssystemen weigeren
 Name of the importer (default: chosen by the extension)	Naam van de importeerder (standaard: gekozen op basis van de extensie)
 Name of the knowledge vault (default Vault)	Naam van de knowledge vault (standaard Vault)
+Name of the pane	Naam van het paneel
 Name of the scheme to choose; none = the letters of the symbols, unchecked	Naam van het te kiezen schema; none = de letters van de symbolen, ongecontroleerd
 Name of the template (default: its template name, otherwise the project name)	Naam van de sjabloon (standaard: de sjabloonnaam, anders de projectnaam)
 Name of the workspace	Naam van de werkruimte
@@ -305,7 +306,7 @@ Subproject file to write (.oec)	Te schrijven deelprojectbestand (.oec)
 Take the changes over (otherwise only a preview)	Wijzigingen overnemen (anders alleen een voorbeeld)
 Take the rights of the role away instead	In plaats daarvan de rechten van de rol ontnemen
 Takes pages out as a subproject file; they stay locked here until the subproject is inserted again	Splitst pagina's af als deelprojectbestand; ze blijven hier vergrendeld tot het deelproject weer wordt ingevoegd
-Takes the checks switched off and the message levels of a check scheme file	Neemt de uitgeschakelde controles en de meldingsniveaus van een controleschemabestand over
+Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses	Neemt de uitgeschakelde controles en de meldingsniveaus van een controleschemabestand over in een controleschema van het project, dat het project daarna gebruikt
 Takes the settings a settings scheme file carries	Neemt de instellingen uit een instellingenschemabestand over
 Target folder id (root for the top folder); default the folder the project was opened from	ID van de doelmap (root voor de bovenste map); standaard de map waaruit het project is geopend
 Technical data that must match, e.g. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}	Technische gegevens die moeten overeenkomen, bijv. {\"Voltage\": \"24 V DC\", \"Poles\": \"3\"}
@@ -322,6 +323,7 @@ The project has no title blocks, report schemes or plot frames of its own	Het pr
 The project is not a project folder or split project	Het project is geen projectmap en geen gesplitst project
 The repository is shallow, so the objects that were pushed cannot be told: fetch its history first (git fetch --unshallow)	De repository is ondiep, dus de gepushte objecten zijn niet te herkennen: haal eerst de geschiedenis op (git fetch --unshallow)
 The state of the running simulation: devices with voltage, current and power, potentials and the changes of state so far	De toestand van de lopende simulatie: apparaten met spanning, stroom en vermogen, potentialen en de toestandswisselingen tot nu toe
+The table a pane of a plugin shows of the open project (the panes: plugins)	De tabel die een paneel van een plug-in van het geopende project toont (de panelen: plugins)
 The value; empty removes the value of the level	De waarde; leeg verwijdert de waarde van het niveau
 This command needs a project: --project <file>	Deze opdracht heeft een project nodig: --project <bestand>
 This computer keeps no record of its working copies	Deze computer houdt geen register van zijn werkkopieën bij
@@ -330,6 +332,7 @@ Unknown command: {}. Run openecraft-cli help for a list.	Onbekende opdracht: {}.
 Unknown example {}: see list_examples	Onbekend voorbeeld {}: zie list_examples
 Unknown format {}: give oec, oecp or oecz	Onbekende indeling {}: geef oec, oecp of oecz op
 Unknown letter code scheme: {}	Onbekend lettercodeschema: {}
+Unknown pane: {}	Onbekend paneel: {}
 Unknown plugin: {}	Onbekende plugin: {}
 Unknown structure template: {}	Onbekende structuursjabloon: {}
 Unknown template {}: give a built-in one ({}) or a project file	Onbekende sjabloon {}: geef een ingebouwde ({}) of een projectbestand op

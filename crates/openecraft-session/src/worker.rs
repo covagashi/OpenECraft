@@ -5,7 +5,7 @@
 //! need (the project, the language, the plugins switched off, the checks the editor has
 //! and the 3D routing it searched), the worker runs [`check`] on it, and
 //! [`read_issues`] reads the issues it found back, with their message templates, so that
-//! codes and fingerprints (accepted issues) stay what they are when the checks run here.
+//! codes and finding keys (accepted issues) stay what they are when the checks run here.
 //! No platform code: the tests run the worker's side here.
 
 use crate::session::analyse;
@@ -107,7 +107,7 @@ pub fn check(input: &str) -> Result<String, String> {
         // One that cannot be read is searched.
         let _ = cache.adopt_routing(routing);
     }
-    let an = openecraft_i18n::with_lang(lang, || analyse(&prj, &mut cache, None, plugins.reports().cloned(), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
+    let an = openecraft_i18n::with_lang(lang, || analyse(&prj, &mut cache, None, plugins.reports_of(&prj), |p, a, q| plugins.check_in(q, p, a), &|_| {}));
     write_issues(&an.issues)
 }
 
@@ -122,6 +122,11 @@ struct Sent {
     target: Option<(usize, u64)>,
     check: String,
     accepted: bool,
+    /// The objects of the finding besides its target's item and its discriminator: part of its key.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    objects: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    discriminator: Option<String>,
 }
 
 /// The issues as text for [`read_issues`].
@@ -133,7 +138,7 @@ pub fn write_issues(issues: &[Issue]) -> Result<String, String> {
                 IssueText::Template { key, args } => (Some(key.to_string()), args.clone()),
                 IssueText::Plain(text) => (None, vec![text.clone()]),
             };
-            Sent { severity: i.severity.key().to_string(), key, args, target: i.target, check: i.check.clone(), accepted: i.accepted }
+            Sent { severity: i.severity.key().to_string(), key, args, target: i.target, check: i.check.clone(), accepted: i.accepted, objects: i.objects.clone(), discriminator: i.discriminator.clone() }
         })
         .collect();
     serde_json::to_string(&sent).map_err(|e| e.to_string())
@@ -156,7 +161,7 @@ pub fn read_issues(text: &str) -> Result<Vec<Issue>, String> {
                 },
                 None => IssueText::Plain(s.args.into_iter().next().unwrap_or_default()),
             };
-            Ok(Issue { severity, text, target: s.target, check: s.check, accepted: s.accepted })
+            Ok(Issue { severity, text, target: s.target, check: s.check, accepted: s.accepted, objects: s.objects, discriminator: s.discriminator })
         })
         .collect()
 }

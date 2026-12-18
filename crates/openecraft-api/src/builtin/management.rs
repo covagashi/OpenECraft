@@ -9,6 +9,8 @@ use openecraft_core::model::Project;
 use openecraft_core::{maintenance, options, subproject, verify};
 use openecraft_i18n::{tr, tr_const, tr_fmt};
 use serde_json::{json, Value};
+use openecraft_core::compare::changes::{changes, Kind as ChangeKind, ObjectChange};
+use std::sync::Arc;
 
 pub struct Management;
 
@@ -60,6 +62,24 @@ pub static CTX_COMMANDS: &[CtxSpec] = &[
         help: tr_const!("Verifies the project data (ids, references, options, subprojects) and runs the checks; optionally repairs what can be repaired"),
         params: &[optional("repair", Kind::Bool, tr_const!("Repair the repairable findings"))],
         run: check_project_data,
+    },
+    CtxSpec {
+        name: "compare_projects",
+        help: tr_const!("Lists what changed from another state of the project to this one, by object id: added, removed, changed and moved objects, one entry per changed property; devices pair by their id, so a renamed device is changed. Compares with a baseline of the project or with another project"),
+        params: &[
+            optional("other", Kind::Object, tr_const!("The project compared with, as the JSON of a project file")),
+            optional("baseline", Kind::Str, tr_const!("Name of a baseline of the project to compare with instead")),
+        ],
+        run: |c, a| compare_projects(c.project(), a),
+    },
+    CtxSpec {
+        name: "verify_incoming",
+        help: tr_const!("Verifies this project as an incoming project against a reference, without changing either: what changed from the reference, the findings of the data check, the check findings the reference does not have and the violated planning rules"),
+        params: &[
+            optional("reference", Kind::Object, tr_const!("The reference project, as the JSON of a project file")),
+            optional("baseline", Kind::Str, tr_const!("Name of a baseline of the project to use as the reference instead")),
+        ],
+        run: |c, a| verify_incoming(c.project(), a),
     },
     CtxSpec {
         name: "discard_subproject",
@@ -174,6 +194,54 @@ fn verification_json(prj: &Project, v: &verify::Verification, repaired: Vec<Stri
         .map(|f| json!({ "severity": severity(f.severity), "message": f.message, "page": f.target.map(|t| prj.pages[t.0].name.clone()), "id": f.target.map(|t| t.1).filter(|id| *id != 0), "repairable": f.repairable }))
         .collect();
     json!({ "passed": v.passed(), "findings": findings, "check_errors": v.check_errors, "check_warnings": v.check_warnings, "repaired": repaired })
+}
+
+/// The project a comparison starts from: a baseline by name or a project given as JSON in `param`.
+fn other_state(prj: &Project, a: &Args, param: &str) -> Result<(String, Arc<Project>), String> {
+    let baseline = a.str("baseline").map(str::trim).filter(|b| !b.is_empty());
+    match (a.value(param).filter(|v| !v.is_null()), baseline) {
+        (Some(_), Some(_)) => Err(tr_fmt!("Give either {} or {}", param, "baseline")),
+        (Some(v), None) => Project::from_json(&v.to_string()).map(|p| (String::new(), Arc::new(p))).map_err(|e| tr_fmt!("Invalid value for {}: {}", param, e)),
+        (None, Some(name)) => prj.baselines.iter().find(|b| b.name == name).map(|b| (b.name.clone(), b.project.0.clone())).ok_or_else(|| crate::coded(crate::ErrorKind::NotFound, tr_fmt!("No baseline {}", name))),
+        (None, None) => Err(tr_fmt!("Missing parameter: {}", format!("{param} / baseline"))),
+    }
+}
+
+fn changes_json(prj: &Project, other: &Project, changes: &[ObjectChange]) -> Value {
+    let page = |id: Option<u64>| id.and_then(|id| prj.pages.iter().chain(&other.pages).find(|p| p.id == id)).map(|p| p.name.clone());
+    let list: Vec<Value> = changes
+        .iter()
+        .map(|c| json!({ "kind": c.kind.key(), "object": c.object, "id": c.id, "name": c.name, "page": page(c.page), "property": c.property, "old": c.old, "new": c.new }))
+        .collect();
+    let count = |k: ChangeKind| changes.iter().filter(|c| c.kind == k).count();
+    json!({ "added": count(ChangeKind::Added), "removed": count(ChangeKind::Removed), "changed": count(ChangeKind::Changed), "moved": count(ChangeKind::Moved), "changes": list })
+}
+
+fn compare_projects(prj: &Project, a: &Args) -> Result<Value, String> {
+    let (baseline, other) = other_state(prj, a, "other")?;
+    let mut out = changes_json(prj, &other, &changes(&other, prj));
+    out["baseline"] = json!(Some(baseline).filter(|b| !b.is_empty()));
+    Ok(out)
+}
+
+fn verify_incoming(prj: &Project, a: &Args) -> Result<Value, String> {
+    let (baseline, reference) = other_state(prj, a, "reference")?;
+    let v = openecraft_analysis::incoming::verify_incoming(prj, &reference);
+    let mut out = verification_json(prj, &v.data, Vec::new());
+    out["passed"] = json!(v.passed());
+    out["baseline"] = json!(Some(baseline).filter(|b| !b.is_empty()));
+    out["comparison"] = changes_json(prj, &reference, &v.changes);
+    out["new_findings"] = v
+        .new_findings
+        .iter()
+        .map(|i| json!({ "severity": severity(i.severity), "check": i.check, "message": i.message(), "fingerprint": i.finding_key(), "page": i.target.and_then(|t| prj.pages.get(t.0)).map(|p| p.name.clone()), "id": i.target.map(|t| t.1).filter(|id| *id != 0) }))
+        .collect();
+    out["rules"] = v
+        .rules
+        .iter()
+        .map(|r| json!({ "rule_set": r.set, "rule": r.check.message, "level": format!("{:?}", r.check.level).to_lowercase(), "checked": r.checked, "violations": r.failed.iter().map(|i| &i.label).collect::<Vec<_>>() }))
+        .collect();
+    Ok(out)
 }
 
 fn renumber_working_copy(ctx: &mut Ctx, a: &Args) -> Result<Value, String> {

@@ -3,12 +3,232 @@
 
 use crate::geom::{dist_to_segment, p, P, R};
 use crate::model::*;
-pub use crate::model::graphics::{DefaultLayers, Layer, LineType};
+pub use crate::model::graphics::{DefaultLayers, Layer, LineType, LineTypeDef, Projection};
+
+pub mod segments;
 
 impl Default for Layer {
     fn default() -> Self {
-        Layer { name: String::new(), visible: true, locked: false, print: true, color: None, line_type: LineType::Solid, weight: 0.0, text_size: 0.0, text_bold: false, text_italic: false, transparency: 0, plot_style: String::new() }
+        Layer { name: String::new(), visible: true, locked: false, print: true, color: None, line_type: LineType::Solid, line_type_name: String::new(), weight: 0.0, text_size: 0.0, text_bold: false, text_italic: false, transparency: 0, plot_style: String::new() }
     }
+}
+
+/// The line types every project has: the three a layer stored before the line-type table
+/// (by the names of [`LineType::name`]) and two more.
+pub fn builtin_line_types() -> &'static [LineTypeDef] {
+    static BUILTIN: std::sync::LazyLock<Vec<LineTypeDef>> = std::sync::LazyLock::new(|| {
+        let def = |name: &str, pattern: &[f32]| LineTypeDef { name: name.into(), pattern: pattern.to_vec(), ..Default::default() };
+        vec![
+            def("solid", &[]),
+            def("dashed", &[1.5, -1.0]),
+            def("dash_dot", &[6.0, -1.2, 0.4, -1.2]),
+            def("dotted", &[0.0, -1.0]),
+            def("dash_dot_dot", &[6.0, -1.0, 0.4, -1.0, 0.4, -1.0]),
+        ]
+    });
+    &BUILTIN
+}
+
+pub fn is_builtin_line_type(name: &str) -> bool {
+    builtin_line_types().iter().any(|t| t.name == name)
+}
+
+/// The line type named `name`: a built-in one, otherwise the one of the project's table
+/// `table` (an entry with the name of a built-in one is not used).
+pub fn find_line_type<'a>(table: &'a [LineTypeDef], name: &str) -> Option<&'a LineTypeDef> {
+    builtin_line_types().iter().find(|t| t.name == name).or_else(|| table.iter().find(|t| t.name == name))
+}
+
+/// The names of all line types of the project: the built-in ones, then its table.
+pub fn line_type_names(table: &[LineTypeDef]) -> Vec<String> {
+    let mut v: Vec<String> = builtin_line_types().iter().map(|t| t.name.clone()).collect();
+    for t in table {
+        if !v.contains(&t.name) {
+            v.push(t.name.clone());
+        }
+    }
+    v
+}
+
+/// Shortest pattern drawn as a pattern (mm); a shorter one is drawn solid.
+pub const MIN_PATTERN: f32 = 0.2;
+/// Longest pattern length (mm).
+pub const MAX_PATTERN: f32 = 1000.0;
+
+/// The strokes of one pattern of a line type: its length and each stroke as its start
+/// and length, in mm along the line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Dashes {
+    pub period: f64,
+    pub marks: Vec<(f64, f64)>,
+}
+
+impl LineTypeDef {
+    /// The line has no gaps (or a pattern that cannot be drawn).
+    pub fn is_solid(&self) -> bool {
+        self.dashes(0.0, 0.0).is_none()
+    }
+
+    /// The length of one pattern as defined: the sum of its strokes and gaps.
+    pub fn own_length(&self) -> f32 {
+        self.pattern.iter().map(|v| v.abs()).sum()
+    }
+
+    /// The length one pattern is drawn at with the pattern length `length` of an object
+    /// (0 = none): that, otherwise the length of the line type, otherwise its own.
+    pub fn drawn_length(&self, length: f32) -> f32 {
+        [length, self.length].into_iter().find(|l| l.is_finite() && *l > 0.0).unwrap_or_else(|| self.own_length())
+    }
+
+    /// The strokes of one pattern stretched to the pattern length `length` (see
+    /// [`Self::drawn_length`]) on a line `width` mm wide, a dot as long as the line is
+    /// wide; None for a solid line, and for a pattern of gaps alone, shorter than
+    /// [`MIN_PATTERN`] or with values that are not numbers.
+    pub fn dashes(&self, length: f32, width: f32) -> Option<Dashes> {
+        let own = self.own_length();
+        if !self.pattern.iter().any(|v| *v < 0.0) || !self.pattern.iter().any(|v| *v >= 0.0) || !own.is_finite() || own <= 0.0 {
+            return None;
+        }
+        let period = self.drawn_length(length).min(MAX_PATTERN);
+        if !period.is_finite() || period < MIN_PATTERN {
+            return None;
+        }
+        let k = (period / own) as f64;
+        let dot = (width.max(0.1) as f64).min(period as f64 / 4.0);
+        let (mut at, mut marks) = (0.0f64, Vec::new());
+        for v in &self.pattern {
+            let l = v.abs() as f64 * k;
+            if *v >= 0.0 {
+                marks.push((at, if *v == 0.0 { dot } else { l }));
+            }
+            at += l;
+        }
+        Some(Dashes { period: period as f64, marks })
+    }
+}
+
+impl Layer {
+    /// The name of the line type of the layer: its entry of the table, otherwise the one
+    /// of `line_type`.
+    pub fn line_type_key(&self) -> &str {
+        if self.line_type_name.is_empty() { self.line_type.name() } else { &self.line_type_name }
+    }
+
+    /// Gives the layer the line type `name`: one of the three older versions know is
+    /// stored as before; another one by its name, with the nearest of the three
+    /// (dashed with gaps, solid without) for older versions.
+    pub fn set_line_type(&mut self, name: &str, table: &[LineTypeDef]) {
+        if let Some(t) = LineType::ALL.into_iter().find(|t| t.name() == name) {
+            self.line_type = t;
+            self.line_type_name.clear();
+            return;
+        }
+        let solid = find_line_type(table, name).is_none_or(|t| t.is_solid());
+        self.line_type = if solid { LineType::Solid } else { LineType::Dashed };
+        self.line_type_name = name.to_string();
+    }
+}
+
+/// The name of the line type a shape sets itself: its entry of the table, `dashed`, or
+/// empty for the line type of its layer.
+pub fn shape_line_type_key(s: &Shape) -> &str {
+    if !s.line_type.is_empty() {
+        &s.line_type
+    } else if s.dashed {
+        "dashed"
+    } else {
+        ""
+    }
+}
+
+/// Gives the shape the line type `name` (empty: the one of its layer): "dashed" is
+/// stored as before, another one by its name, with `dashed` set for older versions
+/// when it has gaps.
+pub fn set_shape_line_type(s: &mut Shape, name: &str, table: &[LineTypeDef]) {
+    match name {
+        "" | "dashed" => {
+            s.dashed = name == "dashed";
+            s.line_type.clear();
+        }
+        _ => {
+            s.dashed = find_line_type(table, name).is_some_and(|t| !t.is_solid());
+            s.line_type = name.to_string();
+        }
+    }
+}
+
+/// Adds `def` to the line-type table, or replaces the entry of its name; the shapes and
+/// layers that use it take the nearest look of older versions anew. An error for a
+/// built-in name, a missing name and values that are not numbers or below 0.
+pub fn define_line_type(prj: &mut Project, def: LineTypeDef) -> Result<(), String> {
+    let name = def.name.trim();
+    if name.is_empty() {
+        return Err(openecraft_i18n::tr("A line type needs a name").to_string());
+    }
+    if is_builtin_line_type(name) {
+        return Err(openecraft_i18n::tr_fmt!("The line type {} is built in", name));
+    }
+    if def.pattern.iter().any(|v| !v.is_finite()) || !def.length.is_finite() || !(0.0..=MAX_PATTERN).contains(&def.length) {
+        return Err(openecraft_i18n::tr("Pattern and length must be numbers, the length from 0 to 1000 mm").to_string());
+    }
+    let def = LineTypeDef { name: name.to_string(), ..def };
+    let solid = def.is_solid();
+    for l in prj.layers.iter_mut().filter(|l| l.line_type_name == def.name) {
+        l.line_type = if solid { LineType::Solid } else { LineType::Dashed };
+    }
+    for pg in &mut prj.pages {
+        if !pg.graphics().shapes().iter().any(|s| s.line_type == def.name) {
+            continue;
+        }
+        for s in pg.graphics_mut().shapes_mut().iter_mut().filter(|s| s.line_type == def.name) {
+            s.dashed = !solid;
+        }
+    }
+    match prj.line_types.iter_mut().find(|t| t.name == def.name) {
+        Some(t) => *t = def,
+        None => prj.line_types.push(def),
+    }
+    Ok(())
+}
+
+/// The pattern of a line type as text: its values in mm separated by spaces.
+pub fn pattern_text(pattern: &[f32]) -> String {
+    pattern.iter().map(|v| v.to_string()).collect::<Vec<_>>().join(" ")
+}
+
+/// The pattern written as by [`pattern_text`] (also with commas between the values);
+/// None when a value is not a number.
+pub fn parse_pattern(text: &str) -> Option<Vec<f32>> {
+    text.split(|c: char| c.is_whitespace() || c == ',' || c == ';').filter(|v| !v.is_empty()).map(|v| v.parse::<f32>().ok().filter(|v| v.is_finite())).collect()
+}
+
+/// Removes the entry `name` from the line-type table; the shapes and layers that use it
+/// keep the look older versions draw them with. The number of them, or an error for a
+/// built-in or missing line type.
+pub fn remove_line_type(prj: &mut Project, name: &str) -> Result<usize, String> {
+    if is_builtin_line_type(name) {
+        return Err(openecraft_i18n::tr_fmt!("The line type {} is built in", name));
+    }
+    let n = prj.line_types.len();
+    prj.line_types.retain(|t| t.name != name);
+    if prj.line_types.len() == n {
+        return Err(openecraft_i18n::tr_fmt!("No line type {}", name));
+    }
+    let mut users = 0;
+    for l in prj.layers.iter_mut().filter(|l| l.line_type_name == name) {
+        l.line_type_name.clear();
+        users += 1;
+    }
+    for pg in &mut prj.pages {
+        if !pg.graphics().shapes().iter().any(|s| s.line_type == name) {
+            continue;
+        }
+        for s in pg.graphics_mut().shapes_mut().iter_mut().filter(|s| s.line_type == name) {
+            s.line_type.clear();
+            users += 1;
+        }
+    }
+    Ok(users)
 }
 
 impl Layer {
@@ -38,20 +258,37 @@ pub fn color(prj: &Project, name: &str) -> Option<[u8; 3]> {
 pub const MAX_TRANSPARENCY: u8 = 90;
 
 /// What an item draws as on its layer: the layer's colour, weight, line type, text style
-/// and transparency, for the items that have none of their own.
+/// and transparency, for the items that have none of their own, and the line types of the
+/// project.
 #[derive(Clone, Copy)]
-pub struct Look<'a>(Option<&'a Layer>);
+pub struct Look<'a>(Option<&'a Layer>, &'a [LineTypeDef]);
 
 impl<'a> Look<'a> {
     /// An item on no layer.
-    pub const NONE: Look<'static> = Look(None);
+    pub const NONE: Look<'static> = Look(None, &[]);
 
     pub fn of(prj: &'a Project, layer: &str) -> Look<'a> {
-        Look(self::layer(prj, layer))
+        Look(self::layer(prj, layer), &prj.line_types)
     }
 
-    pub fn line_type(&self) -> LineType {
-        self.0.map_or(LineType::Solid, |l| l.line_type)
+    /// The line type of the layer: its entry of the table, otherwise (also for a name
+    /// the table does not have) the one of [`Layer::line_type`].
+    pub fn line_type(&self) -> &'a LineTypeDef {
+        let solid = &builtin_line_types()[0];
+        let Some(l) = self.0 else { return solid };
+        let named = (!l.line_type_name.is_empty()).then(|| find_line_type(self.1, &l.line_type_name)).flatten();
+        named.or_else(|| find_line_type(&[], l.line_type.name())).unwrap_or(solid)
+    }
+
+    /// The line type of the shape: its own entry of the table, dashed, otherwise the one
+    /// of the layer.
+    pub fn shape_line_type(&self, s: &Shape) -> &'a LineTypeDef {
+        let own = (!s.line_type.is_empty()).then(|| find_line_type(self.1, &s.line_type)).flatten();
+        match own {
+            Some(t) => t,
+            None if s.dashed => find_line_type(&[], "dashed").unwrap_or_else(|| self.line_type()),
+            None => self.line_type(),
+        }
     }
 
     /// Line weight for an item with the weight `own` (0 = none of its own).
@@ -108,29 +345,34 @@ pub enum GraphicKind {
 
 /// Layer of a graphic item; None for symbols, wires and the other electrical items.
 pub fn item_layer(page: &Page, id: u64) -> Option<&str> {
-    if let Some(s) = page.shapes.iter().find(|s| s.id == id) {
-        return Some(&s.layer);
-    }
+    // A page on disk is loaded only when one of its drawn items has the ID.
     if let Some(t) = page.texts.iter().find(|t| t.id == id) {
         return Some(&t.layer);
     }
-    if let Some(d) = page.dimensions.iter().find(|d| d.id == id) {
+    if !page.may_hold_drawn(id) {
+        return None;
+    }
+    if let Some(s) = page.graphics().shapes().iter().find(|s| s.id == id) {
+        return Some(&s.layer);
+    }
+    if let Some(d) = page.graphics().dimensions().iter().find(|d| d.id == id) {
         return Some(&d.layer);
     }
-    page.images.iter().find(|i| i.id == id).map(|i| i.layer.as_str())
+    page.graphics().images().iter().find(|i| i.id == id).map(|i| i.layer.as_str())
 }
 
-/// All layers of the project: the defined ones followed by names only used by items.
+/// All layers of the project: the defined ones followed by names only used by items. The
+/// drawn items' layers come from the pages without loading them (`Page::drawn_layers`).
 pub fn layer_names(prj: &Project) -> Vec<String> {
     let mut v: Vec<String> = prj.layers.iter().map(|l| l.name.clone()).collect();
     for pg in &prj.pages {
-        let used = pg
-            .shapes
+        let [shapes, dimensions, images] = pg.drawn_layers();
+        let used = shapes
             .iter()
-            .map(|s| &s.layer)
+            .map(|(l, _)| l)
             .chain(pg.texts.iter().map(|t| &t.layer))
-            .chain(pg.dimensions.iter().map(|d| &d.layer))
-            .chain(pg.images.iter().map(|i| &i.layer));
+            .chain(dimensions.iter().map(|(l, _)| l))
+            .chain(images.iter().map(|(l, _)| l));
         for l in used {
             if !l.is_empty() && !v.contains(l) {
                 v.push(l.clone());
@@ -142,10 +384,21 @@ pub fn layer_names(prj: &Project) -> Vec<String> {
 
 fn for_each_layer_field(prj: &mut Project, mut f: impl FnMut(&mut String)) {
     for pg in &mut prj.pages {
-        pg.shapes.iter_mut().for_each(|s| f(&mut s.layer));
         pg.texts.iter_mut().for_each(|t| f(&mut t.layer));
-        pg.dimensions.iter_mut().for_each(|d| f(&mut d.layer));
-        pg.images.iter_mut().for_each(|i| f(&mut i.layer));
+        // The drawn lists are read first: only a page whose layers change takes its drawing
+        // for the edit (a page on disk is not copied and written again for nothing).
+        // The layers are known without loading (`Page::drawn_layers`).
+        let mut changes = |layer: &String| {
+            let mut new = layer.clone();
+            f(&mut new);
+            new != *layer
+        };
+        if !pg.drawn_layers().iter().flatten().any(|(layer, _)| changes(layer)) {
+            continue;
+        }
+        pg.graphics_mut().shapes_mut().iter_mut().for_each(|s| f(&mut s.layer));
+        pg.graphics_mut().dimensions_mut().iter_mut().for_each(|d| f(&mut d.layer));
+        pg.graphics_mut().images_mut().iter_mut().for_each(|i| f(&mut i.layer));
     }
 }
 
@@ -222,16 +475,11 @@ pub fn remove_layer(prj: &mut Project, name: &str) {
     });
 }
 
-/// Number of items on a layer (all pages).
+/// Number of items on a layer (all pages), without loading drawings.
 pub fn layer_count(prj: &Project, name: &str) -> usize {
     prj.pages
         .iter()
-        .map(|pg| {
-            pg.shapes.iter().filter(|s| s.layer == name).count()
-                + pg.texts.iter().filter(|t| t.layer == name).count()
-                + pg.dimensions.iter().filter(|d| d.layer == name).count()
-                + pg.images.iter().filter(|i| i.layer == name).count()
-        })
+        .map(|pg| pg.texts.iter().filter(|t| t.layer == name).count() + pg.drawn_layers().iter().flatten().filter(|(l, _)| l == name).map(|(_, n)| n).sum::<usize>())
         .sum()
 }
 
@@ -287,9 +535,32 @@ fn flat_outline(s: &Shape) -> (Vec<P>, bool) {
             (v, true)
         }
         ShapeKind::Arc => (arc_pts(s), false),
-        ShapeKind::Polyline => (s.pts.clone(), false),
+        ShapeKind::Polyline | ShapeKind::Polygon if is_spline(s) && s.pts.len() > 1 => {
+            let closed = s.kind == ShapeKind::Polygon;
+            let mut v = crate::geom::cubic_points(&spline_pieces(s));
+            // Equal points give one point, which stays: the shape can be picked and deleted.
+            if closed && v.len() > 1 {
+                v.pop();
+            }
+            (v, closed)
+        }
+        ShapeKind::Polyline | ShapeKind::Other(_) => (s.pts.clone(), false),
         ShapeKind::Polygon => (s.pts.clone(), true),
     }
+}
+
+/// A spline: the smooth curve through the points of a polyline (open) or a polygon
+/// (closed).
+pub fn is_spline(s: &Shape) -> bool {
+    s.spline && matches!(s.kind, ShapeKind::Polyline | ShapeKind::Polygon)
+}
+
+/// The Bézier pieces of a spline ([`crate::geom::catmull_rom`]); none for other shapes.
+pub fn spline_pieces(s: &Shape) -> Vec<crate::geom::Cubic> {
+    if !is_spline(s) {
+        return Vec::new();
+    }
+    crate::geom::catmull_rom(&s.pts, s.kind == ShapeKind::Polygon)
 }
 
 /// A sector: an arc closed by its two radii.
@@ -356,6 +627,135 @@ pub fn shape_hit(s: &Shape, q: P, tol: f32) -> bool {
     }) || (s.fill && is_closed && inside(&pts, q))
 }
 
+// ---------------------------------------------------------------- arrow ends
+
+/// An arrow head at an end of an open shape: its tip on the end point, the middle of its
+/// base on the line and the two corners of the base.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArrowHead {
+    pub end: LineEnd,
+    pub tip: P,
+    pub base: P,
+    pub left: P,
+    pub right: P,
+}
+
+impl ArrowHead {
+    /// The corners of the head from one side of the base over the tip to the other: the
+    /// two strokes of an open head, the triangle of a closed or filled one.
+    pub fn points(&self) -> [P; 3] {
+        [self.left, self.tip, self.right]
+    }
+}
+
+/// Shapes that can end in arrows: lines, arcs, polylines and open splines.
+pub fn takes_arrows(s: &Shape) -> bool {
+    matches!(s.kind, ShapeKind::Line | ShapeKind::Polyline) || (s.kind == ShapeKind::Arc && !s.pie)
+}
+
+/// Length of an arrow head on a line of `width` mm: 2.5 mm on thin lines, ten times the
+/// width on wider ones. Its base is two thirds as wide as it is long.
+pub fn arrow_length(width: f32) -> f32 {
+    (width * 10.0).max(2.5)
+}
+
+/// Where the line through `pts` leaves the circle of radius `len` about its first point:
+/// the index of the first point outside and the point on the circle. None when the line
+/// stays inside.
+fn leaves(pts: &[P], len: f32) -> Option<(usize, P)> {
+    let tip = *pts.first()?;
+    let i = pts.iter().position(|q| q.dist(tip) >= len).filter(|i| *i > 0)?;
+    let (a, b) = (pts[i - 1], pts[i]);
+    let (d, f) = (b - a, a - tip);
+    let qa = d.x * d.x + d.y * d.y;
+    let qb = 2.0 * (f.x * d.x + f.y * d.y);
+    let qc = f.x * f.x + f.y * f.y - len * len;
+    let t = if qa > 0.0 { (-qb + (qb * qb - 4.0 * qa * qc).max(0.0).sqrt()) / (2.0 * qa) } else { 1.0 };
+    Some((i, a + d * t.clamp(0.0, 1.0)))
+}
+
+/// The head `end` at the first point of `pts`, `len` long: its base lies where the line
+/// leaves the circle of that radius about the tip, so that it follows a curve; on a line
+/// shorter than the head it points away from the farthest point.
+fn head(end: LineEnd, pts: &[P], len: f32) -> Option<ArrowHead> {
+    let tip = *pts.first()?;
+    let base = match leaves(pts, len) {
+        Some((_, q)) => q,
+        None => {
+            let far = pts.iter().copied().max_by(|a, b| a.dist(tip).total_cmp(&b.dist(tip)))?;
+            let d = far.dist(tip);
+            if d.is_nan() || d <= 1e-4 {
+                return None;
+            }
+            tip + (far - tip) * (len / d)
+        }
+    };
+    let n = p(base.y - tip.y, tip.x - base.x) * (1.0 / 3.0);
+    Some(ArrowHead { end, tip, base, left: base + n, right: base - n })
+}
+
+/// The arrow heads of a shape drawn with lines of `width` mm, at its start and at its end;
+/// none for closed shapes and for ends without a head or of a later version.
+pub fn arrows(s: &Shape, width: f32) -> Vec<ArrowHead> {
+    let heads = |e: LineEnd| matches!(e, LineEnd::Open | LineEnd::Closed | LineEnd::Filled);
+    if !takes_arrows(s) || !(heads(s.start_arrow) || heads(s.end_arrow)) {
+        return Vec::new();
+    }
+    let (pts, _) = outline(s);
+    let len = arrow_length(width);
+    let mut v = Vec::new();
+    if heads(s.start_arrow) {
+        v.extend(head(s.start_arrow, &pts, len));
+    }
+    if heads(s.end_arrow) {
+        let back: Vec<P> = pts.iter().rev().copied().collect();
+        v.extend(head(s.end_arrow, &back, len));
+    }
+    v
+}
+
+/// The outline of an open shape as it is drawn with lines of `width` mm beside its arrow
+/// heads: it stops at the base of closed and filled heads, so that a wide line does not
+/// stick out of their tip. None when nothing is cut: no such head, or the line is too
+/// short for its heads.
+pub fn arrow_cut(s: &Shape, width: f32) -> Option<Vec<P>> {
+    let cuts = |e: LineEnd| matches!(e, LineEnd::Closed | LineEnd::Filled);
+    if !takes_arrows(s) || !(cuts(s.start_arrow) || cuts(s.end_arrow)) {
+        return None;
+    }
+    let (pts, _) = outline(s);
+    let n = pts.len();
+    if n < 2 {
+        return None;
+    }
+    let len = arrow_length(width);
+    // Each cut as the segment it lies on (from point i to point i + 1) and the point.
+    let (si, sq) = if cuts(s.start_arrow) { leaves(&pts, len).map(|(i, q)| (i - 1, q))? } else { (0, pts[0]) };
+    let (ei, eq) = if cuts(s.end_arrow) {
+        let back: Vec<P> = pts.iter().rev().copied().collect();
+        leaves(&back, len).map(|(j, q)| (n - 1 - j, q))?
+    } else {
+        (n - 2, pts[n - 1])
+    };
+    if si > ei || (si == ei && pts[si].dist(sq) >= pts[si].dist(eq)) {
+        return None;
+    }
+    let mut v = vec![sq];
+    v.extend_from_slice(&pts[si + 1..=ei]);
+    v.push(eq);
+    Some(v)
+}
+
+/// The area a shape covers when drawn with lines of `width` mm: its outline and its arrow
+/// heads.
+pub fn drawn_bounds(s: &Shape, width: f32) -> R {
+    let mut r = shape_bounds(s);
+    for h in arrows(s, width) {
+        h.points().into_iter().for_each(|q| r.extend(q));
+    }
+    r
+}
+
 /// Applies `f` to every point of a shape.
 pub fn map_shape(s: &mut Shape, f: impl Fn(P) -> P) {
     s.a = f(s.a);
@@ -391,7 +791,8 @@ pub fn page_scale(page: &Page) -> f32 {
 }
 
 /// Sizes of a shape in mm on the page: width and height of its outline, the length of
-/// lines and the length of the outline of polylines, polygons, circles, arcs and sectors.
+/// lines and the length of the outline of polylines, polygons, splines, circles, arcs and
+/// sectors.
 pub fn shape_size(s: &Shape) -> (P, f32) {
     let r = shape_bounds(s);
     let (pts, closed) = outline(s);
@@ -559,7 +960,7 @@ pub fn add_image(prj: &mut Project, page: usize, at: P, name: &str, bytes: &[u8]
     let px = image_pixels(bytes).unwrap_or([0, 0]);
     let id = prj.new_id();
     let size = image_size(px, width);
-    prj.pages[page].images.push(ImageItem {
+    prj.pages[page].graphics_mut().images_mut().push(ImageItem {
         id,
         a: at,
         b: at + size,
@@ -592,3 +993,40 @@ pub fn image_hit(img: &ImageItem, q: P) -> bool {
     let r = R::from_points(img.a, img.b);
     r.contains(turn_about(r.center(), q, -img.angle))
 }
+
+/// AutoCAD colour index 1 … 255 as RGB. The nine standard colours and the greys are the
+/// known ones; 10 … 249 follow the hue wheel in 24 steps of 10 shades (an approximation).
+pub fn aci_rgb(n: u8) -> [u8; 3] {
+    match n {
+        1 => [255, 0, 0],
+        2 => [255, 255, 0],
+        3 => [0, 255, 0],
+        4 => [0, 255, 255],
+        5 => [0, 0, 255],
+        6 => [255, 0, 255],
+        7 => [0, 0, 0],
+        8 => [128, 128, 128],
+        9 => [192, 192, 192],
+        10..=249 => {
+            let k = (n - 10) as usize;
+            let (s, v) = [(1.0, 1.0), (0.5, 1.0), (1.0, 0.65), (0.5, 0.65), (1.0, 0.5), (0.5, 0.5), (1.0, 0.3), (0.5, 0.3), (1.0, 0.15), (0.5, 0.15)][k % 10];
+            hsv((k / 10) as f32 * 15.0, s, v)
+        }
+        250..=255 => {
+            let g = [51, 91, 132, 173, 214, 255][(n - 250) as usize];
+            [g, g, g]
+        }
+        _ => [0, 0, 0],
+    }
+}
+
+fn hsv(h: f32, s: f32, v: f32) -> [u8; 3] {
+    let f = |n: f32| {
+        let k = (n + h / 60.0) % 6.0;
+        v - v * s * k.min(4.0 - k).clamp(0.0, 1.0)
+    };
+    [(f(5.0) * 255.0).round() as u8, (f(3.0) * 255.0).round() as u8, (f(1.0) * 255.0).round() as u8]
+}
+
+#[cfg(test)]
+mod tests;

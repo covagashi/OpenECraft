@@ -85,9 +85,13 @@ fn with_every_kind() -> Project {
     prj.property_db.properties.push(properties::PropDef { key: "user.p".into(), name: "P".into(), ..Default::default() });
     prj.property_db.replacements.push(properties::ReplacementTable { name: "colours".into(), ..Default::default() });
     prj.page_templates.push(serde_json::from_str(r#"{"name": "PT"}"#).unwrap());
+    prj.page_types.push(serde_json::from_str(r#"{"key": "draft", "base": "schematic"}"#).unwrap());
     prj.layers.push(serde_json::from_str(r#"{"name": "LY1"}"#).unwrap());
     with_further_kinds(&mut prj);
     with_labeling_schemes(&mut prj);
+    with_report_definitions(&mut prj);
+    with_check_schemes(&mut prj);
+    with_view_definitions(&mut prj);
     prj.normalize();
     prj.sync_library_ids(&Project::default());
     prj
@@ -101,6 +105,44 @@ fn with_further_kinds(prj: &mut Project) {
     let thin = graphics::PlotStyle { name: "Thin".into(), color: None, weight: Some(0.18), screen: 100 };
     prj.plot_table = Some(graphics::PlotTable { color_dependent: false, styles: vec![thin] });
     prj.languages.dictionary.insert("Motor".into(), BTreeMap::from([("de".to_string(), "Motor".to_string())]));
+}
+
+/// Gives `prj` two report definitions, the kind of folder layout 13 (roadmap 3.20).
+fn with_check_schemes(prj: &mut Project) {
+    use crate::model::checks::{CheckEntry, CheckScheme, Level};
+    let entry = CheckEntry { enabled: false, severity: Some(Level::Info), category: "Cables".into() };
+    prj.check_settings.schemes.push(CheckScheme { name: "strict".into(), checks: [("cables".to_string(), entry)].into(), ..Default::default() });
+    prj.check_settings.schemes.push(CheckScheme { name: "loose".into(), ..Default::default() });
+    prj.check_settings.scheme = "strict".into();
+}
+
+fn with_report_definitions(prj: &mut Project) {
+    use crate::model::forms::{Aggregate, ReportColumn, ReportDef, ReportRoot};
+    let col = |header: &'static str, format: &str| ReportColumn { header: header.into(), format: format.into(), ..Default::default() };
+    prj.forms.report_defs.push(ReportDef { name: "page_names".into(), columns: vec![col("Page", "page.name")], ..Default::default() });
+    prj.forms.report_defs.push(ReportDef {
+        name: "parts_by_number".into(),
+        title: "Parts".into(),
+        root: ReportRoot::Device,
+        groups: vec!["device.parts".into()],
+        columns: vec![col("Part", "device.parts"), ReportColumn { aggregate: Some(Aggregate::Count), ..col("Qty", "device.parts") }],
+        total: true,
+        ..Default::default()
+    });
+}
+
+/// Gives `prj` two view definitions, the kind of folder layout 15 (roadmap 2.41).
+fn with_view_definitions(prj: &mut Project) {
+    use crate::model::forms::{LevelKey, ReportRoot, ViewDef, ViewInput, ViewLevel};
+    prj.forms.view_defs.push(ViewDef {
+        name: "devices_by_place".into(),
+        title: "Devices by place".into(),
+        root: ReportRoot::Device,
+        levels: vec![ViewLevel { by: LevelKey::Structure }, ViewLevel { by: LevelKey::Format("device.location".into()) }],
+        inputs: vec![ViewInput { name: "text".into(), label: "Filter".into(), of: vec!["device.tag".into()] }],
+        ..Default::default()
+    });
+    prj.forms.view_defs.push(ViewDef { name: "all_devices".into(), root: ReportRoot::Device, ..Default::default() });
 }
 
 /// Gives `prj` two labeling schemes, the kind the third slice of 3.4 added.
@@ -135,6 +177,19 @@ fn the_kinds_are_those_the_project_keeps_ids_of() {
             assert_eq!(keys, [*key], "{kind}");
         }
     }
+}
+
+/// A library sync puts the items of every kind into the project, also of a kind added later.
+#[test]
+fn the_items_of_every_kind_can_be_taken() {
+    let from = with_every_kind();
+    let mut out = demo_project();
+    assert_ne!(out.library_keys(), from.library_keys());
+    for kind in kinds() {
+        take_kind(&mut out, &from, kind);
+    }
+    assert_eq!(out.library_keys(), from.library_keys());
+    assert_eq!(out.library_ids, from.library_ids);
 }
 
 #[test]
@@ -710,6 +765,66 @@ fn no_schemes_in_the_index(files: &Files) -> bool {
 }
 
 #[test]
+fn a_check_scheme_is_a_file_of_its_own_that_leaves_the_check_settings() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    let envelope: Envelope = serde_json::from_slice(&files[&item_path("check_scheme", "strict")]).unwrap();
+    assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("check_scheme", "strict"));
+    assert_eq!(envelope.id, prj.library_id("check_scheme", "strict"));
+    assert!(envelope.item.get().contains("Cables"), "{}", envelope.item.get());
+    let order: Vec<String> = serde_json::from_slice(&files["library/general/check_scheme.order.json"]).unwrap();
+    assert_eq!(order, ["strict", "loose"].map(storage::file_stem));
+    let index: serde_json::Value = serde_json::from_slice(&files[storage::INDEX]).unwrap();
+    let settings = &index["project"]["check_settings"];
+    assert_eq!(settings["scheme"], "strict", "the project names its scheme in the index");
+    assert!(settings.get("schemes").is_none(), "{settings}");
+    let mut back: Files = files.iter().filter(|(p, _)| !is_file(p)).map(|(p, c)| (p.clone(), c.clone())).collect();
+    restore(&mut back, &library_of(&files)).unwrap();
+    let read = storage::join(&back).unwrap().0;
+    assert_eq!(read.check_settings, prj.check_settings);
+    assert_eq!(read.library_ids["check_scheme"], prj.library_ids["check_scheme"]);
+}
+
+#[test]
+fn a_report_definition_is_a_file_of_its_own_that_leaves_the_forms() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    for (key, holds) in [("page_names", "page.name"), ("parts_by_number", "\"count\"")] {
+        let envelope: Envelope = serde_json::from_slice(&files[&item_path("report_definition", key)]).unwrap();
+        assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("report_definition", key));
+        assert_eq!(envelope.id, prj.library_id("report_definition", key));
+        assert!(envelope.item.get().contains(holds), "{}", envelope.item.get());
+    }
+    let order: Vec<String> = serde_json::from_slice(&files["library/general/report_definition.order.json"]).unwrap();
+    assert_eq!(order, ["page_names", "parts_by_number"].map(storage::file_stem));
+    let forms = String::from_utf8_lossy(&files["data/forms.json"]);
+    assert!(!forms.contains("report_defs"), "{forms}");
+    // The files of layout 12 kept them in the forms, without IDs; they read the same.
+    let old = layout_12_files(&prj);
+    assert!(!old.keys().any(|p| p.starts_with("library/general/report_definition")));
+    assert!(String::from_utf8_lossy(&old["data/forms.json"]).contains("parts_by_number"));
+}
+
+#[test]
+fn a_view_definition_is_a_file_of_its_own_that_leaves_the_forms() {
+    let prj = with_every_kind();
+    let mut files = storage::split(&prj).unwrap();
+    extract(&mut files).unwrap();
+    for (key, holds) in [("devices_by_place", "device.location"), ("all_devices", "\"device\"")] {
+        let envelope: Envelope = serde_json::from_slice(&files[&item_path("view_definition", key)]).unwrap();
+        assert_eq!((envelope.kind.as_str(), envelope.key.as_str()), ("view_definition", key));
+        assert_eq!(envelope.id, prj.library_id("view_definition", key));
+        assert!(envelope.item.get().contains(holds), "{}", envelope.item.get());
+    }
+    let order: Vec<String> = serde_json::from_slice(&files["library/general/view_definition.order.json"]).unwrap();
+    assert_eq!(order, ["devices_by_place", "all_devices"].map(storage::file_stem));
+    let forms = String::from_utf8_lossy(&files["data/forms.json"]);
+    assert!(!forms.contains("view_defs"), "{forms}");
+}
+
+#[test]
 fn a_labeling_scheme_is_a_file_of_its_own_that_leaves_the_marking_settings() {
     let mut prj = with_every_kind();
     prj.marking.device_material = "OWN.MARK".into();
@@ -807,7 +922,12 @@ fn the_files_of_layout_10_hold_the_labeling_schemes_in_the_marking_settings() {
     restore(&mut back, &library_of(&old)).unwrap();
     let read = storage::join(&back).unwrap().0;
     let mut without = prj.clone();
+    // The report and view definitions of layouts 13 and 15 are in the forms of these files, without IDs too.
     without.library_ids.remove("labeling_scheme");
+    without.library_ids.remove("page_type");
+    without.library_ids.remove("report_definition");
+    without.library_ids.remove("check_scheme");
+    without.library_ids.remove("view_definition");
     assert!(read == without);
     let mut new = storage::split(&read).unwrap();
     extract(&mut new).unwrap();
@@ -929,7 +1049,7 @@ fn a_record_item_that_leaves_out_fields_at_their_defaults_is_the_item_of_its_fil
 /// the library files (a folder of layout 9 or 10) and with `edit` applied to the records.
 fn read_unmarked(prj: &Project, edit: impl FnOnce(&mut Files)) -> Result<Project, String> {
     read_with_records(prj, |files| {
-        let index = storage::index_unmarked(&files[storage::INDEX]).unwrap();
+        let index = storage::index_unmarked(&files[storage::INDEX], 0).unwrap();
         files.insert(storage::INDEX.into(), index);
         edit(files);
     })
@@ -950,6 +1070,30 @@ fn a_single_item_the_record_holds_otherwise_beside_an_unmarked_index_takes_its_f
     // A translation both hold is that of the file; one the record holds beyond it is taken, as for a list.
     assert_eq!(read.languages.dictionary["Motor"], prj.languages.dictionary["Motor"]);
     assert_eq!(read.languages.dictionary["Pump"]["de"], "Pumpe");
+}
+
+#[test]
+fn beside_an_index_of_layout_12_only_a_report_definition_of_the_record_gives_way_to_its_file() {
+    // The first save of layout 13 stopped after the library files: the index still names version 1.
+    let prj = with_every_kind();
+    let read = |edit: &dyn Fn(&mut Files)| {
+        read_with_records(&prj, |files| {
+            let index = storage::index_unmarked(&files[storage::INDEX], 1).unwrap();
+            files.insert(storage::INDEX.into(), index);
+            edit(files);
+        })
+    };
+    let old = r#"[{"name": "page_names", "title": "Before the edit"}, {"name": "record_only"}]"#;
+    let kept = read(&|files| set_field(files, "data/forms.json", "report_defs", old)).unwrap();
+    let names: Vec<&str> = kept.forms.report_defs.iter().map(|d| d.name.as_str()).collect();
+    assert_eq!(names, ["page_names", "parts_by_number", "record_only"]);
+    assert_eq!(kept.forms.report_defs[..2], prj.forms.report_defs[..]);
+    // The kinds that were files before are compared as in layout 11 and 12.
+    let err = read(&|files| set_field(files, "data/electrical.json", "rule_sets", r#"[{"name": "Plant rules", "description": "Old"}]"#)).unwrap_err();
+    assert!(err.contains("data/electrical.json: rule_sets[Plant rules] differs from library/general/rule_set/"), "{err}");
+    // Beside an index of layout 13 the definition is a conflict too.
+    let err = read_with_records(&prj, |files| set_field(files, "data/forms.json", "report_defs", old)).unwrap_err();
+    assert!(err.contains("data/forms.json: report_defs[page_names] differs from library/general/report_definition/"), "{err}");
 }
 
 #[test]

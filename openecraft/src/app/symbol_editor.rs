@@ -42,7 +42,7 @@ impl App {
                             ui.colored_label(crate::style::lock(), format!("⚠ {msg}"));
                         }
                         ui.label(tr_fmt!("Placed {}× in the project", usage));
-                        ui.horizontal(|ui| {
+                        ui.horizontal_wrapped(|ui| {
                             if ui.add_enabled_ui(symlib::problems(u).is_empty(), |ui| icons::text_button(ui, Icon::Markup, tr("Place in schematic"))).inner.clicked() {
                                 action = Some(Action::Place(u.key.clone()));
                             }

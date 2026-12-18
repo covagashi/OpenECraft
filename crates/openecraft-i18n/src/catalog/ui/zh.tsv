@@ -230,6 +230,7 @@ up to {} mm²	最多 {} mm²
 {} × {} mm, {} elements	{} × {} mm，{} 个元素
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm，{} 个元素，来自部件的 EPLAN 宏
 {} × {} × {} mm, {} triangles	{} × {} × {} mm，{} 个三角形
+{} – unreadable faces left out: {}	{} – 已省略无法读取的面: {}
 {}, {} wires per connection point	{}，每个连接点 {} 根导线
 {}: 2D front view with {} elements assigned to {}	{0}：包含 {1} 个元素的 2D 正视图已分配给 {2}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{0}：包含 {1} 个三角形（{2} × {3} × {4} mm）的 3D 模型已分配给 {5}

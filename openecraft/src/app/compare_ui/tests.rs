@@ -1,6 +1,7 @@
 use super::*;
 // uses of the module
 use crate::session::Session;
+use openecraft_core::compare::changes::Kind;
 use openecraft_core::compare::Item;
 use openecraft_core::model::Project;
 use openecraft_i18n::tr_fmt;
@@ -72,7 +73,8 @@ fn drawing_twice_writes_nothing() {
 #[test]
 fn a_baseline_is_created_and_deleted_in_one_step_each() {
     let mut session = Session::new(openecraft_core::sample::demo_project(), None);
-    let mut st = CompareUi { baseline_name: "B1".into(), baseline_description: "first".into(), ..Default::default() };
+    let mut st = CompareUi::default();
+    (st.baseline_name, st.baseline_description) = ("B1".into(), "first".into());
     let notice = one_step(&mut session, |s| compare_step(s, &mut st, add("B1"))).unwrap();
     assert_eq!(notice, Some(tr_fmt!("Baseline {} created", "B1")));
     let b = &session.prj.baselines[0];
@@ -166,4 +168,144 @@ fn a_tick_follows_its_difference_and_goes_when_the_difference_does() {
     let rev_now = st.diff_rev;
     assert!(compare_step(&mut session, &mut st, Step::TakeOver(rev_now, vec![gone])).is_err());
     assert_eq!((project(&session), session.history.rev), (before, rev));
+}
+
+#[test]
+fn a_renamed_device_is_one_changed_row_whose_tick_takes_both_names() {
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let other = project(&session);
+    let tag = other.devices.keys().find(|t| other.device_id(t).is_some()).unwrap().clone();
+    let device = other.device_id(&tag);
+    openecraft_panes::app::edit_copy(&mut session, "rename_device", |prj| {
+        openecraft_core::ops::rename_device(prj, &tag, "-Q99");
+        Ok(())
+    })
+    .unwrap();
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other);
+    frame(&mut session, &mut st);
+    assert_eq!(st.diff_rev, session.history.rev);
+    // Records from the source to the project: the old tag is the source's, the new one the project's.
+    assert!(!st.changes.iter().any(|c| c.object == "Device" && c.kind != Kind::Changed), "{:?}", st.changes);
+    let rows = st.rows();
+    let renamed: Vec<&(Row, &[Item])> = rows.iter().filter(|(r, _)| matches!(r, Row::Object(c) if c[0].object == "Device" && c[0].id == device)).collect();
+    assert_eq!(renamed.len(), 1, "one row for the device");
+    let (Row::Object(records), items) = renamed[0] else { unreachable!() };
+    assert!(records.iter().all(|c| c.kind == Kind::Changed));
+    assert!(records.iter().any(|c| c.property == "Device tag" && c.old == tag && c.new == "-Q99"), "{records:?}");
+    assert!(items.contains(&Item::Device(tag.clone())) && items.contains(&Item::Device("-Q99".into())), "{items:?}");
+}
+
+#[test]
+fn the_comparison_runs_as_a_job_that_can_be_stopped() {
+    use openecraft_jobs::{Runner, Work};
+    use std::sync::{Arc, Mutex};
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut other = project(&session);
+    other.pages.pop();
+    let queue: Arc<Mutex<Vec<Work>>> = Arc::default();
+    let q = queue.clone();
+    let mut st = CompareUi::default();
+    st.runner = Some(Runner::new(move |w| q.lock().unwrap().push(w), || {}));
+    st.set_source("other".into(), other);
+    frame(&mut session, &mut st);
+    assert!(st.progress().is_some(), "running");
+    assert!(st.diffs.is_empty() && st.diff_rev != session.history.rev);
+    st.stop();
+    let work = queue.lock().unwrap().pop().unwrap();
+    work();
+    frame(&mut session, &mut st);
+    assert!(st.progress().is_none());
+    assert_eq!(st.stopped(), Some(""));
+    assert!(st.diffs.is_empty());
+    assert!(queue.lock().unwrap().is_empty(), "a stopped comparison is not started again by itself");
+    let rev = st.diff_rev;
+    assert!(compare_step(&mut session, &mut st, Step::TakeOver(rev, Vec::new())).is_err(), "nothing to take over from a stopped comparison");
+    // Started again, it runs to the end, the records one kind of object after the other.
+    st.compare_again();
+    frame(&mut session, &mut st);
+    let work = queue.lock().unwrap().pop().unwrap();
+    work();
+    frame(&mut session, &mut st);
+    assert_eq!((st.stopped(), st.diff_rev), (None, session.history.rev));
+    assert!(!st.diffs.is_empty() && st.changes.iter().any(|c| c.object == "Page" && c.kind == Kind::Added));
+}
+
+#[test]
+fn taking_a_moved_symbol_over_moves_it_back() {
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let other = project(&session);
+    let (from, to) = (1, 2);
+    let at = other.pages[from].symbols.iter().position(|s| !s.is_placement()).unwrap();
+    let symbol = other.pages[from].symbols[at].id;
+    openecraft_panes::app::edit_copy(&mut session, "move_symbol", |prj| {
+        let sym = prj.pages[from].symbols.remove(at);
+        prj.pages[to].symbols.push(sym);
+        Ok(())
+    })
+    .unwrap();
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other.clone());
+    frame(&mut session, &mut st);
+    let rows = st.rows();
+    let moved = rows.iter().find(|(r, _)| matches!(r, Row::Object(c) if c[0].kind == Kind::Moved && c[0].id == Some(symbol))).expect("a moved row");
+    let items = moved.1.to_vec();
+    assert!(items.contains(&Item::Page(other.pages[from].id)) && items.contains(&Item::Page(other.pages[to].id)), "{items:?}");
+    let rev = st.diff_rev;
+    compare_step(&mut session, &mut st, Step::TakeOver(rev, items)).unwrap();
+    // The symbol is back on its page (taken over with a new id, as its page comes before the one it left).
+    let count = |prj: &Project, i: usize| prj.pages[i].symbols.len();
+    assert_eq!((count(&session.prj, from), count(&session.prj, to)), (count(&other, from), count(&other, to)));
+}
+
+#[test]
+fn a_symbol_moved_and_changed_is_one_row_that_takes_both_pages_over() {
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let other = project(&session);
+    let (from, to) = (1, 2);
+    let at = other.pages[from].symbols.iter().position(|s| !s.is_placement()).unwrap();
+    let symbol = other.pages[from].symbols[at].id;
+    openecraft_panes::app::edit_copy(&mut session, "move_symbol", |prj| {
+        let mut sym = prj.pages[from].symbols.remove(at);
+        sym.pos.x += 10.0;
+        prj.pages[to].symbols.push(sym);
+        Ok(())
+    })
+    .unwrap();
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other.clone());
+    frame(&mut session, &mut st);
+    assert!(st.changes.iter().any(|c| c.kind == Kind::Changed && c.id == Some(symbol) && c.property == "Position"), "{:?}", st.changes);
+    let rows = st.rows();
+    let of_symbol: Vec<&(Row, &[Item])> = rows.iter().filter(|(r, _)| matches!(r, Row::Object(c) if c[0].id == Some(symbol))).collect();
+    assert_eq!(of_symbol.len(), 1, "the move and the changed position are one row");
+    let (Row::Object(records), items) = of_symbol[0] else { unreachable!() };
+    assert_eq!(records[0].kind, Kind::Moved);
+    assert!(records.iter().any(|c| c.property == "Position"), "{records:?}");
+    assert!(items.contains(&Item::Page(other.pages[from].id)) && items.contains(&Item::Page(other.pages[to].id)), "{items:?}");
+    // Taken over, the symbol is back on its page, not gone from the project.
+    let items = items.to_vec();
+    let rev = st.diff_rev;
+    compare_step(&mut session, &mut st, Step::TakeOver(rev, items)).unwrap();
+    let count = |prj: &Project, i: usize| prj.pages[i].symbols.len();
+    assert_eq!((count(&session.prj, from), count(&session.prj, to)), (count(&other, from), count(&other, to)));
+}
+
+#[test]
+fn the_rows_follow_the_comparison() {
+    let mut session = Session::new(openecraft_core::sample::demo_project(), None);
+    let mut other = project(&session);
+    other.pages.pop();
+    let mut st = CompareUi::default();
+    st.set_source("other".into(), other);
+    frame(&mut session, &mut st);
+    let n = st.rows().len();
+    assert!(n > 0);
+    frame(&mut session, &mut st);
+    assert_eq!(st.rows().len(), n, "drawn again, the same rows");
+    // Rows kept from one comparison are not shown for the next.
+    st.set_source("same".into(), project(&session));
+    assert!(st.rows().is_empty());
+    frame(&mut session, &mut st);
+    assert!(st.rows().is_empty(), "no differences to the same project");
 }

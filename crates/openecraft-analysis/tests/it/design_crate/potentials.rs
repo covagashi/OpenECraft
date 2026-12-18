@@ -339,6 +339,28 @@ fn the_potential_continues_through_several_poles_and_main_contacts() {
 }
 
 #[test]
+fn the_potential_continues_through_poles_with_other_designations() {
+    // Issue #1058: L1 / T1 and 1/L1 / 2/T1, given to the placed breaker or drawn on a symbol of
+    // the project.
+    for (a, b) in [("L1", "T1"), ("1/L1", "2/T1")] {
+        let mut prj = Project::new_default();
+        let (_, w2) = branch(&mut prj, "cb1");
+        prj.pages[0].symbols.iter_mut().find(|s| s.tag == "-F3").unwrap().pins = vec![a.into(), b.into()];
+        let p = props(&prj, w2);
+        assert_eq!((p.potential.as_str(), p.passed, p.color.as_str(), p.cross_section.as_str()), ("L1", true, "BK", "2.5 mm²"), "{a} {b}");
+        let mut prj = Project::new_default();
+        let mut own = openecraft_core::symlib::from_def(&prj.symbol("cb1").unwrap(), &prj.symbols);
+        (own.pins[0].label, own.pins[1].label) = (a.into(), b.into());
+        let key = own.key.clone();
+        prj.symbols.push(own);
+        let (_, w2) = branch(&mut prj, &key);
+        assert!(!props(&prj, w2).passed, "a generic function");
+        prj.pages[0].symbols.iter_mut().find(|s| s.tag == "-F3").unwrap().function_def = "fn.cb1".into();
+        assert_eq!(props(&prj, w2).potential, "L1", "{a} {b}");
+    }
+}
+
+#[test]
 fn auxiliary_contacts_and_definitions_that_say_so_do_not_pass_the_potential() {
     let mut prj = Project::new_default();
     let (_, w2) = branch(&mut prj, "no");
@@ -566,4 +588,30 @@ fn wires_are_exported_in_the_colour_of_a_code_of_the_project() {
     let out = openecraft_core::svg::page_svg_with(&prj, &Analysis::build(&prj), 0);
     assert!(out.contains("#78bef0"), "light blue N wires");
     assert!(!out.contains("#1e5ad2"), "not the blue of IEC 60757");
+}
+
+/// A potential arrow, the breaker -Q1 with a red wire at its connection point 5 and perhaps an
+/// interruption point: the wire colours after the arrow was deleted, with the netlists from before.
+fn colour_after_a_deletion(interruption: bool) -> Option<String> {
+    let mut prj = Project::new_default();
+    sym(&mut prj, "pot_pe", 40.0, 40.0, "", "PE");
+    sym(&mut prj, "cb3", 80.0, 80.0, "-Q1", "");
+    if interruption {
+        sym(&mut prj, "intr", 80.0, 40.0, "", "X");
+    }
+    let pin = prj.symbol("cb3").unwrap().pin_world(4, p(80.0, 80.0), 0, false);
+    let w = wire(&mut prj, pin.x, pin.y, pin.x, pin.y + 20.0);
+    wire_mut(&mut prj, w).color = "RD".into();
+    let (nl, open) = (Netlist::build(&prj, true), Netlist::build(&prj, false));
+    assert!(open.nets.iter().any(|n| n.pins.iter().any(|r| (r.sym, r.pin) == (1, 4))));
+    prj.pages[0].symbols.remove(0);
+    wire_colors(&prj, &nl, &open).get(&w).cloned()
+}
+
+#[test]
+fn wire_colours_skip_pins_of_symbols_removed_since_the_netlist_was_built() {
+    // The reference to the fifth connection point of -Q1 names the interruption point with its only one.
+    assert_eq!(colour_after_a_deletion(true).as_deref(), Some("RD"));
+    // … or no symbol at all.
+    assert_eq!(colour_after_a_deletion(false).as_deref(), Some("RD"));
 }

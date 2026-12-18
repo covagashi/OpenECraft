@@ -1,7 +1,9 @@
 # English<TAB>한국어 – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(모두)
 (no entries)	(항목 없음)
+(no part)	(부품 없음)
 (no structure)	(구조 없음)
+(none)	(없음)
 (optional)	(선택 사항)
 --json needs a JSON object	--json에는 JSON 개체가 필요합니다
 3D	3D
@@ -42,6 +44,7 @@ At rest	초기 상태
 Automatic	자동
 Automation	자동화
 Aux	보조
+Average	평균
 Average illuminance	평균 조도
 Below	아래
 Bill of materials	자재 명세서
@@ -117,6 +120,7 @@ Connecting…	연결 중…
 Connection class	연결 클래스
 Connection class {} already exists	연결 클래스 {}이(가) 이미 있습니다
 Connection point	연결 지점
+Connection point {}	연결 지점 {}
 Connection points	연결 지점
 Connections	연결
 Connector	커넥터
@@ -159,6 +163,7 @@ Daylight factor	주광률
 Default value	기본값
 Degree of protection	보호 등급
 Delete	삭제
+Density	밀도
 Deny	거부
 Depth	깊이
 Descending	내림차순
@@ -180,6 +185,7 @@ Diode	다이오드
 Direction	방향
 Discard	폐기
 Discard changes	변경 내용 취소
+Discard the unsaved changes of {}?	{}의 저장되지 않은 변경 내용을 취소하시겠습니까?
 Disconnector, main switch	단로기, 주 스위치
 Display	표시
 Document	문서
@@ -282,6 +288,7 @@ Illuminance of the walls	벽의 조도
 Image	이미지
 Import	가져오기
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML(예: TIA Portal에서 내보냄)에서 PLC 하드웨어 구성을 가져옵니다: 스테이션, 모듈, 주소, 서브넷, 포트 연결 및 태그 주석
+Inch	인치
 Incomplete	미완료
 Input	입력
 Insert after this page (default: at the end)	이 페이지 뒤에 삽입(기본값: 끝에)
@@ -332,6 +339,7 @@ Length	길이
 Letter-code class	문자 코드 클래스
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A부터 Z까지의 문자, 추가로 허용되는 코드는 | 뒤에(QA|FC). 비우면: 기호의 문자
 Level	레벨
+Library items	라이브러리 항목
 Lifecycle	수명 주기
 Light	밝게
 Light distribution	배광
@@ -370,6 +378,7 @@ Maintenance factor	보수율
 Manufacturer	제조업체
 Manufacturers	제조업체
 Manufacturing	제조
+Markers	마커
 Marking	마킹
 Match case	대/소문자 구분
 Material	재질
@@ -377,6 +386,8 @@ Measured at the origin	인입점에서 측정
 Median {} %	중앙값 {} %
 Medium	매체
 Metal carriers meeting at a node are connected	노드에서 만나는 금속 케이블 지지대는 서로 연결됨
+Metre	미터
+Millimetre	밀리미터
 Minimum digits of the counter (leading zeros)	카운터의 최소 자릿수(앞에 0 채움)
 Missing parameter: {}	매개 변수 누락: {}
 Missing value for --{}	--{}의 값 누락
@@ -427,6 +438,7 @@ No item with id {}	ID가 {}인 항목 없음
 No item {}	항목 {} 없음
 No items to save in {}	{}에 저장할 항목이 없습니다
 No labeling scheme named {}	이름이 {}인 라벨링 스키마가 없습니다
+No layer {}	레이어 {} 없음
 No machine {}	기계 {}이(가) 없습니다
 No macro named {}	이름이 {}인 매크로 없음
 No observer {}	관찰자 {} 없음
@@ -493,6 +505,7 @@ Off	끄기
 On	켜기
 Only rows containing this text	이 텍스트가 포함된 행만
 Only web and e-mail addresses (http, https, mailto) are links	웹 주소와 이메일 주소(http, https, mailto)만 링크가 될 수 있습니다
+Open the dialogs again that were open at exit in the reopened project	다시 연 프로젝트에서 종료 시 열려 있던 대화 상자 다시 열기
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft는 보증 없이 제공됩니다. 계산과 검사는 설계를 지원하는 것이며, 자격을 갖춘 사람이 적용되는 표준과 규정에 따라 결과를 확인해야 합니다.
 Operating pressure	작동 압력
@@ -515,6 +528,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC 주소 {0}이(가) 여러 카드에서 사용됨: {1}
 PLC address {} used {} times on card {}	PLC 주소 {0}이(가) 카드 {2}에서 {1}번 사용됨
 PLC card	PLC 카드
+PLC channels	PLC 채널
 PV array	태양광 어레이
 PVC (70 °C)	PVC(70 °C)
 Packaging quantity	포장 수량
@@ -590,6 +604,7 @@ Previous page	이전 페이지
 Price	가격
 Price unit	가격 단위
 Privacy	개인정보 보호
+Problem	문제
 Problems	문제
 Process engineering	프로세스 엔지니어링
 Product	제품
@@ -752,7 +767,6 @@ Stand-offs	스페이서
 Standard	표준
 Standards	표준
 Start	시작
-Start page	시작 페이지
 Started	시작됨
 State	상태
 Status	상태
@@ -799,6 +813,7 @@ Texts	텍스트
 The PLC plugin is switched off	PLC 플러그인이 꺼져 있습니다
 The change could not be made an undo step and was not made	이 변경을 실행 취소 단계로 만들 수 없어 적용하지 않았습니다
 The doors shown closed (otherwise they are left out and the inside shows)	문을 닫힌 상태로 표시(그렇지 않으면 생략되어 내부가 보임)
+The first {} of {} rows	처음 {}개 행 (전체 {}개)
 The freestanding PV array {} stands outside the plot boundary	지상형 태양광 어레이 {}이(가) 부지 경계 밖에 있습니다
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	눈부심은 가정한 좌석에서 평가됩니다: 그리드상에서 앉은 자세로 방의 두 축을 바라봅니다
 The glare rating UGR {} is above its limit of {}	눈부심 등급 UGR {}이(가) 한계 {}을(를) 넘습니다
@@ -853,6 +868,7 @@ Unknown face: {}	알 수 없는 면: {}
 Unknown field: {}	알 수 없는 필드: {}
 Unknown format: {}	알 수 없는 형식: {}
 Unknown function definition: {}	알 수 없는 기능 정의: {}
+Unknown kind of library item: {} (kinds: {})	알 수 없는 라이브러리 항목 종류: {} (종류: {})
 Unknown language: {}	알 수 없는 언어: {}
 Unknown macro box	알 수 없는 매크로 박스
 Unknown node: {}	알 수 없는 노드: {}
@@ -861,6 +877,7 @@ Unknown parameter: {}	알 수 없는 매개 변수: {}
 Unknown part: {}	알 수 없는 부품: {}
 Unknown property: {}	알 수 없는 속성: {}
 Unknown report scheme: {}	알 수 없는 보고서 스키마: {}
+Unknown report step: {}	알 수 없는 보고서 단계: {}
 Unknown report: {}	알 수 없는 보고서: {}
 Unknown scheme: {}	알 수 없는 스키마: {}
 Unknown segment	알 수 없는 세그먼트
@@ -924,6 +941,7 @@ page {}	페이지 {}
 pcs	개
 portrait	세로
 rejected	거부됨
+removed	제거됨
 right	오른쪽
 spare	예비
 strip {} mm, {}	피복 제거 {} mm, {}
@@ -941,6 +959,7 @@ yes	예
 {} exists already: pass overwrite to replace it	{}이(가) 이미 있습니다. 바꾸려면 overwrite를 지정하세요
 {} is not a PNG or JPEG image	{}은(는) PNG 또는 JPEG 이미지가 아닙니다
 {} is not defined	{}이(가) 정의되어 있지 않습니다
+{} is used by: {}	{}을(를) 사용하는 항목: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, 균제도 {}
 {} mm	{} mm

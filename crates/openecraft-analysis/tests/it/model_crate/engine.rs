@@ -64,8 +64,9 @@ fn undo_and_redo_are_per_client() {
     assert_eq!(e.project().next_id, 1);
     assert_eq!(e.log().entries()[3].txn.time_ms, 22);
     e.redo(A, 23).unwrap();
-    e.redo(B, 24).unwrap();
-    assert_eq!(e.project().next_id, 3);
+    // A wrote the field again after B's undo: B's redo would overwrite it and is refused.
+    assert_eq!(e.redo(B, 24), Err(EngineError::Stale("next_id".into())));
+    assert_eq!(e.project().next_id, 2);
     assert_eq!(e.undo(ClientId(9), 25).unwrap(), None);
     assert_eq!(e.redo(ClientId(9), 25).unwrap(), None);
 }
@@ -175,16 +176,22 @@ fn an_undo_of_a_swap_that_fails_late_changes_nothing_and_leaves_every_symbol_on_
     let (before, _, ops) = swap();
     let Some(Op::Typed(TypedOp::SetProp { object, .. })) = ops.first().cloned() else { panic!("the step starts with a text") };
     let mut e = Engine::new(before);
-    e.apply(Txn::new(A, Origin::Editor, "swap", 1, ops)).unwrap();
+    let step = Txn::new(A, Origin::Editor, "swap", 1, ops);
+    e.apply(step.clone()).unwrap();
     // Another client retags the symbol whose text the undo sets last.
     let mut theirs = e.project().clone();
     theirs.pages.iter_mut().flat_map(|pg| &mut pg.symbols).find(|s| s.id == object).unwrap().tag = "-X9".into();
     e.apply(Txn::new(B, Origin::Editor, "retag", 2, diff(e.project(), &theirs).into_iter().map(Op::Typed).collect())).unwrap();
     let now = (e.project().clone(), tags(e.project()));
+    // The engine refuses the undo before it runs (the other client wrote what the step wrote) ...
     assert!(matches!(e.undo(A, 3), Err(EngineError::Stale(_))));
     assert!(*e.project() == now.0);
-    assert!(e.project().refs_agree().0);
-    assert_eq!(tags(e.project()), now.1);
+    // ... and the inverse ops on their own fail late and take back what they did.
+    let mut p = e.project().clone();
+    assert!(matches!(p.apply_step(&step.inverse().ops), Err(EngineError::Stale(_))));
+    assert!(p == now.0);
+    assert!(p.refs_agree().0);
+    assert_eq!(tags(&p), now.1);
 }
 
 #[test]

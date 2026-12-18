@@ -108,3 +108,16 @@ fn the_box_of_a_text_is_as_wide_as_the_pdf_export_draws_it() {
     // Anchored in the middle: from the baseline up to the capitals.
     assert!((d.texts[0].local.height() - 3.0 * CAP).abs() < 1e-4);
 }
+
+#[test]
+fn the_drawing_of_a_page_is_not_read() {
+    // Shapes are graphics, which no check reads (plan 3.25): a page on disk loads no drawing for
+    // the check, and a text on a drawn line is not found.
+    let mut prj = Project::default();
+    prj.pages[0].texts = vec![text(2, p(50., 60.), "Spare")];
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id: 1, kind: ShapeKind::Line, a: p(20., 60.), b: p(120., 60.), ..Default::default() });
+    let an = crate::analysis::Analysis::build(&prj);
+    let d = drawn(&prj, &an.index, &an.netlist, &an.open, 0);
+    assert!(d.lines.iter().all(|l| l.owner != 1), "{:?}", d.lines);
+    assert!(clashes(&prj).is_empty());
+}

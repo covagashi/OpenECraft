@@ -105,7 +105,7 @@ fn contact_fn(kind: ContactKind) -> FnKind {
 /// otherwise of its symbol.
 pub(super) fn kind_of(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<FnKind> {
     let assigned = if s.function_def.is_empty() { None } else { crate::functions::get(prj, &s.function_def).map(|d| d.kind).filter(|k| *k != FnKind::Generic) };
-    assigned.or_else(|| kind_of_symbol(&s.sym)).or(match def.func {
+    assigned.or_else(|| kind_of_symbol(&s.sym)).or(match s.func(def) {
         Func::Aux(k) => Some(contact_fn(k)),
         _ => None,
     })
@@ -113,7 +113,7 @@ pub(super) fn kind_of(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<
 
 /// The kind of a symbol that is a device of its own, not a contact of another one.
 fn main_kind(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<FnKind> {
-    matches!(def.func, Func::Main { .. } | Func::Auxiliary).then(|| kind_of(prj, s, def)).flatten()
+    matches!(s.func(def), Func::Main { .. } | Func::Auxiliary).then(|| kind_of(prj, s, def)).flatten()
 }
 
 /// Designation of a connection point: of the placed symbol, otherwise of its definition.
@@ -231,7 +231,7 @@ fn hand(s: &SymbolInst, def: &SymbolDef, kind: FnKind, nc: bool) -> Shape {
 /// Contacts of relays, contactors, timers and protective devices: they follow the
 /// device of their tag.
 pub fn contacts(prj: &Project, s: &SymbolInst, def: &SymbolDef) -> Option<Shape> {
-    let Func::Aux(k) = def.func else { return None };
+    let Func::Aux(k) = s.func(def) else { return None };
     let follow = match k.delay() {
         Some(true) => Follow::OnDelay,
         Some(false) => Follow::OffDelay,

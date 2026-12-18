@@ -310,6 +310,41 @@ fn the_project_option_reads_an_older_format_but_does_not_write_it() {
 }
 
 #[test]
+fn a_command_on_a_project_folder_writes_a_revision_line_of_the_library_items_it_changed() {
+    let dir = temp_dir("session-history");
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let lines = || -> Vec<(String, openecraft_core::store::history::Line)> {
+        let mut found = Vec::new();
+        for client in std::fs::read_dir(dir.join("plant/history")).into_iter().flatten().flatten() {
+            for segment in std::fs::read_dir(client.path()).unwrap().flatten() {
+                for text in std::fs::read_to_string(segment.path()).unwrap().lines() {
+                    found.push((segment.file_name().to_string_lossy().into_owned(), serde_json::from_str(text).unwrap()));
+                }
+            }
+        }
+        found.sort_by_key(|(_, l): &(String, openecraft_core::store::history::Line)| l.seq);
+        found
+    };
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    for (origin, name) in [(openecraft_core::engine::Origin::Cli, "X 1"), (openecraft_core::engine::Origin::Mcp, "X 2")] {
+        s.origin = origin;
+        s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = name.into()).unwrap();
+        s.commit();
+        assert!(!s.unsaved());
+    }
+    let found = lines();
+    assert_eq!(found.iter().map(|(_, l)| (l.front_end.as_str(), l.command.as_str())).collect::<Vec<_>>(), [("cli", "rename_symbol"), ("mcp", "rename_symbol")]);
+    // The lines of one working copy and day outside git go to one segment.
+    assert_eq!(found[0].0, found[1].0);
+    assert!(found[0].0.ends_with("-cli.jsonl"), "{}", found[0].0);
+    assert_eq!(found[0].1.library[0].hash.as_deref(), found[1].1.library[0].prev.first().map(String::as_str));
+}
+
+#[test]
 fn a_tool_that_changes_a_protected_page_is_refused_and_changes_nothing() {
     let mut s = session();
     let mut prj = openecraft_core::sample::demo_project();
@@ -381,6 +416,87 @@ fn a_save_of_a_project_with_a_value_that_is_no_number_stands() {
 }
 
 #[test]
+fn a_run_replays_the_journal_the_folder_lacks_and_writes_it_with_its_next_change() {
+    use openecraft_core::engine::{journal::Line, ClientId, Op, Origin, PropRef, Txn, TypedOp, Value, PROJECT};
+    let dir = temp_dir("session-replay");
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let page = ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].clone();
+    // An editor ended before its fold left a rename in the journal.
+    let op = TypedOp::SetProp { object: page.id, page: PROJECT, prop: PropRef::PageName, before: Value::Text(page.name.clone()), after: Value::Text("Replayed".into()) };
+    let line = Line::at(1, 0, "a1b2", &Txn::new(ClientId(0), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)]), 0);
+    let journal = dir.join("plant").join(journal::DIR);
+    std::fs::create_dir_all(&journal).unwrap();
+    std::fs::write(journal.join("0-2026-12-03-a1b2.jsonl"), line.to_json()).unwrap();
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].name, "Replayed");
+    assert_eq!(s.take_warnings().len(), 1, "the replay is told");
+    assert!(s.unsaved(), "the folder lacks it");
+    s.edit("", |p| p.info.name = "Changed".into()).unwrap();
+    s.write_back().unwrap();
+    let stored = ProjectFolder::open(&file).unwrap().load().unwrap().project;
+    assert_eq!((stored.pages[0].name.as_str(), stored.info.name.as_str()), ("Replayed", "Changed"));
+    assert!(!journal.join("0-2026-12-03-a1b2.jsonl").exists(), "the replayed segment goes");
+    assert_eq!(journal::folded_seq(&openecraft_core::fsys::Native, &dir.join("plant")).unwrap(), 1);
+    // Opened again: nothing to replay.
+    let mut again = session();
+    again.open(file.to_str().unwrap()).unwrap();
+    assert!(again.take_warnings().is_empty());
+}
+
+#[test]
+fn a_run_leaves_the_journal_of_a_running_editor_to_it() {
+    use openecraft_core::engine::{ClientId, Op, Origin, PropRef, Txn, TypedOp, Value, PROJECT};
+    let dir = temp_dir("session-live");
+    ProjectFolder::create(&dir.join("plant"), &openecraft_core::sample::demo_project()).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let page = ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].clone();
+    // An editor has the folder open and has a rename in its journal, not folded yet.
+    let mut editor = journal::Journal::open(openecraft_core::fsys::native(), &dir.join("plant"), 0).unwrap();
+    let op = TypedOp::SetProp { object: page.id, page: PROJECT, prop: PropRef::PageName, before: Value::Text(page.name.clone()), after: Value::Text("Running".into()) };
+    editor.record(&Txn::new(ClientId(0), Origin::Editor, "rename_page", 0, vec![Op::Typed(op)])).unwrap();
+    editor.flush().unwrap();
+    // A run that only reads.
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(s.project().unwrap().pages[0].name, page.name, "not replayed: the editor folds it");
+    assert_eq!(s.take_warnings().len(), 1, "told that the editor has changes not in the files");
+    assert!(!s.unsaved());
+    s.write_back().unwrap();
+    let plant = dir.join("plant");
+    assert_eq!(ProjectFolder::open(&file).unwrap().load().unwrap().project.pages[0].name, page.name, "nothing written");
+    assert_eq!(journal::folded_seq(&openecraft_core::fsys::Native, &plant).unwrap(), 0);
+    assert_eq!(journal::segments(&openecraft_core::fsys::Native, &plant).unwrap().segments.len(), 1, "the editor's segment stays");
+    // The editor ended without its fold: its lines are replayed now.
+    drop(editor);
+    let mut again = session();
+    again.open(file.to_str().unwrap()).unwrap();
+    assert_eq!(again.project().unwrap().pages[0].name, "Running");
+}
+
+#[test]
+fn a_lock_of_the_history_taken_over_is_a_warning_of_the_tool() {
+    let dir = temp_dir("session-history-lock");
+    let mut prj = openecraft_core::sample::demo_project();
+    prj.symbols.push(openecraft_core::model::symlib::UserSymbol { key: "user:x".into(), name: "X".into(), ..Default::default() });
+    ProjectFolder::create(&dir.join("plant"), &prj).unwrap();
+    let file = std::fs::read_dir(dir.join("plant")).unwrap().flatten().map(|e| e.path()).find(|p| layout::is_manifest(p)).unwrap();
+    let mut s = session();
+    s.open(file.to_str().unwrap()).unwrap();
+    // Left by a program killed a minute ago.
+    let lock = dir.join("plant").join(openecraft_core::store::history::LOCK);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, b"killed").unwrap();
+    std::fs::File::options().write(true).open(&lock).unwrap().set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(60)).unwrap();
+    s.edit("rename_symbol", |p| p.symbols.iter_mut().find(|u| u.key == "user:x").unwrap().name = "X 1".into()).unwrap();
+    s.commit();
+    let warnings = s.take_warnings();
+    assert!(warnings.iter().any(|w| w.contains("history.lock")), "{warnings:?}");
+    assert!(dir.join("plant/history").is_dir());
+}
+
+#[test]
 fn a_failed_tool_takes_back_the_steps_it_made() {
     let mut s = session();
     s.replace(Project::default(), None);
@@ -411,4 +527,80 @@ fn a_failed_tool_keeps_the_undo_steps_of_a_project_with_a_value_that_is_no_numbe
     assert!(run(&mut s, "copy_pages_from_project", json!({ "path": missing.to_str().unwrap(), "pages": "1" })).is_err());
     assert!(s.can_undo(), "the undo steps are kept");
     assert_eq!(s.steps(), steps, "no step, no replacement");
+}
+
+/// Review of PR 9: `save` to a project file of a project whose drawing cannot be read fails and
+/// writes nothing, never an empty file.
+#[test]
+fn save_to_a_project_file_of_a_drawing_that_cannot_be_read_writes_nothing() {
+    let dir = temp_dir("session-save-damaged");
+    let mut prj = openecraft_core::sample::demo_project();
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(openecraft_core::model::Shape { id, ..Default::default() });
+    let manifest = dir.join("plant").join("Plant.oecproj");
+    ProjectFolder::create_at(&manifest, &prj).unwrap();
+    let damaged = dir.join("plant").join(openecraft_core::storage::graphics::path(prj.pages[0].id));
+    std::fs::write(&damaged, b"{\"shapes\": [{\"id\": ").unwrap();
+    let mut s = session();
+    s.open(manifest.to_str().unwrap()).unwrap();
+    let file = dir.join("Plant.oec");
+    std::fs::write(&file, openecraft_core::sample::demo_project().to_json()).unwrap();
+    let before = std::fs::read(&file).unwrap();
+    assert!(s.save(Some(file.to_str().unwrap())).is_err());
+    assert_eq!(std::fs::read(&file).unwrap(), before, "the file stays as it was");
+}
+
+#[test]
+fn further_placements_follow_the_edits_of_the_tools() {
+    use openecraft_core::model::{Page, PageKind, SymbolInst};
+    let symbol = |id: u64, function: u64, text: &str| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), function, function_text: text.into(), ..Default::default() };
+    let mut prj = Project { pages: vec![Page::new(1, "1", "", PageKind::Schematic), Page::new(2, "2", "", PageKind::Schematic)], next_id: 1000, ..Default::default() };
+    prj.pages[0].symbols.push(symbol(100, 0, "Pump"));
+    prj.pages[1].symbols.push(symbol(200, 100, ""));
+    let mut s = session();
+    s.replace(prj, None);
+    s.edit("", |p| p.pages[0].symbols[0].set_tag("-K7")).unwrap();
+    assert_eq!(s.project().unwrap().pages[1].symbols[0].tag, "-K7");
+    assert!(s.edit("", |p| p.pages[1].symbols[0].function_text = "Lost".into()).is_err());
+    s.edit("", |p| p.pages[0].symbols.clear()).unwrap();
+    let heir = &s.project().unwrap().pages[1].symbols[0];
+    assert_eq!((heir.function, heir.function_text.as_str()), (0, "Pump"));
+    s.undo().unwrap();
+    assert_eq!(s.project().unwrap().pages[1].symbols[0].function, 100);
+}
+
+#[test]
+fn a_file_is_raised_to_the_newest_format_only_with_upgrade() {
+    use openecraft_core::model::{SymbolInst, FORMAT, NEWEST_FORMAT};
+    let dir = temp_dir("session-raise");
+    let file = dir.join("plant.oec");
+    let path = file.to_str().unwrap();
+    let on_disk = || archive::file_format(&std::fs::read(&file).unwrap());
+    // A main function keeps the other one auxiliary.
+    let raise = |s: &mut Session| s.edit("", |p| p.pages[0].symbols.extend([false, true].map(|auxiliary| SymbolInst { id: 900_001 + u64::from(auxiliary), sym: "coil".into(), tag: "-K1".into(), auxiliary, ..Default::default() }))).unwrap();
+    let mut s = session();
+    s.replace(Project::default(), None);
+    s.save(Some(path)).unwrap();
+    let original = std::fs::read(&file).unwrap();
+    assert_eq!(on_disk(), FORMAT);
+    let backup = dir.join(format!("plant.oec.format{FORMAT}.bak"));
+    // Another session opens it: refused without consent, the changes stay.
+    let mut other = session();
+    other.open(path).unwrap();
+    assert!(other.not_written().is_none());
+    raise(&mut other);
+    let e = other.save(None).unwrap_err();
+    assert!(e.contains("pass upgrade") && other.not_written().as_deref() == Some(e.as_str()), "{e}");
+    assert!(other.unsaved() && !backup.exists());
+    assert_eq!(std::fs::read(&file).unwrap(), original);
+    other.agree_upgrade();
+    other.save(None).unwrap();
+    assert_eq!(std::fs::read(&backup).unwrap(), original);
+    assert_eq!(on_disk(), NEWEST_FORMAT);
+    // The session that wrote the file first is asked nothing.
+    std::fs::write(&file, &original).unwrap();
+    std::fs::remove_file(&backup).unwrap();
+    raise(&mut s);
+    s.save(None).unwrap();
+    assert!(on_disk() == NEWEST_FORMAT && !backup.exists());
 }

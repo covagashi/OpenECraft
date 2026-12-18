@@ -1,7 +1,9 @@
 # English<TAB>Magyar – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(összes)
 (no entries)	(nincsenek bejegyzések)
+(no part)	(nincs alkatrész)
 (no structure)	(nincs struktúra)
+(none)	(nincs)
 (optional)	(nem kötelező)
 --json needs a JSON object	A --json JSON-objektumot vár
 2D view	2D nézet
@@ -43,6 +45,7 @@ At rest	Nyugalomban
 Automatic	Automatikus
 Automation	Automatizálás
 Aux	Segéd
+Average	Átlag
 Average illuminance	Átlagos megvilágítás
 Barrier	Védőburkolat
 Below	Alul
@@ -78,6 +81,7 @@ Catalog	Katalógus
 Catalog id	Katalógusazonosító
 Category	Kategória
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategória; a \" / \" választja el a szintjeit, pl. Motorok / Csillag-delta
+Centimetre	Centiméter
 Centre point	Középpont
 Centred	Középre igazítva
 Certificates	Tanúsítványok
@@ -121,6 +125,7 @@ Connecting…	Csatlakozás…
 Connection class	Összeköttetési osztály
 Connection class {} already exists	A(z) {} összeköttetési osztály már létezik
 Connection point	Csatlakozási pont
+Connection point {}	{} csatlakozási pont
 Connection points	Csatlakozási pontok
 Connections	Összeköttetések
 Connector	Csatlakozó
@@ -163,6 +168,7 @@ Daylight factor	Nappali fénytényező
 Default value	Alapértelmezett érték
 Degree of protection	Védettségi fokozat
 Delete	Törlés
+Density	Sűrűség
 Deny	Megtagadás
 Depth	Mélység
 Descending	Csökkenő
@@ -185,6 +191,7 @@ Diode	Dióda
 Direction	Irány
 Discard	Elvetés
 Discard changes	Módosítások elvetése
+Discard the unsaved changes of {}?	Elveti a(z) {} nem mentett változtatásait?
 Disconnector, main switch	Szakaszoló, főkapcsoló
 Display	Megjelenítés
 Document	Dokumentum
@@ -288,6 +295,7 @@ Illuminance of the walls	A falak megvilágítása
 Image	Kép
 Import	Importálás
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	PLC-hardverkonfigurációt importál AutomationML-ből (pl. a TIA Portalból exportálva): állomások, modulok, címek, alhálózatok, portkapcsolatok és változómegjegyzések
+Inch	Hüvelyk
 Incomplete	Hiányos
 Input	Bemenet
 Insert after this page (default: at the end)	Beszúrás ezen oldal után (alapértelmezés: a végére)
@@ -339,6 +347,7 @@ Length	Hossz
 Letter-code class	Betűkód-osztály
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Betűk A-tól Z-ig, további elfogadott kódok a | után (QA|FC); üres: a szimbólumok betűi
 Level	Szint
+Library items	Könyvtárelemek
 Lifecycle	Életciklus
 Light	Világos
 Light distribution	Fényeloszlás
@@ -377,6 +386,7 @@ Maintenance factor	Karbantartási tényező
 Manufacturer	Gyártó
 Manufacturers	Gyártók
 Manufacturing	Gyártás
+Markers	Feliratok
 Marking	Jelölés
 Match case	Kis- és nagybetűk megkülönböztetése
 Material	Anyag
@@ -384,6 +394,8 @@ Measured at the origin	A betáplálási ponton mérve
 Median {} %	Medián {} %
 Medium	Közeg
 Metal carriers meeting at a node are connected	Az egy csomópontban találkozó fém kábeltartók össze vannak kötve
+Metre	Méter
+Millimetre	Milliméter
 Minimum digits of the counter (leading zeros)	A számláló minimális számjegyszáma (vezető nullák)
 Missing parameter: {}	Hiányzó paraméter: {}
 Missing value for --{}	Hiányzó érték: --{}
@@ -434,6 +446,7 @@ No item with id {}	Nincs {} azonosítójú elem
 No item {}	Nincs {} elem
 No items to save in {}	Nincs menthető elem itt: {}
 No labeling scheme named {}	Nincs ilyen nevű feliratozási séma: {}
+No layer {}	Nincs {} réteg
 No machine {}	Nincs ilyen gép: {}
 No macro named {}	Nincs {} nevű makró
 No observer {}	Nincs ilyen megfigyelő: {}
@@ -500,6 +513,7 @@ Off	Ki
 On	Be
 Only rows containing this text	Csak az ezt a szöveget tartalmazó sorok
 Only web and e-mail addresses (http, https, mailto) are links	Csak webes és e-mail-címek (http, https, mailto) lehetnek hivatkozások
+Open the dialogs again that were open at exit in the reopened project	Az újra megnyitott projektben a kilépéskor nyitva lévő párbeszédablakok újbóli megnyitása
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	Az OpenECraft garancia nélkül érhető el. Számításai és ellenőrzései a tervezést segítik; az eredményeket szakképzett személynek kell ellenőriznie a vonatkozó szabványok és előírások szerint.
 Operating pressure	Üzemi nyomás
@@ -522,6 +536,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	A(z) {} PLC-cím több kártyán is használatban van: {}
 PLC address {} used {} times on card {}	A(z) {} PLC-cím {} alkalommal szerepel a(z) {} kártyán
 PLC card	PLC-kártya
+PLC channels	PLC-csatornák
 PV array	PV-mező
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Csomagolási egység
@@ -597,6 +612,7 @@ Previous page	Előző oldal
 Price	Ár
 Price unit	Áregység
 Privacy	Adatvédelem
+Problem	Probléma
 Problems	Problémák
 Process engineering	Folyamattechnika
 Product	Termék
@@ -761,7 +777,6 @@ Stand-offs	Távtartók
 Standard	Szabvány
 Standards	Szabványok
 Start	Kezdés
-Start page	Kezdőlap
 Started	Elkezdve
 State	Állapot
 Status	Állapot
@@ -808,6 +823,7 @@ Texts	Szövegek
 The PLC plugin is switched off	A PLC-bővítmény ki van kapcsolva
 The change could not be made an undo step and was not made	A módosításból nem lehetett visszavonási lépés, ezért nem történt meg
 The doors shown closed (otherwise they are left out and the inside shows)	Az ajtók csukva látszanak (különben kimaradnak, és látszik a belső tér)
+The first {} of {} rows	Az első {} sor a(z) {} sorból
 The freestanding PV array {} stands outside the plot boundary	A(z) {} szabadföldi PV-mező a telekhatáron kívül áll
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	A káprázást feltételezett üléseknél értékelik: rácson, ülve, a helyiség mindkét tengelye mentén nézve
 The glare rating UGR {} is above its limit of {}	A káprázási érték UGR {} a határa, {} fölött van
@@ -862,6 +878,7 @@ Unknown face: {}	Ismeretlen felület: {}
 Unknown field: {}	Ismeretlen mező: {}
 Unknown format: {}	Ismeretlen formátum: {}
 Unknown function definition: {}	Ismeretlen funkciódefiníció: {}
+Unknown kind of library item: {} (kinds: {})	Ismeretlen könyvtárelem-fajta: {} (fajták: {})
 Unknown language: {}	Ismeretlen nyelv: {}
 Unknown macro box	Ismeretlen makródoboz
 Unknown node: {}	Ismeretlen csomópont: {}
@@ -870,6 +887,7 @@ Unknown parameter: {}	Ismeretlen paraméter: {}
 Unknown part: {}	Ismeretlen alkatrész: {}
 Unknown property: {}	Ismeretlen tulajdonság: {}
 Unknown report scheme: {}	Ismeretlen kimutatásséma: {}
+Unknown report step: {}	Ismeretlen kimutatáslépés: {}
 Unknown report: {}	Ismeretlen kimutatás: {}
 Unknown scheme: {}	Ismeretlen séma: {}
 Unknown segment	Ismeretlen szegmens
@@ -934,6 +952,7 @@ page {}	{}. oldal
 pcs	db
 portrait	álló
 rejected	elutasítva
+removed	eltávolítva
 right	jobbra
 spare	tartalék
 strip {} mm, {}	csupaszítás {} mm, {}
@@ -952,6 +971,7 @@ yes	igen
 {} is missing at this revision	{} hiányzik ebből a revízióból
 {} is not a PNG or JPEG image	{} nem PNG- vagy JPEG-kép
 {} is not defined	{} nincs definiálva
+{} is used by: {}	{} használja: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, egyenletesség {}
 {} mm	{} mm

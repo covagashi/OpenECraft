@@ -823,89 +823,99 @@ fn year_picture(ui: &mut egui::Ui, y: &Year) {
 /// with what the daylight gives them over it, and every hour of the room picked.
 pub fn lighting_year_pane(session: &mut Session, plugins: &Plugins, st: &mut LightingPanes, ui: &mut egui::Ui) -> YearAsk {
     st.refresh_years(session, ui.ctx());
-    let mut ask = weather_form(session, plugins, st, ui);
+    let mut ask = YearAsk::Nothing;
     let prj: &Project = &session.prj;
     let rooms = panel::rooms(&prj.layout);
-    if prj.layout.weather.is_none() || rooms.is_empty() {
-        return ask;
-    }
-    ui.separator();
     let picked = st.view.picked.and_then(Picked::room);
     let mut chosen = None;
-    egui::ScrollArea::both().id_salt("lighting_year").auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("lighting_year").striped(true).num_columns(11).spacing([14.0, 4.0]).show(ui, |ui| {
-            let titles = [
-                (tr("Room"), ""),
-                (tr("Required"), ""),
-                (tr("Hours of use"), tr_const!("The hours of a year the room is in use, by its use")),
-                (tr("Daylight autonomy"), tr_const!("The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane")),
-                (tr("In half of the hours"), tr_const!("The share of the working plane where the daylight alone is enough in at least half of the hours of use")),
-                (tr("Too dark"), tr_const!("The share of the hours of use with less than 100 lx of daylight, over all points of the working plane")),
-                (tr("Too bright"), tr_const!("The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane")),
-                (tr("Sun"), tr_const!("The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most")),
-                (tr("Blinds"), tr_const!("The hours of use with the blinds as they are set")),
-                (tr("Glare"), GLARE_TIP),
-                (tr("Result"), ""),
-            ];
-            for (title, tip) in titles {
-                let label = ui.label(RichText::new(title).strong());
-                if !tip.is_empty() {
-                    label.on_hover_text(tr(tip));
-                }
-            }
-            ui.end_row();
-            for &ri in &rooms {
-                let e = &prj.layout.enclosures[ri];
-                if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
-                    chosen = Some(e.id);
-                }
-                let shown = st.years.get(e.id);
-                match shown.as_ref().map(|s| &s.year) {
-                    Some(y) => {
-                        ui.label(tr_fmt!("{} lx", format!("{:.0}", y.target)));
-                        ui.label(tr_fmt!("{} h", y.used));
-                        ui.label(tr_fmt!("{} %", format!("{:.0}", y.autonomy)));
-                        ui.label(tr_fmt!("{} %", format!("{:.0}", y.half * 100.0)));
-                        ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[0] * 100.0)));
-                        ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[2] * 100.0)));
-                        ui.label(tr_fmt!("{} h, at most {} h", format!("{:.0}", y.sun[0]), format!("{:.0}", y.sun[1])));
-                        ui.label(y.lowered.map_or(String::new(), |hours| tr_fmt!("{} h", hours)));
-                        ui.label(y.glare.worst().map_or(String::new(), |s| tr_fmt!("{} %", format!("{:.0}", s.share * 100.0))));
+    egui::ScrollArea::vertical().id_salt("lighting_year_pane").auto_shrink([false, false]).show(ui, |ui| {
+        ask = openecraft_ui::ui_kit::card(ui, |ui| weather_form(session, plugins, st, ui));
+        let prj: &Project = &session.prj;
+        if prj.layout.weather.is_none() || rooms.is_empty() {
+            return;
+        }
+        ui.add_space(6.0);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            egui::ScrollArea::horizontal().id_salt("lighting_year").auto_shrink([false, true]).show(ui, |ui| {
+                egui::Grid::new("lighting_year").striped(true).num_columns(11).spacing([14.0, 4.0]).show(ui, |ui| {
+                    let titles = [
+                        (tr("Room"), ""),
+                        (tr("Required"), ""),
+                        (tr("Hours of use"), tr_const!("The hours of a year the room is in use, by its use")),
+                        (tr("Daylight autonomy"), tr_const!("The share of the hours of use in which the daylight alone reaches the required illuminance, on average over the working plane")),
+                        (tr("In half of the hours"), tr_const!("The share of the working plane where the daylight alone is enough in at least half of the hours of use")),
+                        (tr("Too dark"), tr_const!("The share of the hours of use with less than 100 lx of daylight, over all points of the working plane")),
+                        (tr("Too bright"), tr_const!("The share of the hours of use with more than 3000 lx of daylight, over all points of the working plane")),
+                        (tr("Sun"), tr_const!("The hours of a year the sun shines on the working plane through the bare windows: on average over its points, and at the point with the most")),
+                        (tr("Blinds"), tr_const!("The hours of use with the blinds as they are set")),
+                        (tr("Glare"), GLARE_TIP),
+                        (tr("Result"), ""),
+                    ];
+                    for (title, tip) in titles {
+                        let label = ui.label(RichText::new(title).strong());
+                        if !tip.is_empty() {
+                            label.on_hover_text(tr(tip));
+                        }
                     }
-                    None => (0..9).for_each(|_| {
-                        ui.label("");
-                    }),
-                }
-                match (st.years.progress(e.id), shown.as_ref()) {
-                    (Some(done), _) => {
-                        ui.add(egui::ProgressBar::new(done).desired_width(80.0).desired_height(8.0)).on_hover_text(tr("The year of the room is calculated sky patch by sky patch"));
+                    ui.end_row();
+                    for &ri in &rooms {
+                        let e = &prj.layout.enclosures[ri];
+                        if ui.selectable_label(picked == Some(e.id), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
+                            chosen = Some(e.id);
+                        }
+                        let shown = st.years.get(e.id);
+                        match shown.as_ref().map(|s| &s.year) {
+                            Some(y) => {
+                                ui.label(tr_fmt!("{} lx", format!("{:.0}", y.target)));
+                                ui.label(tr_fmt!("{} h", y.used));
+                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.autonomy)));
+                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.half * 100.0)));
+                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[0] * 100.0)));
+                                ui.label(tr_fmt!("{} %", format!("{:.0}", y.bands[2] * 100.0)));
+                                ui.label(tr_fmt!("{} h, at most {} h", format!("{:.0}", y.sun[0]), format!("{:.0}", y.sun[1])));
+                                ui.label(y.lowered.map_or(String::new(), |hours| tr_fmt!("{} h", hours)));
+                                ui.label(y.glare.worst().map_or(String::new(), |s| tr_fmt!("{} %", format!("{:.0}", s.share * 100.0))));
+                            }
+                            None => (0..9).for_each(|_| {
+                                ui.label("");
+                            }),
+                        }
+                        match (st.years.progress(e.id), shown.as_ref()) {
+                            (Some(done), _) => {
+                                ui.add(egui::ProgressBar::new(done).desired_width(80.0).desired_height(8.0)).on_hover_text(tr("The year of the room is calculated sky patch by sky patch"));
+                            }
+                            (None, Some(s)) if s.current => {
+                                ui.label("");
+                            }
+                            (None, _) if st.years.stopped() => {
+                                ui.label(RichText::new(tr("Stopped")).weak()).on_hover_text(tr("Calculate in the Lighting tab starts the calculation again"));
+                            }
+                            (None, _) => {
+                                ui.label(RichText::new(tr("Calculating …")).weak());
+                            }
+                        }
+                        ui.end_row();
                     }
-                    (None, Some(s)) if s.current => {
-                        ui.label("");
-                    }
-                    (None, _) if st.years.stopped() => {
-                        ui.label(RichText::new(tr("Stopped")).weak()).on_hover_text(tr("Calculate in the Lighting tab starts the calculation again"));
-                    }
-                    (None, _) => {
-                        ui.label(RichText::new(tr("Calculating …")).weak());
-                    }
-                }
-                ui.end_row();
-            }
+                });
+            });
         });
         // Every hour of the year of the room picked, or of the first with a year.
         let of = picked.filter(|id| st.years.get(*id).is_some()).or_else(|| rooms.iter().map(|&ri| prj.layout.enclosures[ri].id).find(|id| st.years.get(*id).is_some()));
         if let Some((e, s)) = of.and_then(|id| Some((prj.layout.enclosures.iter().find(|e| e.id == id)?, st.years.get(id)?))) {
             ui.add_space(6.0);
-            ui.strong(tr_fmt!("{}: the daylight of every hour of the year", e.name));
-            year_picture(ui, &s.year);
-            ui.label(RichText::new(tr("The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use")).weak());
+            openecraft_ui::ui_kit::card(ui, |ui| {
+                openecraft_ui::ui_kit::card_header(ui, &tr_fmt!("{}: the daylight of every hour of the year", e.name));
+                egui::ScrollArea::horizontal().id_salt("lighting_year_picture").auto_shrink([false, true]).show(ui, |ui| {
+                    year_picture(ui, &s.year);
+                });
+                ui.label(RichText::new(tr("The days from left to right, the hours of each from the bottom up, in the colours of the illuminance on average over the working plane; the lines mark the hours of use")).weak());
+            });
         }
     });
     if let Some(id) = chosen {
         st.view.picked = Some(Picked::Room(id));
-        if let Some(ri) = room_index(prj, id) {
-            st.view.show_room(prj, ri);
+        if let Some(ri) = room_index(&session.prj, id) {
+            st.view.show_room(&session.prj, ri);
         }
         if ask == YearAsk::Nothing {
             ask = YearAsk::Show;
@@ -922,9 +932,9 @@ pub fn lighting_data_pane(session: &mut Session, plugins: &Plugins, st: &mut Lig
     let mut error = None;
     egui::ScrollArea::vertical().id_salt("lighting_data").auto_shrink([false, false]).show(ui, |ui| match st.view.picked {
         None => {
-            ui.label(tr("Pick a room or a luminaire in the lighting view"));
-            ui.separator();
-            error = plot_data(session, plugins, st, ui);
+            ui.weak(tr("Pick a room or a luminaire in the lighting view"));
+            ui.add_space(6.0);
+            error = openecraft_ui::ui_kit::card(ui, |ui| plot_data(session, plugins, st, ui));
         }
         Some(Picked::Room(id)) => error = room_data(session, plugins, st, ui, id),
         Some(Picked::Luminaire(room, item)) => error = luminaire_data(session, plugins, st, ui, room, item),
@@ -1369,33 +1379,40 @@ fn room_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPanes, u
     let tasks = e.task_areas.iter().enumerate().map(|(i, t)| (Picked::TaskArea(id, t.id), furniture::task_name(t, i)));
     let observers = e.observers.iter().enumerate().map(|(i, o)| (Picked::Observer(id, o.id), glare::observer_name(o, i)));
     let things: Vec<(Picked, String)> = furniture.chain(tasks).chain(observers).collect();
-    ui.heading(&name);
-    room_form(ui, &mut l, e.height);
-    ui.separator();
-    room_result(ui, &now, st.results.get(id));
-    room_emergency(ui, e, st.emergency.get(id));
-    room_daylight(ui, &prj.layout.daylight, e, st.daylight.get(id), glass.iter().filter(|p| p.open).count());
-    if st.view.show.scene == SceneKind::Moment {
-        let key = (session.history.rev, id);
-        let hours = match st.sun_hours {
-            Some((of, hours)) if of == key => hours,
-            _ => {
-                let m = &prj.layout.daylight.moment;
-                let hours = sun::hours(prj, ri, m.month, m.day);
-                st.sun_hours = Some((key, hours));
-                hours
-            }
-        };
-        room_moment(ui, prj, st.moment.get(id), hours);
-    }
-    room_year(ui, st.years.get(id));
-    ui.separator();
-    let (glazing, glaze) = windows_form(ui, &glass, &st.edit);
-    let (shading, shade) = blinds_form(ui, &glass, &st.edit);
-    ui.separator();
-    let ask = contents(ui, &things);
-    ui.separator();
-    let arrange = field_form(session, st, ui, id);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, &name);
+        room_form(ui, &mut l, e.height);
+    });
+    ui.add_space(6.0);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        room_result(ui, &now, st.results.get(id));
+        room_emergency(ui, e, st.emergency.get(id));
+        room_daylight(ui, &prj.layout.daylight, e, st.daylight.get(id), glass.iter().filter(|p| p.open).count());
+        if st.view.show.scene == SceneKind::Moment {
+            let key = (session.history.rev, id);
+            let hours = match st.sun_hours {
+                Some((of, hours)) if of == key => hours,
+                _ => {
+                    let m = &prj.layout.daylight.moment;
+                    let hours = sun::hours(prj, ri, m.month, m.day);
+                    st.sun_hours = Some((key, hours));
+                    hours
+                }
+            };
+            room_moment(ui, prj, st.moment.get(id), hours);
+        }
+        room_year(ui, st.years.get(id));
+    });
+    ui.add_space(6.0);
+    let (glazing, glaze, shading, shade) = openecraft_ui::ui_kit::card(ui, |ui| {
+        let (glazing, glaze) = windows_form(ui, &glass, &st.edit);
+        let (shading, shade) = blinds_form(ui, &glass, &st.edit);
+        (glazing, glaze, shading, shade)
+    });
+    ui.add_space(6.0);
+    let ask = openecraft_ui::ui_kit::card(ui, |ui| contents(ui, &things));
+    ui.add_space(6.0);
+    let arrange = openecraft_ui::ui_kit::card(ui, |ui| field_form(session, st, ui, id));
     st.edit = glazing.or(shading).or_else(|| (l != now).then(|| Edit::Room(id, l.clone())));
     if let Some(args) = glaze {
         st.edit = None;
@@ -1539,21 +1556,24 @@ fn furniture_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPan
         Some(Edit::Furniture(i, o)) if *i == id => o.clone(),
         _ => now.clone(),
     };
-    ui.heading(if now.name.is_empty() { tr("Furniture").to_string() } else { now.name.clone() });
-    ui.label(RichText::new(&e.name).weak());
-    let typing = furniture_form(ui, &mut o, e.height);
-    if now.lift < e.lighting.plane && now.lift + now.height > e.lighting.plane {
-        ui.label(RichText::new(tr("It stands through the working plane: the points in it are no part of the plane")).weak());
-    }
-    ui.separator();
     let mut asked = None;
-    ui.horizontal(|ui| {
-        if ui.button(tr("Task area on it")).on_hover_text(tr("Adds a task area on its top, as large as it; it moves with it")).clicked() {
-            asked = Some(true);
+    let typing = openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, &if now.name.is_empty() { tr("Furniture").to_string() } else { now.name.clone() });
+        ui.label(RichText::new(&e.name).small().weak());
+        let typing = furniture_form(ui, &mut o, e.height);
+        if now.lift < e.lighting.plane && now.lift + now.height > e.lighting.plane {
+            ui.label(RichText::new(tr("It stands through the working plane: the points in it are no part of the plane")).weak());
         }
-        if ui.button(tr("Delete")).clicked() {
-            asked = Some(false);
-        }
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.horizontal_wrapped(|ui| {
+            if ui.button(tr("Task area on it")).on_hover_text(tr("Adds a task area on its top, as large as it; it moves with it")).clicked() {
+                asked = Some(true);
+            }
+            if ui.button(tr("Delete")).clicked() {
+                asked = Some(false);
+            }
+        });
+        typing
     });
     st.edit = (o != now).then(|| Edit::Furniture(id, o.clone()));
     match asked {
@@ -1670,25 +1690,29 @@ fn task_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPanes, u
         Some(Edit::TaskArea(i, t)) if *i == id => t.clone(),
         _ => now.clone(),
     };
-    ui.heading(furniture::task_name(&now, index));
-    ui.label(RichText::new(&e.name).weak());
-    let typing = task_form(ui, &mut t, e.height);
-    ui.separator();
-    task_result(ui, st.results.get(room), id);
-    if now.high_risk {
-        ui.separator();
-        match st.emergency.get(room).filter(|s| s.current) {
-            Some(s) => {
-                let rows: Vec<EmergencyRow> = s.result.tasks.iter().zip(report::risk_rows(e, &s.result)).filter(|(t, _)| t.id == id).map(|(_, r)| r).collect();
-                emergency_figures(ui, "lighting_task_emergency", &rows);
-            }
-            None => {
-                ui.label(RichText::new(tr("Calculating …")).weak());
+    let typing = openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, &furniture::task_name(&now, index));
+        ui.label(RichText::new(&e.name).small().weak());
+        task_form(ui, &mut t, e.height)
+    });
+    ui.add_space(6.0);
+    let delete = openecraft_ui::ui_kit::card(ui, |ui| {
+        task_result(ui, st.results.get(room), id);
+        if now.high_risk {
+            openecraft_ui::ui_kit::hairline(ui);
+            match st.emergency.get(room).filter(|s| s.current) {
+                Some(s) => {
+                    let rows: Vec<EmergencyRow> = s.result.tasks.iter().zip(report::risk_rows(e, &s.result)).filter(|(t, _)| t.id == id).map(|(_, r)| r).collect();
+                    emergency_figures(ui, "lighting_task_emergency", &rows);
+                }
+                None => {
+                    ui.label(RichText::new(tr("Calculating …")).weak());
+                }
             }
         }
-    }
-    ui.separator();
-    let delete = ui.button(tr("Delete")).clicked();
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.button(tr("Delete")).clicked()
+    });
     st.edit = (t != now).then(|| Edit::TaskArea(id, t.clone()));
     if delete {
         return st.delete_picked(session, plugins);
@@ -1808,14 +1832,18 @@ fn observer_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPane
         Some(Edit::Observer(i, o)) if *i == id => o.clone(),
         _ => now.clone(),
     };
-    ui.heading(glare::observer_name(&now, index));
-    ui.label(RichText::new(&e.name).weak());
-    let typing = observer_form(ui, &mut o, e.height);
-    ui.separator();
-    observer_result(ui, st.results.get(room), id);
-    observer_daylight(ui, st.moment.get(room), st.years.get(room), id);
-    ui.separator();
-    let delete = ui.button(tr("Delete")).clicked();
+    let typing = openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, &glare::observer_name(&now, index));
+        ui.label(RichText::new(&e.name).small().weak());
+        observer_form(ui, &mut o, e.height)
+    });
+    ui.add_space(6.0);
+    let delete = openecraft_ui::ui_kit::card(ui, |ui| {
+        observer_result(ui, st.results.get(room), id);
+        observer_daylight(ui, st.moment.get(room), st.years.get(room), id);
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.button(tr("Delete")).clicked()
+    });
     st.edit = (o != now).then(|| Edit::Observer(id, o.clone()));
     if delete {
         return st.delete_picked(session, plugins);
@@ -1919,9 +1947,11 @@ fn luminaire_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPan
         Some(Edit::Luminaire(i, v)) if *i == item => *v,
         _ => now,
     };
-    ui.heading(lum.name());
-    ui.label(RichText::new(&prj.layout.enclosures[ri].name).weak());
-    luminaire_form(ui, &mut v, &lum, prj.layout.enclosures[ri].height);
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, lum.name());
+        ui.label(RichText::new(&prj.layout.enclosures[ri].name).small().weak());
+        luminaire_form(ui, &mut v, &lum, prj.layout.enclosures[ri].height);
+    });
     st.edit = (v != now).then_some(Edit::Luminaire(item, v));
     if v == now || ui.ctx().egui_is_using_pointer() {
         return None;
@@ -2047,13 +2077,17 @@ fn route_data(session: &mut Session, plugins: &Plugins, st: &mut LightingPanes, 
         Some(Edit::Route(i, r)) if *i == id => r.clone(),
         _ => now.clone(),
     };
-    ui.heading(emergency::route_name(&now, index));
-    ui.label(RichText::new(format!("{} {}", b.name, level.name)).weak());
-    let typing = route_form(ui, &mut r);
-    ui.separator();
-    route_result(ui, st.routes.iter().find(|x| x.id == id));
-    ui.separator();
-    let delete = ui.button(tr("Delete")).clicked();
+    let typing = openecraft_ui::ui_kit::card(ui, |ui| {
+        openecraft_ui::ui_kit::card_header(ui, &emergency::route_name(&now, index));
+        ui.label(RichText::new(format!("{} {}", b.name, level.name)).small().weak());
+        route_form(ui, &mut r)
+    });
+    ui.add_space(6.0);
+    let delete = openecraft_ui::ui_kit::card(ui, |ui| {
+        route_result(ui, st.routes.iter().find(|x| x.id == id));
+        openecraft_ui::ui_kit::hairline(ui);
+        ui.button(tr("Delete")).clicked()
+    });
     st.edit = (r != now).then(|| Edit::Route(id, r.clone()));
     if delete {
         return st.delete_picked(session, plugins);
@@ -2106,134 +2140,133 @@ pub fn lighting_results_pane(session: &mut Session, st: &mut LightingPanes, ui: 
     let mut chosen = None;
     let mut task = None;
     let mut route = None;
-    egui::ScrollArea::both().id_salt("lighting_results").auto_shrink([false, false]).show(ui, |ui| {
-        egui::Grid::new("lighting_results").striped(true).num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
-            for title in [tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")] {
-                ui.label(RichText::new(title).strong());
-            }
-            ui.end_row();
-            for ri in rooms {
-                let e = &prj.layout.enclosures[ri];
-                let shown = st.results.get(e.id);
-                if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
-                    chosen = Some(ri);
-                }
-                ui.label(lighting::use_of(&e.lighting.usage).map_or("", |u| tr(u.name)));
-                ui.label(lighting::report::required(&e.lighting));
-                match shown.as_ref().map(|s| &s.result) {
-                    Some(c) => {
-                        ui.label(tr_fmt!("{} lx", format!("{:.0}", c.average)));
-                        ui.label(tr_fmt!("{} lx", format!("{:.0}", c.minimum)));
-                        ui.label(format!("{:.2}", c.uniformity));
-                        let why = c.glare.as_ref().and_then(|g| g.unrated).map_or(tr("The glare rating of the luminaires at the seat where they glare most"), |u| tr(u.text()));
-                        ui.label(lighting::report::rating(c)).on_hover_text(why);
-                        ui.label(if c.dark > 0 { format!("{} + {}", c.lights, c.dark) } else { c.lights.to_string() }).on_hover_text(tr("Luminaires that shine, and those that stay dark for lack of data"));
-                        ui.label(format!("{:.1} W/m²", c.power_density()));
+    openecraft_ui::ui_kit::card(ui, |ui| {
+        egui::ScrollArea::both().id_salt("lighting_results").auto_shrink([false, false]).show(ui, |ui| {
+            openecraft_ui::ui_kit::table("lighting_results").num_columns(10).spacing([14.0, 4.0]).show(ui, |ui| {
+                openecraft_ui::ui_kit::table_header(ui, &[tr("Room"), tr("Use"), tr("Required"), tr("Average"), tr("Smallest"), tr("Uniformity"), tr("UGR"), tr("Luminaires"), tr("Power"), tr("Result")]);
+                for ri in rooms {
+                    let e = &prj.layout.enclosures[ri];
+                    let shown = st.results.get(e.id);
+                    if ui.selectable_label(st.view.picked == Some(Picked::Room(e.id)), &e.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
+                        chosen = Some(ri);
                     }
-                    None => (0..6).for_each(|_| {
-                        ui.label("");
-                    }),
-                }
-                let (text, colour) = state(&e.lighting, shown.as_ref());
-                ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                ui.end_row();
-                // Its task areas below it, each with what it asks for itself.
-                for t in shown.iter().flat_map(|s| &s.result.tasks) {
-                    let picked = Picked::TaskArea(e.id, t.id);
-                    if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", t.name)).on_hover_text(tr("Shows the task area in the lighting view")).clicked() {
-                        task = Some((ri, picked));
+                    ui.label(lighting::use_of(&e.lighting.usage).map_or("", |u| tr(u.name)));
+                    ui.label(lighting::report::required(&e.lighting));
+                    match shown.as_ref().map(|s| &s.result) {
+                        Some(c) => {
+                            ui.label(tr_fmt!("{} lx", format!("{:.0}", c.average)));
+                            ui.label(tr_fmt!("{} lx", format!("{:.0}", c.minimum)));
+                            ui.label(format!("{:.2}", c.uniformity));
+                            let why = c.glare.as_ref().and_then(|g| g.unrated).map_or(tr("The glare rating of the luminaires at the seat where they glare most"), |u| tr(u.text()));
+                            ui.label(lighting::report::rating(c)).on_hover_text(why);
+                            ui.label(if c.dark > 0 { format!("{} + {}", c.lights, c.dark) } else { c.lights.to_string() }).on_hover_text(tr("Luminaires that shine, and those that stay dark for lack of data"));
+                            ui.label(format!("{:.1} W/m²", c.power_density()));
+                        }
+                        None => (0..6).for_each(|_| {
+                            ui.label("");
+                        }),
                     }
-                    ui.label(e.task_areas.iter().find(|a| a.id == t.id).and_then(|a| lighting::use_of(&a.usage)).map_or("", |u| tr(u.name)));
-                    ui.label(lighting::report::asked(t.target));
-                    ui.label(tr_fmt!("{} lx", format!("{:.0}", t.average)));
-                    ui.label(tr_fmt!("{} lx", format!("{:.0}", t.minimum)));
-                    ui.label(format!("{:.2}", t.uniformity));
-                    ui.label("");
-                    ui.label("");
-                    ui.label("");
-                    let (text, colour) = task_state(shown.as_ref(), t);
+                    let (text, colour) = state(&e.lighting, shown.as_ref());
                     ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
                     ui.end_row();
-                }
-                // Its observers, each with the glare where it is.
-                let glare = shown.as_ref().filter(|s| s.current).and_then(|s| s.result.glare.as_ref());
-                for (i, o) in e.observers.iter().enumerate() {
-                    let picked = Picked::Observer(e.id, o.id);
-                    if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", glare::observer_name(o, i))).on_hover_text(tr("Shows the observer in the lighting view")).clicked() {
-                        task = Some((ri, picked));
+                    // Its task areas below it, each with what it asks for itself.
+                    for t in shown.iter().flat_map(|s| &s.result.tasks) {
+                        let picked = Picked::TaskArea(e.id, t.id);
+                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", t.name)).on_hover_text(tr("Shows the task area in the lighting view")).clicked() {
+                            task = Some((ri, picked));
+                        }
+                        ui.label(e.task_areas.iter().find(|a| a.id == t.id).and_then(|a| lighting::use_of(&a.usage)).map_or("", |u| tr(u.name)));
+                        ui.label(lighting::report::asked(t.target));
+                        ui.label(tr_fmt!("{} lx", format!("{:.0}", t.average)));
+                        ui.label(tr_fmt!("{} lx", format!("{:.0}", t.minimum)));
+                        ui.label(format!("{:.2}", t.uniformity));
+                        ui.label("");
+                        ui.label("");
+                        ui.label("");
+                        let (text, colour) = task_state(shown.as_ref(), t);
+                        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
+                        ui.end_row();
                     }
-                    let limit = glare.map_or(0.0, |g| g.limit);
-                    ui.label("");
-                    ui.label(if limit > 0.0 { tr_fmt!("UGR at most {}", limit) } else { String::new() });
+                    // Its observers, each with the glare where it is.
+                    let glare = shown.as_ref().filter(|s| s.current).and_then(|s| s.result.glare.as_ref());
+                    for (i, o) in e.observers.iter().enumerate() {
+                        let picked = Picked::Observer(e.id, o.id);
+                        if ui.selectable_label(st.view.picked == Some(picked), format!("    {}", glare::observer_name(o, i))).on_hover_text(tr("Shows the observer in the lighting view")).clicked() {
+                            task = Some((ri, picked));
+                        }
+                        let limit = glare.map_or(0.0, |g| g.limit);
+                        ui.label("");
+                        ui.label(if limit > 0.0 { tr_fmt!("UGR at most {}", limit) } else { String::new() });
+                        (0..3).for_each(|_| {
+                            ui.label("");
+                        });
+                        let seat = glare.and_then(|g| g.of(o.id));
+                        ui.label(seat.map_or(String::new(), |s| glare::written(s.ugr)));
+                        ui.label("");
+                        ui.label("");
+                        let (text, colour) = match (glare, seat) {
+                            (None, _) => (tr("Calculating …"), None),
+                            (Some(_), None) => (tr("Not rated"), None),
+                            (Some(_), Some(_)) if limit <= 0.0 => (tr(Verdict::NothingRequired.text()), None),
+                            (Some(_), Some(s)) if glare::within(s.ugr, limit) => (tr(Verdict::Reached.text()), Some(crate::style::ok())),
+                            (Some(_), Some(_)) => (tr(Verdict::NotReached.text()), Some(crate::style::error())),
+                        };
+                        ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
+                        ui.end_row();
+                    }
+                }
+                // The emergency lighting below the rooms: escape routes, open areas, high-risk task areas.
+                let emergency_row = |ui: &mut egui::Ui, r: &EmergencyRow, picked: bool, current: bool, tip: &str| {
+                    let clicked = ui.selectable_label(picked, &r.name).on_hover_text(tip).clicked();
+                    ui.label(&r.kind);
+                    ui.label(&r.required);
+                    for lux in [&r.average, &r.smallest] {
+                        ui.label(if lux.is_empty() { String::new() } else { tr_fmt!("{} lx", lux) });
+                    }
+                    ui.label(&r.evenness);
                     (0..3).for_each(|_| {
                         ui.label("");
                     });
-                    let seat = glare.and_then(|g| g.of(o.id));
-                    ui.label(seat.map_or(String::new(), |s| glare::written(s.ugr)));
-                    ui.label("");
-                    ui.label("");
-                    let (text, colour) = match (glare, seat) {
-                        (None, _) => (tr("Calculating …"), None),
-                        (Some(_), None) => (tr("Not rated"), None),
-                        (Some(_), Some(_)) if limit <= 0.0 => (tr(Verdict::NothingRequired.text()), None),
-                        (Some(_), Some(s)) if glare::within(s.ugr, limit) => (tr(Verdict::Reached.text()), Some(crate::style::ok())),
-                        (Some(_), Some(_)) => (tr(Verdict::NotReached.text()), Some(crate::style::error())),
-                    };
+                    let (text, colour) = if current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
+                    ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
+                    ui.end_row();
+                    clicked
+                };
+                for r in &st.routes {
+                    if emergency_row(ui, &report::route_row(r), st.view.picked == Some(Picked::Route(r.level, r.id)), true, tr("Shows the escape route in the lighting view")) {
+                        route = Some(r.id);
+                    }
+                }
+                for ri in emergency::rooms(prj) {
+                    let e = &prj.layout.enclosures[ri];
+                    let Some(shown) = st.emergency.get(e.id) else { continue };
+                    for r in report::room_rows(e, &shown.result) {
+                        if emergency_row(ui, &r, false, shown.current, tr("Shows the room in the lighting view")) {
+                            chosen = Some(ri);
+                        }
+                    }
+                }
+                // The daylight of the rooms a daylight factor is asked of.
+                for ri in daylight::rooms(prj) {
+                    let e = &prj.layout.enclosures[ri];
+                    let Some(shown) = st.daylight.get(e.id) else { continue };
+                    let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
+                    if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
+                        chosen = Some(ri);
+                    }
+                    ui.label(&r.kind);
+                    ui.label(&r.required);
+                    ui.label(tr_fmt!("{} %", r.average));
+                    ui.label(tr_fmt!("{} %", r.smallest));
+                    ui.label(tr_fmt!("Median {} %", r.median));
+                    (0..3).for_each(|_| {
+                        ui.label("");
+                    });
+                    let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
                     ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
                     ui.end_row();
                 }
-            }
-            // The emergency lighting below the rooms: escape routes, open areas, high-risk task areas.
-            let emergency_row = |ui: &mut egui::Ui, r: &EmergencyRow, picked: bool, current: bool, tip: &str| {
-                let clicked = ui.selectable_label(picked, &r.name).on_hover_text(tip).clicked();
-                ui.label(&r.kind);
-                ui.label(&r.required);
-                for lux in [&r.average, &r.smallest] {
-                    ui.label(if lux.is_empty() { String::new() } else { tr_fmt!("{} lx", lux) });
-                }
-                ui.label(&r.evenness);
-                (0..3).for_each(|_| {
-                    ui.label("");
-                });
-                let (text, colour) = if current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-                ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                ui.end_row();
-                clicked
-            };
-            for r in &st.routes {
-                if emergency_row(ui, &report::route_row(r), st.view.picked == Some(Picked::Route(r.level, r.id)), true, tr("Shows the escape route in the lighting view")) {
-                    route = Some(r.id);
-                }
-            }
-            for ri in emergency::rooms(prj) {
-                let e = &prj.layout.enclosures[ri];
-                let Some(shown) = st.emergency.get(e.id) else { continue };
-                for r in report::room_rows(e, &shown.result) {
-                    if emergency_row(ui, &r, false, shown.current, tr("Shows the room in the lighting view")) {
-                        chosen = Some(ri);
-                    }
-                }
-            }
-            // The daylight of the rooms a daylight factor is asked of.
-            for ri in daylight::rooms(prj) {
-                let e = &prj.layout.enclosures[ri];
-                let Some(shown) = st.daylight.get(e.id) else { continue };
-                let r = report::daylight_row(&prj.layout.daylight, e, &shown.result, daylight::panes(prj, ri).iter().filter(|p| p.open).count());
-                if ui.selectable_label(false, &r.name).on_hover_text(tr("Shows the room in the lighting view")).clicked() {
-                    chosen = Some(ri);
-                }
-                ui.label(&r.kind);
-                ui.label(&r.required);
-                ui.label(tr_fmt!("{} %", r.average));
-                ui.label(tr_fmt!("{} %", r.smallest));
-                ui.label(tr_fmt!("Median {} %", r.median));
-                (0..3).for_each(|_| {
-                    ui.label("");
-                });
-                let (text, colour) = if shown.current { verdict_text(r.verdict) } else { (tr("Calculating …"), None) };
-                ui.label(RichText::new(text).color(colour.unwrap_or(ui.visuals().text_color())));
-                ui.end_row();
-            }
+            });
         });
     });
     if let Some(id) = route {

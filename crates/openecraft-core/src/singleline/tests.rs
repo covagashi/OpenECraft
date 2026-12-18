@@ -243,3 +243,20 @@ fn a_single_line_wire_on_stacked_poles_stands_for_one_conductor_per_pole() {
     prj.pages[0].symbols[1].sym = "user:ema:breaker:2:1".into();
     assert!(single_line_conductors(&prj).is_empty());
 }
+
+#[test]
+fn single_line_symbols_of_an_analysed_page_type_are_linked() {
+    use crate::model::page_types::PageType;
+    let mut prj = single_line_project();
+    prj.pages[0].kind = PageKind::Graphic;
+    assert!(single_line_links(&prj).is_empty());
+    prj.page_types.push(PageType { key: "wired".into(), base: "graphic".into(), analysed: true, ..Default::default() });
+    prj.pages[0].type_key = "wired".into();
+    assert_eq!(single_line_links(&prj).len(), 2);
+    assert_eq!(Index::build(&prj).devices.len(), 3);
+    // Planned on pages of a type that is not analysed, as on overview pages.
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    (prj.pages[0].kind, prj.pages[0].type_key) = (PageKind::Schematic, "draft".into());
+    assert_eq!(single_line_links(&prj).len(), 2);
+    assert_eq!(Index::build(&prj).devices.len(), 3);
+}

@@ -38,7 +38,7 @@ fn cable_rename_by_id_reaches_the_second_of_two_cables_that_share_a_tag() {
 fn live_function_references_are_read_only_and_queryable_through_the_registry() {
     let mut s = new_session();
     run(&mut s, "place_symbol", json!({"page":"1","symbol":"coil","tag":"-K1","x":40,"y":40})).unwrap();
-    s.project_mut().unwrap().pages.push(openecraft_core::model::Page {name:"2".into(),..Default::default()});
+    s.project_mut().unwrap().pages.push(openecraft_core::model::Page::new(0, "2", "", openecraft_core::model::PageKind::Schematic));
     let aux = run(&mut s, "place_symbol", json!({"page":"2","symbol":"no","tag":"-K1","x":80,"y":40})).unwrap();
     let id = aux["id"].as_u64().unwrap();
     let before = run(&mut s, "list_cross_references", json!({"id":id})).unwrap();
@@ -709,6 +709,16 @@ fn ids_that_repeat_are_refused_without_a_change_until_they_are_repaired() {
 }
 
 #[test]
+fn project_defaults_refuse_a_setting_of_this_computer_and_name_it_with_the_reason() {
+    let mut s = demo_session();
+    let r = run(&mut s, "set_project_defaults", json!({ "values": { "project.identity": "X", "device.rated_power": "5.5" } })).unwrap();
+    assert_eq!(r["skipped"][0]["key"], "project.identity");
+    assert!(r["skipped"][0]["reason"].as_str().unwrap().contains("set_setting_level"), "{r}");
+    assert_eq!(r["defaults"]["device.rated_power"], "5.5");
+    assert!(r["defaults"].get("project.identity").is_none());
+}
+
+#[test]
 fn protected_pages_functions_and_devices_refuse_changes_until_their_protection_is_removed() {
     let (p, prj) = crate::builtin::step_testing::setup();
     let mut work = prj.clone();
@@ -893,4 +903,8 @@ fn function_definitions_say_whether_the_potential_continues_through_their_poles(
     assert_eq!(s.project().unwrap().property_db.functions[0].pass_potential, Some(false));
     let d = run(&mut s, "define_function", json!({ "key": "user.cb", "name": "Breaker" })).unwrap();
     assert_eq!(d["pass_potential"], false, "kept by another change");
+    // Its poles: those of its symbol, else its own.
+    assert_eq!((d["through"].as_str(), d["through_inherited"].as_bool()), (Some("1:2"), Some(true)));
+    let d = run(&mut s, "define_function", json!({ "key": "user.cb", "pins": "L1 T1", "through": "L1:T1" })).unwrap();
+    assert_eq!((d["through"].as_str(), d["through_inherited"].as_bool()), (Some("L1:T1"), Some(false)));
 }

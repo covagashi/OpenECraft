@@ -6,6 +6,9 @@ use std::fmt::Write;
 /// Text style of all texts and its font.
 pub const TEXT_STYLE: &str = "OEC";
 const FONT: &str = "arial.ttf";
+/// Layer of the attributes not to be seen, switched off: not every program heeds their own
+/// mark.
+pub const HIDDEN_LAYER: &str = "OEC_DATA";
 
 /// DXF header with line types, the text style and the given layers (name, AutoCAD
 /// colour index).
@@ -29,7 +32,9 @@ pub fn header_with(out: &mut String, layers: &[(String, u8)], attrs: &HashMap<St
     let _ = write!(out, "0\nTABLE\n2\nLAYER\n70\n{}\n", layers.len());
     for (name, color) in layers {
         let line = attrs.get(name).map_or("6\nCONTINUOUS\n", |a| a.as_str());
-        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n0\n62\n{color}\n{line}");
+        // A negative colour switches the layer off.
+        let off = if name == HIDDEN_LAYER { "-" } else { "" };
+        let _ = write!(out, "0\nLAYER\n2\n{name}\n70\n0\n62\n{off}{color}\n{line}");
     }
     out.push_str("0\nENDTAB\n0\nENDSEC\n");
 }

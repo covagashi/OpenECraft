@@ -10,6 +10,7 @@ use egui::{vec2, RichText};
 use openecraft_ui::client::{FileUse, Reply, ServerClient};
 use openecraft_ui::part_editor::{self as pe, EditorState, ModelKind, PartTab};
 use openecraft_ui::portal::{self, Browser, BrowserEvent};
+use openecraft_ui::ui_kit::{card, toolbar};
 
 /// The data portal browser, with the front views of the EPLAN macros of its parts.
 fn browser() -> Browser {
@@ -56,6 +57,11 @@ fn tree_parts<'a>(source: Source, index: Option<&Narrowing>, text: &str, list: &
         (Source::Project, Some(index)) => index.filter_text(text, list),
         _ => list.iter().collect(),
     }
+}
+
+/// The category tree of the user that orders the part trees (roadmap F27B.9).
+pub fn categories() -> openecraft_parts::CategoryOrder {
+    openecraft_parts::CategoryOrder::parse(&openecraft_core::settings::part_categories())
 }
 
 /// Where a dropped part comes from (project parts, parts database, example catalog,
@@ -118,7 +124,7 @@ pub struct PartsUi {
     checked: bool,
     /// Part (source, number) that receives the next imported model.
     model_target: Option<(Source, String)>,
-    /// No project is open (File › Start): its parts and their actions are greyed out.
+    /// No project is open (the welcome page): its parts and their actions are greyed out.
     pub no_project: bool,
 }
 
@@ -209,24 +215,27 @@ impl PartsUi {
             self.server.check(ctx);
         }
         ui.scope(|ui| {
-            ui.horizontal_wrapped(|ui| {
-                if portal::kind_choice(ui, &mut self.server) {
-                    self.portal = browser();
-                }
-                ui.label(tr("Server URL"));
-                ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(280.0));
-                if self.server.read_only() {
-                    let (label, hint) = portal::token_texts(&self.server);
-                    ui.label(label);
-                    ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(160.0).hint_text(hint)).on_hover_text(hint);
-                    portal::shared_token_controls(ui, &mut self.server);
-                }
-                if ui.add_enabled(!self.server.busy(), egui::Button::new(tr("Test connection"))).clicked() {
-                    self.server.check(ctx);
-                    self.portal.refresh();
-                }
+            toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    if portal::kind_choice(ui, &mut self.server) {
+                        self.portal = browser();
+                    }
+                    ui.label(tr("Server URL"));
+                    let url_w = (ui.available_width() * 0.45).clamp(160.0, 280.0);
+                    ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(url_w));
+                    if self.server.read_only() {
+                        let (label, hint) = portal::token_texts(&self.server);
+                        ui.label(label);
+                        ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(160.0).hint_text(hint)).on_hover_text(hint);
+                        portal::shared_token_controls(ui, &mut self.server);
+                    }
+                    if ui.add_enabled(!self.server.busy(), egui::Button::new(tr("Test connection"))).clicked() {
+                        self.server.check(ctx);
+                        self.portal.refresh();
+                    }
+                });
             });
-            ui.separator();
+            ui.add_space(4.0);
             // Results are dragged from here onto a schematic page (imported on the drop).
             self.portal.drag_parts = true;
             if let Some(BrowserEvent::ApplyUpdates) = portal::browser(ui, &mut self.portal, &mut self.server, &db.parts) {
@@ -250,11 +259,12 @@ impl PartsUi {
             }
             ui.end_row();
             ui.label(tr("Server URL"));
-            ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(320.0));
+            let input_w = (ui.available_width() - 120.0).clamp(160.0, 320.0);
+            ui.add(egui::TextEdit::singleline(&mut self.server.url).desired_width(input_w));
             ui.end_row();
             let (label, hint) = portal::token_texts(&self.server);
             ui.label(label);
-            ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(320.0).hint_text(hint)).on_hover_text(hint);
+            ui.add(egui::TextEdit::singleline(&mut self.server.token).password(true).desired_width(input_w).hint_text(hint)).on_hover_text(hint);
             ui.end_row();
         });
         if !self.server.read_only() {
@@ -320,6 +330,7 @@ impl PartsUi {
 
     /// `index`: the search index of the project's parts, which the filter text of the
     /// project's parts goes through.
+    #[allow(clippy::too_many_lines)]
     pub fn manager(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project, index: Option<&Narrowing>) -> Vec<PartsAction> {
         let mut actions = Vec::new();
         ui.scope(|ui| {
@@ -328,56 +339,60 @@ impl PartsUi {
                 self.source = Source::Database;
             }
             let project = !self.no_project;
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
-                ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
-                    .inner
-                    .on_disabled_hover_text(tr("Open or create a project first"));
-                ui.separator();
-                let list: &mut Vec<Part> = match self.source {
-                    Source::Database => &mut db.parts,
-                    Source::Project => &mut prj.parts,
-                };
-                if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
-                    let number = parts::unique_number(list, "NEW.PART");
-                    list.push(Part { number: number.clone(), manufacturer: "NEW".into(), ..Default::default() });
-                    self.selected = Some(number);
-                    self.editor.tab = PartTab::General;
-                }
-                let sel_idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
-                if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
-                    let mut p = list[sel_idx.unwrap()].clone();
-                    p.number = parts::unique_number(list, &format!("{}_COPY", p.number));
-                    self.selected = Some(p.number.clone());
-                    list.push(p);
-                }
-                if self.checked_parts.is_empty() {
-                    if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
-                        list.remove(sel_idx.unwrap());
-                        self.selected = None;
+            toolbar(ui, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.selectable_value(&mut self.source, Source::Database, tr("🗄 Parts database"));
+                    ui.add_enabled_ui(project, |ui| ui.selectable_value(&mut self.source, Source::Project, tr_fmt!("📁 Project parts ({})", prj.parts.len())))
+                        .inner
+                        .on_disabled_hover_text(tr("Open or create a project first"));
+                    ui.separator();
+                    let list: &mut Vec<Part> = match self.source {
+                        Source::Database => &mut db.parts,
+                        Source::Project => &mut prj.parts,
+                    };
+                    if icons::text_button(ui, Icon::Plus, tr("New")).clicked() {
+                        let number = parts::unique_number(list, "NEW.PART");
+                        list.push(Part { number: number.clone(), manufacturer: "NEW".into(), ..Default::default() });
+                        self.selected = Some(number);
+                        self.editor.tab = PartTab::General;
                     }
-                } else if icons::text_button(ui, Icon::Delete, &tr_fmt!("Delete ({})", self.checked_parts.len()))
-                    .on_hover_text(tr("Deletes every checked part"))
-                    .clicked()
-                {
-                    self.confirm = Some(Confirm::DeleteChecked);
-                }
-                ui.separator();
-                self.extras_menu(ui, db, prj, project, &mut actions);
-                ui.separator();
-                ui.toggle_value(&mut self.show_server, tr("🌐 Parts server"))
-                    .on_hover_text(tr("Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal"));
-                ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
-                    .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
+                    let sel_idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
+                    if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Copy, tr("Copy"))).inner.clicked() {
+                        let mut p = list[sel_idx.unwrap()].clone();
+                        p.number = parts::unique_number(list, &format!("{}_COPY", p.number));
+                        self.selected = Some(p.number.clone());
+                        list.push(p);
+                    }
+                    if self.checked_parts.is_empty() {
+                        if ui.add_enabled_ui(sel_idx.is_some(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
+                            list.remove(sel_idx.unwrap());
+                            self.selected = None;
+                        }
+                    } else if icons::text_button(ui, Icon::Delete, &tr_fmt!("Delete ({})", self.checked_parts.len()))
+                        .on_hover_text(tr("Deletes every checked part"))
+                        .clicked()
+                    {
+                        self.confirm = Some(Confirm::DeleteChecked);
+                    }
+                    ui.separator();
+                    self.extras_menu(ui, db, prj, project, &mut actions);
+                    ui.separator();
+                    ui.toggle_value(&mut self.show_server, tr("🌐 Parts server"))
+                        .on_hover_text(tr("Exchange parts with a global parts database (openecraft-parts-server) or read the EPLAN Data Portal"));
+                    ui.toggle_value(&mut self.show_portal, tr("🔎 Data portal"))
+                        .on_hover_text(tr("Search the parts server by catalog, product group and technical data, add parts and check the database for updates"));
+                });
             });
-            ui.separator();
+            ui.add_space(6.0);
             if self.show_server {
                 let selected = self.selected.as_ref().and_then(|n| match self.source {
                     Source::Database => db.get(n).cloned(),
                     Source::Project => prj.parts.iter().find(|p| &p.number == n).cloned(),
                 });
-                self.server_panel(ui, db, selected);
-                ui.separator();
+                card(ui, |ui| {
+                    self.server_panel(ui, db, selected);
+                });
+                ui.add_space(6.0);
             }
 
             // ---------------------------------------------------------- body
@@ -386,9 +401,8 @@ impl PartsUi {
                 Source::Database => &mut db.parts,
                 Source::Project => &mut prj.parts,
             };
-            let h = ui.available_height();
-            ui.horizontal_top(|ui| {
-                ui.allocate_ui_with_layout(vec2(300.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
+            egui::Panel::left("parts_tree_panel").resizable(true).default_size(280.0).size_range(180.0..=460.0).show(ui, |ui| {
+                card(ui, |ui| {
                     let source = self.source;
                     let shown = pe::part_filter_narrowed(ui, "mgr", &list.iter().collect::<Vec<_>>(), &mut self.filter, |text| tree_parts(source, index, text, list));
                     ui.horizontal(|ui| {
@@ -404,11 +418,12 @@ impl PartsUi {
                     });
                     egui::ScrollArea::vertical().id_salt("ptree").auto_shrink([false, false]).show(ui, |ui| {
                         // Parts are dragged from here onto a schematic page.
-                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &mut self.selected, true, Some(&mut self.checked_parts));
+                        pe::part_tree_checked(ui, "mgr", &shown, &self.filter, &categories(), &mut self.selected, true, Some(&mut self.checked_parts));
                     });
                 });
-                ui.separator();
-                ui.vertical(|ui| {
+            });
+            egui::CentralPanel::default().show(ui, |ui| {
+                card(ui, |ui| {
                     let idx = self.selected.as_ref().and_then(|n| list.iter().position(|p| &p.number == n));
                     match idx {
                         Some(i) => {
@@ -621,7 +636,7 @@ impl PartsUi {
                     ui.allocate_ui_with_layout(vec2(300.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
                         pe::part_filter(ui, "sel", &shown, &mut self.sel_filter);
                         egui::ScrollArea::vertical().id_salt("seltree").auto_shrink([false, false]).show(ui, |ui| {
-                            if let Some(n) = pe::part_tree(ui, "sel", &shown, &self.sel_filter, &mut self.sel_part) {
+                            if let Some(n) = pe::part_tree(ui, "sel", &shown, &self.sel_filter, &categories(), &mut self.sel_part) {
                                 chosen = Some(n);
                             }
                         });

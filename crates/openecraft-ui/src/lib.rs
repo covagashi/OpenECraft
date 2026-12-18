@@ -11,6 +11,8 @@
 //! - [`pictures`] – bitmaps as textures, shrunk to what the graphics card takes
 //! - [`theme`] – light or dark theme of the desktop where the window system does not report it
 //! - [`tabs`] – Ctrl+Tab and Ctrl+Shift+Tab switch the tabs of the dialog in front
+//! - [`style`] – state colours, tones and density of the surfaces (the one token set of the look)
+//! - [`ui_kit`] – cards, chips, toolbars and segmented tabs drawn with them
 //! - [`tree`] – keys of the trees: the numeric keypad and the arrow keys open and close nodes
 
 pub mod bug_report;
@@ -26,7 +28,9 @@ pub mod nav;
 pub mod part_editor;
 pub mod pictures;
 pub mod portal;
+pub mod style;
 pub mod tabs;
 pub mod theme;
 pub mod tree;
+pub mod ui_kit;
 pub mod view_cube;

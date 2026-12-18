@@ -464,3 +464,45 @@ fn the_plc_exporters_declare_their_characters_and_return_the_changes() {
     let svg = openecraft_core::exporters::builtin().into_iter().find(|e| e.name == "svg").unwrap();
     assert!(svg.accepts.is_none());
 }
+
+#[test]
+fn points_on_a_page_that_is_not_analysed_are_left_out() {
+    let mut prj = demo_project();
+    assert!(!points(&prj, &nl(&prj)).is_empty());
+    prj.page_types.push(openecraft_core::model::page_types::PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    for p in prj.pages.iter_mut().filter(|p| p.kind == PageKind::Schematic) {
+        p.type_key = "draft".into();
+    }
+    assert!(points(&prj, &nl(&prj)).is_empty());
+}
+
+#[test]
+fn the_channels_of_a_module_count_by_the_type_of_their_page() {
+    use openecraft_core::model::page_types::PageType;
+    let mut prj = Project::default();
+    let channel = |index: u16, pin: usize| openecraft_core::symbols::PlcChannelDef { key: format!("di{index}"), input: Some(true), index, designation: index.to_string(), pins: vec![pin], signal_pin: Some(pin), ..Default::default() };
+    prj.symbols.push(openecraft_core::symlib::UserSymbol {
+        key: "user:di".into(),
+        func: Func::Plc,
+        plc_channels: vec![channel(0, 0), channel(1, 1)],
+        pins: (0..2).map(|i| openecraft_core::symlib::UserPin { pos: openecraft_core::geom::p(8.0 * i as f32, 0.0), label: (i + 1).to_string(), internal: false }).collect(),
+        ..Default::default()
+    });
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    prj.page_types.push(PageType { key: "wired".into(), base: "overview".into(), analysed: true, ..Default::default() });
+    for (id, kind, ty, card) in [(10, PageKind::Schematic, "draft", "-A1"), (20, PageKind::Overview, "wired", "-A2")] {
+        let mut page = Page::new(id, &id.to_string(), "", kind);
+        page.type_key = ty.into();
+        page.symbols.push(SymbolInst { id: id + 1, sym: "user:di".into(), tag: card.into(), pos: openecraft_core::geom::p(40.0, 20.0), pins: vec!["1".into(), "2".into()], ..Default::default() });
+        prj.pages.push(page);
+    }
+    let used = |prj: &Project| ["-A1", "-A2"].map(|card| openecraft_core::plc_hw::used(prj, card).0);
+    assert_eq!(used(&prj), [0, 2]);
+    assert_eq!(points(&prj, &nl(&prj)).iter().map(|p| p.card.as_str()).collect::<Vec<_>>(), ["-A2", "-A2"]);
+    assert_eq!(openecraft_core::model::plc_hw::bindings::placed(&prj).iter().map(|at| at.0).collect::<Vec<_>>(), [2, 2]);
+    assert_eq!((readdress(&mut prj, "-A1"), readdress(&mut prj, "-A2")), (0, 2));
+    // With the flag of both types turned round the cards change places.
+    prj.page_types[0].analysed = true;
+    prj.page_types[1].analysed = false;
+    assert_eq!(used(&prj), [2, 0]);
+}

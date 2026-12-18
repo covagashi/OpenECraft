@@ -13,7 +13,7 @@ use axum::{Json, Router};
 use openecraft_auth::admin::{self, DirectoryEntry, DirectoryTestRequest};
 use openecraft_auth::{AccessFile, ClientIp, Directory, SignInError, Throttle};
 use openecraft_core::collab::{
-    changes, copy_of, merge, save_plan, valid_name, Access, CopyRequest, CopySource, CreateRequest, CurrentAccount, Grant, Lock, LockRequest, LoginRequest, LoginResponse,
+    changes, copy_of, merge, save_plan, valid_name, with_tied, Access, CopyRequest, CopySource, CreateRequest, CurrentAccount, Grant, Lock, LockRequest, LoginRequest, LoginResponse,
     InspectionSheet, InspectionUpdate, OpenRequest, Opened, Owned, Policy, ProjectAccess, ProjectProperties, ProjectRight, ProjectRole, ProjectSummary, ProjectUser, PropertiesUpdate, Right, SaveRequest, ServerInfo, Session, SessionList, Settings, Snapshot, Status, Subject,
     Target, UserUpdate, API_PREFIX, SERVER,
 };
@@ -642,6 +642,9 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         return Err(AppError::new(StatusCode::UNPROCESSABLE_ENTITY, refusal));
     }
     server.sessions.touch(&name, &req.session, Instant::now())?;
+    // An older program sends definition points without their lines: bound as the stored ones are,
+    // so that only what its user changed counts as a change.
+    req.project.pages.iter_mut().for_each(|pg| pg.bind_points());
     let stored = server.store.get(&name).ok_or_else(|| not_found(&name))?.project.clone();
     if let Some(user) = &caller.user {
         openecraft_core::review::sign(&stored.review, &mut req.project.review, user);
@@ -651,7 +654,10 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         Some(base) => {
             let (mine, theirs) = (changes(&base, &req.project), changes(&base, &stored));
             let may = |t: Target| caller.may(&name, if t == Target::Project { ProjectRight::EditProject } else { ProjectRight::EditPages });
-            let plan = save_plan(&mine, &theirs, &server.sessions.locks(&name), &req.session.session, may);
+            let mut plan = save_plan(&mine, &theirs, &server.sessions.locks(&name), &req.session.session, may);
+            // What cannot be separated from a change left out is left out too.
+            plan.ignored = with_tied(&base, &req.project, &plan.ignored).into_iter().filter(|t| mine.contains(t)).collect();
+            plan.lock.retain(|t| !plan.ignored.contains(t));
             if req.strict && !plan.ignored.is_empty() {
                 let what: Vec<String> = plan.ignored.iter().map(|t| describe(*t, Some(&stored))).collect();
                 return Err(AppError::new(StatusCode::CONFLICT, format!("not saved: {} cannot be taken over (locked or changed by another user)", what.join(", "))).code(error_codes::LOCKED));
@@ -667,7 +673,10 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         None => {}
     }
     let locks = server.sessions.locks(&name);
-    let owned = Owned::of(&locks, &req.session.session);
+    let mut owned = Owned::of(&locks, &req.session.session);
+    for t in &ignored {
+        owned.remove(*t);
+    }
     if owned.project {
         caller.need(&name, ProjectRight::EditProject)?;
         let removed = locks.iter().find(|l| match l.target {
@@ -682,7 +691,7 @@ async fn save(State(state): State<AppState>, headers: HeaderMap, Path(name): Pat
         caller.need(&name, ProjectRight::EditPages)?;
     }
     let merged = merge(&stored, &req.project, &owned);
-    // A newer file format (standards that now hold items, regions) is taken only while no other session has
+    // A newer file format (standards that now hold items, regions, the first connection numbers) is taken only while no other session has
     // the project open: a session of an older build would go on with it without a word.
     let others = server.sessions.others(&name, &req.session.session);
     if merged.file_format() > stored.file_format() && others > 0 {

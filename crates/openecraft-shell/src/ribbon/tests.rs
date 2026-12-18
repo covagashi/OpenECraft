@@ -32,11 +32,11 @@ fn the_backstage_offers_files_and_settings() {
 }
 
 #[test]
-fn file_start_works_without_a_project() {
-    assert_eq!(BACKSTAGE[0], Entry::Page(Page::Start), "the first page of the File tab");
-    assert!(!Page::Start.needs_project());
-    for &c in Page::Start.commands() {
-        assert!(!commands::needs_project(c), "{c:?}");
+fn file_open_works_without_a_project() {
+    assert_eq!(BACKSTAGE[0], Entry::Page(Page::New), "the first page of the File tab");
+    assert!(!BACKSTAGE.iter().any(|e| matches!(e, Entry::Command(Cmd::StartPage))), "the welcome page is a pane, not a page of File");
+    for &c in Page::Open.commands() {
+        assert!(!commands::needs_project(c) || c == Cmd::OpenInNewWindow, "{c:?}");
     }
     for p in [Page::Export, Page::Print, Page::Info] {
         assert!(p.needs_project(), "{p:?} shows the open project");
@@ -187,10 +187,9 @@ fn every_backstage_entry_has_its_own_access_character_in_every_language() {
     }
     let keys = openecraft_i18n::with_lang(openecraft_i18n::Lang::En, backstage_keys);
     let of = |e: Entry| keys[entries.iter().position(|x| *x == e).unwrap()];
-    assert_eq!(of(Entry::Page(Page::Start)), 'S');
     assert_eq!(of(Entry::Page(Page::New)), 'N');
     assert_eq!(of(Entry::Page(Page::Open)), 'O');
-    assert_eq!(of(Entry::Command(Cmd::Save)), 'A', "S is taken by Start");
+    assert_eq!(of(Entry::Command(Cmd::Save)), 'S');
 }
 
 #[test]

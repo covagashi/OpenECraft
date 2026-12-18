@@ -173,3 +173,22 @@ fn a_format_with_a_width_pads_the_page_and_marks_every_tag_as_given_automaticall
     // A format that cannot be read renames nothing.
     assert!(plan_devices(&prj, &DeviceNumbering { format: "{letter}{page:x}".into(), ..DeviceNumbering::default() }).is_empty());
 }
+
+#[test]
+fn devices_are_numbered_by_the_types_of_their_pages() {
+    use crate::model::page_types::PageType;
+    let mut prj = Project::default();
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    prj.page_types.push(PageType { key: "wired".into(), base: "overview".into(), analysed: true, ..Default::default() });
+    for (name, kind, ty, tag) in [("2", PageKind::Schematic, "draft", "-K1"), ("3", PageKind::Overview, "wired", "-K8"), ("4", PageKind::Overview, "", "-K2")] {
+        let id = prj.new_id();
+        let mut page = Page::new(id, name, "", kind);
+        page.type_key = ty.into();
+        let id = prj.new_id();
+        page.symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(60.0, 100.0), tag: tag.into(), ..Default::default() });
+        prj.pages.push(page);
+    }
+    // The drafts keep their tags, and no other device takes them.
+    assert_eq!(renumber_devices(&mut prj, &DeviceNumbering::default()), [("-K8".to_string(), "-K3".to_string())]);
+    assert_eq!(tags(&prj), ["-K1", "-K2", "-K3"]);
+}

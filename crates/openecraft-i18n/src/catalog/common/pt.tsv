@@ -1,7 +1,9 @@
 # English<TAB>Português – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(todos)
 (no entries)	(sem entradas)
+(no part)	(sem peça)
 (no structure)	(sem estrutura)
+(none)	(nenhum)
 (optional)	(opcional)
 --json needs a JSON object	--json requer um objeto JSON
 3D	3D
@@ -42,6 +44,7 @@ At rest	Em repouso
 Automatic	Automático
 Automation	Automação
 Aux	Aux.
+Average	Média
 Average illuminance	Iluminância média
 Barrier	Barreira
 Below	Abaixo
@@ -77,6 +80,7 @@ Catalog	Catálogo
 Catalog id	ID do catálogo
 Category	Categoria
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Categoria; \" / \" separa seus níveis, ex.: Motores / Estrela-triângulo
+Centimetre	Centímetro
 Centre point	Centro
 Centred	Centralizado
 Certificates	Certificados
@@ -120,6 +124,7 @@ Connecting…	Conectando…
 Connection class	Classe de conexão
 Connection class {} already exists	A classe de conexão {} já existe
 Connection point	Ponto de conexão
+Connection point {}	Ponto de conexão {}
 Connection points	Pontos de conexão
 Connections	Conexões
 Connector	Conector
@@ -162,6 +167,7 @@ Daylight factor	Fator de luz do dia
 Default value	Valor padrão
 Degree of protection	Grau de proteção
 Delete	Excluir
+Density	Densidade
 Deny	Negar
 Depth	Profundidade
 Descending	Decrescente
@@ -184,6 +190,7 @@ Diode	Diodo
 Direction	Direção
 Discard	Descartar
 Discard changes	Descartar alterações
+Discard the unsaved changes of {}?	Descartar as alterações não salvas de {}?
 Disconnector, main switch	Seccionador, chave geral
 Display	Exibição
 Document	Documento
@@ -286,6 +293,7 @@ Illuminance of the walls	Iluminância das paredes
 Image	Imagem
 Import	Importação
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importa uma configuração de hardware de CLP do AutomationML (por exemplo, exportada do TIA Portal): estações, módulos, endereços, sub-redes, conexões de portas e comentários de variáveis
+Inch	Polegada
 Incomplete	Incompleto
 Input	Entrada
 Insert after this page (default: at the end)	Inserir após esta página (padrão: no final)
@@ -337,6 +345,7 @@ Length	Comprimento
 Letter-code class	Classe do código de letras
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Letras de A a Z, outros códigos aceitos após | (QA|FC); vazio: as letras dos símbolos
 Level	Nível
+Library items	Itens de biblioteca
 Lifecycle	Ciclo de vida
 Light	Claro
 Light distribution	Distribuição luminosa
@@ -375,6 +384,7 @@ Maintenance factor	Fator de manutenção
 Manufacturer	Fabricante
 Manufacturers	Fabricantes
 Manufacturing	Fabricação
+Markers	Marcadores
 Marking	Marcação
 Match case	Diferenciar maiúsculas e minúsculas
 Material	Material
@@ -382,6 +392,8 @@ Measured at the origin	Medido na origem
 Median {} %	Mediana {} %
 Medium	Meio
 Metal carriers meeting at a node are connected	Os suportes metálicos que se encontram em um nó estão conectados
+Metre	Metro
+Millimetre	Milímetro
 Minimum digits of the counter (leading zeros)	Mínimo de dígitos do contador (zeros à esquerda)
 Missing parameter: {}	Parâmetro ausente: {}
 Missing value for --{}	Valor ausente para --{}
@@ -432,6 +444,7 @@ No item with id {}	Nenhum item com o ID {}
 No item {}	Nenhum item {}
 No items to save in {}	Nenhum item a salvar em {}
 No labeling scheme named {}	Nenhum esquema de etiquetagem com o nome {}
+No layer {}	Nenhuma camada {}
 No machine {}	Nenhuma máquina {}
 No macro named {}	Nenhuma macro chamada {}
 No observer {}	Nenhum observador {}
@@ -498,6 +511,7 @@ Off	Desativado
 On	Ativado
 Only rows containing this text	Apenas linhas que contêm este texto
 Only web and e-mail addresses (http, https, mailto) are links	Somente endereços web e de e-mail (http, https, mailto) são links
+Open the dialogs again that were open at exit in the reopened project	Reabrir no projeto reaberto as caixas de diálogo abertas ao sair
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	O OpenECraft é fornecido sem garantia. Seus cálculos e verificações apoiam o projeto; uma pessoa qualificada precisa conferir os resultados com as normas e os regulamentos aplicáveis.
 Operating pressure	Pressão de operação
@@ -520,6 +534,7 @@ PLC	CLP
 PLC address {} used on several cards: {}	Endereço de CLP {} usado em vários cartões: {}
 PLC address {} used {} times on card {}	Endereço de CLP {} usado {} vezes no cartão {}
 PLC card	Cartão de CLP
+PLC channels	Canais de CLP
 PV array	Sistema fotovoltaico
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Quantidade por embalagem
@@ -595,6 +610,7 @@ Previous page	Página anterior
 Price	Preço
 Price unit	Unidade de preço
 Privacy	Privacidade
+Problem	Problema
 Problems	Problemas
 Process engineering	Engenharia de processos
 Product	Produto
@@ -758,7 +774,6 @@ Stand-offs	Espaçadores
 Standard	Norma
 Standards	Normas
 Start	Início
-Start page	Página inicial
 Started	Iniciado
 State	Estado
 Status	Status
@@ -805,6 +820,7 @@ Texts	Textos
 The PLC plugin is switched off	O plug-in CLP está desativado
 The change could not be made an undo step and was not made	A alteração não pôde virar uma etapa de desfazer e não foi feita
 The doors shown closed (otherwise they are left out and the inside shows)	As portas mostradas fechadas (caso contrário, são omitidas e o interior aparece)
+The first {} of {} rows	As primeiras {} de {} linhas
 The freestanding PV array {} stands outside the plot boundary	O arranjo FV no solo {} fica fora do limite do terreno
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	O ofuscamento é avaliado em assentos presumidos: em uma grade, sentados, olhando ao longo dos dois eixos da sala
 The glare rating UGR {} is above its limit of {}	O índice de ofuscamento UGR {} está acima de seu limite de {}
@@ -859,6 +875,7 @@ Unknown face: {}	Face desconhecida: {}
 Unknown field: {}	Campo desconhecido: {}
 Unknown format: {}	Formato desconhecido: {}
 Unknown function definition: {}	Definição de função desconhecida: {}
+Unknown kind of library item: {} (kinds: {})	Tipo de item de biblioteca desconhecido: {} (tipos: {})
 Unknown language: {}	Idioma desconhecido: {}
 Unknown macro box	Caixa de macro desconhecida
 Unknown node: {}	Nó desconhecido: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Parâmetro desconhecido: {}
 Unknown part: {}	Peça desconhecida: {}
 Unknown property: {}	Propriedade desconhecida: {}
 Unknown report scheme: {}	Esquema de relatório desconhecido: {}
+Unknown report step: {}	Etapa de relatório desconhecida: {}
 Unknown report: {}	Relatório desconhecido: {}
 Unknown scheme: {}	Esquema desconhecido: {}
 Unknown segment	Segmento desconhecido
@@ -931,6 +949,7 @@ page {}	página {}
 pcs	un.
 portrait	retrato
 rejected	rejeitado
+removed	removido
 right	para a direita
 spare	reserva
 strip {} mm, {}	desencapar {} mm, {}
@@ -949,6 +968,7 @@ yes	sim
 {} is missing at this revision	{} falta nesta revisão
 {} is not a PNG or JPEG image	{} não é uma imagem PNG ou JPEG
 {} is not defined	{} não está definido
+{} is used by: {}	{} é usado por: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, uniformidade {}
 {} mm	{} mm

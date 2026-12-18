@@ -26,8 +26,7 @@ pub enum Target {
 /// Settings › On startup.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Startup {
-    /// File › Start: recent files, the demo and the examples and the projects of the
-    /// project server; no project is open (unsaved work of the last session stays).
+    /// The welcome page: recent files, the demo and the examples; no project is open (unsaved work of the last session stays).
     #[default]
     ProjectManager,
     /// The project of the last session, from where it came.
@@ -40,7 +39,7 @@ pub enum Startup {
 
 /// The modes offered, with title and description.
 pub const MODES: [(Mode, &str, &str); 4] = [
-    (Mode::ProjectManager, tr_const!("Show the start page"), tr_const!("File › Start on every start: recent projects, the demo and example projects and the projects of the project server")),
+    (Mode::ProjectManager, tr_const!("Show the welcome page"), tr_const!("Every start begins without a project: recent projects, the demo and example projects and the tutorial")),
     (Mode::ReopenLast, tr_const!("Reopen last project"), tr_const!("A local file opens locally, a server project is opened on the project server again")),
     (Mode::ProjectServer, tr_const!("Open project server"), tr_const!("Connects to the project server and shows its projects, without the project of the last session")),
     (Mode::Project, tr_const!("Open a specific project"), tr_const!("A local file or a project on the project server")),
@@ -84,7 +83,7 @@ impl Startup {
 pub enum Action {
     /// Keep it (a local file, a new project).
     Keep,
-    /// Show File › Start without a project (unsaved work of the last session stays).
+    /// Show the welcome page without a project (unsaved work of the last session stays).
     ShowStart,
     /// Show the project list of the project server.
     ShowServer,
@@ -161,6 +160,12 @@ impl Reopen {
 /// of the levels of this computer).
 pub fn reopen_page_setting() -> bool {
     settings::outer(settings::REOPEN_PAGE).is_some_and(|(v, _)| v == "true")
+}
+
+/// The dialogs open when the editor ended open again in the project reopened at the start
+/// ([`settings::REOPEN_DIALOGS`] of the levels of this computer).
+pub fn reopen_dialogs_setting() -> bool {
+    settings::outer(settings::REOPEN_DIALOGS).is_some_and(|(v, _)| v == "true")
 }
 
 /// What the start does ([`Reopen::deciding`]): on, the last project is reopened; off, a

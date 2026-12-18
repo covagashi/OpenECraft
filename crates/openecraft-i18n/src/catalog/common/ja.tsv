@@ -1,7 +1,9 @@
 # English<TAB>日本語 – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(すべて)
 (no entries)	(エントリなし)
+(no part)	(部品なし)
 (no structure)	(構造なし)
+(none)	(なし)
 (optional)	(省略可能)
 --json needs a JSON object	--json には JSON オブジェクトが必要です
 3D	3D
@@ -42,6 +44,7 @@ At rest	初期状態
 Automatic	自動
 Automation	自動化
 Aux	補助
+Average	平均
 Average illuminance	平均照度
 Below	下
 Bill of materials	部品表
@@ -75,6 +78,7 @@ Catalog	カタログ
 Catalog id	カタログ ID
 Category	カテゴリ
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	カテゴリ。\" / \" でレベルを区切ります。例: モーター / スターデルタ
+Centimetre	センチメートル
 Centre point	中心
 Centred	中央
 Certificates	証明書
@@ -117,6 +121,7 @@ Connecting…	接続中…
 Connection class	接続クラス
 Connection class {} already exists	接続クラス {} は既に存在します
 Connection point	接続ポイント
+Connection point {}	接続ポイント {}
 Connection points	接続ポイント
 Connections	接続
 Connector	コネクター
@@ -159,6 +164,7 @@ Daylight factor	昼光率
 Default value	既定値
 Degree of protection	保護等級
 Delete	削除
+Density	密度
 Deny	拒否
 Depth	奥行き
 Descending	降順
@@ -180,6 +186,7 @@ Diode	ダイオード
 Direction	方向
 Discard	破棄
 Discard changes	変更を破棄
+Discard the unsaved changes of {}?	{} の未保存の変更を破棄しますか?
 Disconnector, main switch	断路器、主開閉器
 Display	表示
 Document	ドキュメント
@@ -282,6 +289,7 @@ Illuminance of the walls	壁の照度
 Image	画像
 Import	インポート
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML (例: TIA Portal からエクスポートしたもの) から PLC ハードウェア構成をインポートします: ステーション、モジュール、アドレス、サブネット、ポート接続、タグコメント
+Inch	インチ
 Incomplete	未完了
 Input	入力
 Insert after this page (default: at the end)	このページの後に挿入 (既定: 末尾)
@@ -332,6 +340,7 @@ Length	長さ
 Letter-code class	英字コードのクラス
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A から Z の文字。ほかに認めるコードは | の後に (QA|FC)。空: シンボルの文字
 Level	レベル
+Library items	ライブラリ項目
 Lifecycle	ライフサイクル
 Light	ライト
 Light distribution	配光
@@ -370,6 +379,7 @@ Maintenance factor	保守率
 Manufacturer	メーカー
 Manufacturers	メーカー
 Manufacturing	製造
+Markers	マーカー
 Marking	マーキング
 Match case	大文字と小文字を区別する
 Material	材質
@@ -377,6 +387,8 @@ Measured at the origin	引込口で測定
 Median {} %	中央値 {} %
 Medium	媒体
 Metal carriers meeting at a node are connected	ノードで接する金属製支持材は接続されているとみなす
+Metre	メートル
+Millimetre	ミリメートル
 Minimum digits of the counter (leading zeros)	カウンターの最小桁数 (先頭のゼロ)
 Missing parameter: {}	パラメーターがありません: {}
 Missing value for --{}	--{} の値がありません
@@ -427,6 +439,7 @@ No item with id {}	ID {} のアイテムはありません
 No item {}	アイテム {} はありません
 No items to save in {}	{} に保存するアイテムがありません
 No labeling scheme named {}	{} という名前のラベリングスキームはありません
+No layer {}	レイヤー {} はありません
 No machine {}	機械 {} がありません
 No macro named {}	{} という名前のマクロはありません
 No observer {}	観測者 {} はありません
@@ -493,6 +506,7 @@ Off	オフ
 On	オン
 Only rows containing this text	このテキストを含む行のみ
 Only web and e-mail addresses (http, https, mailto) are links	リンクにできるのは Web アドレスとメールアドレス（http、https、mailto）だけです
+Open the dialogs again that were open at exit in the reopened project	再び開いたプロジェクトで終了時に開いていたダイアログを再び開く
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft は無保証で提供されます。計算とチェックは設計を支援するものであり、結果は有資格者が適用される規格と規制に照らして確認する必要があります。
 Operating pressure	使用圧力
@@ -515,6 +529,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC アドレス {} が複数のカードで使用されています: {}
 PLC address {} used {} times on card {}	PLC アドレス {0} がカード {2} で {1} 回使用されています
 PLC card	PLC カード
+PLC channels	PLC チャンネル
 PV array	PVアレイ
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	梱包数量
@@ -590,6 +605,7 @@ Previous page	前のページ
 Price	価格
 Price unit	価格単位
 Privacy	プライバシー
+Problem	問題
 Problems	問題
 Process engineering	プロセス工学
 Product	製品
@@ -752,7 +768,6 @@ Stand-offs	スペーサー
 Standard	規格
 Standards	規格
 Start	開始
-Start page	スタートページ
 Started	開始済み
 State	状態
 Status	ステータス
@@ -799,6 +814,7 @@ Texts	テキスト
 The PLC plugin is switched off	PLCのプラグインがオフになっています
 The change could not be made an undo step and was not made	この変更は元に戻すステップにできなかったため、実行されませんでした
 The doors shown closed (otherwise they are left out and the inside shows)	扉を閉じた状態で表示（そうでない場合は省略され内部が見えます）
+The first {} of {} rows	最初の {} 行（全 {} 行）
 The freestanding PV array {} stands outside the plot boundary	野立てPVアレイ {} は敷地境界の外にあります
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	グレアは想定した席で評価されます: グリッド上で、座位で、部屋の両軸方向を向いて
 The glare rating UGR {} is above its limit of {}	グレア評価 UGR {} が上限 {} を超えています
@@ -853,6 +869,7 @@ Unknown face: {}	不明な面: {}
 Unknown field: {}	不明なフィールド: {}
 Unknown format: {}	不明な形式: {}
 Unknown function definition: {}	不明な機能定義: {}
+Unknown kind of library item: {} (kinds: {})	不明なライブラリ項目の種類: {}（種類: {}）
 Unknown language: {}	不明な言語: {}
 Unknown macro box	不明なマクロボックス
 Unknown node: {}	不明なノード: {}
@@ -861,6 +878,7 @@ Unknown parameter: {}	不明なパラメーター: {}
 Unknown part: {}	不明な部品: {}
 Unknown property: {}	不明なプロパティ: {}
 Unknown report scheme: {}	不明なレポートスキーム: {}
+Unknown report step: {}	不明なレポートステップ: {}
 Unknown report: {}	不明なレポート: {}
 Unknown scheme: {}	不明なスキーム: {}
 Unknown segment	不明なセグメント
@@ -923,6 +941,7 @@ page {}	ページ {}
 pcs	個
 portrait	縦
 rejected	却下
+removed	削除
 right	右
 spare	予備
 strip {} mm, {}	被覆除去 {} mm、{}
@@ -940,6 +959,7 @@ yes	はい
 {} exists already: pass overwrite to replace it	{} は既に存在します。置き換えるには overwrite を指定してください
 {} is not a PNG or JPEG image	{} は PNG または JPEG 画像ではありません
 {} is not defined	{} は定義されていません
+{} is used by: {}	{} は次で使用されています: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx、均斉度 {}
 {} mm	{} mm

@@ -360,7 +360,10 @@ impl AccessoryKind {
         }
     }
 
-    pub fn key(self) -> &'static str {
+    /// The keys of all kinds, for parameters of commands.
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(AccessoryKind);
+
+    pub const fn key(self) -> &'static str {
         match self {
             AccessoryKind::Gland => "gland",
             AccessoryKind::EmcGland => "emc_gland",
@@ -400,7 +403,10 @@ impl BondKind {
         }
     }
 
-    pub fn key(self) -> &'static str {
+    /// The keys of all kinds, for parameters of commands.
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(BondKind);
+
+    pub const fn key(self) -> &'static str {
         match self {
             BondKind::Main => "main",
             BondKind::Supplementary => "supplementary",
@@ -450,7 +456,10 @@ impl SegmentKind {
         }
     }
 
-    pub fn key(self) -> &'static str {
+    /// The keys of all kinds, for parameters of commands.
+    pub const KEYS: [&'static str; Self::ALL.len()] = openecraft_base::enum_keys!(SegmentKind);
+
+    pub const fn key(self) -> &'static str {
         match self {
             SegmentKind::Tray => "tray",
             SegmentKind::Ladder => "ladder",

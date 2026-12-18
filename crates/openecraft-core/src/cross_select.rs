@@ -6,12 +6,13 @@
 //! completely leaves all views at once: its functions, its places and its data.
 
 use crate::analysis::Analysis;
-use crate::model::{Project, ReportKind};
+use crate::model::{Project, ReportKind, SymbolInst};
 use crate::netlist::{pin_designation, Connection};
 use crate::panel::{self, ItemKind, PanelItem};
 use crate::symbols::Func;
 use std::collections::BTreeSet;
 
+pub mod placements;
 pub mod probe;
 
 /// A selection of the panel layout and its 3D view.
@@ -97,21 +98,47 @@ pub fn same_devices(prj: &Project, page_i: usize, sel: &BTreeSet<u64>, other: us
     to.symbols.iter().filter(|s| tags.contains(s.tag.as_str())).map(|s| s.id).collect()
 }
 
+/// The symbols that show the function `function` of the device `tag`: (page, symbol id),
+/// the function first, then its further placements in page order.
+fn placed_as(prj: &Project, tag: &str, function: u64) -> Vec<(usize, u64)> {
+    let shows = |s: &&SymbolInst| s.tag == tag && prj.function_of(s).id == function;
+    let mut out: Vec<(usize, u64)> = prj.pages.iter().enumerate().flat_map(|(pi, p)| p.symbols.iter().filter(shows).map(move |s| (pi, s.id))).collect();
+    out.sort_by_key(|f| f.1 != function);
+    out
+}
+
+/// [`placed_as`] of a function with further placements: they are selected without the
+/// rest of the device. None for another function and where page `current` shows only the
+/// rest of the device, which is selected there then.
+fn drawn_again(prj: &Project, tag: &str, function: u64, current: usize) -> Option<Vec<(usize, u64)>> {
+    let placed = placed_as(prj, tag, function);
+    let device_here = || prj.pages.get(current).is_some_and(|p| p.symbols.iter().any(|s| s.tag == tag));
+    (placed.len() > 1 && (placed.iter().any(|f| f.0 == current) || !device_here())).then_some(placed)
+}
+
 /// Where a selection of the panel layout is on the pages: (page, item id) of the
-/// symbols of its devices and terminals (main functions first, then in page order), of
-/// the wires along its wires and of the cable definitions and cores of its cables.
-pub fn in_schematic(prj: &Project, an: &Analysis, pick: &LayoutPick) -> Vec<(usize, u64)> {
+/// symbols of its devices and terminals (main functions first, then in page order; of a
+/// device whose main function is drawn more than once the symbols of that function, see
+/// [`drawn_again`] for the page shown, `current`), of the wires along its wires and of
+/// the cable definitions and cores of its cables.
+pub fn in_schematic(prj: &Project, an: &Analysis, pick: &LayoutPick, current: usize) -> Vec<(usize, u64)> {
     let mut found: Vec<(usize, u64)> = Vec::new();
     for &(ei, id) in &pick.items {
         let Some(it) = prj.layout.enclosures.get(ei).and_then(|e| e.item(id)) else { continue };
         if it.kind != ItemKind::Device || it.tag.is_empty() {
             continue;
         }
+        if let Some(placed) = crate::placements::item_function(prj, it).and_then(|f| drawn_again(prj, &it.tag, f, current)) {
+            for at in placed {
+                push(&mut found, at);
+            }
+            continue;
+        }
         let mains: Vec<(usize, u64)> = an.index.devices.get(&it.tag).map(|d| d.mains.iter().map(|l| (l.page, l.sym_id)).collect()).unwrap_or_default();
-        let mut of_item: Vec<(bool, usize, u64)> = symbols_of(prj, ei, it).into_iter().map(|(pi, sid)| (!mains.contains(&(pi, sid)), pi, sid)).collect();
-        of_item.sort_by_key(|&(aux, pi, _)| (aux, pi));
-        for (_, pi, sid) in of_item {
-            push(&mut found, (pi, sid));
+        let mut of_item = symbols_of(prj, ei, it);
+        of_item.sort_by_key(|at| !mains.contains(at));
+        for at in of_item {
+            push(&mut found, at);
         }
     }
     for key in &pick.wires {
@@ -146,17 +173,19 @@ pub fn in_schematic(prj: &Project, an: &Analysis, pick: &LayoutPick) -> Vec<(usi
     found
 }
 
-/// The symbols of the pages placed as item `it` of enclosure `ei`, in page order.
+/// The symbols of the pages placed as item `it` of enclosure `ei`, in page order, the
+/// further placements of functions last.
 fn symbols_of(prj: &Project, ei: usize, it: &PanelItem) -> Vec<(usize, u64)> {
     let mut out = Vec::new();
     for (pi, page) in prj.pages.iter().enumerate() {
         for s in page.symbols.iter().filter(|s| s.tag == it.tag) {
             if panel::locate_symbol(prj, s).is_some_and(|(k, x)| k == ei && x.id == it.id) {
-                out.push((pi, s.id));
+                out.push((s.is_placement(), pi, s.id));
             }
         }
     }
-    out
+    out.sort_by_key(|x| x.0);
+    out.into_iter().map(|(_, pi, id)| (pi, id)).collect()
 }
 
 /// What [`delete_completely`] and [`delete_device`] deleted.
@@ -173,9 +202,10 @@ pub struct Deleted {
 /// Deletes the layout items `items` (enclosure, item id) and the symbols `symbols`
 /// (page, symbol id) from the whole project with what belongs to them: a device with
 /// all its functions on all pages, all its places in the layout and its device data;
-/// a terminal with its place and its symbols; a cable symbol, a point without a tag and
-/// an item without a device (rail, duct) alone. Pages that cannot be edited keep their
-/// symbols.
+/// a terminal with its place and its symbols; a cable symbol, a point without a tag, a
+/// further placement whose function is not on the pages and an item without a device
+/// (rail, duct) alone. Any other further placement stands for its function. Pages that
+/// cannot be edited keep their symbols.
 pub fn delete_completely(prj: &mut Project, items: &[(usize, u64)], symbols: &[(usize, u64)]) -> Deleted {
     let mut tags = BTreeSet::new();
     let mut gone_items: BTreeSet<(usize, u64)> = items.iter().copied().collect();
@@ -193,11 +223,16 @@ pub fn delete_completely(prj: &mut Project, items: &[(usize, u64)], symbols: &[(
     }
     for &(pi, id) in symbols {
         let Some(s) = prj.pages.get(pi).and_then(|p| p.symbols.iter().find(|s| s.id == id)) else { continue };
-        let func = prj.symbol(&s.sym).map(|d| d.func);
+        if s.is_placement() && prj.function_place(s).is_none() {
+            continue;
+        }
+        let s = prj.function_of(s);
+        let func = prj.symbol(&s.sym).map(|d| s.func(&d));
         if s.tag.is_empty() || func.is_some_and(|f| !f.has_tag()) || prj.cable(&s.tag).is_some() {
             continue;
         }
         if func == Some(Func::Terminal) {
+            gone_symbols.extend(placed_as(prj, &s.tag, s.id));
             if let Some((ei, it)) = panel::locate_symbol(prj, s).filter(|(_, it)| !it.terminal.is_empty()) {
                 gone_items.insert((ei, it.id));
                 gone_symbols.extend(symbols_of(prj, ei, it));

@@ -43,14 +43,10 @@ impl Project {
             }
             None => format.fill(letter, "", "", ""),
         };
-        let counter = |prefix: String, suffix: String, digits: usize, start: u64| Counter {
-            group: DEVICE.into(),
-            prefix,
-            suffix,
-            digits,
-            start,
-            step: settings.step.max(1).into(),
-            reuse: settings.reuse,
+        let counter = |prefix: String, suffix: String, digits: usize, start: u64| {
+            let mut c = Counter { group: DEVICE.into(), prefix, suffix, digits, start, step: settings.step.max(1).into(), reuse: settings.reuse, key: None };
+            c.key = scope_by_ids(&self.structures, &c.pattern());
+            c
         };
         let head = format!("{structure}-{}", filled.head);
         match filled.counter {

@@ -31,8 +31,10 @@ impl App {
         let windows = self.shell.windows.ids();
         let was = self.in_dock;
         self.in_dock = true;
-        let mut behavior = Docked { app: self, idx, request: None, documents, compact: Vec::new(), host, windows };
-        tree.ui(&mut behavior, ui);
+        let mut behavior = Docked { app: self, idx, request: None, documents, compact: Vec::new(), room: Vec::new(), host, windows };
+        // The frame between the panes: each pane a card of its own.
+        let tones = crate::style::tones(ui.visuals());
+        egui::Frame::new().fill(tones.frame).inner_margin(PANE_GAP / 2.0).show(ui, |ui| tree.ui(&mut behavior, ui));
         let request = behavior.request.take();
         self.in_dock = was;
         // egui_tiles shows the grab hand over tabs, which Windows draws as the move cross.
@@ -100,8 +102,9 @@ impl App {
     /// the workspace (and they open docked from then on).
     pub(super) fn floating_panes(&mut self, ctx: &egui::Context) {
         if self.closed {
-            // Without a project the dock is not drawn: its panes float (`show_pane`).
-            self.floating.retain(|p| !crate::commands::pane_needs_project(*p));
+            // Without a project the panes of the project wait; the windows of panes too, so
+            // that their free panes float (`show_pane`).
+            self.floating.retain(|p| !crate::commands::pane_needs_project(*p) && dock::find(&self.dock, *p).is_none());
         } else {
             // A pane docked in the workspace switched to is shown there only.
             self.floating.retain(|p| dock::find(&self.dock, *p).is_none() && self.shell.windows.find(*p).is_none() && !self.shell.hidden.contains(*p));
@@ -129,8 +132,8 @@ impl App {
             }
             let max = egui::vec2(screen.width() * 0.95, screen.height() * 0.9);
             egui::Window::new(title).id(id).open(&mut open).default_size(size).max_size(max).constrain(true).default_pos(at).pivot(egui::Align2::RIGHT_TOP).show(ctx, |ui| {
-                // Without a project there is no workspace to dock into (File › Start).
-                if !self.closed {
+                // A pane of a window of panes waits there for a project.
+                if !self.closed || self.shell.windows.find(pane).is_none() {
                     ui.horizontal(|ui| {
                         if icons::text_button(ui, Icon::Panes, tr("Dock")).on_hover_text(tr("Put the pane back into the workspace")).clicked() {
                             dock_back = true;
@@ -173,6 +176,17 @@ impl App {
         }
         if self.focus_pane == Some(pane) {
             ui.painter().rect_stroke(ui.max_rect().shrink(1.0), 2.0, ui.visuals().selection.stroke, egui::StrokeKind::Inside);
+        }
+        // Without a project the panes of the project stay in their places, empty.
+        if self.closed && crate::commands::pane_needs_project(pane) {
+            let rect = ui.max_rect();
+            if pane.is_document() {
+                ui.painter().rect_filled(rect, 0.0, crate::style::tones(ui.visuals()).header);
+            }
+            let color = ui.visuals().weak_text_color();
+            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, tr("No project is open"), egui::TextStyle::Body.resolve(ui.style()), color);
+            ui.allocate_rect(rect, egui::Sense::hover());
+            return;
         }
         match pane {
             Pane::Page | Pane::PageView(_) => {
@@ -332,6 +346,9 @@ impl App {
             }
             T::Compare => {
                 let user = self.user_name();
+                if self.compare_ui.runner.is_none() && openecraft_ui::io::threads() {
+                    self.compare_ui.runner = Some(crate::jobs::runner(ui.ctx()));
+                }
                 let out = super::compare_ui::compare_pane(&mut self.session, &mut self.compare_ui, &user, ui);
                 let ctx = ui.ctx().clone();
                 if out.open_file {
@@ -347,6 +364,7 @@ impl App {
                     self.goto(pi, 0);
                 }
             }
+            T::LibraryItems => super::library_items_ui::library_items_pane(&self.session, &mut self.library_items, ui),
             T::ImportPreview => {
                 let out = super::import_preview_ui::import_preview_pane(&mut self.session, &mut self.import_preview, ui);
                 let ctx = ui.ctx().clone();
@@ -452,6 +470,12 @@ impl App {
             T::PropertyDatabase => self.property_db_pane(ui),
             T::SymbolEditor => self.symbol_editor_pane(ui),
             T::Forms => self.forms_pane(ui),
+            T::ReportDesigner => {
+                let view_only = self.view_only();
+                if let Some((page, id)) = super::report_designer_ui::report_designer_pane(&mut self.session, &mut self.report_designer_ui, &self.plugins, self.current, view_only, ui) {
+                    self.goto(page, id);
+                }
+            }
             T::ReportBlocks => {
                 let reports = self.report_list("");
                 let out = super::report_blocks_ui::report_blocks_pane(&mut self.session, &mut self.report_blocks_ui, &reports, ui);
@@ -475,6 +499,11 @@ impl App {
             T::Vault => self.vault_pane(ui),
             T::Plugins => self.plugins_pane(ui),
             T::PluginCommands => self.plugin_commands_pane(ui),
+            T::PluginPanes => {
+                if let Some((pg, id)) = super::plugins_ui::plugin_panes(ui, &mut self.plugins_ui, &self.plugins, self.current, &self.session.prj, self.session.prj.generation()) {
+                    self.goto(pg, id);
+                }
+            }
             T::Assistant => self.assistant_pane(ui),
             T::Simulation => self.simulation_pane(ui),
             T::Timing => self.simulation_timing_pane(ui),
@@ -544,10 +573,11 @@ impl App {
         self.page_tabs_bar(ui);
         let page = self.session.page;
         let locked_by = self.page_locked_by();
-        self.editor.read_only = locked_by.is_some() || self.remote.viewer();
+        self.editor.read_only = locked_by.is_some() || self.view_only();
         self.editor.read_only_reason = match locked_by {
             Some(user) => tr_fmt!("Locked by {} on the project server – read only", user),
             None if self.remote.viewer() => tr("You may only view this project.").to_string(),
+            None if self.edited_in_another_tab() => tr("Another tab of the browser edits this project – read only").to_string(),
             None => String::new(),
         };
         self.editor.review_selected = self.review_ui.selected;
@@ -641,66 +671,81 @@ impl App {
         let mut second = None;
         let mut freeze = false;
         let (frozen, own_windows) = (self.page_frozen(), self.own_windows);
-        ui.horizontal(|ui| {
+        // The tab of the page shown is scrolled into view when the page changes.
+        let seen = ui.scope_id().with(("page_tab_seen", self.current));
+        let turned = ui.data(|d| d.get_temp::<Option<u64>>(seen)) != Some(current);
+        ui.data_mut(|d| d.insert_temp(seen, current));
+        openecraft_ui::ui_kit::row_from_right(ui, |ui| {
             ui.spacing_mut().item_spacing.x = 2.0;
-            for id in self.ordered_page_tabs() {
-                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
-                let name = structure::page_full_name(pg);
-                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
-                let label = dock::truncate_label(&full, 28);
-                let mut r = ui.selectable_label(Some(id) == current, RichText::new(&label).small());
-                if label != full {
-                    r = r.on_hover_text(&full);
-                }
-                if r.clicked() {
-                    goto = Some(i);
-                }
-                if r.middle_clicked() {
-                    close = Some(id);
-                }
-                r.context_menu(|ui| {
-                    if ui.button(tr("Page properties…")).clicked() {
-                        self.page_props = Some(i);
-                        ui.close();
-                    }
-                    ui.separator();
-                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
-                        second = Some((Place::Right, id));
-                        ui.close();
-                    }
-                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
-                        second = Some((Place::Below, id));
-                        ui.close();
-                    }
-                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
-                        second = Some((Place::Window, id));
-                        ui.close();
-                    }
-                    let mut on = frozen;
-                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
-                        freeze = true;
-                        ui.close();
-                    }
-                    ui.separator();
-                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
-                        close = Some(id);
-                        ui.close();
-                    }
-                });
-                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
-                    close = Some(id);
+            if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
+                self.add_page(PageKind::Schematic);
+            }
+            if self.current == crate::projects::MAIN {
+                let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
+                if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
+                    freeze = true;
                 }
             }
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if icons::button(ui, Icon::Plus, tr("New schematic page")).clicked() {
-                    self.add_page(PageKind::Schematic);
-                }
-                if self.current == crate::projects::MAIN {
-                    let tip = tr("Freeze page: cross references and jumps from the navigators open their target in a second page");
-                    if icons::toggle_button(ui, Icon::Pin, tip, frozen).clicked() {
-                        freeze = true;
-                    }
-                }
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                egui::ScrollArea::horizontal()
+                    .id_salt(("page_tabs_bar", self.current))
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 2.0;
+                            for id in self.ordered_page_tabs() {
+                                let Some((i, pg)) = self.session.prj.pages.iter().enumerate().find(|(_, p)| p.id == id) else { continue };
+                                let name = structure::page_full_name(pg);
+                                let full = if pg.description.is_empty() { name } else { format!("{name}  {}", pg.description) };
+                                let label = dock::truncate_label(&full, 28);
+                                let mut r = ui.selectable_label(Some(id) == current, RichText::new(&label).small());
+                                if label != full {
+                                    r = r.on_hover_text(&full);
+                                }
+                                if turned && Some(id) == current {
+                                    r.scroll_to_me(None);
+                                }
+                                if r.clicked() {
+                                    goto = Some(i);
+                                }
+                                if r.middle_clicked() {
+                                    close = Some(id);
+                                }
+                                r.context_menu(|ui| {
+                                    if ui.button(tr("Page properties…")).clicked() {
+                                        self.page_props = Some(i);
+                                        ui.close();
+                                    }
+                                    ui.separator();
+                                    if icons::text_button(ui, Icon::SplitRight, tr("Second page on the right")).clicked() {
+                                        second = Some((Place::Right, id));
+                                        ui.close();
+                                    }
+                                    if icons::text_button(ui, Icon::SplitDown, tr("Second page below")).clicked() {
+                                        second = Some((Place::Below, id));
+                                        ui.close();
+                                    }
+                                    if own_windows && icons::text_button(ui, Icon::Float, tr("Open in new window")).on_hover_text(tr("Shows the page as a second page in a window of its own, to move to another monitor")).clicked() {
+                                        second = Some((Place::Window, id));
+                                        ui.close();
+                                    }
+                                    let mut on = frozen;
+                                    if ui.checkbox(&mut on, tr("Freeze page")).clicked() {
+                                        freeze = true;
+                                        ui.close();
+                                    }
+                                    ui.separator();
+                                    if self.page_tabs.len() > 1 && ui.button(tr("Close page tab")).clicked() {
+                                        close = Some(id);
+                                        ui.close();
+                                    }
+                                });
+                                if self.page_tabs.len() > 1 && Some(id) == current && icons::button(ui, Icon::Close, tr("Close page tab")).clicked() {
+                                    close = Some(id);
+                                }
+                            }
+                        });
+                    });
             });
         });
         if freeze {
@@ -740,6 +785,13 @@ impl App {
                 for c in placed {
                     self.cmd_button(ui, c);
                 }
+            }
+            // The definition of the placed symbol, in the symbol editor.
+            let edit_symbol = self.cmd_enabled(Cmd::EditSymbol);
+            if edit_symbol {
+                self.cmd_button(ui, Cmd::EditSymbol);
+            }
+            if self.selected_tag().is_some() || edit_symbol {
                 ui.separator();
             }
             if self.cmd_enabled(Cmd::ExchangeConnectionEnds) {
@@ -775,6 +827,12 @@ impl App {
 }
 
 
+/// Size of the icon of a tab and its margin on either side.
+const TAB_ICON: f32 = 14.0;
+const TAB_MARGIN: f32 = 4.0;
+/// The frame between the panes.
+const PANE_GAP: f32 = 4.0;
+
 /// Draws the panes of the tile tree with the app.
 pub struct Docked<'a> {
     pub app: &'a mut App,
@@ -783,6 +841,9 @@ pub struct Docked<'a> {
     pub documents: usize,
     /// Tabs of bars too narrow for their titles: icons with tooltips instead.
     pub compact: Vec<egui_tiles::TileId>,
+    /// The active tab of a bar of tool panes and the width its title may take: the
+    /// rest of the bar, so that the bar never scrolls.
+    pub room: Vec<(egui_tiles::TileId, f32)>,
     /// The window of panes drawn (`None`: the main window).
     pub host: Option<u32>,
     /// The windows of panes there are.
@@ -791,6 +852,7 @@ pub struct Docked<'a> {
 
 impl egui_tiles::Behavior<Pane> for Docked<'_> {
     fn pane_ui(&mut self, ui: &mut egui::Ui, _tile: egui_tiles::TileId, pane: &mut Pane) -> egui_tiles::UiResponse {
+        ui.painter().rect_filled(ui.max_rect(), 0.0, ui.visuals().panel_fill);
         self.app.pane_ui(ui, *pane, self.idx);
         egui_tiles::UiResponse::None
     }
@@ -821,43 +883,55 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
     }
 
     /// Tabs of a bar too narrow for their titles show their icon (the title on hover).
+    /// The tabs of tool panes always do, but for the active one, which opens to its icon
+    /// and as much of its title as the bar has room for.
     fn tab_ui(&mut self, tiles: &mut egui_tiles::Tiles<Pane>, ui: &mut egui::Ui, id: egui::Id, tile: egui_tiles::TileId, state: &egui_tiles::TabState) -> egui::Response {
-        let title = self.tab_title_for_tile(tiles, tile);
-        let compact = self.compact.contains(&tile);
-        let pane = tiles.get_pane(&tile).copied();
-        match pane {
-            Some(pane) if compact => {
-                // Blanks as wide as the icon painted over them.
-                let mut plain = PlainTab("    ".into(), 2.0);
-                let compact_state = egui_tiles::TabState { closable: false, ..state.clone() };
-                let r = plain.tab_ui(tiles, ui, id, tile, &compact_state);
-                let color = if state.active { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
-                icons::paint(ui.painter(), egui::Rect::from_center_size(r.rect.center(), egui::Vec2::splat(13.0)), pane_icon(pane), color);
-                r.on_hover_text(title.text())
-            }
-            _ => PlainTab(title, 8.0).tab_ui(tiles, ui, id, tile, state),
+        let r = self.tab(tiles, ui, id, tile, state);
+        // The active tab: the colour of the content, with an accent line on top.
+        if state.active && !state.is_being_dragged {
+            let top = r.rect.shrink2(egui::vec2(0.5, 0.0));
+            ui.painter().line_segment([top.left_top(), top.right_top()], egui::Stroke::new(2.0, ui.visuals().selection.stroke.color));
         }
+        r
     }
 
     fn top_bar_right_ui(&mut self, tiles: &egui_tiles::Tiles<Pane>, ui: &mut egui::Ui, _tile: egui_tiles::TileId, tabs: &egui_tiles::Tabs, _scroll: &mut f32) {
         let Some(pane) = tabs.active.and_then(|id| tiles.get_pane(&id)).copied() else { return };
         // Titles that do not fit: icons, and a list of all tabs of the bar.
+        let tools = tabs.children.iter().all(|c| tiles.get_pane(c).is_some_and(|p| !p.is_document()));
         let font = egui::TextStyle::Button.resolve(ui.style());
-        let needed: f32 = tabs
-            .children
-            .iter()
-            .map(|c| {
-                let title = self.tab_title_for_tile(tiles, *c).text().to_string();
-                let close = if self.is_tab_closable(tiles, *c) { 16.0 } else { 0.0 };
-                ui.painter().layout_no_wrap(title, font.clone(), egui::Color32::WHITE).size().x + 16.0 + close
-            })
-            .sum();
-        let compact = tabs.children.len() > 1 && needed > ui.available_width() - 34.0;
+        let needed: f32 = if tools {
+            // Icons only; the active tab's title takes the room left.
+            tabs.children.len() as f32 * (TAB_ICON + 2.0 * TAB_MARGIN)
+        } else {
+            tabs.children
+                .iter()
+                .map(|c| {
+                    let title = self.tab_title_for_tile(tiles, *c).text().to_string();
+                    let close = if self.is_tab_closable(tiles, *c) { 16.0 } else { 0.0 };
+                    ui.painter().layout_no_wrap(title, font.clone(), egui::Color32::WHITE).size().x + 16.0 + close
+                })
+                .sum()
+        };
+        // Bars of tool panes that do not fit scroll; they have no list of their own.
+        let compact = !tools && tabs.children.len() > 1 && needed > ui.available_width() - 34.0;
         ui.add_space(4.0);
         let r = icons::button(ui, Icon::Dots, tr("Pane menu"));
+        let table = match pane {
+            Pane::Navigator(tab) => App::navigator_table(tab),
+            _ => None,
+        };
         let closable = self.host.is_some() || (pane != Pane::Page && (!pane.is_document() || self.documents > 1));
         let own_windows = self.app.own_windows;
         egui::Popup::menu(&r).show(|ui| {
+            if let Some(k) = table {
+                if icons::text_button(ui, Icon::Table, tr("Edit in table…")).clicked() {
+                    self.app.tables_ui.show(k, "");
+                    self.request = Some(PaneRequest::Show(Pane::Tool(ToolPane::Tables)));
+                    ui.close();
+                }
+                ui.separator();
+            }
             // Closed panes as tabs beside this one, in the sections of View › Panes.
             let groups = dock::closed_groups(tiles, |p| self.app.pane_shown(p) || self.app.floating.contains(&p) || self.app.shell.windows.find(p).is_some());
             if !groups.is_empty() {
@@ -946,6 +1020,31 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
                 }
             });
         }
+        if tools {
+            if let Some(active) = tabs.active {
+                let tab = TAB_ICON + 2.0 * TAB_MARGIN;
+                let close = if self.is_tab_closable(tiles, active) { 16.0 } else { 0.0 };
+                let room = ui.available_width() - tabs.children.len() as f32 * tab - close - 6.0 - 8.0;
+                self.room.push((active, room));
+            }
+        }
+    }
+
+    fn gap_width(&self, _style: &egui::Style) -> f32 {
+        PANE_GAP
+    }
+
+    fn tab_bar_color(&self, visuals: &egui::Visuals) -> egui::Color32 {
+        crate::style::tones(visuals).header
+    }
+
+    /// The gaps are the frame; the line between two panes shows when it is grabbed.
+    fn resize_stroke(&self, style: &egui::Style, state: egui_tiles::ResizeState) -> egui::Stroke {
+        match state {
+            egui_tiles::ResizeState::Idle => egui::Stroke::NONE,
+            egui_tiles::ResizeState::Hovering => egui::Stroke::new(2.0, style.visuals.selection.bg_fill),
+            egui_tiles::ResizeState::Dragging => egui::Stroke::new(2.0, style.visuals.selection.stroke.color),
+        }
     }
 
     fn simplification_options(&self) -> egui_tiles::SimplificationOptions {
@@ -954,6 +1053,44 @@ impl egui_tiles::Behavior<Pane> for Docked<'_> {
 }
 
 impl Docked<'_> {
+    /// A tab: icon and title, or the icon alone (see `tab_ui`).
+    fn tab(&mut self, tiles: &mut egui_tiles::Tiles<Pane>, ui: &mut egui::Ui, id: egui::Id, tile: egui_tiles::TileId, state: &egui_tiles::TabState) -> egui::Response {
+        use egui_tiles::Behavior as _;
+        let title = self.tab_title_for_tile(tiles, tile);
+        let compact = self.compact.contains(&tile);
+        let pane = tiles.get_pane(&tile).copied();
+        match pane {
+            Some(pane) if compact || !pane.is_document() => {
+                let (icon, gap) = (TAB_ICON, 6.0);
+                let room = self.room.iter().find(|(t, _)| *t == tile).map_or(f32::INFINITY, |(_, w)| *w);
+                let font = egui::TextStyle::Button.resolve(ui.style());
+                let mut job = egui::text::LayoutJob::simple_singleline(title.text().to_string(), font, egui::Color32::WHITE);
+                job.wrap = egui::text::TextWrapping::truncate_at_width(room.max(0.0));
+                let galley = ui.painter().layout_job(job);
+                let open = state.active && (!compact || !pane.is_document()) && room >= 24.0;
+                let full = icon + gap + galley.size().x;
+                let width = ui.ctx().animate_value_with_time(id.with("width"), if open { full } else { icon }, 0.12);
+                // Blanks as wide as the icon and the part of the title shown, painted over.
+                let mut blank = egui::text::LayoutJob::default();
+                blank.append(" ", (width - 3.0).max(0.0), egui::TextFormat::default());
+                let closable = state.closable && open;
+                let mut plain = PlainTab(blank.into(), TAB_MARGIN);
+                let r = plain.tab_ui(tiles, ui, id, tile, &egui_tiles::TabState { closable, ..state.clone() });
+                let color = if state.active { ui.visuals().strong_text_color() } else { ui.visuals().text_color() };
+                let left = r.rect.left() + TAB_MARGIN;
+                let at = egui::Rect::from_min_size(egui::pos2(left, r.rect.center().y - icon / 2.0), egui::Vec2::splat(icon));
+                icons::paint(ui.painter(), at.shrink(0.5), pane_icon(pane), color);
+                if width > icon + 1.0 {
+                    let clip = egui::Rect::from_x_y_ranges(left..=left + width, r.rect.y_range());
+                    let text = egui::pos2(left + icon + gap, r.rect.center().y - galley.size().y / 2.0);
+                    ui.painter().with_clip_rect(clip.intersect(ui.clip_rect())).galley_with_override_text_color(text, galley.clone(), color);
+                }
+                if open && !galley.elided { r } else { r.on_hover_text(title.text()) }
+            }
+            _ => PlainTab(title, 8.0).tab_ui(tiles, ui, id, tile, state),
+        }
+    }
+
     /// The panes of the window drawn.
     pub fn documents_in_window(&self, tiles: &egui_tiles::Tiles<Pane>) -> usize {
         tiles.tiles().filter(|t| matches!(t, egui_tiles::Tile::Pane(_))).count()

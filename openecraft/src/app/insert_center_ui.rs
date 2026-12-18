@@ -4,6 +4,15 @@ use openecraft_core::item_number::ItemNumber;
 use std::collections::BTreeMap;
 pub(crate) use openecraft_panes::app::insert_center_ui::*;
 
+/// Which entries of a list move up and down in their context menu.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Moves {
+    None,
+    Favorites,
+    /// The symbols of a project library, in the order of the project.
+    Symbols,
+}
+
 impl App {
     /// Title, further texts to search and icon of an entry.
     fn entry_texts(&self, e: &Entry) -> Option<(String, String, Icon)> {
@@ -20,40 +29,47 @@ impl App {
     #[allow(clippy::too_many_lines)]
     pub(super) fn insert_center_pane(&mut self, ui: &mut egui::Ui) {
         let mut pick: Option<Pick> = None;
-        ui.horizontal(|ui| {
-            icons::show(ui, Icon::Find, 16.0);
-            let r = ui.add(egui::TextEdit::singleline(&mut self.insert_center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(ui.available_width() - 60.0));
-            if r.changed() && !self.insert_center.query.is_empty() {
-                self.lib_filter.clear();
-            }
-            let (icon, tip) = if self.insert_center.tiles { (Icon::List, tr("Show as list")) } else { (Icon::Grid, tr("Show as tiles")) };
-            if icons::button(ui, icon, tip).clicked() {
-                self.insert_center.tiles = !self.insert_center.tiles;
-            }
-            let r = icons::button(ui, Icon::Dots, tr("Favorites"));
-            egui::Popup::menu(&r).show(|ui| {
-                let ctx = ui.ctx().clone();
-                if ui.button(tr("Export favorites…")).clicked() {
-                    let json = self.insert_center.favorites_json();
-                    self.export(&ctx, "favorites.json".into(), (tr("Favorites (JSON)"), "json"), json);
-                    ui.close();
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            openecraft_ui::ui_kit::row_from_right(ui, |ui| {
+                let r = icons::button(ui, Icon::Dots, tr("Favorites"));
+                egui::Popup::menu(&r).show(|ui| {
+                    let ctx = ui.ctx().clone();
+                    if ui.button(tr("Export favorites…")).clicked() {
+                        let json = self.insert_center.favorites_json();
+                        self.export(&ctx, "favorites.json".into(), (tr("Favorites (JSON)"), "json"), json);
+                        ui.close();
+                    }
+                    if ui.button(tr("Import favorites…")).clicked() {
+                        self.io.open(&ctx, Purpose::Favorites);
+                        ui.close();
+                    }
+                });
+                let (icon, tip) = if self.insert_center.tiles { (Icon::List, tr("Show as list")) } else { (Icon::Grid, tr("Show as tiles")) };
+                if icons::button(ui, icon, tip).clicked() {
+                    self.insert_center.tiles = !self.insert_center.tiles;
                 }
-                if ui.button(tr("Import favorites…")).clicked() {
-                    self.io.open(&ctx, Purpose::Favorites);
-                    ui.close();
-                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    icons::show(ui, Icon::Find, 16.0);
+                    let w = ui.available_width().max(60.0);
+                    let r = ui.add(egui::TextEdit::singleline(&mut self.insert_center.query).hint_text(tr("Search (* and ? as placeholders)…")).desired_width(w));
+                    if r.changed() && !self.insert_center.query.is_empty() {
+                        self.lib_filter.clear();
+                    }
+                });
             });
         });
         let searching = !self.insert_center.query.trim().is_empty();
         egui::ScrollArea::vertical().id_salt("insert_center").auto_shrink([false, false]).show(ui, |ui| {
             if !searching {
-                for (title, list, favorites) in [(tr("Favorites"), self.insert_center.shown_favorites(|e| self.entry_texts(e).is_some()), true), (tr("Recently used"), self.insert_center.recent(), false)] {
+                for (title, list, moves) in [(tr("Favorites"), self.insert_center.shown_favorites(|e| self.entry_texts(e).is_some()), Moves::Favorites), (tr("Recently used"), self.insert_center.recent(), Moves::None)] {
                     if list.is_empty() {
                         continue;
                     }
-                    ui.label(RichText::new(title).strong());
-                    self.entry_tiles(ui, list.len(), |i| &list[i], favorites, &mut pick);
-                    ui.separator();
+                    openecraft_ui::ui_kit::card(ui, |ui| {
+                        openecraft_ui::ui_kit::card_header(ui, title);
+                        self.entry_tiles(ui, list.len(), |i| &list[i], moves, &mut pick);
+                    });
+                    ui.add_space(6.0);
                 }
             }
             // Symbols: the user's libraries, then the built-in symbols by their item numbers.
@@ -169,6 +185,9 @@ impl App {
             Some(Pick::MoveFavorite(key, before)) => {
                 self.insert_center.move_favorite(&key, before.as_deref());
             }
+            Some(Pick::MoveSymbol(key, before)) => {
+                self.named_step(&ui.ctx().clone(), "move_symbol", super::plugins_ui::move_args(serde_json::json!({ "symbol": key }), before));
+            }
             Some(Pick::Variant(number,key)) => self.arm_part(ui.ctx(), &number, Some(&key)),
             Some(Pick::Unplaced(u)) => {
                 self.set_tool(Tool::Place(u.symbol));
@@ -200,7 +219,7 @@ impl App {
     /// is the path of nodes it lies in. Only the rows shown format their numbers.
     fn numbered_rows(&self, ui: &mut egui::Ui, items: &[(Option<ItemNumber>, Entry)], path: &[&str], pick: &mut Option<Pick>) {
         if self.insert_center.tiles {
-            self.entry_tiles(ui, items.len(), |i| &items[i].1, false, pick);
+            self.entry_tiles(ui, items.len(), |i| &items[i].1, Moves::Symbols, pick);
             return;
         }
         self.rows(ui, items.len(), |i| (&items[i].1, items[i].0.as_ref()), path, pick);
@@ -209,7 +228,7 @@ impl App {
     /// Entries as rows with a small preview; right click or the star adds a favorite.
     fn entry_rows(&self, ui: &mut egui::Ui, list: &[Entry], pick: &mut Option<Pick>) {
         if self.insert_center.tiles {
-            self.entry_tiles(ui, list.len(), |i| &list[i], false, pick);
+            self.entry_tiles(ui, list.len(), |i| &list[i], Moves::None, pick);
             return;
         }
         self.rows(ui, list.len(), |i| (&list[i], None), &[], pick);
@@ -292,16 +311,40 @@ impl App {
                         *pick = Some(Pick::Favorite(e.clone()));
                         ui.close();
                     }
+                    self.symbol_move_buttons(ui, e, len, |i| entry(i).0, pick);
                 });
             });
         });
     }
 
-    /// Entries as tiles (favorites, recently used, tile view); the favorites move up and down
-    /// in their context menu.
-    fn entry_tiles<'a>(&self, ui: &mut egui::Ui, len: usize, entry: impl Fn(usize) -> &'a Entry, favorites: bool, pick: &mut Option<Pick>) {
-        // Only the favorites move, so only they need the keys.
-        let keys: Vec<String> = if favorites { (0..len).map(|i| entry(i).key()).collect() } else { Vec::new() };
+    /// Move up and Move down in the context menu of `e`, a symbol of the project library: among the
+    /// `len` entries shown with it, all of its library.
+    fn symbol_move_buttons<'a>(&self, ui: &mut egui::Ui, e: &Entry, len: usize, entry: impl Fn(usize) -> &'a Entry, pick: &mut Option<Pick>) {
+        let Entry::Symbol(key) = e else { return };
+        if !key.starts_with(openecraft_core::symlib::PREFIX) {
+            return;
+        }
+        let shown: Vec<&str> = (0..len)
+            .filter_map(|i| match entry(i) {
+                Entry::Symbol(k) => Some(k.as_str()),
+                _ => None,
+            })
+            .collect();
+        let Some(at) = shown.iter().position(|k| *k == key.as_str()) else { return };
+        for (up, title) in [(true, tr("Move up")), (false, tr("Move down"))] {
+            let there = if up { at > 0 } else { at + 1 < shown.len() };
+            if ui.add_enabled(there, egui::Button::new(title)).clicked() {
+                *pick = self.session.prj.symbols.move_step(key, &shown, up).map(|(key, before)| Pick::MoveSymbol(key, before));
+                ui.close();
+            }
+        }
+    }
+
+    /// Entries as tiles (favorites, recently used, tile view); the favorites and the symbols of a
+    /// project library move up and down in their context menu.
+    fn entry_tiles<'a>(&self, ui: &mut egui::Ui, len: usize, entry: impl Fn(usize) -> &'a Entry, moves: Moves, pick: &mut Option<Pick>) {
+        // Only the keys of the favorites are needed in every frame.
+        let keys: Vec<String> = if moves == Moves::Favorites { (0..len).map(|i| entry(i).key()).collect() } else { Vec::new() };
         let columns = ((ui.available_width() + ui.spacing().item_spacing.x) / (64.0 + ui.spacing().item_spacing.x)).floor().max(1.0) as usize;
         let height = 40.0 + ui.spacing().item_spacing.y + 2.0 * egui::TextStyle::Small.resolve(ui.style()).size * 1.5;
         visible_rows(ui, height, len.div_ceil(columns), |ui, row| {
@@ -336,7 +379,10 @@ impl App {
                             *pick = Some(Pick::Favorite(e.clone()));
                             ui.close();
                         }
-                        if favorites {
+                        if moves == Moves::Symbols {
+                            self.symbol_move_buttons(ui, e, len, &entry, pick);
+                        }
+                        if moves == Moves::Favorites {
                             for (up, title) in [(true, tr("Move up")), (false, tr("Move down"))] {
                                 let step = openecraft_core::model::list_step(&keys, index, up);
                                 if ui.add_enabled(step.is_some(), egui::Button::new(title)).clicked() {

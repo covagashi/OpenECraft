@@ -438,6 +438,17 @@ fn the_project_info_is_one_named_step() {
 }
 
 #[test]
+fn a_template_opened_to_be_edited_keeps_its_creator_empty() {
+    use openecraft_core::settings::{with_levels, Levels, IDENTITY};
+    let levels = || Levels { user: [(IDENTITY.to_string(), "J. Doe".to_string())].into_iter().collect(), ..Levels::default() };
+    let mut s = session();
+    with_levels(levels(), || run(&mut s, "new_project", json!({ "template": "Machine", "edit": true }))).unwrap();
+    assert_eq!(s.project().unwrap().info.creator, "");
+    with_levels(levels(), || run(&mut s, "new_project", json!({ "template": "Machine", "name": "Line 3", "discard": true }))).unwrap();
+    assert_eq!(s.project().unwrap().info.creator, "J. Doe");
+}
+
+#[test]
 fn a_device_list_is_imported_twice_into_the_open_project() {
     let dir = temp_dir("project-import-into");
     let file = dir.join("devices.csv");

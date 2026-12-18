@@ -43,6 +43,19 @@ fn codex_reads_the_token_from_the_environment_and_the_request_from_its_input() {
 }
 
 #[test]
+fn codex_leaves_the_approval_of_changes_to_the_editor() {
+    // Issue #1050: with approval_policy=never Codex refused every tool that changes the
+    // project before the editor could ask the user.
+    let l = launch(Kind::Codex, &setup(None, "")).unwrap();
+    let configs: Vec<&str> = l.args.iter().enumerate().filter(|(i, _)| *i > 0 && l.args[i - 1] == "-c").map(|(_, a)| a.as_str()).collect();
+    assert!(configs.contains(&"approval_policy=never"));
+    assert!(configs.contains(&"mcp_servers.openecraft.default_tools_approval_mode=approve"));
+    // Codex waits as long as the editor does for the user to decide.
+    assert!(configs.contains(&format!("mcp_servers.openecraft.tool_timeout_sec={}", crate::endpoint::ANSWER_TIMEOUT.as_secs()).as_str()));
+    assert_eq!(&l.args[l.args.iter().position(|a| a == "--sandbox").unwrap() + 1], "read-only");
+}
+
+#[test]
 fn gemini_cli_finds_the_endpoint_in_the_settings_of_its_folder() {
     let l = launch(Kind::GeminiCli, &setup(None, "")).unwrap();
     let file = &l.files[0];

@@ -1,0 +1,7 @@
+{
+  "hook": "Press, without a clamped part?",
+  "nothing": "Click the button. Nothing happens.",
+  "clamp": "Clamp the part first. Its position switch closes.",
+  "press": "Now the button works, and the press goes down.",
+  "end": "That is an interlock. Test yours before you build it, with Open E Craft. Free and open source."
+}

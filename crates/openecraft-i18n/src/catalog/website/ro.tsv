@@ -395,6 +395,7 @@ Smallest cross-section within the limit	Cea mai mică secțiune în limită
 Source code	Cod sursă
 Speaks 20 languages	Vorbește 20 de limbi
 Standards from the start	Standarde de la început
+Start page	Pagina de start
 Start with an example	Începeți cu un exemplu
 Step by step	Pas cu pas
 Switch the language while you work: menus, generated reports and check messages follow at once. Try it, this page and the demos switch too.	Schimbați limba în timp ce lucrați: meniurile, rapoartele generate și mesajele verificărilor se schimbă imediat. Încercați, se schimbă și această pagină și demonstrațiile.
@@ -424,7 +425,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	Și exporturile rulează în browserul dvs. Nimic nu este încărcat pe server.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	Primele exemple sunt un circuit de lămpi, un releu cu automenținere și o pornire stea-triunghi a unui motor; cele următoare adaugă un PLC, electropneumatică, identificatori de structură, revizii, tablouri electrice, încăperi și clădiri.
 The first {} of {} parts	Primele {} din {} articole
-The first {} of {} rows	Primele {} din {} rânduri
 The full editor as a web application. Nothing to install, your projects stay on your computer.	Editorul complet ca aplicație web. Nimic de instalat, proiectele rămân pe computerul dvs.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	Elementele devin dispozitive cu identificatori în încăperile lor, iar o pagină monofilară generată arată fiecare circuit cu dispozitivul său de protecție și cablul său.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	Litera N desemnează obiectele de acoperire, iar spațiile, cum ar fi încăperile, au o clasificare proprie.

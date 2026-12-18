@@ -54,7 +54,7 @@ fn a_long_designation_gets_a_field_wide_enough() {
     let ctx = egui::Context::default();
     openecraft_shell::style::apply(&ctx);
     for tablet in [false, true] {
-        openecraft_shell::style::touch(&ctx, tablet);
+        openecraft_shell::style::density(&ctx, if tablet { openecraft_shell::style::Density::Touch } else { openecraft_shell::style::Density::Compact });
         let (mut width, mut padding) = (0.0, 0.0);
         ctx.run_ui(egui::RawInput::default(), |ui| {
             let font = egui::TextStyle::Body.resolve(ui.style());
@@ -160,4 +160,56 @@ fn the_pane_with_the_devices_and_properties_plugins_off_writes_nothing_and_draws
     }
     assert!(!app.session.has_open_ops() && !app.session.can_undo());
     assert_eq!(Project::clone(&app.session.prj), before);
+}
+
+#[test]
+fn a_further_placement_is_listed_with_the_name_of_its_function() {
+    let mut prj = Project::default();
+    let mut page = Page::new(1, "1", "", PageKind::Schematic);
+    page.symbols = vec![
+        SymbolInst { id: 10, sym: "term".into(), tag: "-X1".into(), label: "7".into(), ..Default::default() },
+        SymbolInst { id: 11, sym: "no".into(), tag: "-K1".into(), pins: vec!["13".into(), "14".into()], ..Default::default() },
+        SymbolInst { id: 12, sym: "term".into(), tag: "-X1".into(), function: 10, ..Default::default() },
+        SymbolInst { id: 13, sym: "no".into(), tag: "-K1".into(), function: 11, ..Default::default() },
+        SymbolInst { id: 14, sym: "no".into(), tag: "-K1".into(), function: 11, pins: vec!["13".into()], ..Default::default() },
+    ];
+    prj.pages = vec![page];
+    let names: Vec<String> = prj.pages[0].symbols.iter().map(|s| function_name(&prj, s)).collect();
+    assert_eq!(names, ["7", "13-14", "7", "13-14", "13"]);
+}
+
+#[test]
+#[allow(deprecated)]
+fn the_number_says_where_it_comes_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), number: "7".into(), ..Default::default() });
+    let unit = openecraft_core::netlist::Net { wires: vec![(0, 5)], ..Default::default() };
+    assert_eq!(number_source(&prj, &unit).as_deref(), Some(tr("from the wire")));
+    let mut cd = ConnDef { id: 9, pos: p(100.0, 60.0), number: "W7".into(), ..Default::default() };
+    cd.bind(&prj.pages[0].wires);
+    prj.pages[0].conn_defs.push(cd);
+    assert_eq!(number_source(&prj, &unit), Some(tr_fmt!("from the definition point on page {}", prj.pages[0].name)));
+    // A point placed for the number is the number itself.
+    prj.pages[0].conn_defs[0].hidden = true;
+    assert_eq!(number_source(&prj, &unit), None);
+}
+
+#[test]
+fn the_values_of_points_placed_by_hand_say_where_they_come_from() {
+    use openecraft_core::geom::p;
+    let mut prj = Project::default();
+    prj.pages[0].wires.push(Wire { id: 5, a: p(40.0, 60.0), b: p(200.0, 60.0), ..Default::default() });
+    prj.pages[0].wires.push(Wire { id: 6, a: p(200.0, 60.0), b: p(200.0, 120.0), ..Default::default() });
+    let net = openecraft_core::netlist::Net { wires: vec![(0, 5), (0, 6)], ..Default::default() };
+    for (id, pos, color, cable) in [(8, p(100.0, 60.0), "BU", "-W1"), (9, p(200.0, 100.0), "", "-W2")] {
+        let mut cd = ConnDef { id, pos, color: color.into(), cable: cable.into(), ..Default::default() };
+        cd.bind(&prj.pages[0].wires);
+        prj.pages[0].conn_defs.push(cd);
+    }
+    let on_6 = point_values(&prj, &net, 6);
+    assert_eq!((on_6.color.text.as_str(), on_6.cable.text.as_str()), ("BU", "-W2"), "the colour of the connection, the cable of the wire");
+    let page = prj.pages[0].name.clone();
+    assert_eq!(point_source(&prj, &net, on_6.color.source), Some(tr_fmt!("from the definition point on page {}", page)));
+    assert_eq!(point_source(&prj, &net, on_6.cross_section.source), None);
 }

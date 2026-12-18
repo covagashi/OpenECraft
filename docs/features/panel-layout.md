@@ -174,6 +174,12 @@ line-ups, rooms of the building with their floor-standing equipment and pipe run
   count the material once); enclosures per piece. The panel legend lists every rail,
   duct and busbar system after the devices with its part number, cross-section
   (width × height) and cut length.
+- A mounting layout page can show one face alone (`set_page --mounting_face door`,
+  `all` for every face again): only the part of the face its devices take, with 40 mm
+  around them, drawn dashed and at the larger scale that fits, and under each device
+  its legend plate with the text of the device property *Legend plate text*
+  (`device.legend`, lines separated by `|`), so a door with its lamps and switches can
+  be printed with readable labels.
 - Model view pages (*New model view page*): the enclosure, or with *Whole line-up* the
   enclosures bayed with it, drawn in 3D as flat-shaded polygons, so the PDF, SVG and DXF
   show the built panel. A page holds several views side by side at one scale (that of
@@ -1048,7 +1054,7 @@ high currents run over the bars and only what can be bent with its radius is a w
 
 ## Meter cabinets: the wizard and the rules of the grid operators
 
-*File › New › Meter cabinet wizard…* (also on the start page) plans a meter cabinet and
+*File › New › Meter cabinet wizard…* (also on the welcome page) plans a meter cabinet and
 its distribution from a few answers and creates the project. It asks, step by step:
 
 - **Location:** the country, the address of the site and the grid operator. The postcode

@@ -94,6 +94,7 @@ pub enum Cmd {
     ConnDefTool,
     CableDefTool,
     StructureBoxTool,
+    RegionTool,
     JunctionTool,
     CornerTool,
     CrossingTool,
@@ -111,6 +112,7 @@ pub enum Cmd {
     EllipseTool,
     ArcTool,
     SectorTool,
+    SplineTool,
     PolylineTool,
     PolygonTool,
     InsertImage,
@@ -134,6 +136,7 @@ pub enum Cmd {
     ResetBasePoint,
     Increment,
     GridUnits,
+    KeyboardCursor,
     AutoConnectSelection,
     JoinCollinear,
     ApplyConnDefs,
@@ -265,14 +268,20 @@ pub enum Cmd {
     PropertyDatabase,
     EditFormat,
     SymbolEditor,
+    EditSymbol,
     Forms,
+    LibraryItems,
+    SyncLibrary,
     ReportBlocks,
+    ReportDesigner,
     PartsManagement,
     DataPortal,
     ProjectServer,
     Vault,
     ManagePlugins,
     PluginCommands,
+    PluginPanes,
+    AddPluginSymbols,
     Assistant,
     SimulationPane,
     SimulationTiming,
@@ -399,8 +408,8 @@ pub enum Cmd {
 }
 
 /// Commands that need no open project: after File › Close project and at the start only
-/// they run (File › Start is shown instead of the pages and the layout, panes open as
-/// windows over it); the others wait for a project.
+/// they run (the panes of the project stay in their places, empty, with the welcome page in
+/// front); the others wait for a project.
 const WITHOUT_PROJECT: &[Cmd] = &[
     Cmd::Backstage,
     Cmd::StartPage,
@@ -480,6 +489,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::ConnDefTool
             | Cmd::CableDefTool
             | Cmd::StructureBoxTool
+            | Cmd::RegionTool
             | Cmd::JunctionTool
             | Cmd::CornerTool
             | Cmd::CrossingTool
@@ -494,6 +504,7 @@ pub fn changes_page(cmd: Cmd) -> bool {
             | Cmd::EllipseTool
             | Cmd::ArcTool
             | Cmd::SectorTool
+            | Cmd::SplineTool
             | Cmd::PolylineTool
             | Cmd::PolygonTool
             | Cmd::InsertImage
@@ -592,7 +603,7 @@ use Icon as I;
 pub static ALL: &[Def] = &[
     // ---------------------------------------------------------------- file
     d(C::Backstage, "file", tr_const!("File"), I::File).tip(tr_const!("Open, save, import, export, print and the settings")),
-    d(C::StartPage, "start_page", tr_const!("Start page"), I::Home).tip(tr_const!("File › Start: new, recent, demo and example projects and the tutorial")),
+    d(C::StartPage, "start_page", tr_const!("Welcome page"), I::Home).tool(ToolPane::Start).tip(tr_const!("New and recent projects, the demo and example projects, the tutorial and what is new")),
     d(C::NewProject, "new_project", tr_const!("New project"), I::FileNew).keys("Ctrl+N"),
     d(C::ProjectWizard, "project_wizard", tr_const!("Meter cabinet wizard…"), I::Template)
         .tip(tr_const!("A meter cabinet and its distribution from a few answers: site and grid operator, building and loads, the manufacturers of the parts")),
@@ -613,7 +624,7 @@ pub static ALL: &[Def] = &[
     d(C::ShareLink, "share_link", tr_const!("Copy share link"), I::Copy)
         .tip(tr_const!("Copies an address of the web editor that holds the whole project: whoever opens it sees the project in the browser, without a server or an account")),
     d(C::CloseProject, "close_project", tr_const!("Close project"), I::Close).keys("Ctrl+Shift+F4")
-        .tip(tr_const!("Closes the project, asking to save unsaved changes, and shows the start page")),
+        .tip(tr_const!("Closes the project, asking to save unsaved changes, and shows the welcome page")),
     d(C::ProjectTemplate, "project_template", tr_const!("Template parameters"), I::Template).tool(ToolPane::ProjectTemplate)
         .tip(tr_const!("Name, parameters, formulas and page conditions of the project as a template")),
     d(C::CheckInVault, "check_in_vault", tr_const!("Check in to Vault"), I::Upload),
@@ -708,6 +719,8 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Cable definition: draw a line across the wires that are cores of a cable")),
     d(C::StructureBoxTool, "structure_box", tr_const!("Structure box"), I::StructureBox)
         .tip(tr_const!("Structure box: draw a rectangle around an area whose devices take other function (=) or location (+) identifiers than the page")),
+    d(C::RegionTool, "region_tool", tr_const!("Region"), I::Region)
+        .tip(tr_const!("Region: draw an outline of any shape whose devices take its structure identifiers and property values")),
     d(C::JunctionTool, "t_junction", tr_const!("T-junction"), I::Junction)
         .tip(tr_const!("Directed T-junction: where three wires meet, names the device the two wires of the connection start from and the order of their targets")),
     d(C::CornerTool, "corner", tr_const!("Corner"), I::Corner)
@@ -731,6 +744,7 @@ pub static ALL: &[Def] = &[
     d(C::EllipseTool, "ellipse_tool", tr_const!("Ellipse"), I::Ellipse),
     d(C::ArcTool, "arc_tool", tr_const!("Arc"), I::Arc),
     d(C::SectorTool, "sector_tool", tr_const!("Sector"), I::Sector).tip(tr_const!("Pie of a circle: centre, start point and end point")),
+    d(C::SplineTool, "spline_tool", tr_const!("Spline"), I::Spline).tip(tr_const!("Smooth curve through the clicked points")),
     d(C::PolylineTool, "polyline_tool", tr_const!("Polyline"), I::Polyline),
     d(C::PolygonTool, "polygon_tool", tr_const!("Polygon"), I::Polygon),
     d(C::InsertImage, "image", tr_const!("Image…"), I::Image).tip(tr_const!("PNG or JPEG bitmap, e.g. a logo or a photo")),
@@ -760,8 +774,12 @@ pub static ALL: &[Def] = &[
         .toggle()
         .tip(tr_const!("The next click or typed point becomes the base point of this page: the status bar shows the coordinates relative to it and typed x y start from it; !x y types a page point")),
     d(C::ResetBasePoint, "reset_base_point", tr_const!("Reset base point"), I::Home).tip(tr_const!("The coordinates start from the page origin again")),
-    d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection: the grid size or a step of its own")),
+    d(C::Increment, "increment", tr_const!("Increment"), I::Move).menu().tip(tr_const!("The step of the arrow keys that move the selection or the keyboard cursor: the grid size or a step of its own")),
     d(C::GridUnits, "grid_units", tr_const!("Coordinates in grid units"), I::Grid).toggle().tip(tr_const!("The status bar counts the coordinates in steps of the grid instead of mm")),
+    d(C::KeyboardCursor, "keyboard_cursor", tr_const!("Keyboard cursor"), I::Select)
+        .toggle()
+        .keys("F9")
+        .tip(tr_const!("A cursor on the page for the keys: the arrow keys move it by the increment, Shift with an arrow jumps to the next insertion or connection point, Enter clicks there with the tool; the arrow keys also show it when nothing is selected, moving the mouse hides it")),
     d(C::AutoConnectSelection, "auto_connect_selection", tr_const!("Auto-connect selection"), I::AutoConnect)
         .tip(tr_const!("Connects free connection points of the selected symbols with facing ones")),
     d(C::JoinCollinear, "join_collinear", tr_const!("Join collinear wires"), I::Join).tip(tr_const!("Joins wire pieces in a line where nothing else connects (current page)")),
@@ -965,8 +983,16 @@ pub static ALL: &[Def] = &[
         .tip(tr_const!("Property definitions, function definitions, placement schemes and the values of all objects")),
     d(C::EditFormat, "edit_format", tr_const!("Format…"), I::Calculator).tip(tr_const!("Edits the format of a block property as text or as a list of elements")),
     d(C::SymbolEditor, "symbol_editor", tr_const!("Symbol editor"), I::SymbolEditor).tool(ToolPane::SymbolEditor),
+    d(C::EditSymbol, "edit_symbol", tr_const!("Edit symbol"), I::SymbolEditor)
+        .tip(tr_const!("Edits the definition of the symbol the selection is placed with")),
     d(C::Forms, "forms", tr_const!("Forms and frames"), I::Forms).tool(ToolPane::Forms).tip(tr_const!("Title blocks, plot frames and page templates")),
+    d(C::LibraryItems, "library_items", tr_const!("Library items"), I::Clock)
+        .tool(ToolPane::LibraryItems)
+        .tip(tr_const!("The library items of the project with their hashes, changed dates and revisions")),
+    d(C::SyncLibrary, "sync_library", tr_const!("Synchronize library…"), I::Compare)
+        .tip(tr_const!("Synchronizes the library items of the project from another project folder by their hashes and histories: newer items are taken, older ones kept (desktop only)")),
     d(C::ReportBlocks, "report_blocks", tr_const!("Report blocks"), I::Report).tool(ToolPane::ReportBlocks).tip(tr_const!("Generate report pages per strip, plug, cable or device")),
+    d(C::ReportDesigner, "report_designer", tr_const!("Report designer"), I::Table).tool(ToolPane::ReportDesigner).tip(tr_const!("Make reports of your own from formats: the objects, filter, groups, sorts and columns, with a preview")),
     d(C::PartsManagement, "parts_management", tr_const!("Parts management"), I::Parts).tool(ToolPane::Parts),
     d(C::DataPortal, "data_portal", tr_const!("Data portal"), I::Database)
         .tool(ToolPane::DataPortal)
@@ -979,6 +1005,11 @@ pub static ALL: &[Def] = &[
     d(C::PluginCommands, "plugin_commands", tr_const!("Plugin commands"), I::Plugin)
         .tool(ToolPane::PluginCommands)
         .tip(tr_const!("The commands of all plugins by plugin, with a search; the star pins a command to the Plugins tab")),
+    d(C::PluginPanes, "plugin_panes", tr_const!("Plugin panes"), I::Plugin)
+        .tool(ToolPane::PluginPanes)
+        .tip(tr_const!("The tables the plugins show of the open project, up to date after every change")),
+    d(C::AddPluginSymbols, "add_plugin_symbols", tr_const!("Add plugin symbols"), I::Plugin)
+        .tip(tr_const!("Copies the symbols of the plugins into the project library, where the Insert center offers them; the project then draws them without the plugins")),
     d(C::Assistant, "ai_assistant", tr_const!("AI assistant"), I::Assistant)
         .tool(ToolPane::Assistant)
         .keys("Ctrl+Alt+I")

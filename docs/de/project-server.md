@@ -218,12 +218,16 @@ Als Container: `docker run -d -p 127.0.0.1:8091:8091 -e OPENECRAFT_PROJECT_TOKEN
   Freigabeablaufs bleiben wie alle Einstellungen. Der Server hält fest, wer die Kopie
   wann und von welchem Projekt und welcher Revision angelegt hat.
 - *Datei › Einstellungen › Beim Start* legt fest, was der Editor beim Start öffnet: die
-  Startseite mit lokalen Dateien und Serverprojekten, das letzte Projekt (ein
+  Startseite ohne Projekt, das letzte Projekt (ein
   Serverprojekt wird wieder auf dem Server geöffnet), die Projektliste des Servers oder
   eine gewählte Datei oder ein gewähltes Serverprojekt. Unter *Letztes Projekt wieder
   öffnen* öffnet *Im wieder geöffneten Projekt die zuletzt gezeigte Seite zeigen* die
   Seite, die beim Beenden des Editors zu sehen war (lokale Datei, Ordner oder
-  Serverprojekt; nur auf dem Desktop). Die Wahl ist auch die Einstellung
+  Serverprojekt; nur auf dem Desktop). *Im wieder geöffneten Projekt die beim
+  Beenden offenen Dialoge wieder öffnen* (`project.reopen_dialogs`) öffnet die Dialoge
+  wieder, die beim Beenden des Editors offen waren: *Einstellungen* auf dem gezeigten
+  Knoten, *Projekteigenschaften*, *Abschnittseigenschaften*, *Betriebsmittel
+  nummerieren*, *Seiten neu nummerieren* und *Projektpflege*. Die Wahl ist auch die Einstellung
   `project.reopen_last_project`: zuerst zählt der Wert des Benutzers, dann die hier
   getroffene Wahl, dann Arbeitsplatz und Firma, die nur zählen, solange der Benutzer hier nie
   gewählt hat (jeder Klick auf eine Wahl zählt; Einstellungen früherer Versionen zählen

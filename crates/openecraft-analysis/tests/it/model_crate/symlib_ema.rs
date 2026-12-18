@@ -143,6 +143,26 @@ fn install_changes_says_whether_install_would_change_the_definitions() {
 }
 
 #[test]
+fn a_symbol_moved_in_its_library_is_still_refreshed_and_keeps_its_place() {
+    let vs = decode(&two_channel_card()).unwrap();
+    let mut older: Vec<UserSymbol> = Vec::new();
+    install(&mut older, &vs);
+    older[0].name.push_str(" (older)");
+    restamp(&mut older[0]);
+    older[0].sort_key = "V".into();
+    let mut prj = openecraft_core::model::Project::new_default();
+    prj.symbols.extend(older.clone());
+    assert!(install_changes(&older, &vs), "a place is no edit");
+    install(&mut older, &vs);
+    import_project(&mut prj, &vs);
+    for list in [&older[..], &prj.symbols[..]] {
+        assert!(!list[0].name.ends_with("(older)"));
+        assert_eq!(list[0].sort_key, "V");
+    }
+    assert!(!install_changes(&older, &vs));
+}
+
+#[test]
 fn analog_pair_is_one_symbolic_channel_even_when_the_reference_comes_first() {
     use openecraft_core::{model::Project, netlist::Netlist, ops, plc};
     let source = r#"<EplanPxfRoot Name="Analog" Type="WindowMacro"><MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0">
@@ -307,6 +327,35 @@ fn macro_graphics_and_known_contacts_keep_their_relative_positions() {
 }
 
 #[test]
+fn a_cable_definition_line_of_a_macro_stays_a_connection_marker() {
+    let text = r#"<EplanPxfRoot Name="CableLine" Type="WindowMacro">
+<MacroVariant MacroFuncType="1" VariantId="0" ReferencePoint="0/0/0">
+<ESymLib ID="0" Name="SPECIAL"/><O4><O26>
+<O17 A1="17/1" A1261="0" A1262="4" A1263="0"><S31x5 A531="90/180" A532="160/180"/></O17>
+</O26></O4></MacroVariant>
+</EplanPxfRoot>"#;
+    let v = decode(text).unwrap();
+    assert!(v[0].cable_lines.is_empty());
+    assert!(v[0].connection_markers.iter().any(|m| m.kind == "cable definition line"), "{:?}", v[0].connection_markers);
+}
+
+#[test]
+fn a_project_page_reads_its_cable_definition_lines() {
+    let page = xml::parse(r#"<O4><O17 A1="17/1" A1261="0" A1262="4" A1263="0"><P150 P20013="W" P20014="1"/><S31x5 A531="90/180" A532="160/180"/></O17></O4>"#).unwrap();
+    let source = Source { name: "Page", identity: "epj", mappings: &[], single_measurement: false, per_function: true, libraries: BTreeMap::from([("0", "SPECIAL")]), layers: BTreeMap::new() };
+    let v = decode_variant(&page, &source, Which { function_type: 1, variant_id: 0, origin: p(0., 297.), description: String::new() }).unwrap();
+    assert_eq!(v.cable_lines.len(), 1);
+    let line = &v.cable_lines[0];
+    assert_eq!(line.object, "17/1");
+    assert_eq!(line.cable, "-W1");
+    // Y up in the file, down on the page around its origin (0, 297).
+    assert_eq!((line.a, line.b), (p(90., 117.), p(160., 117.)));
+    // The line is no device of its own and no connection marker.
+    assert!(v.devices.is_empty());
+    assert!(v.connection_markers.is_empty());
+}
+
+#[test]
 fn invalid_geometry_and_recursive_drawings_are_bounded() {
     assert!(decode(&MACRO.replace("72/92/0", "NaN/92/0")).is_err());
     assert!(decode(&MACRO.replace("<S31x5 A531=\"0/0\" A532=\"2/3\"/>", "<S144x5 R9=\"5/1\"/>")).is_err());
@@ -344,6 +393,44 @@ fn referenced_devices_stay_separate_and_keep_the_macro_origin() {
         assert!(!def.pins.is_empty() || !def.prims.is_empty());
     }
     assert_eq!(target.pages[0].symbols.len(), clip.symbols.len());
+}
+
+#[test]
+fn a_function_of_the_terminal_category_carries_its_designation() {
+    // Two devices, so the macro is split into them; the first is a terminal.
+    let text = MACRO
+        .replace(r#"<O17 A185="1" "#, r#"<O17 A1381="100" A1382="1" A1383="1" A185="1" "#)
+        .replace("<S61x183", "<P11 P20006=\"-A1\" P20030=\"7\"/><S61x183")
+        .replace("<S40x1201 A762=\"96/84\"/>", "<P11 P20006=\"-A2\"/><S40x1201 A762=\"96/84\"/>");
+    let list = decode(&text).unwrap();
+    assert_eq!(list[0].devices.len(), 2);
+    let kinds: Vec<_> = list[0].devices.iter().map(|d| (d.symbol.func, d.symbol.default_label.as_str())).collect();
+    assert!(kinds.contains(&(openecraft_core::symbols::Func::Terminal, "7")), "{kinds:?}");
+    // Without the terminal category the function stays what it is and carries no label.
+    assert_eq!(kinds.iter().filter(|(f, _)| *f == openecraft_core::symbols::Func::Terminal).count(), 1, "{kinds:?}");
+    assert!(kinds.iter().any(|(f, l)| *f != openecraft_core::symbols::Func::Terminal && l.is_empty()), "{kinds:?}");
+    // The placed terminal has its number, the other device none.
+    let m = openecraft_core::macros::eplan_window(&list[0]).unwrap();
+    let label = |tag: &str| m.clip.symbols.iter().find(|s| s.tag == tag).map(|s| s.label.as_str());
+    // `-A2` draws nothing of its own in this macro, so the window places no symbol for it.
+    assert_eq!((label("-A1"), label("-A2").unwrap_or_default()), (Some("7"), ""));
+}
+
+#[test]
+fn the_terminals_of_a_strip_a_macro_draws_as_one_symbol_are_not_one_terminal() {
+    let text = MACRO
+        .replace(r#"<O17 A185="1" "#, r#"<O17 A1381="100" A185="1" "#)
+        .replace("<S61x183", "<P11 P20006=\"-X1\" P20030=\"1\"/><S61x183")
+        .replace(
+            r#"<O17 A185="9" A1261="0" A1262="999" A1263="1">"#,
+            r#"<O17 A1381="100" A185="2" A1261="0" A1262="13" A1263="0"><P11 P20006="-X1" P20030="2"/><S61x183 A1061="1"/><S40x1201 A762="88/84"/></O17><O17 A185="9" A1261="0" A1262="999" A1263="1"><P11 P20006="-A2"/>"#,
+        );
+    let list = decode(&text).unwrap();
+    assert_eq!(list[0].devices.len(), 2);
+    let strip = &list[0].devices.iter().find(|d| d.tag == "-X1").unwrap().symbol;
+    assert_ne!(strip.func, openecraft_core::symbols::Func::Terminal);
+    assert_eq!(strip.default_label, "");
+    assert_eq!(strip.pins.len(), 2);
 }
 
 #[test]

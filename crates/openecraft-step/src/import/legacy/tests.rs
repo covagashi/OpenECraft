@@ -44,7 +44,7 @@ fn placements_written_from_the_assembly_to_the_part_are_found() {
     }
     assert_eq!(reversed_placements(&entities(&file)), HashSet::from([1102, 1112]));
     assert!(reversed_placements(&entities(&turned_assembly())).is_empty());
-    assert_size(&read(file.as_bytes(), &|_| false).unwrap(), [50.0, 20.0, 30.0]);
+    assert_size(&read(file.as_bytes(), &|_| false, &ImportOptions::default()).unwrap().0, [50.0, 20.0, 30.0]);
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn products_linked_through_a_further_representation_are_found() {
     );
     assert_ne!(indirect, CUBOID_MM);
     assert_eq!(representation_links(&entities(&indirect)).get(&7), Some(&vec![990, 16]));
-    assert_size(&read(assembly_file(&indirect, &[0.0, 50.0]).as_bytes(), &|_| false).unwrap(), [60.0, 20.0, 30.0]);
+    assert_size(&read(assembly_file(&indirect, &[0.0, 50.0]).as_bytes(), &|_| false, &ImportOptions::default()).unwrap().0, [60.0, 20.0, 30.0]);
 }
 
 fn assert_size(mesh: &Mesh3d, expected: [f32; 3]) {

@@ -7,7 +7,8 @@ use openecraft_core::forms::{FilterOp, RowFilter, SortKey};
 
 /// Generates all report blocks with the built-in reports.
 fn generate_all(prj: &mut Project) -> Result<usize, String> {
-    generate_all_with(prj, builtin_reports())
+    let reports = builtin_reports(prj);
+    generate_all_with(prj, reports)
 }
 
 fn block(name: &str, kind: ReportKind) -> ReportBlock {

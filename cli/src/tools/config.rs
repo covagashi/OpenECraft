@@ -59,8 +59,8 @@ pub static TOOLS: &[Tool] = &[
     },
     Tool {
         name: "import_check_scheme",
-        help: tr_const!("Takes the checks switched off and the message levels of a check scheme file"),
-        params: &[param("path", Kind::Str, tr_const!("Check scheme file (JSON)"))],
+        help: tr_const!("Takes the checks switched off and the message levels of a check scheme file into a check scheme of the project, which the project then uses"),
+        params: &[param("path", Kind::Str, tr_const!("Check scheme file (JSON)")), optional("name", Kind::Str, tr_const!("Name of the check scheme (default: the one the project uses)"))],
         needs_project: true,
         run: import_check_scheme,
     },
@@ -144,9 +144,11 @@ fn export_settings(s: &mut Session, a: &Args) -> Result<Value, String> {
     Ok(json!({ "path": path }))
 }
 
-fn set_setting_level(_: &mut Session, a: &Args) -> Result<Value, String> {
+fn set_setting_level(s: &mut Session, a: &Args) -> Result<Value, String> {
     let level = openecraft_core::settings::SettingLevel::parse(a.req("level"))?;
     let path = openecraft_client::places::set_setting_level(level, a.req("key"), a.req("value"))?;
+    s.follow_undo_steps();
+    s.follow_author();
     Ok(json!({ "level": level.key(), "path": path.display().to_string() }))
 }
 
@@ -180,9 +182,14 @@ fn export_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
 fn import_check_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
     let path = a.req("path");
     let text = std::fs::read_to_string(path).map_err(|e| tr_fmt!("Cannot read {}: {}", path, openecraft_i18n::io_error(&e)))?;
+    let name = a.str("name").map(str::trim).filter(|n| !n.is_empty()).map(str::to_string);
     edit_copy(s, "import_check_scheme", |prj| {
-        openecraft_core::checks::apply_scheme(prj, &text)?;
-        Ok(json!({ "disabled": prj.check_settings.disabled, "levels": prj.check_settings.levels.len() }))
+        match &name {
+            Some(name) => openecraft_core::checks::import_scheme(prj, name, &text)?,
+            None => openecraft_core::checks::apply_scheme(prj, &text)?,
+        }
+        let cs = &prj.check_settings;
+        Ok(json!({ "scheme": cs.scheme, "disabled": cs.disabled_checks(), "levels": cs.message_levels().len() }))
     })
 }
 

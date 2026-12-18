@@ -9,9 +9,13 @@ fn map(v: Value) -> Map<String, Value> {
 #[test]
 fn check_rejects_unknown_missing_and_mistyped_arguments() {
     assert!(check(PARAMS, &map(json!({ "page": "1", "ids": [1, 2] }))).is_ok());
-    assert_eq!(check(PARAMS, &map(json!({}))).unwrap_err(), "Missing parameter: page");
-    assert_eq!(check(PARAMS, &map(json!({ "page": 1 }))).unwrap_err(), "Parameter page has the wrong type");
-    assert_eq!(check(PARAMS, &map(json!({ "page": "1", "x": 1 }))).unwrap_err(), "Unknown parameter: x");
+    assert_eq!(check(PARAMS, &map(json!({}))).unwrap_err(), "Missing parameter: page (string)");
+    assert_eq!(check(PARAMS, &map(json!({ "page": 1 }))).unwrap_err(), "Parameter page must be string (got number)");
+    assert_eq!(
+        check(PARAMS, &map(json!({ "page": "1", "x": 1 }))).unwrap_err(),
+        "Unknown parameter: x (known: page, ids, points, mirror)"
+    );
+    assert!(check(PARAMS, &map(json!({ "page": "1", "mirror": null }))).is_ok(), "null is leaving it out");
     assert!(check(PARAMS, &map(json!({ "page": "1", "points": [[0, 0], [1]] }))).is_err());
 }
 
@@ -21,6 +25,8 @@ fn schema_has_types_and_required_parameters() {
     assert_eq!(s["required"], json!(["page"]));
     assert_eq!(s["properties"]["ids"]["items"]["type"], "integer");
     assert_eq!(s["properties"]["mirror"]["description"], "Mirror");
+    assert_eq!(s["properties"]["mirror"]["type"], "boolean", "one type, never a list of types");
+    assert_eq!(s["properties"]["page"]["type"], "string");
 }
 
 #[test]
@@ -76,4 +82,25 @@ fn command_line_words_and_pairs() {
     assert_eq!(cli_words(&argv[1..3], &[], &[]), vec![CliWord::Plain("-p".into()), CliWord::Plain("a.oec".into())]);
     let two: Vec<String> = vec!["--a".into(), "--b".into()];
     assert_eq!(cli_words(&two, &[], &[]), vec![pair("a", None), pair("b", None)]);
+}
+
+#[test]
+fn values_ranges_and_defaults_are_declared_and_checked() {
+    let params = vec![
+        optional_values("format", "Format", &["json", "csv"]).default(json!("json")),
+        optional("limit", Kind::Int, "Limit").range(1, 500),
+    ];
+    let s = schema(&params);
+    assert_eq!(s["properties"]["format"]["enum"], json!(["json", "csv"]));
+    assert_eq!(s["properties"]["format"]["default"], "json");
+    assert_eq!(s["properties"]["limit"]["minimum"], 1);
+    assert_eq!(s["properties"]["limit"]["maximum"], 500);
+    assert!(check(&params, &map(json!({ "format": "csv", "limit": 5 }))).is_ok());
+    assert!(check(&params, &map(json!({ "format": " CSV " }))).is_ok(), "read as from_key reads it");
+    assert!(check(&params, &map(json!({ "format": null }))).is_ok());
+    assert!(check(&params, &map(json!({ "format": "xml" }))).unwrap_err().contains("json, csv"));
+    assert!(check(&params, &map(json!({ "limit": 0 }))).unwrap_err().contains("between 1 and 500"));
+    // A plugin may declare them in JSON; without them the parameter is as before.
+    let p: Param = serde_json::from_value(json!({ "name": "format", "kind": "str", "values": ["json"] })).unwrap();
+    assert_eq!(p.values.as_ref().map(|v| v.list()), Some(vec!["json"]));
 }

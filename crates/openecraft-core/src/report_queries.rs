@@ -20,7 +20,7 @@ use crate::parts::Part;
 use crate::production::Ends;
 use crate::table::Table;
 use openecraft_query::{Db, Durability, Error, Query};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
@@ -32,7 +32,7 @@ pub enum Area {
     Layout,
     /// The parts of the project (`Project::parts`).
     Parts,
-    /// The pages and the sections of the project.
+    /// The pages and the sections of the project, with the page types that say how their pages are analysed.
     Pages,
     /// The project without its pages and sections, without what only presents it (info, the forms but
     /// the plot frames and the default frame, report blocks, revisions, review, baselines, workflow,
@@ -60,13 +60,14 @@ pub enum Area {
     Printing,
 }
 
-/// The pages and the sections, one input.
-type Pages = (Vec<Page>, Vec<Section>);
+/// The pages, the sections and the page types, one input.
+type Pages = (Vec<Page>, Vec<Section>, Vec<crate::model::page_types::PageType>);
 
 /// The project of [`Area::Rest`].
 fn rest(prj: &Project) -> Project {
     let mut r = prj.without_pages();
     r.sections.clear();
+    r.page_types.clear();
     r.info = Default::default();
     // The frames give the columns of a cross reference (`frame::reference`).
     r.forms = crate::model::forms::Forms { frames: std::mem::take(&mut r.forms.frames), default_frame: std::mem::take(&mut r.forms.default_frame), ..Default::default() };
@@ -94,6 +95,8 @@ pub struct Reader<'a> {
     db: Option<&'a Db>,
     /// The areas the report declared.
     areas: &'a [Area],
+    /// A read of an area not in `areas` is noted also without `db`.
+    apart: bool,
     /// The part of the project a check of [`crate::ext::Check::declared`] reads, compared by value.
     slice: Option<&'a Slice>,
 }
@@ -106,29 +109,46 @@ thread_local! {
 }
 
 impl<'a> Reader<'a> {
-    /// A reader that records nothing, for a check run apart from the queries ([`crate::ext::Check::reading`]).
-    pub(crate) fn plain(prj: &'a Project, an: &'a Analysis) -> Reader<'a> {
-        Reader { prj, an, db: None, areas: &[], slice: None }
+    /// A reader that records nothing, for a check or a report run apart from the queries
+    /// ([`crate::ext::Check::reading`], `report_def::run`).
+    pub fn plain(prj: &'a Project, an: &'a Analysis) -> Reader<'a> {
+        Reader { prj, an, db: None, areas: &[], apart: false, slice: None }
     }
 
     /// A reader that records the reads in `db` (a query of a report or a check).
     pub(crate) fn recording(prj: &'a Project, an: &'a Analysis, db: &'a Db, areas: &'a [Area], slice: Option<&'a Slice>) -> Reader<'a> {
-        Reader { prj, an, db: Some(db), areas, slice }
+        Reader { prj, an, db: Some(db), areas, apart: false, slice }
+    }
+
+    /// A reader for a report computed outside the queries ([`ReportDb::table_apart`]).
+    fn apart(prj: &'a Project, an: &'a Analysis, areas: &'a [Area]) -> Reader<'a> {
+        Reader { prj, an, db: None, areas, apart: true, slice: None }
+    }
+
+    /// Has the table or the issues depend on every analysis, whatever else they read.
+    pub(crate) fn each_analysis(&self) {
+        if let Some(db) = self.db {
+            db.input::<_, u64>("analysis", &()).ok();
+        }
     }
 
     fn read(&self, area: Area) {
-        let Some(db) = self.db else { return };
+        if self.db.is_none() && !self.apart {
+            return;
+        }
         if !self.areas.contains(&area) {
             // Not declared: whatever the state of the inputs, the table depends on every analysis,
             // so it is never stale; the tests see the bug through `ReportDb::undeclared`.
-            let _ = db.input::<_, u64>("analysis", &());
+            self.each_analysis();
             let mut v = UNDECLARED.take();
             v.push(area);
             UNDECLARED.set(v);
             return;
         }
         // Only the read is recorded; the value is in the project or the analysis.
-        db.input::<_, u64>("area", &(area as u64)).ok();
+        if let Some(db) = self.db {
+            db.input::<_, u64>("area", &(area as u64)).ok();
+        }
     }
 
     /// The project, for a report that reads only `areas` of it (and the language):
@@ -155,7 +175,7 @@ impl<'a> Reader<'a> {
             match a {
                 Area::Layout => (view.layout, view.standards) = (self.prj.layout.clone(), self.prj.standards.clone()),
                 Area::Parts => view.parts = self.prj.parts.clone(),
-                Area::Pages => (view.pages, view.sections) = (self.prj.pages.clone(), self.prj.sections.clone()),
+                Area::Pages => (view.pages, view.sections, view.page_types) = (self.prj.pages.clone(), self.prj.sections.clone(), self.prj.page_types.clone()),
                 Area::Forms => (view.forms, view.standards) = (self.prj.forms.clone(), self.prj.standards.clone()),
                 Area::Template => view.template = self.prj.template.clone(),
                 Area::Info => view.info = self.prj.info.clone(),
@@ -213,6 +233,21 @@ thread_local! {
     /// The project and analysis of the report being computed (a query is a plain
     /// function of the database, so they are handed over here).
     static CONTEXT: Cell<Option<Context>> = const { Cell::new(None) };
+    /// What the report query is to do instead of computing the table ([`ReportDb::table_apart`]).
+    static APART: RefCell<Apart> = const { RefCell::new(Apart::No) };
+}
+
+/// A report that declares its reads, computed outside the queries.
+#[derive(Default)]
+#[allow(clippy::large_enum_variant)]
+enum Apart {
+    /// The query computes the table.
+    #[default]
+    No,
+    /// Only a table the queries hold is asked for: the query ends with an error, which keeps what they hold.
+    Probe,
+    /// The table was computed; with `true` it read an area it did not declare, so it depends on every analysis.
+    Ready(Table, bool),
 }
 
 static REPORT: Query<String, Table> = Query { name: "report", run: report };
@@ -223,7 +258,11 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
     // SAFETY: `ReportDb::table` sets the context from references that outlive the call and clears it before returning.
     let (prj, an) = unsafe { (&*prj, &*an) };
     let Some(r) = an.reports().iter().find(|r| r.name == name) else { return Ok(Table::default()) };
-    db.input::<_, (usize, usize)>("report_fn", &name)?;
+    let apart = APART.take();
+    if matches!(apart, Apart::Probe) {
+        return Err(Error::Cancelled);
+    }
+    db.input::<_, (usize, usize, u64)>("report_fn", &name)?;
     let table = match &r.reads {
         Some(reads) => {
             if r.areas.is_empty() {
@@ -233,7 +272,17 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
             if r.stamp.is_some() {
                 db.input::<_, u64>("report_stamp", &name)?;
             }
-            reads(&Reader::recording(prj, an, db, &r.areas, None))
+            let rd = Reader::recording(prj, an, db, &r.areas, None);
+            match apart {
+                Apart::Ready(table, every) => {
+                    rd.project(&r.areas);
+                    if every {
+                        rd.each_analysis();
+                    }
+                    Ok(table)
+                }
+                Apart::No | Apart::Probe => reads(&rd),
+            }
         }
         None => {
             // Wrapped: reads everything, so every analysis is a change.
@@ -241,6 +290,10 @@ fn report(db: &Db, name: String) -> Result<Table, Error> {
             (r.run)(prj, an)
         }
     };
+    // A failure may pass (a plugin that did not answer in time): the next analysis asks again.
+    if !matches!(&table, Ok(t) if !t.failed) {
+        db.input::<_, u64>("analysis", &())?;
+    }
     Ok(table.unwrap_or_default())
 }
 
@@ -312,7 +365,7 @@ impl Areas {
             let new = match area {
                 Area::Layout => keep(&mut c.layout, |(l, s)| *l == prj.layout && *s == prj.standards, || (prj.layout.clone(), prj.standards.clone())),
                 Area::Parts => keep(&mut c.parts, |p| *p == prj.parts, || prj.parts.clone()),
-                Area::Pages => keep(&mut c.pages, |(p, s)| *p == prj.pages && *s == prj.sections, || (prj.pages.clone(), prj.sections.clone())),
+                Area::Pages => keep(&mut c.pages, |(p, s, t)| *p == prj.pages && *s == prj.sections && *t == prj.page_types, || (prj.pages.clone(), prj.sections.clone(), prj.page_types.clone())),
                 Area::Rest => {
                     let now = rest(prj);
                     let same = c.rest.as_deref() == Some(&now);
@@ -372,6 +425,8 @@ struct Inner {
     areas: Areas,
     /// Areas declared reports read without declaring them, for tests.
     undeclared: Undeclared<Area>,
+    /// How often the queries were asked for a table they did not hold ([`Apart::Probe`]).
+    probed: usize,
 }
 
 /// The report queries of a project, shared by the analyses built one after the other
@@ -390,6 +445,15 @@ fn address<T: ?Sized>(f: &Arc<T>) -> usize {
     Arc::as_ptr(f) as *const () as usize
 }
 
+/// The function of a report as the input `report_fn`: its key, or the addresses of its functions
+/// (never 0, so a keyed report never equals an addressed one).
+fn function(r: &Report) -> (usize, usize, u64) {
+    match r.key {
+        Some(k) => (0, 0, k),
+        None => (address(&r.run), r.reads.as_ref().map_or(0, address), 0),
+    }
+}
+
 impl ReportDb {
     /// A handle to the same queries.
     pub fn share(&self) -> ReportDb {
@@ -401,8 +465,7 @@ impl ReportDb {
     pub fn register(&self, reports: &[Report]) {
         let Ok(mut s) = self.0.lock() else { return };
         for r in reports {
-            let reads = r.reads.as_ref().map_or(0, address);
-            s.db.set_input("report_fn", &r.name, (address(&r.run), reads), Durability::High);
+            s.db.set_input("report_fn", &r.name, function(r), Durability::High);
         }
     }
 
@@ -412,15 +475,35 @@ impl ReportDb {
         if an.id == 0 {
             return None;
         }
-        let mut s = self.0.try_lock().ok()?;
-        let s = &mut *s;
+        Self::ask(&mut *self.0.try_lock().ok()?, prj, an, r, Apart::No)
+    }
+
+    /// [`ReportDb::table`] for a report that declares its reads and may take its time (an external program): the
+    /// table the queries hold, else one computed while they are free for others, which they hold then. With `true`
+    /// the table read an area the report did not declare.
+    pub(crate) fn table_apart(&self, prj: &Project, an: &Analysis, r: &Report) -> (Arc<Table>, bool) {
+        let held = || Self::ask(&mut *self.0.lock().ok()?, prj, an, r, Apart::Probe);
+        let Some(reads) = r.reads.as_ref().filter(|_| an.id != 0) else { return (Arc::new((r.run)(prj, an).unwrap_or_default()), false) };
+        if let Some(table) = held() {
+            return (table, false);
+        }
+        let table = reads(&Reader::apart(prj, an, &r.areas)).unwrap_or_else(|_| Table { failed: true, ..Default::default() });
+        let undeclared = UNDECLARED.take();
+        let every = !undeclared.is_empty();
+        let ready = Apart::Ready(table.clone(), every);
+        UNDECLARED.set(undeclared);
+        (self.0.lock().ok().and_then(|mut s| Self::ask(&mut s, prj, an, r, ready)).unwrap_or_else(|| Arc::new(table)), every)
+    }
+
+    /// Asks the queries of `s` for the table of `r`.
+    fn ask(s: &mut Inner, prj: &Project, an: &Analysis, r: &Report, apart: Apart) -> Option<Arc<Table>> {
+        let probe = matches!(apart, Apart::Probe);
         if s.synced != an.id {
             s.synced = an.id;
             s.db.set_input("analysis", &(), an.id, Durability::Low);
         }
         // The function of the report as it is now (a job of a registry before may have set another).
-        let reads = r.reads.as_ref().map_or(0, address);
-        s.db.set_input("report_fn", &r.name, (address(&r.run), reads), Durability::High);
+        s.db.set_input("report_fn", &r.name, function(r), Durability::High);
         s.areas.sync(prj, an, &r.areas);
         s.areas.set(&mut s.db, &r.areas);
         if let Some(stamp) = &r.stamp {
@@ -428,8 +511,11 @@ impl ReportDb {
         }
         s.db.set_input("language", &(), openecraft_i18n::lang().code().to_string(), Durability::High);
         CONTEXT.with(|c| c.set(Some((prj, an))));
+        APART.set(apart);
         let table = s.db.get(&REPORT, r.name.clone());
+        APART.take();
         CONTEXT.with(|c| c.set(None));
+        s.probed += usize::from(probe && table.is_err());
         for a in UNDECLARED.take() {
             s.undeclared.record(&r.name, a);
         }
@@ -438,7 +524,7 @@ impl ReportDb {
 
     /// How often a report was computed (not counting kept ones), for tests.
     pub fn recomputed(&self) -> usize {
-        self.0.lock().map_or(0, |s| s.db.recomputed("report"))
+        self.0.lock().map_or(0, |s| s.db.recomputed("report") - s.probed)
     }
 
     /// The reports that read an area they did not declare, with the area, each once (for tests: every

@@ -89,48 +89,49 @@ pub fn tables_pane(session: &mut Session, st: &mut TablesUi, ui: &mut egui::Ui) 
     let mut fill = None;
     let mut steps: Vec<Step> = Vec::new();
     ui.scope(|ui| {
-        ui.horizontal(|ui| {
-            for k in TableKind::ALL {
-                if ui.selectable_label(st.kind == k, k.title()).clicked() && st.kind != k {
-                    st.kind = k;
-                    st.buffer.clear();
+        let tabs: Vec<(TableKind, &str)> = TableKind::ALL.iter().map(|&k| (k, k.title())).collect();
+        let prev = st.kind;
+        openecraft_ui::ui_kit::segmented_tabs(ui, "tables_tabs", &tabs, &mut st.kind);
+        if st.kind != prev {
+            st.buffer.clear();
+        }
+        ui.add_space(4.0);
+        openecraft_ui::ui_kit::toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Filter"));
+                ui.add(egui::TextEdit::singleline(&mut st.filter).desired_width(140.0));
+                filter_error.iter().for_each(|e| drop(ui.colored_label(crate::style::error(), e)));
+                ui.label(tr_fmt!("{} of {} rows", rows.len(), all.len()));
+                ui.separator();
+                if ui.button(tr("Export CSV…")).clicked() {
+                    actions.push(Action::Export);
                 }
-            }
-            ui.separator();
-            ui.label(tr("Filter"));
-            ui.add(egui::TextEdit::singleline(&mut st.filter).desired_width(140.0));
-            filter_error.iter().for_each(|e| drop(ui.colored_label(crate::style::error(), e)));
-            ui.label(tr_fmt!("{} of {} rows", rows.len(), all.len()));
-            ui.separator();
-            if ui.button(tr("Export CSV…")).clicked() {
-                actions.push(Action::Export);
-            }
-            if ui.button(tr("Export Excel…")).clicked() {
-                actions.push(Action::ExportXlsx);
-            }
-            if ui.button(tr("Import CSV / Excel…")).on_hover_text(tr("Changed cells of a CSV or Excel file exported here (rows by their key)")).clicked() {
-                actions.push(Action::Import);
-            }
-        });
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Column"));
-            egui::ComboBox::from_id_salt("tblcol").selected_text(name_of(st.column)).show_ui(ui, |ui| {
-                for &c in &editable {
-                    ui.selectable_value(&mut st.column, c, name_of(c));
+                if ui.button(tr("Export Excel…")).clicked() {
+                    actions.push(Action::ExportXlsx);
+                }
+                if ui.button(tr("Import CSV / Excel…")).on_hover_text(tr("Changed cells of a CSV or Excel file exported here (rows by their key)")).clicked() {
+                    actions.push(Action::Import);
                 }
             });
-            ui.label(tr("Find"));
-            ui.add(egui::TextEdit::singleline(&mut st.find).desired_width(110.0));
-            ui.label(tr("Replace with"));
-            ui.add(egui::TextEdit::singleline(&mut st.replace).desired_width(110.0));
-            if ui.add_enabled(!st.find.is_empty(), egui::Button::new(tr("Replace"))).on_hover_text(tr("In the filtered rows")).clicked() {
-                fill = Some(false);
-            }
-            if ui.button(tr("Fill")).on_hover_text(tr("Sets the column of all filtered rows to the replacement")).clicked() {
-                fill = Some(true);
-            }
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Column"));
+                egui::ComboBox::from_id_salt("tblcol").selected_text(name_of(st.column)).show_ui(ui, |ui| {
+                    for &c in &editable {
+                        ui.selectable_value(&mut st.column, c, name_of(c));
+                    }
+                });
+                ui.label(tr("Find"));
+                ui.add(egui::TextEdit::singleline(&mut st.find).desired_width(110.0));
+                ui.label(tr("Replace with"));
+                ui.add(egui::TextEdit::singleline(&mut st.replace).desired_width(110.0));
+                if ui.add_enabled(!st.find.is_empty(), egui::Button::new(tr("Replace"))).on_hover_text(tr("In the filtered rows")).clicked() {
+                    fill = Some(false);
+                }
+                if ui.button(tr("Fill")).on_hover_text(tr("Sets the column of all filtered rows to the replacement")).clicked() {
+                    fill = Some(true);
+                }
+            });
         });
-        ui.separator();
         egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
             egui::Grid::new(("tbl", kind.key())).striped(true).num_columns(total + 1).spacing([8.0, 3.0]).show(ui, |ui| {
                 ui.label("");

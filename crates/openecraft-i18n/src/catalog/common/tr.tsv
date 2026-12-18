@@ -1,7 +1,9 @@
 # English<TAB>Türkçe – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(tümü)
 (no entries)	(girdi yok)
+(no part)	(parça yok)
 (no structure)	(yapı yok)
+(none)	(yok)
 (optional)	(isteğe bağlı)
 --json needs a JSON object	--json bir JSON nesnesi gerektirir
 3D	3D
@@ -42,6 +44,7 @@ At rest	Durağan durumda
 Automatic	Otomatik
 Automation	Otomasyon
 Aux	Yrd.
+Average	Ortalama
 Average illuminance	Ortalama aydınlık şiddeti
 Barrier	Bariyer
 Below	Altta
@@ -77,6 +80,7 @@ Catalog	Katalog
 Catalog id	Katalog kimliği
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" düzeylerini ayırır, ör. Motorlar / Yıldız-üçgen
+Centimetre	Santimetre
 Centre point	Merkez
 Centred	Ortalanmış
 Certificates	Sertifikalar
@@ -120,6 +124,7 @@ Connecting…	Bağlanıyor…
 Connection class	Bağlantı sınıfı
 Connection class {} already exists	{} bağlantı sınıfı zaten var
 Connection point	Bağlantı noktası
+Connection point {}	Bağlantı noktası {}
 Connection points	Bağlantı noktaları
 Connections	Bağlantılar
 Connector	Konnektör
@@ -162,6 +167,7 @@ Daylight factor	Gün ışığı faktörü
 Default value	Varsayılan değer
 Degree of protection	Koruma derecesi
 Delete	Sil
+Density	Yoğunluk
 Deny	Reddet
 Depth	Derinlik
 Descending	Azalan
@@ -184,6 +190,7 @@ Diode	Diyot
 Direction	Yön
 Discard	At
 Discard changes	Değişiklikleri at
+Discard the unsaved changes of {}?	{} öğesinin kaydedilmemiş değişiklikleri atılsın mı?
 Disconnector, main switch	Ayırıcı, ana şalter
 Display	Görünüm
 Document	Belge
@@ -286,6 +293,7 @@ Illuminance of the walls	Duvarların aydınlık şiddeti
 Image	Görüntü
 Import	İçe aktar
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	AutomationML'den (ör. TIA Portal'dan dışa aktarılmış) bir PLC donanım yapılandırmasını içe aktarır: istasyonlar, modüller, adresler, alt ağlar, port bağlantıları ve değişken açıklamaları
+Inch	İnç
 Incomplete	Eksik
 Input	Giriş
 Insert after this page (default: at the end)	Bu sayfadan sonra ekle (varsayılan: sona)
@@ -337,6 +345,7 @@ Length	Uzunluk
 Letter-code class	Harf kodu sınıfı
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	A ile Z arasındaki harfler, kabul edilen diğer kodlar | işaretinden sonra (QA|FC); boş: sembollerin harfleri
 Level	Seviye
+Library items	Kütüphane öğeleri
 Lifecycle	Yaşam döngüsü
 Light	Açık
 Light distribution	Işık dağılımı
@@ -375,6 +384,7 @@ Maintenance factor	Bakım faktörü
 Manufacturer	Üretici
 Manufacturers	Üreticiler
 Manufacturing	Üretim
+Markers	İşaretleyiciler
 Marking	İşaretleme
 Match case	Büyük/küçük harf eşleştir
 Material	Malzeme
@@ -382,6 +392,8 @@ Measured at the origin	Besleme noktasında ölçüldü
 Median {} %	Medyan {} %
 Medium	Ortam
 Metal carriers meeting at a node are connected	Bir düğümde birleşen metal taşıyıcılar birbirine bağlıdır
+Metre	Metre
+Millimetre	Milimetre
 Minimum digits of the counter (leading zeros)	Sayacın en az basamak sayısı (baştaki sıfırlar)
 Missing parameter: {}	Eksik parametre: {}
 Missing value for --{}	--{} için değer eksik
@@ -432,6 +444,7 @@ No item with id {}	{} kimlikli öğe yok
 No item {}	{} öğesi yok
 No items to save in {}	{} içinde kaydedilecek öğe yok
 No labeling scheme named {}	{} adlı etiketleme şeması yok
+No layer {}	{} katmanı yok
 No machine {}	{} makinesi yok
 No macro named {}	{} adlı makro yok
 No observer {}	Gözlemci {} yok
@@ -498,6 +511,7 @@ Off	Kapalı
 On	Açık
 Only rows containing this text	Yalnızca bu metni içeren satırlar
 Only web and e-mail addresses (http, https, mailto) are links	Yalnızca web ve e-posta adresleri (http, https, mailto) bağlantı olabilir
+Open the dialogs again that were open at exit in the reopened project	Yeniden açılan projede çıkışta açık olan iletişim kutularını yeniden aç
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft garantisiz sunulur. Hesapları ve kontrolleri planlamayı destekler; sonuçları geçerli standartlara ve yönetmeliklere göre yetkin bir kişinin doğrulaması gerekir.
 Operating pressure	Çalışma basıncı
@@ -520,6 +534,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC adresi {} birden fazla kartta kullanılıyor: {}
 PLC address {} used {} times on card {}	PLC adresi {0}, {2} kartında {1} kez kullanılıyor
 PLC card	PLC kartı
+PLC channels	PLC kanalları
 PV array	PV dizisi
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Ambalaj miktarı
@@ -595,6 +610,7 @@ Previous page	Önceki sayfa
 Price	Fiyat
 Price unit	Fiyat birimi
 Privacy	Gizlilik
+Problem	Sorun
 Problems	Sorunlar
 Process engineering	Proses mühendisliği
 Product	Ürün
@@ -758,7 +774,6 @@ Stand-offs	Mesafe parçaları
 Standard	Standart
 Standards	Standartlar
 Start	Başlat
-Start page	Başlangıç sayfası
 Started	Başladı
 State	Durum
 Status	Durum
@@ -805,6 +820,7 @@ Texts	Metinler
 The PLC plugin is switched off	PLC eklentisi kapalı
 The change could not be made an undo step and was not made	Değişiklik bir geri alma adımı yapılamadı ve uygulanmadı
 The doors shown closed (otherwise they are left out and the inside shows)	Kapılar kapalı gösterilir (aksi halde çıkarılır ve iç kısım görünür)
+The first {} of {} rows	İlk {} satır (toplam {})
 The freestanding PV array {} stands outside the plot boundary	Arazi tipi PV dizisi {} arsa sınırının dışında duruyor
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Kamaşma varsayılan oturma yerlerinde değerlendirilir: ızgara üzerinde, oturarak, odanın her iki ekseni boyunca bakarak
 The glare rating UGR {} is above its limit of {}	Kamaşma değerlendirmesi UGR {}, {} sınırının üzerinde
@@ -859,6 +875,7 @@ Unknown face: {}	Bilinmeyen yüzey: {}
 Unknown field: {}	Bilinmeyen alan: {}
 Unknown format: {}	Bilinmeyen biçim: {}
 Unknown function definition: {}	Bilinmeyen fonksiyon tanımı: {}
+Unknown kind of library item: {} (kinds: {})	Bilinmeyen kütüphane öğesi türü: {} (türler: {})
 Unknown language: {}	Bilinmeyen dil: {}
 Unknown macro box	Bilinmeyen makro kutusu
 Unknown node: {}	Bilinmeyen düğüm: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Bilinmeyen parametre: {}
 Unknown part: {}	Bilinmeyen parça: {}
 Unknown property: {}	Bilinmeyen özellik: {}
 Unknown report scheme: {}	Bilinmeyen rapor düzeni: {}
+Unknown report step: {}	Bilinmeyen rapor adımı: {}
 Unknown report: {}	Bilinmeyen rapor: {}
 Unknown scheme: {}	Bilinmeyen şema: {}
 Unknown segment	Bilinmeyen segment
@@ -931,6 +949,7 @@ page {}	sayfa {}
 pcs	adet
 portrait	dikey
 rejected	reddedildi
+removed	kaldırıldı
 right	sağa
 spare	yedek
 strip {} mm, {}	soyma {} mm, {}
@@ -949,6 +968,7 @@ yes	evet
 {} is missing at this revision	{} bu revizyonda yok
 {} is not a PNG or JPEG image	{} bir PNG veya JPEG görüntüsü değil
 {} is not defined	{} tanımlı değil
+{} is used by: {}	{} şunlar tarafından kullanılıyor: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, düzgünlük {}
 {} mm	{} mm

@@ -238,9 +238,30 @@ fn checking_in_to_the_vault_takes_the_main_project_whichever_window_is_in_front(
     app.activate(n);
     assert_ne!(app.session.history.rev, rev);
     app.vault.origin = Some(crate::vault::Origin { folder: "1".into(), name: "plant.ecp".into() });
-    app.check_in_project();
+    app.check_in_project().unwrap();
     assert_eq!(app.vault_ui.saving_rev, rev, "the main project is checked in, and marked saved by the answer");
     assert_eq!(app.current, n);
+}
+
+#[test]
+fn the_texts_of_a_placement_are_read_only_while_another_user_has_the_page_of_its_function() {
+    use openecraft_core::model::{Page, PageKind, SymbolInst};
+    let (mut app, _ctx) = app();
+    shared(&mut app, "http://127.0.0.1:9".into());
+    let symbol = |id: u64, function: u64| SymbolInst { id, sym: "coil".into(), tag: "-K1".into(), function, ..Default::default() };
+    let (mut home, mut overview) = (Page::new(1, "1", "Control", PageKind::Schematic), Page::new(2, "2", "Overview", PageKind::Schematic));
+    home.symbols.push(symbol(10, 0));
+    overview.symbols.push(symbol(20, 10));
+    app.session.prj.test_edit().pages = vec![home, overview];
+    let held = |app: &App, id: u64| app.function_held(&symbol(id, if id == 20 { 10 } else { 0 }));
+    assert_eq!((held(&app, 20), held(&app, 10)), (None, None));
+    let lock = openecraft_core::collab::Lock { target: openecraft_core::collab::Target::Page(1), user: "anna".into(), session: "s2".into() };
+    app.remote.shared.as_mut().unwrap().locks.push(lock);
+    assert!(held(&app, 20).is_some_and(|why| why.contains("anna")));
+    assert_eq!(held(&app, 10), None, "the page of a function says so itself");
+    app.remote.shared.as_mut().unwrap().locks.clear();
+    app.session.prj.test_edit().pages[0].locked = true;
+    assert!(held(&app, 20).is_some(), "its page is released");
 }
 
 #[test]
@@ -259,4 +280,33 @@ fn the_locks_of_the_shared_project_stay_off_the_pages_of_another_project() {
     app.remote.shared.as_mut().unwrap().locks[0].session = "s2".into();
     app.activate(n);
     assert!(!app.page_held_by_other(0) && app.page_locked_by().is_none(), "its page stays editable");
+}
+
+/// The report designer has a draft for each project, which goes with it.
+#[test]
+fn a_draft_of_the_report_designer_does_not_come_into_another_project() {
+    let (mut app, _ctx) = app();
+    let n = second(&mut app, "Second");
+    app.activate(MAIN);
+    app.report_designer_ui.edit_of(MAIN, &app.session.prj).draft.title = "Of the first".into();
+    assert!(!app.report_designer_ui.edit_of(n, &app.session.prj).changed(), "the project of another window has its own");
+    assert!(app.report_designer_ui.edit_of(MAIN, &app.session.prj).changed());
+    app.replace_project(Project::new_default(), None);
+    assert!(!app.report_designer_ui.edit_of(MAIN, &app.session.prj).changed());
+}
+
+/// The main project is a folder another tab of the browser edits: it is read only, the project
+/// of another window is not.
+#[test]
+fn a_main_folder_another_tab_edits_leaves_the_project_of_another_window_editable() {
+    let (mut app, _ctx) = app();
+    app.browser_read_only = true;
+    assert!(app.view_only());
+    let n = second(&mut app, "Second");
+    app.activate(n);
+    assert!(!app.view_only(), "another project");
+    assert!(app.cmd_enabled(crate::commands::Cmd::NewTerminalStrip));
+    assert!(app.copy_refused(MAIN, None).is_some(), "the main project still takes nothing");
+    app.activate(MAIN);
+    assert!(app.view_only());
 }

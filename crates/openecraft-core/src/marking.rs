@@ -36,9 +36,9 @@ fn placement(prj: &Project, tag: &str) -> (String, bool) {
 
 /// All markers of a project in the order they are applied: devices, terminal strips
 /// (strip marker, then the terminals in rail order), wires (two per connection; cable
-/// cores are marked by their cable), cables (two each). `conns`: the point-to-point
-/// connections of the analysis.
-pub fn markers(prj: &Project, conns: &[Connection]) -> Vec<Marker> {
+/// cores are marked by their cable), cables (two each). `idx` and `conns`: the device index
+/// and the point-to-point connections of the analysis.
+pub fn markers(prj: &Project, idx: &Index, conns: &[Connection]) -> Vec<Marker> {
     let s = &prj.marking;
     let strip_tags = strips::strip_tags(prj);
     let mut out = Vec::new();
@@ -47,7 +47,6 @@ pub fn markers(prj: &Project, conns: &[Connection]) -> Vec<Marker> {
             out.push(Marker { category, material: material.into(), text, count, enclosure: enclosure.into(), group: group.into() });
         }
     };
-    let idx = Index::build(prj);
     for tag in idx.sorted_tags().into_iter().filter(|t| !strip_tags.contains(t)) {
         let (enclosure, door) = placement(prj, tag);
         let material = if door { &s.door_material } else { &s.device_material };

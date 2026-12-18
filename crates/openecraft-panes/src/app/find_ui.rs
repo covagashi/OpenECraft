@@ -92,50 +92,61 @@ pub fn find_pane(session: &mut Session, st: &mut FindUi, ui: &mut egui::Ui) -> F
     let rev = session.history.rev;
     let mut notice = None;
     ui.scope(|ui| {
-        ui.horizontal(|ui| {
-            let r = ui.add(egui::TextEdit::singleline(&mut st.query.text).hint_text(tr("Text to find")).desired_width(240.0));
-            if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
-                search_now = true;
-            }
-            search_now |= ui.button(tr("Find")).clicked();
-        });
-        ui.horizontal(|ui| {
-            ui.checkbox(&mut st.query.case_sensitive, tr("Match case"));
-            ui.checkbox(&mut st.query.whole_word, tr("Whole words"));
-        });
-        ui.horizontal_wrapped(|ui| {
-            for k in Kind::ALL {
-                let mut on = st.query.kinds.is_empty() || st.query.kinds.contains(&k);
-                if ui.checkbox(&mut on, kind_title(k)).changed() {
-                    if st.query.kinds.is_empty() {
-                        st.query.kinds = Kind::ALL.to_vec();
-                    }
-                    st.query.kinds.retain(|x| *x != k);
-                    if on {
-                        st.query.kinds.push(k);
-                    }
-                    if st.query.kinds.len() == Kind::ALL.len() {
-                        st.query.kinds.clear();
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            openecraft_ui::ui_kit::row_from_right(ui, |ui| {
+                search_now |= ui.button(tr("Find")).clicked();
+                let w = ui.available_width().max(100.0);
+                let r = ui.add(egui::TextEdit::singleline(&mut st.query.text).hint_text(tr("Text to find")).desired_width(w));
+                if r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
+                    search_now = true;
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                ui.checkbox(&mut st.query.case_sensitive, tr("Match case"));
+                ui.checkbox(&mut st.query.whole_word, tr("Whole words"));
+            });
+            ui.horizontal_wrapped(|ui| {
+                for k in Kind::ALL {
+                    let mut on = st.query.kinds.is_empty() || st.query.kinds.contains(&k);
+                    if ui.checkbox(&mut on, kind_title(k)).changed() {
+                        if st.query.kinds.is_empty() {
+                            st.query.kinds = Kind::ALL.to_vec();
+                        }
+                        st.query.kinds.retain(|x| *x != k);
+                        if on {
+                            st.query.kinds.push(k);
+                        }
+                        if st.query.kinds.len() == Kind::ALL.len() {
+                            st.query.kinds.clear();
+                        }
                     }
                 }
-            }
+            });
+            openecraft_ui::ui_kit::hairline(ui);
+            openecraft_ui::ui_kit::row_from_right(ui, |ui| {
+                replace = ui
+                    .add_enabled(!st.query.text.is_empty(), egui::Button::new(tr("Replace all")))
+                    .on_hover_text(tr("Replaces in free texts, function texts, page, device and cable descriptions; released pages stay"))
+                    .clicked();
+                let w = ui.available_width().max(100.0);
+                ui.add(egui::TextEdit::singleline(&mut st.with).hint_text(tr("Replace with")).desired_width(w));
+            });
         });
-        ui.horizontal(|ui| {
-            ui.add(egui::TextEdit::singleline(&mut st.with).hint_text(tr("Replace with")).desired_width(240.0));
-            replace = ui
-                .add_enabled(!st.query.text.is_empty(), egui::Button::new(tr("Replace all")))
-                .on_hover_text(tr("Replaces in free texts, function texts, page, device and cable descriptions; released pages stay"))
-                .clicked();
-        });
-        ui.separator();
+        ui.add_space(6.0);
         if st.searched && st.rev != rev {
             ui.weak(tr("The project changed since the search."));
         }
         if st.searched {
             ui.label(if st.hits.len() == 1 { tr("1 found").to_string() } else { tr_fmt!("{} found", st.hits.len()) });
         }
-        egui::ScrollArea::vertical().max_height(320.0).show(ui, |ui| {
-            egui::Grid::new("hits").striped(true).num_columns(3).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("find_hits").auto_shrink([false, false]).show(ui, |ui| {
+            egui::Grid::new("hits").striped(true).num_columns(3).spacing([12.0, 4.0]).show(ui, |ui| {
+                if !st.hits.is_empty() {
+                    ui.label(RichText::new(tr("Type")).strong());
+                    ui.label(RichText::new(tr("Page")).strong());
+                    ui.label(RichText::new(tr("Text")).strong());
+                    ui.end_row();
+                }
                 for h in &st.hits {
                     ui.weak(kind_title(h.kind));
                     let page = h.page.map(|p| openecraft_core::structure::page_full_name(&session.prj.pages[p])).unwrap_or_default();

@@ -20,11 +20,12 @@ fn issues_come_back_as_they_were_sent() {
     let mut accepted = Issue::new(Severity::Warning, key, vec!["-K1".into(), "3".into()], Some((2, 77)));
     accepted.check = "wires".into();
     accepted.accepted = true;
-    let issues = vec![Issue::new(Severity::Error, key, vec!["a".into(), "b".into()], None), accepted, Issue::plain(Severity::Info, "A finished text {}", Some((0, u64::MAX)))];
+    let named = Issue::new(Severity::Error, key, vec!["-K2".into(), "4".into()], Some((1, 5))).about([9, 7]).discriminated("pin 3");
+    let issues = vec![Issue::new(Severity::Error, key, vec!["a".into(), "b".into()], None), accepted, named, Issue::plain(Severity::Info, "A finished text {}", Some((0, u64::MAX)))];
     let back = read_issues(&write_issues(&issues).unwrap()).unwrap();
     assert_eq!(back, issues);
     assert!(matches!(back[0].text, IssueText::Template { .. }), "a template stays a template");
-    assert_eq!(back.iter().map(Issue::fingerprint).collect::<Vec<_>>(), issues.iter().map(Issue::fingerprint).collect::<Vec<_>>(), "accepted issues keep matching");
+    assert_eq!(back.iter().map(Issue::finding_key).collect::<Vec<_>>(), issues.iter().map(Issue::finding_key).collect::<Vec<_>>(), "accepted issues keep matching");
 }
 
 #[test]

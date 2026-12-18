@@ -352,7 +352,8 @@ pub fn write_to_folder(dir: &Path, t: &Project, overwrite: bool) -> Result<PathB
     if (existing.is_some() || path.exists()) && !overwrite {
         return Err(tr_fmt!("{} exists already: pass overwrite to replace it", path.display()));
     }
-    std::fs::create_dir_all(dir).and_then(|_| std::fs::write(&path, t.to_json())).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
+    let json = t.checked_json()?;
+    std::fs::create_dir_all(dir).and_then(|_| std::fs::write(&path, json)).map_err(|e| tr_fmt!("Cannot write {}: {}", path.display(), openecraft_i18n::io_error(&e)))?;
     Ok(path)
 }
 

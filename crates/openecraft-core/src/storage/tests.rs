@@ -17,10 +17,10 @@ fn project_with_files() -> Project {
     let mut prj = demo_project();
     let id = prj.new_id();
     let mut doc = Page::new(id, "8", "Data sheet", PageKind::Document);
-    doc.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
     let id = prj.new_id();
-    prj.pages[0].images.push(ImageItem { id, file: Document::new("photo.PNG", b"png bytes"), ..Default::default() });
+    prj.pages[0].graphics_mut().images_mut().push(ImageItem { id, file: Document::new("photo.PNG", b"png bytes"), ..Default::default() });
     let picture = Picture { file: Document::new("logo.png", b"logo bytes"), px: [4, 2] };
     prj.info.logo = Some(picture.clone());
     let item = FormItem::Image { a: Default::default(), b: Default::default(), picture: Some(picture), show: Default::default() };
@@ -57,7 +57,7 @@ fn pages_and_records_are_canonical_files() {
     let index: serde_json::Value = serde_json::from_slice(&files[INDEX]).unwrap();
     assert_eq!(index["layout"], LAYOUT);
     assert_eq!(index["pages"].as_array().unwrap().len(), prj.pages.len());
-    assert_eq!(index["project"]["format"], crate::model::FORMAT);
+    assert_eq!(index["project"]["format"], prj.file_format());
     assert_eq!(index["project"]["info"]["name"], prj.info.name.as_str());
     for field in ["pages", "devices", "parts", "layout", "next_id", "clients"] {
         assert!(index["project"].get(field).is_none(), "{field}");
@@ -150,7 +150,7 @@ fn embedded_files_are_stored_apart_wherever_the_project_holds_them() {
     // Also in a revision and in a page template, which no list of places names.
     let mut prj = demo_project();
     let mut page = Page::new(999, "T", "Template", PageKind::Document);
-    page.document = Some(Document::new("template.pdf", b"template bytes"));
+    *page.graphics_mut().document_mut() = Some(Document::new("template.pdf", b"template bytes"));
     prj.revisions.push(crate::model::revision::Revision { pages: crate::model::revision::Snapshot(vec![page].into()), ..Default::default() });
     let files = split(&prj).unwrap();
     let embedded: Vec<&String> = files.keys().filter(|p| p.starts_with("files/")).collect();
@@ -158,7 +158,7 @@ fn embedded_files_are_stored_apart_wherever_the_project_holds_them() {
     assert!(!text(&files, "data/revisions.json").contains(&base64_encode(b"template bytes")));
     let (back, _) = join(&files).unwrap();
     assert!(back == prj);
-    assert_eq!(back.revisions[0].pages.0[0].document.as_ref().unwrap().bytes().unwrap(), b"template bytes");
+    assert_eq!(back.revisions[0].pages.0[0].graphics().document().unwrap().bytes().unwrap(), b"template bytes");
     // A project file holds the content, as before.
     assert!(prj.to_json().contains(&base64_encode(b"template bytes")));
     assert!(Project::from_json(&prj.to_json()).unwrap() == prj);
@@ -195,7 +195,7 @@ fn embedded_files_are_plain_files_stored_once() {
     assert!(text(&files, &graphics::path(prj.pages.last().unwrap().id)).contains(&format!("\"data\": \"file:{}\"", pdf.0)));
 
     let (back, _) = join(&files).unwrap();
-    assert_eq!(back.pages.last().unwrap().document.as_ref().unwrap().bytes().unwrap(), b"%PDF-1.4 test");
+    assert_eq!(back.pages.last().unwrap().graphics().document().unwrap().bytes().unwrap(), b"%PDF-1.4 test");
     assert_eq!(back.baselines[0].project.0.info.logo.as_ref().unwrap().file.bytes().unwrap(), b"logo bytes");
 
     let mut broken = files.clone();
@@ -206,7 +206,7 @@ fn embedded_files_are_plain_files_stored_once() {
 #[test]
 fn damaged_documents_stay_in_the_page() {
     let mut prj = demo_project();
-    prj.pages[0].document = Some(Document { name: "broken.pdf".into(), data: String::from("not base64 !").into() });
+    *prj.pages[0].graphics_mut().document_mut() = Some(Document { name: "broken.pdf".into(), data: String::from("not base64 !").into() });
     let files = split(&prj).unwrap();
     assert!(!files.keys().any(|p| p.starts_with("files/")));
     assert!(join(&files).unwrap().0 == prj);
@@ -236,9 +236,17 @@ fn empty_data_has_no_files() {
     assert!(join(&files).unwrap().0 == prj);
 }
 
+/// The demo without its definition points: those placed for wire numbers need the newest format.
+fn without_points() -> Project {
+    let mut prj = demo_project();
+    prj.pages.iter_mut().for_each(|pg| pg.conn_defs.clear());
+    prj.format = prj.file_format();
+    prj
+}
+
 /// The demo with a plot frame of its own copied into IEC, IEC in front of General and a pin.
 fn with_standards() -> Project {
-    let mut prj = demo_project();
+    let mut prj = without_points();
     let frame = crate::frame::PlotFrame { name: "Client".into(), ..Default::default() };
     prj.forms.frames.push(frame.clone());
     prj.standards.libraries.entry("iec".into()).or_default().plot_frame.push(frame);
@@ -252,7 +260,7 @@ fn with_standards() -> Project {
 fn the_standards_of_a_project_are_kept_in_the_index() {
     // Nothing while General is alone (an older project: the same files as before, in the
     // format older builds read).
-    let plain = split(&demo_project()).unwrap();
+    let plain = split(&without_points()).unwrap();
     assert!(!plain.values().any(|f| String::from_utf8_lossy(f).contains("\"standards\"")));
     assert!(text(&plain, INDEX).contains(&format!("\"format\": {},", crate::model::FORMAT)));
     let prj = with_standards();
@@ -450,7 +458,7 @@ fn older_project_formats_are_converted() {
     index["project"]["format"] = 1.into();
     files.insert(INDEX.into(), line(&index).unwrap());
     let (prj, conv) = join(&files).unwrap();
-    assert_eq!((conv.from, prj.format), (1, crate::model::FORMAT));
+    assert_eq!((conv.from, prj.format), (1, demo_project().file_format()));
     assert!(conv.converted());
 }
 
@@ -506,13 +514,14 @@ fn a_counter_of_client_0_raised_by_another_program_is_taken_over() {
 fn default_objects() -> Project {
     use crate::model::*;
     let mut prj = Project::default();
-    let mut pg = Page { id: prj.new_id(), ..Default::default() };
+    let mut pg = Page::default();
+    pg.id = prj.new_id();
     pg.symbols.push(SymbolInst { id: prj.new_id(), ..Default::default() });
     pg.wires.push(Wire { id: prj.new_id(), ..Default::default() });
     pg.texts.push(TextItem { id: prj.new_id(), ..Default::default() });
-    pg.shapes.push(Shape { id: prj.new_id(), ..Default::default() });
-    pg.dimensions.push(Dimension { id: prj.new_id(), ..Default::default() });
-    pg.images.push(ImageItem { id: prj.new_id(), ..Default::default() });
+    pg.graphics_mut().shapes_mut().push(Shape { id: prj.new_id(), ..Default::default() });
+    pg.graphics_mut().dimensions_mut().push(Dimension { id: prj.new_id(), ..Default::default() });
+    pg.graphics_mut().images_mut().push(ImageItem { id: prj.new_id(), ..Default::default() });
     pg.conn_defs.push(ConnDef { id: prj.new_id(), ..Default::default() });
     pg.cable_defs.push(CableDef { id: prj.new_id(), ..Default::default() });
     pg.junctions.push(Junction { id: prj.new_id(), ..Default::default() });
@@ -645,7 +654,7 @@ fn an_index_of_an_older_version_is_not_current_one_of_a_newer_is_refused() {
 fn with_line() -> Project {
     let mut prj = demo_project();
     let id = prj.new_id();
-    prj.pages[0].shapes.push(Shape { id, b: crate::geom::p(40.0, 0.0), ..Default::default() });
+    prj.pages[0].graphics_mut().shapes_mut().push(Shape { id, b: crate::geom::p(40.0, 0.0), ..Default::default() });
     prj
 }
 
@@ -655,7 +664,7 @@ fn an_edit_of_a_drawn_line_changes_only_the_graphics_file() {
     let before = split(&prj).unwrap();
     let mut edited = prj.clone();
     let id = edited.pages[0].id;
-    edited.pages[0].shapes.last_mut().unwrap().b.x = 60.0;
+    edited.pages[0].graphics_mut().shapes_mut().last_mut().unwrap().b.x = 60.0;
     let after = split(&edited).unwrap();
     let changed: Vec<&String> = after.keys().filter(|path| before.get(*path) != after.get(*path)).collect();
     assert_eq!(changed, [&graphics::path(id)]);
@@ -710,18 +719,18 @@ fn their_drawing_is_taken_over_with_our_engineering_of_the_page() {
     let base = with_line();
     let id = base.pages[0].id;
     let mut theirs = base.clone();
-    theirs.pages[0].shapes.last_mut().unwrap().dashed = true;
+    theirs.pages[0].graphics_mut().shapes_mut().last_mut().unwrap().dashed = true;
     let mut ours = base.clone();
     ours.pages[0].description = "Ours".into();
     let (b, t) = (split(&base).unwrap(), split(&theirs).unwrap());
     let names: BTreeSet<String> = t.keys().filter(|name| b.get(*name) != t.get(*name)).cloned().collect();
     assert_eq!(names, BTreeSet::from([graphics::path(id)]));
     let merged = take_over(&ours, &theirs, &names);
-    assert_eq!((merged.pages[0].description.as_str(), merged.pages[0].shapes.last().unwrap().dashed), ("Ours", true));
+    assert_eq!((merged.pages[0].description.as_str(), merged.pages[0].graphics().shapes().last().unwrap().dashed), ("Ours", true));
     // And the other way round.
     let names = BTreeSet::from([format!("pages/{id}.json")]);
     let merged = take_over(&theirs, &ours, &names);
-    assert_eq!((merged.pages[0].description.as_str(), merged.pages[0].shapes.last().unwrap().dashed), ("Ours", true));
+    assert_eq!((merged.pages[0].description.as_str(), merged.pages[0].graphics().shapes().last().unwrap().dashed), ("Ours", true));
 }
 
 #[test]
@@ -732,7 +741,7 @@ fn a_graphics_file_stays_until_its_page_goes() {
     prj.pages.push(Page::new(id, "9", "Drawn", PageKind::Schematic));
     let mut drawn = prj.clone();
     let line = drawn.new_id();
-    drawn.pages.last_mut().unwrap().shapes.push(Shape { id: line, ..Default::default() });
+    drawn.pages.last_mut().unwrap().graphics_mut().shapes_mut().push(Shape { id: line, ..Default::default() });
     let (page, path) = (format!("pages/{id}.json"), graphics::path(id));
     assert!(split(&drawn).unwrap().contains_key(&path));
     // The line erased: the file stays, empty; the page file is the same.

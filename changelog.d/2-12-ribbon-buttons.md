@@ -1,0 +1,1 @@
+- **Ribbon buttons of plugins:** a plugin can add buttons to the Plugins tab of the ribbon that start its commands, each with a title and a group (`Registry::ribbon_button`, `ribbon` in the answer to `describe`); the tool `plugins` lists them.

@@ -255,6 +255,20 @@ impl Agent {
         self.notice = Some(message);
     }
 
+    /// The last error of the chat for a bug report: the notice of the last request, or
+    /// else the last tool that failed.
+    pub fn last_error(&self) -> Option<&str> {
+        if let Some(n) = self.notice.as_deref().filter(|n| !n.trim().is_empty()) {
+            return Some(n);
+        }
+        let blocks = self.messages.iter().flat_map(|m| &m.blocks).chain(&self.results);
+        blocks.rev().find_map(|b| match b {
+            Block::ToolResult { content, is_error: true, .. } => Some(content.as_str()),
+            Block::Ran { result: Some(content), is_error: true, .. } => Some(content.as_str()),
+            _ => None,
+        })
+    }
+
     /// Runs the tool calls of the last answer until one needs the approval of the user;
     /// once all have their results a request is due. Returns whether a tool ran.
     pub fn advance(&mut self, host: &mut dyn Host, offer: &Offer, approvals: &Approvals) -> bool {

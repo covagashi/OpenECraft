@@ -640,18 +640,22 @@ fn set_protection(prj: &mut Project, a: &Args) -> Result<Value, String> {
 
 fn set_project_defaults(prj: &mut Project, a: &Args) -> Result<Value, String> {
     let values: Map<String, Value> = a.value("values").and_then(Value::as_object).cloned().unwrap_or_default();
-    // A setting of this computer (`project.reopen_last_project`) is no value of the project:
-    // it is skipped and named, the other values are set.
-    let (skipped, values): (Vec<_>, Vec<_>) = values.into_iter().partition(|(k, _)| openecraft_core::settings::machine_only(k));
+    // A setting of this computer (`project.identity`) is refused as by `set_setting`; it
+    // is named with the reason under `skipped`, the other values are set.
+    let mut skipped = Vec::new();
     for (k, v) in &values {
         let text = match v {
             Value::String(t) => t.clone(),
             Value::Null => String::new(),
             other => other.to_string(),
         };
+        let key = openecraft_core::settings::def(k).map_or(k.as_str(), |d| d.key.as_str());
+        if let Err(reason) = openecraft_core::settings::check_project(key, &text) {
+            skipped.push(json!({ "key": k, "reason": reason }));
+            continue;
+        }
         properties::set_project_default(prj, k, &text)?;
     }
-    let skipped: Vec<String> = skipped.into_iter().map(|(k, _)| k).collect();
     Ok(json!({ "defaults": prj.property_db.project_defaults, "skipped": skipped }))
 }
 
@@ -708,10 +712,13 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         }
         d.scheme = v.into();
     }
+    if let Some(v) = a.value("pass_potential") {
+        d.pass_potential = v.as_bool();
+    }
     // Without `through` the pairs of the base stay or follow the symbol (`functions::follow_through`).
     match a.str("through") {
-        Some(v) if !v.trim().is_empty() && !functions::passes_through(d.kind) => {
-            return Err(tr("Only meters and generic functions declare pairs of connection points the current passes through").into());
+        Some(v) if !v.trim().is_empty() && !d.declares_pairs() => {
+            return Err(tr("Only meters, generic functions and functions that pass the potential on declare pairs of connection points").into());
         }
         Some(v) => d.through = Some(v.into()),
         None => functions::follow_through(&base, &mut d),
@@ -722,9 +729,6 @@ fn define_function(prj: &mut Project, a: &Args) -> Result<Value, String> {
         d.through = functions::refit_through(&d, &functions::through_points(prj, &d))?;
     } else if a.str("symbol").is_some() || a.str("pins").is_some() {
         d.through = functions::refit_through(&d, &functions::through_points(prj, &d)).unwrap_or(Some(String::new()));
-    }
-    if let Some(v) = a.value("pass_potential") {
-        d.pass_potential = v.as_bool();
     }
     if let Some(v) = a.str("description") {
         d.description = v.into();
@@ -1021,7 +1025,7 @@ fn rename_cable(prj: &mut Project, a: &Args) -> Result<Value, String> {
 }
 
 fn list_function_parts(prj: &Project, _: &Args) -> Result<Value, String> {
-    let rows = prj.pages.iter().flat_map(|page| page.symbols.iter().map(|s| {
+    let rows = prj.pages.iter().flat_map(|page| page.symbols.iter().filter(|s| !s.is_placement()).map(|s| {
         let object = Object::Function(s.id);
         let value = |key: &str| properties::get(prj, &object, key);
         json!({

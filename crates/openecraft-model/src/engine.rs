@@ -10,9 +10,11 @@ pub mod journal;
 pub mod log;
 pub mod object;
 pub mod op;
+pub mod replay;
 pub mod stats;
 pub mod tables;
 pub mod txn;
+pub mod writes;
 
 use std::collections::BTreeMap;
 
@@ -25,6 +27,7 @@ pub use object::{copy_objects, find, id_count, page_ops, page_props, ObjectKind,
 pub use log::{Entry, Kind, Log};
 pub use op::{Change, EngineError, FieldValue, Op, Patch};
 pub use txn::{ClientId, Origin, Txn};
+pub use writes::{Conflict, Writers};
 
 pub struct Engine {
     prj: Project,
@@ -32,22 +35,41 @@ pub struct Engine {
     /// Applied transactions of each client, newest last; undo applies their inverse.
     undo: BTreeMap<ClientId, Vec<Txn>>,
     redo: BTreeMap<ClientId, Vec<Txn>>,
+    /// The mark of the writers ([`Writers::mark`]) at the undo of each redo step, parallel to `redo`.
+    redo_since: BTreeMap<ClientId, Vec<u64>>,
     /// Most steps kept in an undo stack, and twice that in the log.
     limit: usize,
     /// Commands that must not set the pages, device rows or parts whole (debug and test builds).
     typed: &'static [&'static str],
+    /// The writes of every client not undone: what keeps a step of one from being undone.
+    writers: Writers,
 }
 
 impl Engine {
     pub fn new(prj: Project) -> Engine {
-        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), limit: usize::MAX, typed: &[] }
+        Engine { prj, log: Log::default(), undo: BTreeMap::new(), redo: BTreeMap::new(), redo_since: BTreeMap::new(), limit: usize::MAX, typed: &[], writers: Writers::default() }
     }
 
     /// Keeps at most `steps` undo steps per client (the oldest are dropped).
     pub fn with_limit(mut self, steps: usize) -> Engine {
+        self.set_limit(steps);
+        self
+    }
+
+    /// Changes the most undo steps kept per client from the next recorded step on; the
+    /// steps there are now stay until then ([`Engine::trim`]).
+    pub fn set_limit(&mut self, steps: usize) {
         self.limit = steps;
         self.log.limit = steps.saturating_mul(2);
-        self
+    }
+
+    /// Keeps at most `steps` undo steps of `client`, the oldest dropped; its redo steps
+    /// stay (`History` keeps one step beyond its own limit in the engine until it knows
+    /// whether the next change joins the last step).
+    pub fn trim(&mut self, client: ClientId, steps: usize) {
+        if let Some(stack) = self.undo.get_mut(&client) {
+            cap(stack, steps);
+        }
     }
 
     /// Replaces the list of typed commands: in debug and test builds a transaction of one
@@ -64,6 +86,21 @@ impl Engine {
 
     pub fn project(&self) -> &Project {
         &self.prj
+    }
+
+    /// [`Project::unload_graphics`] of the committed project.
+    pub fn unload_graphics(&mut self, of: &std::sync::Arc<dyn crate::model::page_graphics::GraphicsSource>, keep: impl Fn(u64) -> bool) -> usize {
+        self.prj.unload_graphics(of, keep)
+    }
+
+    /// [`Project::bind_graphics`] of the committed project.
+    pub fn bind_graphics(&mut self, binder: &crate::model::page_graphics::Binder<'_>) -> usize {
+        self.prj.bind_graphics(binder)
+    }
+
+    /// [`Project::retry_graphics`] of the committed project.
+    pub fn retry_graphics(&mut self, page: u64) -> bool {
+        self.prj.retry_graphics(page)
     }
 
     pub fn log(&self) -> &Log {
@@ -131,12 +168,12 @@ impl Engine {
     /// Logs an applied transaction and makes it the newest undo step of its client.
     fn record(&mut self, txn: Txn) -> u64 {
         self.redo.remove(&txn.client);
+        self.redo_since.remove(&txn.client);
+        self.writers.record(&txn);
         let seq = self.log.push(Kind::Do, txn.clone());
         let stack = self.undo.entry(txn.client).or_default();
         stack.push(txn);
-        if stack.len() > self.limit {
-            stack.remove(0);
-        }
+        cap(stack, self.limit);
         seq
     }
 
@@ -163,6 +200,7 @@ impl Engine {
 
     /// Sets the redo steps of `client` (those [`Engine::redo_stack`] gave before a change that was taken back).
     pub fn set_redo(&mut self, client: ClientId, steps: Vec<Txn>) {
+        self.redo_since.insert(client, vec![self.writers.mark(); steps.len()]);
         self.redo.insert(client, steps);
     }
 
@@ -192,26 +230,75 @@ impl Engine {
         self.redo.get(&client).and_then(|s| s.last())
     }
 
+    /// The writes of other clients that keep the last step of `client` from being undone: they
+    /// came after it and wrote what it wrote ([`Writers::conflicts`]). Empty when it can be undone.
+    pub fn undo_conflicts(&self, client: ClientId) -> Vec<Conflict> {
+        self.next_undo(client).map_or_else(Vec::new, |t| self.writers.conflicts(t))
+    }
+
     /// Takes back the last transaction of `client`; `Ok(None)` when there is none.
-    /// Fails, leaving everything as it was, when another client changed what it touched.
+    /// Fails, leaving everything as it was, when another client changed what it touched
+    /// later ([`Engine::undo_conflicts`]) or it is not what the step left (`Stale`).
     /// The step then stays on top of the stack (and so blocks the older ones of this
     /// client) until the other change is undone: the barrier a later rebase may replace.
     pub fn undo(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
         let Some(txn) = self.undo.get(&client).and_then(|s| s.last()).cloned() else { return Ok(None) };
-        let mut inv = txn.inverse();
+        let conflicts = self.writers.conflicts(&txn);
+        if !conflicts.is_empty() {
+            return Err(stale(&conflicts));
+        }
+        self.take_back(txn.clone(), txn, time_ms)
+    }
+
+    /// Undo the rest (AG-23 step 4): takes back the ops of the last step of `client` that no
+    /// other client changed since, as one step; the redo step holds them alone. Like
+    /// [`Engine::undo`] when no op was changed; fails, leaving everything as it was, when all were.
+    pub fn undo_rest(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
+        let Some(txn) = self.undo.get(&client).and_then(|s| s.last()).cloned() else { return Ok(None) };
+        let rest: Vec<Op> = txn.ops.iter().filter(|op| self.writers.op_conflicts(client, op).is_empty()).cloned().collect();
+        if rest.is_empty() {
+            return Err(stale(&self.writers.conflicts(&txn)));
+        }
+        let part = Txn { ops: rest, ..txn.clone() };
+        self.take_back(txn, part, time_ms)
+    }
+
+    /// Applies the inverse of `part` (of the last step `txn` of its client, or all of it) and makes
+    /// `part` the next redo step; the writes of `txn` are taken back.
+    fn take_back(&mut self, txn: Txn, part: Txn, time_ms: u64) -> Result<Option<u64>, EngineError> {
+        let client = txn.client;
+        let mut inv = part.inverse();
         inv.time_ms = time_ms;
         self.run(&inv)?;
+        self.writers.take_back(&txn);
         self.undo.get_mut(&client).and_then(Vec::pop);
-        self.redo.entry(client).or_default().push(txn);
+        self.redo.entry(client).or_default().push(part);
+        self.redo_since.entry(client).or_default().push(self.writers.mark());
         Ok(Some(self.log.push(Kind::Undo, inv)))
     }
 
+    /// The writes of other clients since the undo of the next redo step of `client` that it
+    /// would overwrite. Empty when it can be redone.
+    pub fn redo_conflicts(&self, client: ClientId) -> Vec<Conflict> {
+        let since = self.redo_since.get(&client).and_then(|s| s.last()).copied().unwrap_or(0);
+        self.next_redo(client).map_or_else(Vec::new, |t| self.writers.redo_conflicts(t, since))
+    }
+
+    /// Applies the last undone transaction of `client` again; `Ok(None)` when there is none.
+    /// Fails, leaving everything as it was, when another client wrote what it writes since the
+    /// undo ([`Engine::redo_conflicts`]) or it does not fit the project (`Stale`).
     pub fn redo(&mut self, client: ClientId, time_ms: u64) -> Result<Option<u64>, EngineError> {
         let Some(txn) = self.redo.get(&client).and_then(|s| s.last()).cloned() else { return Ok(None) };
+        let conflicts = self.redo_conflicts(client);
+        if !conflicts.is_empty() {
+            return Err(stale(&conflicts));
+        }
         let mut again = txn.clone();
         again.time_ms = time_ms;
         self.run(&again)?;
+        self.writers.record(&txn);
         self.redo.get_mut(&client).and_then(Vec::pop);
+        self.redo_since.get_mut(&client).and_then(Vec::pop);
         self.undo.entry(client).or_default().push(txn);
         Ok(Some(self.log.push(Kind::Redo, again)))
     }
@@ -250,6 +337,7 @@ impl Engine {
         steps(self.redo.get_mut(&client), &forwards, false);
         self.undo.retain(|c, _| *c == client);
         self.redo.retain(|c, _| *c == client);
+        self.writers.clear(Some(client));
         let kept = |txns: Option<&mut Vec<Txn>>| {
             let Some(txns) = txns else { return Vec::new() };
             let stay: Vec<bool> = txns.iter().map(|t| !t.ops.is_empty()).collect();
@@ -257,6 +345,9 @@ impl Engine {
             stay
         };
         let stays = (kept(self.undo.get_mut(&client)), kept(self.redo.get_mut(&client)));
+        let since = self.redo_since.remove(&client).unwrap_or_default();
+        self.redo_since.clear();
+        self.redo_since.insert(client, since.into_iter().zip(&stays.1).filter(|(_, stay)| **stay).map(|(s, _)| s).collect());
         let after = backwards[0].clone();
         let patch = Patch::between(&self.prj, &after).unwrap_or_default();
         self.prj = after;
@@ -270,6 +361,8 @@ impl Engine {
         self.prj = prj;
         self.undo.clear();
         self.redo.clear();
+        self.redo_since.clear();
+        self.writers.clear(None);
         self.log.clear();
         self.log.push(Kind::Do, Txn::new(client, origin, command, time_ms, vec![Op::ReplaceProject]));
     }
@@ -278,4 +371,15 @@ impl Engine {
     fn run(&mut self, txn: &Txn) -> Result<(), EngineError> {
         self.prj.apply_step(&txn.ops)
     }
+}
+
+/// The error of an undo or redo refused for writes of other clients.
+fn stale(conflicts: &[Conflict]) -> EngineError {
+    EngineError::Stale(conflicts.iter().map(ToString::to_string).collect::<Vec<_>>().join(", "))
+}
+
+/// Drops the oldest entries of an undo stack beyond `steps`.
+fn cap<T>(stack: &mut Vec<T>, steps: usize) {
+    let over = stack.len().saturating_sub(steps);
+    stack.drain(..over);
 }

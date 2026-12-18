@@ -24,7 +24,7 @@ pub struct Terminal {
 }
 
 fn is_terminal(prj: &Project, s: &SymbolInst) -> bool {
-    prj.symbol(&s.sym).map(|d| d.func) == Some(Func::Terminal)
+    prj.symbol(&s.sym).map(|d| s.func(&d)) == Some(Func::Terminal)
 }
 
 /// The most spare terminals a strip can have.
@@ -58,19 +58,24 @@ pub fn strip_tags(prj: &Project) -> Vec<String> {
     v
 }
 
-/// Terminals of a strip in strip order: the stored order, a terminal not listed in it
+/// The terminal a symbol is, on any page; none for another symbol.
+pub fn terminal_at(prj: &Project, page: usize, sym: usize) -> Option<Terminal> {
+    let s = prj.pages.get(page)?.symbols.get(sym).filter(|s| is_terminal(prj, s))?;
+    let level = s.own_level().or_else(|| prj.strips.get(&s.tag).and_then(|d| d.levels.get(&s.label)).copied()).unwrap_or(1).max(1);
+    Some(Terminal { page, sym, id: s.id, label: s.label.clone(), level, key: s.terminal_key() })
+}
+
+/// Terminals of a strip on the analysed pages in strip order: the stored order, a terminal not listed in it
 /// placed by designation among the listed ones ([`manual_rank`]), then schematic order.
 pub fn terminals(prj: &Project, strip: &str) -> Vec<Terminal> {
     let mut v = Vec::new();
-    let data = prj.strips.get(strip);
     for (pi, pg) in prj.pages.iter().enumerate() {
-        if pg.kind != PageKind::Schematic {
+        if !prj.analysed(pg) {
             continue;
         }
         for (si, s) in pg.symbols.iter().enumerate() {
-            if s.tag == strip && is_terminal(prj, s) {
-                let level = s.own_level().or_else(|| data.and_then(|d| d.levels.get(&s.label)).copied()).unwrap_or(1).max(1);
-                v.push(Terminal { page: pi, sym: si, id: s.id, label: s.label.clone(), level, key: s.terminal_key() });
+            if s.tag == strip {
+                v.extend(terminal_at(prj, pi, si));
             }
         }
     }
@@ -522,19 +527,26 @@ pub fn set_jumper(prj: &mut Project, strip: &str, key: &str, jumper: u32) {
     }
 }
 
-/// Sets the level of terminal `t` as the terminal strip window, the properties and
-/// `set_terminal` without id do: on the symbols of its key where a symbol of its
-/// designation has a level of its own already, else by the strip for all symbols of the
-/// designation (on the block of the terminal before, as multi-level terminals always
-/// were). A symbol gets its first level of its own by its key (`3@2`) or `set_terminal`
-/// with `id`.
+/// Sets the level of terminal `t` as the terminal strip window and the properties do.
+/// Where its designation has no level from the strip and another terminal of the
+/// schematic shares it (a multi-level block drawn as `3`, `3`, `3`), the level goes on
+/// the symbol of `t` alone, so that each becomes a level of its own (#1047); a further
+/// placement of a terminal is no terminal of its own and shares nothing. Else, on the
+/// symbols of its key where a symbol of its designation has a level of its own, or by
+/// the strip for all symbols of the designation (on the block of the terminal before, as
+/// multi-level terminals always were), as `set_terminal` without id does.
 pub fn set_level(prj: &mut Project, strip: &str, t: &Terminal, level: u8) -> Result<(), String> {
-    let by_symbol = strip_level(prj, strip, &t.label).is_none() && symbol_levels(prj, strip, &t.label, &[]);
-    if by_symbol {
-        set_key_level(prj, strip, &t.key, level)
-    } else {
-        set_designation_level(prj, strip, &t.label, level)
+    if strip_level(prj, strip, &t.label).is_none() {
+        let list = terminals(prj, strip);
+        let shared = list.iter().any(|o| o.label == t.label && (o.page, o.sym) != (t.page, t.sym));
+        if shared && list.iter().any(|o| (o.page, o.sym) == (t.page, t.sym)) {
+            return set_symbol_level(prj, strip, t.page, t.sym, level);
+        }
+        if symbol_levels(prj, strip, &t.label, &[]) {
+            return set_key_level(prj, strip, &t.key, level);
+        }
     }
+    set_designation_level(prj, strip, &t.label, level)
 }
 
 /// One row of the terminal diagram / strip editor.
@@ -1098,7 +1110,7 @@ pub fn jumper_groups(prj: &Project) -> Vec<(String, Vec<String>)> {
 
 /// A device is a terminal strip: it has terminals and no main function.
 pub fn is_strip(prj: &Project, tag: &str) -> bool {
-    let funcs = || prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).filter_map(|s| prj.symbol(&s.sym).map(|d| (d.func, s.box_role)));
+    let funcs = || prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == tag).filter_map(|s| prj.symbol(&s.sym).map(|d| (s.func(&d), s.box_role)));
     !funcs().any(|(f, role)| matches!(f, Func::Main { .. }) && role == DeviceBoxRole::Device) && funcs().any(|(f, _)| matches!(f, Func::Terminal))
 }
 

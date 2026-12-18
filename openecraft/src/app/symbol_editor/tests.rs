@@ -275,3 +275,73 @@ fn a_symbol_with_a_measure_that_is_not_a_number_is_drawn_without_writing() {
     assert!(!app.session.has_open_ops());
     assert_eq!((app.session.prj.writes(), app.session.history.rev), (writes, rev));
 }
+
+#[test]
+fn selecting_a_field_or_text_does_not_overflow_the_properties_panel() {
+    use openecraft_core::symbols::{Anchor, BlockAlign, BlockRow, FieldKind, PropertyBlock};
+    use openecraft_core::symlib::Hit;
+
+    let cases: [(&str, Prim); 3] = [
+        ("field", Prim::Field { kind: FieldKind::Tag, pos: p(4.0, 4.0), size: 2.5, anchor: Anchor::Left, angle: None }),
+        ("text", Prim::Text { pos: p(0.0, 0.0), text: "Sample".into(), size: 2.5, anchor: Anchor::Left, angle: None, color: None }),
+        ("block", Prim::PropertyBlock(PropertyBlock {
+            rows: vec![BlockRow::Field(FieldKind::FunctionText)],
+            pos: p(4.0, 4.0), step: p(0.0, 3.0), size: 2.5, anchor: Anchor::Left, angle: 0.0, align: BlockAlign::Start, color: None,
+        })),
+    ];
+
+    for width in [700.0, 960.0] {
+        for (name, prim) in cases.clone() {
+            let (ctx, mut app) = app_with_symbols();
+            let mut prj = openecraft_core::model::Project::clone(&app.session.prj);
+            let idx = prj.symbols[0].prims.len();
+            prj.symbols[0].prims.push(prim);
+            let key = prj.symbols[0].key.clone();
+            app.replace_project(prj, None);
+            app.session.commit(true);
+            app.symed.sel = Some(key);
+
+            // First two frames with nothing selected to establish baseline panel width.
+            for i in 0..2 {
+                let mut input = screen(width, 700.0);
+                input.time = Some(f64::from(i) * 0.1);
+                ctx.run_ui(input, |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+            }
+            let baseline_props = app.symed.props;
+
+            // Now select the element and render three more frames.
+            app.symed.hit = Some(Hit::Prim(idx));
+            for i in 2..5 {
+                let mut input = screen(width, 700.0);
+                input.time = Some(f64::from(i) * 0.1);
+                ctx.run_ui(input, |ui| app.symbol_editor_pane(ui)).drop_without_applying_deltas();
+            }
+            let se = &app.symed;
+            assert!(se.view.max.x <= se.props.min.x + 0.5, "{width}/{name}: canvas {:?} overlaps props {:?}", se.view, se.props);
+            assert!(se.props.max.x <= width + 0.5, "{width}/{name}: props {:?} overflow right edge {width}", se.props);
+            assert!(
+                se.props.width() <= baseline_props.width() + 5.0,
+                "{width}/{name}: props widened from {:.1} to {:.1} (baseline={baseline_props:?}, now={:?})",
+                baseline_props.width(),
+                se.props.width(),
+                se.props,
+            );
+        }
+    }
+}
+
+#[test]
+fn a_copy_and_a_symbol_of_another_library_have_no_place_in_the_manual_order() {
+    let (ctx, mut app) = app_with_symbols();
+    let key = app.session.prj.symbols[0].key.clone();
+    app.session.edit(openecraft_core::engine::Origin::Editor, "order", |prj| prj.symbols[0].sort_key = "V".into());
+    app.symbol_step(&ctx, Step::Copy { index: 0, key });
+    assert!(app.session.prj.symbols.last().unwrap().sort_key.is_empty());
+    let mut u = app.session.prj.symbols[0].clone();
+    u.name = "Motor".into();
+    open_symbol(&mut app.session, 0, u.clone()).unwrap();
+    assert_eq!(app.session.prj.symbols[0].sort_key, "V", "another name keeps the place");
+    u.library = "Another library".into();
+    open_symbol(&mut app.session, 0, u).unwrap();
+    assert!(app.session.prj.symbols[0].sort_key.is_empty());
+}

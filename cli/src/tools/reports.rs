@@ -59,7 +59,7 @@ pub static TOOLS: &[Tool] = &[
 ];
 
 fn set_report_block(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let kind = a.str("kind").map(|k| report_id(&s.plugins, k)).transpose()?;
+    let kind = a.str("kind").map(|k| report_id(&s.plugins, s.project().ok(), k)).transpose()?;
     edit_copy(s, "set_report_block", |prj| {
         let name = a.req("name").trim().to_string();
         let section = a.str("section").map(|v| section_id(prj, v)).transpose()?;
@@ -99,7 +99,7 @@ fn set_report_block(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn generate_report_blocks(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let reports: Vec<openecraft_api::Report> = s.plugins.reports().cloned().collect();
+    let reports: Vec<openecraft_api::Report> = s.plugins.reports_of(s.project()?);
     let an = a.str("name").map(|_| s.analysis()).transpose()?;
     edit_copy(s, "generate_report_blocks", |prj| {
         let pages = match a.str("name") {
@@ -114,7 +114,7 @@ fn generate_report_blocks(s: &mut Session, a: &Args) -> Result<Value, String> {
 }
 
 fn set_report_scheme(s: &mut Session, a: &Args) -> Result<Value, String> {
-    let kind = report_id(&s.plugins, a.req("kind"))?;
+    let kind = report_id(&s.plugins, s.project().ok(), a.req("kind"))?;
     let name = a.req("name").trim().to_string();
     let form: ReportForm = serde_json::from_value(a.value("form").cloned().unwrap_or_default()).map_err(|e| tr_fmt!("Invalid form: {}", e))?;
     let scheme = ReportScheme { name: name.clone(), kind, form };

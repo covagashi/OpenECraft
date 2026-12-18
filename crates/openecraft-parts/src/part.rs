@@ -503,6 +503,9 @@ pub struct Part {
     /// parts by this id, not by number).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub portal_id: String,
+    /// The licence or the source of the data, as whoever added the part states it.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub licence: String,
 }
 
 /// The symbols of installation plans (IEC 60617-11) of the built-in symbol library:
@@ -602,6 +605,7 @@ impl Default for Part {
             revision: 0,
             modified: 0,
             portal_id: String::new(),
+            licence: String::new(),
         }
     }
 }

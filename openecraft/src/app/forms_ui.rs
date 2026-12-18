@@ -8,6 +8,7 @@ use crate::io::Purpose;
 use openecraft_core::model::{Project, ReportId, ReportKind};
 use openecraft_core::table::Table;
 use egui::RichText;
+use openecraft_ui::ui_kit::{card, card_column, card_header, segmented_tabs, toolbar};
 pub(crate) use openecraft_panes::app::forms_ui::*;
 
 impl App {
@@ -188,13 +189,18 @@ impl App {
         let mut action = None;
         let mut template_action = None;
         ui.scope(|ui| {
-            ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.forms_ui.tab, Tab::TitleBlocks, RichText::new(tr("Title blocks")).strong());
-                ui.selectable_value(&mut self.forms_ui.tab, Tab::Reports, RichText::new(tr("Report forms")).strong());
-                ui.selectable_value(&mut self.forms_ui.tab, Tab::Frames, RichText::new(tr("Plot frames")).strong());
-                ui.selectable_value(&mut self.forms_ui.tab, Tab::PageTemplates, RichText::new(tr("Page templates")).strong());
-            });
-            ui.separator();
+            segmented_tabs(
+                ui,
+                "forms_tabs",
+                &[
+                    (Tab::TitleBlocks, tr("Title blocks")),
+                    (Tab::Reports, tr("Report forms")),
+                    (Tab::Frames, tr("Plot frames")),
+                    (Tab::PageTemplates, tr("Page templates")),
+                ],
+                &mut self.forms_ui.tab,
+            );
+            ui.add_space(6.0);
             match self.forms_ui.tab {
                 Tab::TitleBlocks => action = self.title_block_tab(ui),
                 Tab::Reports => action = self.report_form_tab(ui),
@@ -239,133 +245,143 @@ impl App {
             fu.item = None;
         }
         let custom = prj.forms.title_blocks.iter().position(|f| f.name == fu.form);
-        ui.horizontal_wrapped(|ui| {
-            ui.label(tr("Title block"));
-            egui::ComboBox::from_id_salt("tbsel").selected_text(&fu.form).width(180.0).show_ui(ui, |ui| {
-                for n in &names {
-                    let tag = if prj.forms.title_blocks.iter().any(|f| &f.name == n) { "" } else { "  (built-in)" };
-                    if ui.selectable_label(&fu.form == n, format!("{n}{tag}")).clicked() {
-                        fu.form = n.clone();
-                        fu.item = None;
-                    }
-                }
-            });
-            if ui.button(tr("Copy as new")).on_hover_text(tr("Editable copy of this title block")).clicked() {
-                steps.push(Step::CopyTitleBlock(fu.form.clone()));
-            }
-            if ui.button(tr("New empty")).clicked() {
-                steps.push(Step::NewTitleBlock);
-            }
-            let is_default = prj.forms.default_title_block == fu.form || (prj.forms.default_title_block.is_empty() && fu.form == forms::STANDARD);
-            if ui.add_enabled(!is_default, egui::Button::new(tr("Use for all pages"))).on_hover_text(tr("Project default; pages can choose their own in the page properties")).clicked() {
-                steps.push(Step::DefaultTitleBlock(fu.form.clone()));
-            }
-            if custom.is_some() && icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("The pages, page templates, plot frames and page types that chose it get the default")).clicked() {
-                steps.push(Step::DeleteTitleBlock(fu.form.clone()));
-            }
-            ui.separator();
-            if icons::text_button(ui, Icon::Upload, tr("Import…")).clicked() {
-                action = Some(Action::Import);
-            }
-            if ui.add_enabled_ui(!prj.forms.title_blocks.is_empty(), |ui| icons::text_button(ui, Icon::Download, tr("Export…"))).inner.on_hover_text(tr("The project's own title blocks")).clicked() {
-                action = Some(Action::Export);
-            }
-            ui.separator();
-            ui.label(tr("Company library"));
-            let tip = tr("Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)");
-            if ui.add_enabled(server_ok, egui::Button::new(tr("Load"))).on_hover_text(tip).clicked() {
-                action = Some(Action::LoadCompany);
-            }
-            let own = !FormLibrary::of(prj).is_empty();
-            if ui.add_enabled(server_ok && own, egui::Button::new(tr("Publish"))).on_hover_text(tr("Replaces the company library with the project's own title blocks, report schemes and plot frames (editors of the parts server)")).clicked() {
-                action = Some(Action::PublishCompany);
-            }
-        });
-        egui::CollapsingHeader::new(tr("Title block by page type")).id_salt("tbtypes").show(ui, |ui| {
-            ui.weak(tr("For pages that choose none; before the plot frame's title block and the project default."));
-            egui::Grid::new("tbtypegrid").num_columns(2).show(ui, |ui| {
-                for (key, title) in forms::PAGE_TYPES {
-                    ui.label(tr(title));
-                    let current = prj.forms.page_type_title_blocks.get(key).cloned().unwrap_or_default();
-                    let shown = if current.is_empty() { tr("(project default)").to_string() } else { current.clone() };
-                    let (mut chosen, mut changed) = (current, false);
-                    egui::ComboBox::from_id_salt(("tbtype", key)).selected_text(shown).width(200.0).show_ui(ui, |ui| {
-                        changed |= ui.selectable_value(&mut chosen, String::new(), tr("(project default)")).changed();
-                        for n in &names {
-                            changed |= ui.selectable_value(&mut chosen, n.clone(), n).changed();
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Title block"));
+                egui::ComboBox::from_id_salt("tbsel").selected_text(&fu.form).width(180.0).show_ui(ui, |ui| {
+                    for n in &names {
+                        let tag = if prj.forms.title_blocks.iter().any(|f| &f.name == n) { "" } else { "  (built-in)" };
+                        if ui.selectable_label(&fu.form == n, format!("{n}{tag}")).clicked() {
+                            fu.form = n.clone();
+                            fu.item = None;
                         }
-                    });
-                    if changed {
-                        steps.push(Step::PageTypeTitleBlock(key.to_string(), chosen));
                     }
-                    ui.end_row();
-                }
-            });
-        });
-        egui::CollapsingHeader::new(tr("Stamp")).id_salt("tbstamp").show(ui, |ui| {
-            let mut stamp = prj.forms.stamp.clone();
-            let (edit, suggest) = stamp_editor(ui, prj, &mut stamp);
-            edits.push((edit, Put::Stamp(stamp)));
-            if suggest {
-                steps.push(Step::SuggestStamp);
-            }
-        });
-        let used = (0..prj.pages.len()).filter(|&i| forms::title_block(prj, i).name == fu.form).count();
-        ui.weak(tr_fmt!("Used on {} of {} pages", used, prj.pages.len()));
-        let page = self.session.page.min(prj.pages.len().saturating_sub(1));
-        match custom {
-            None => {
-                ui.colored_label(crate::style::lock(), tr("Built-in title blocks are read only – use “Copy as new” to make your own."));
-                let mut form = forms::find(prj, &fu.form).into_owned();
-                preview(ui, fu, prj, page, &mut form, false);
-            }
-            Some(ci) => {
-                let mut form = prj.forms.title_blocks[ci].clone();
-                let mut edit = Edit::None;
-                ui.horizontal(|ui| {
-                    ui.label(tr("Name"));
-                    name = name_field(ui, "tbname", current, fu.typed_name.as_ref(), Named::TitleBlock(form.name.clone()));
                 });
-                edit.changed(preview(ui, fu, prj, page, &mut form, true));
+                if ui.button(tr("Copy as new")).on_hover_text(tr("Editable copy of this title block")).clicked() {
+                    steps.push(Step::CopyTitleBlock(fu.form.clone()));
+                }
+                if ui.button(tr("New empty")).clicked() {
+                    steps.push(Step::NewTitleBlock);
+                }
+                let is_default = prj.forms.default_title_block == fu.form || (prj.forms.default_title_block.is_empty() && fu.form == forms::STANDARD);
+                if ui.add_enabled(!is_default, egui::Button::new(tr("Use for all pages"))).on_hover_text(tr("Project default; pages can choose their own in the page properties")).clicked() {
+                    steps.push(Step::DefaultTitleBlock(fu.form.clone()));
+                }
+                if custom.is_some() && icons::text_button(ui, Icon::Delete, tr("Delete")).on_hover_text(tr("The pages, page templates, plot frames and page types that chose it get the default")).clicked() {
+                    steps.push(Step::DeleteTitleBlock(fu.form.clone()));
+                }
                 ui.separator();
-                ui.horizontal_top(|ui| {
-                    ui.vertical(|ui| {
-                        ui.set_width(380.0);
-                        if let Some(i) = add_buttons(ui, &mut form.items, p(forms::AREA_W / 2.0, forms::AREA_H / 2.0), "{project}") {
-                            fu.item = Some(i);
-                            edit.clicked(true, "add_form_element");
-                        }
-                        if let Some(i) = item_list(ui, "tbitems", &form.items, fu.item) {
-                            fu.item = Some(i);
-                        }
-                    });
-                    ui.separator();
-                    ui.vertical(|ui| {
-                        ui.set_width(330.0);
-                        edit.and(item_properties(ui, fu, &mut form.items));
-                    });
-                    ui.separator();
-                    ui.vertical(|ui| {
-                        ui.label(RichText::new(tr("Placeholders")).strong());
-                        ui.weak(tr("Click to add to the selected text."));
-                        egui::ScrollArea::vertical().id_salt("tbph").max_height(240.0).show(ui, |ui| {
-                            for (ph, meaning) in forms::PLACEHOLDERS {
-                                ui.horizontal(|ui| {
-                                    if ui.link(RichText::new(ph).monospace()).clicked() {
-                                        if let Some(FormItem::Text { text, .. }) = fu.item.and_then(|i| form.items.get_mut(i)) {
-                                            text.push_str(ph);
-                                            edit.clicked(true, "add_placeholder");
-                                        }
-                                    }
-                                    ui.weak(tr(meaning));
-                                });
+                if icons::text_button(ui, Icon::Upload, tr("Import…")).clicked() {
+                    action = Some(Action::Import);
+                }
+                if ui.add_enabled_ui(!prj.forms.title_blocks.is_empty(), |ui| icons::text_button(ui, Icon::Download, tr("Export…"))).inner.on_hover_text(tr("The project's own title blocks")).clicked() {
+                    action = Some(Action::Export);
+                }
+                ui.separator();
+                ui.label(tr("Company library"));
+                let tip = tr("Title blocks, report schemes and plot frames shared by all projects on the parts server (Parts › Parts server)");
+                if ui.add_enabled(server_ok, egui::Button::new(tr("Load"))).on_hover_text(tip).clicked() {
+                    action = Some(Action::LoadCompany);
+                }
+                let own = !FormLibrary::of(prj).is_empty();
+                if ui.add_enabled(server_ok && own, egui::Button::new(tr("Publish"))).on_hover_text(tr("Replaces the company library with the project's own title blocks, report schemes and plot frames (editors of the parts server)")).clicked() {
+                    action = Some(Action::PublishCompany);
+                }
+            });
+        });
+        ui.add_space(6.0);
+        egui::ScrollArea::vertical().id_salt("tb_scroll").auto_shrink([false, false]).show(ui, |ui| {
+            card(ui, |ui| {
+                egui::CollapsingHeader::new(tr("Title block by page type")).id_salt("tbtypes").show(ui, |ui| {
+                    ui.weak(tr("For pages that choose none; before the plot frame's title block and the project default."));
+                    egui::Grid::new("tbtypegrid").num_columns(2).show(ui, |ui| {
+                        for (key, title) in forms::PAGE_TYPES {
+                            ui.label(tr(title));
+                            let current = prj.forms.page_type_title_blocks.get(key).cloned().unwrap_or_default();
+                            let shown = if current.is_empty() { tr("(project default)").to_string() } else { current.clone() };
+                            let (mut chosen, mut changed) = (current, false);
+                            egui::ComboBox::from_id_salt(("tbtype", key)).selected_text(shown).width(200.0).show_ui(ui, |ui| {
+                                changed |= ui.selectable_value(&mut chosen, String::new(), tr("(project default)")).changed();
+                                for n in &names {
+                                    changed |= ui.selectable_value(&mut chosen, n.clone(), n).changed();
+                                }
+                            });
+                            if changed {
+                                steps.push(Step::PageTypeTitleBlock(key.to_string(), chosen));
                             }
+                            ui.end_row();
+                        }
+                    });
+                });
+                egui::CollapsingHeader::new(tr("Stamp")).id_salt("tbstamp").show(ui, |ui| {
+                    let mut stamp = prj.forms.stamp.clone();
+                    let (edit, suggest) = stamp_editor(ui, prj, &mut stamp);
+                    edits.push((edit, Put::Stamp(stamp)));
+                    if suggest {
+                        steps.push(Step::SuggestStamp);
+                    }
+                });
+                let used = (0..prj.pages.len()).filter(|&i| forms::title_block(prj, i).name == fu.form).count();
+                ui.weak(tr_fmt!("Used on {} of {} pages", used, prj.pages.len()));
+            });
+            ui.add_space(6.0);
+            let page = self.session.page.min(prj.pages.len().saturating_sub(1));
+            match custom {
+                None => {
+                    card(ui, |ui| {
+                        ui.colored_label(crate::style::lock(), tr("Built-in title blocks are read only – use “Copy as new” to make your own."));
+                        let mut form = forms::find(prj, &fu.form).into_owned();
+                        preview(ui, fu, prj, page, &mut form, false);
+                    });
+                }
+                Some(ci) => {
+                    let mut form = prj.forms.title_blocks[ci].clone();
+                    let mut edit = Edit::None;
+                    card(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(tr("Name"));
+                            name = name_field(ui, "tbname", current, fu.typed_name.as_ref(), Named::TitleBlock(form.name.clone()));
+                        });
+                        edit.changed(preview(ui, fu, prj, page, &mut form, true));
+                    });
+                    ui.add_space(6.0);
+                    egui::ScrollArea::horizontal().id_salt("tbedit_h").auto_shrink([false, true]).show(ui, |ui| {
+                        ui.horizontal_top(|ui| {
+                            card_column(ui, 380.0, |ui| {
+                                if let Some(i) = add_buttons(ui, &mut form.items, p(forms::AREA_W / 2.0, forms::AREA_H / 2.0), "{project}") {
+                                    fu.item = Some(i);
+                                    edit.clicked(true, "add_form_element");
+                                }
+                                if let Some(i) = item_list(ui, "tbitems", &form.items, fu.item) {
+                                    fu.item = Some(i);
+                                }
+                            });
+                            card_column(ui, 340.0, |ui| {
+                                edit.and(item_properties(ui, fu, &mut form.items));
+                            });
+                            card_column(ui, 340.0, |ui| {
+                                card_header(ui, tr("Placeholders"));
+                                ui.weak(tr("Click to add to the selected text."));
+                                egui::ScrollArea::vertical().id_salt("tbph").max_height(240.0).show(ui, |ui| {
+                                    for (ph, meaning) in forms::PLACEHOLDERS {
+                                        ui.horizontal(|ui| {
+                                            if ui.link(RichText::new(ph).monospace()).clicked() {
+                                                if let Some(FormItem::Text { text, .. }) = fu.item.and_then(|i| form.items.get_mut(i)) {
+                                                    text.push_str(ph);
+                                                    edit.clicked(true, "add_placeholder");
+                                                }
+                                            }
+                                            ui.weak(tr(meaning));
+                                        });
+                                    }
+                                });
+                            });
                         });
                     });
-                });
-                edits.push((edit, Put::TitleBlock(form.name.clone(), form)));
+                    edits.push((edit, Put::TitleBlock(form.name.clone(), form)));
+                }
             }
-        }
+        });
         let ctx = ui.ctx().clone();
         self.forms_write(&ctx, edits, steps);
         self.typed_into(&ctx, name.0, name.1);
@@ -387,36 +403,39 @@ impl App {
         if !schemes.contains(&fu.scheme) {
             fu.scheme.clear();
         }
-        ui.horizontal(|ui| {
-            ui.label(tr("Report"));
-            egui::ComboBox::from_id_salt("rfkind").selected_text(kind_title.clone()).width(240.0).show_ui(ui, |ui| {
-                for (k, title) in &reports {
-                    ui.selectable_value(&mut fu.report, Some(*k), title);
+        toolbar(ui, |ui| {
+            ui.horizontal_wrapped(|ui| {
+                ui.label(tr("Report"));
+                egui::ComboBox::from_id_salt("rfkind").selected_text(kind_title.clone()).width(220.0).show_ui(ui, |ui| {
+                    for (k, title) in &reports {
+                        ui.selectable_value(&mut fu.report, Some(*k), title);
+                    }
+                });
+                ui.label(tr("Scheme"));
+                let standard = tr("Standard form of the report");
+                let current = if fu.scheme.is_empty() { standard.to_string() } else { fu.scheme.clone() };
+                egui::ComboBox::from_id_salt("rfscheme").selected_text(current).width(200.0).show_ui(ui, |ui| {
+                    ui.selectable_value(&mut fu.scheme, String::new(), standard);
+                    for s in &schemes {
+                        ui.selectable_value(&mut fu.scheme, s.clone(), s);
+                    }
+                });
+                if icons::text_button(ui, Icon::Plus, tr("New scheme")).on_hover_text(tr("Named copy of this form, for report blocks")).clicked() {
+                    steps.push(Step::NewScheme(kind, fu.scheme.clone()));
+                }
+                if ui.add_enabled_ui(!fu.scheme.is_empty(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
+                    steps.push(Step::DeleteScheme(kind, fu.scheme.clone()));
+                }
+                ui.separator();
+                if icons::text_button(ui, Icon::Upload, tr("Import…")).clicked() {
+                    action = Some(Action::Import);
+                }
+                if icons::text_button(ui, Icon::Download, tr("Export…")).on_hover_text(tr("The project's own title blocks and report schemes")).clicked() {
+                    action = Some(Action::Export);
                 }
             });
-            ui.label(tr("Scheme"));
-            let standard = tr("Standard form of the report");
-            let current = if fu.scheme.is_empty() { standard.to_string() } else { fu.scheme.clone() };
-            egui::ComboBox::from_id_salt("rfscheme").selected_text(current).width(220.0).show_ui(ui, |ui| {
-                ui.selectable_value(&mut fu.scheme, String::new(), standard);
-                for s in &schemes {
-                    ui.selectable_value(&mut fu.scheme, s.clone(), s);
-                }
-            });
-            if icons::text_button(ui, Icon::Plus, tr("New scheme")).on_hover_text(tr("Named copy of this form, for report blocks")).clicked() {
-                steps.push(Step::NewScheme(kind, fu.scheme.clone()));
-            }
-            if ui.add_enabled_ui(!fu.scheme.is_empty(), |ui| icons::text_button(ui, Icon::Delete, tr("Delete"))).inner.clicked() {
-                steps.push(Step::DeleteScheme(kind, fu.scheme.clone()));
-            }
-            ui.separator();
-            if icons::text_button(ui, Icon::Upload, tr("Import…")).clicked() {
-                action = Some(Action::Import);
-            }
-            if icons::text_button(ui, Icon::Download, tr("Export…")).on_hover_text(tr("The project's own title blocks and report schemes")).clicked() {
-                action = Some(Action::Export);
-            }
         });
+        ui.add_space(6.0);
         let table = (fu.report == Some(kind)).then(|| self.session.report(kind)).flatten();
         let Some(table) = table else {
             if fu.report != Some(kind) {
@@ -433,73 +452,77 @@ impl App {
         let mut edit = Edit::None;
         let mut moved = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            egui::Grid::new("rform").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
-                if !fu.scheme.is_empty() {
-                    ui.label(tr("Scheme name"));
-                    // The text typed for a scheme undone or deleted meanwhile is not shown over the next.
-                    name = name_field(ui, "rfschemename", current, fu.typed_name.as_ref().filter(|_| exists), Named::Scheme(kind, fu.scheme.clone()));
-                    ui.end_row();
-                }
-                ui.label(tr("Page heading"));
-                edit.changed(ui.add(egui::TextEdit::singleline(&mut form.title).hint_text(kind_title.clone()).desired_width(320.0)).changed());
-                ui.end_row();
-                edit.changed(rows_field(ui, &mut form, kind));
-                ui.label(tr("Text size"));
-                let size = drag(ui, &mut form.text_size, |d| d.speed(0.05).range(0.0..=5.0).clamp_existing_to_range(false).suffix(" mm"));
-                edit.changed(size.on_hover_text(tr("0 = fitted to the rows per page")).changed());
-                ui.end_row();
-                ui.label(tr("Group column"));
-                let first = tr_fmt!("{} (first column)", titles.first().copied().unwrap_or(""));
-                let current = if form.group.is_empty() { first.clone() } else { title_of(&form.group, &headers, &titles).to_string() };
-                let mut changed = false;
-                egui::ComboBox::from_id_salt("rfgroup").selected_text(current).width(240.0).show_ui(ui, |ui| {
-                    changed |= ui.selectable_value(&mut form.group, String::new(), first).changed();
-                    for (h, title) in headers.iter().zip(&titles).skip(1) {
-                        changed |= ui.selectable_value(&mut form.group, h.to_string(), *title).changed();
+            card(ui, |ui| {
+                egui::Grid::new("rform").num_columns(2).spacing([10.0, 6.0]).show(ui, |ui| {
+                    if !fu.scheme.is_empty() {
+                        ui.label(tr("Scheme name"));
+                        // The text typed for a scheme undone or deleted meanwhile is not shown over the next.
+                        name = name_field(ui, "rfschemename", current, fu.typed_name.as_ref().filter(|_| exists), Named::Scheme(kind, fu.scheme.clone()));
+                        ui.end_row();
                     }
-                })
-                .response
-                .on_hover_text(tr("Report blocks start new pages for every value of this column"));
-                edit.changed(changed);
-                ui.end_row();
-                ui.label("");
-                edit.changed(ui.checkbox(&mut form.blank_repeats, tr("Leave repeated values of the first column blank")).changed());
-                ui.end_row();
-                ui.label("");
-                edit.changed(ui.checkbox(&mut form.shade_rows, tr("Shade every second row")).changed());
-                ui.end_row();
-                if kind == ReportId::from(ReportKind::BillOfMaterials) || table.sum_rows > 0 {
+                    ui.label(tr("Page heading"));
+                    edit.changed(ui.add(egui::TextEdit::singleline(&mut form.title).hint_text(kind_title.clone()).desired_width(320.0)).changed());
+                    ui.end_row();
+                    edit.changed(rows_field(ui, &mut form, kind));
+                    ui.label(tr("Text size"));
+                    let size = drag(ui, &mut form.text_size, |d| d.speed(0.05).range(0.0..=5.0).clamp_existing_to_range(false).suffix(" mm"));
+                    edit.changed(size.on_hover_text(tr("0 = fitted to the rows per page")).changed());
+                    ui.end_row();
+                    ui.label(tr("Group column"));
+                    let first = tr_fmt!("{} (first column)", titles.first().copied().unwrap_or(""));
+                    let current = if form.group.is_empty() { first.clone() } else { title_of(&form.group, &headers, &titles).to_string() };
+                    let mut changed = false;
+                    egui::ComboBox::from_id_salt("rfgroup").selected_text(current).width(240.0).show_ui(ui, |ui| {
+                        changed |= ui.selectable_value(&mut form.group, String::new(), first).changed();
+                        for (h, title) in headers.iter().zip(&titles).skip(1) {
+                            changed |= ui.selectable_value(&mut form.group, h.to_string(), *title).changed();
+                        }
+                    })
+                    .response
+                    .on_hover_text(tr("Report blocks start new pages for every value of this column"));
+                    edit.changed(changed);
+                    ui.end_row();
                     ui.label("");
-                    let mut sums = !form.hide_sums;
-                    let check = ui.checkbox(&mut sums, tr("Sum of the prices")).on_hover_text(tr("Adds up the prices per currency in the total row below the last row of the report"));
-                    if check.changed() {
-                        form.hide_sums = !sums;
+                    edit.changed(ui.checkbox(&mut form.blank_repeats, tr("Leave repeated values of the first column blank")).changed());
+                    ui.end_row();
+                    ui.label("");
+                    edit.changed(ui.checkbox(&mut form.shade_rows, tr("Shade every second row")).changed());
+                    ui.end_row();
+                    if kind == ReportId::from(ReportKind::BillOfMaterials) || table.sum_rows > 0 {
+                        ui.label("");
+                        let mut sums = !form.hide_sums;
+                        let check = ui.checkbox(&mut sums, tr("Sum of the prices")).on_hover_text(tr("Adds up the prices per currency in the total row below the last row of the report"));
+                        if check.changed() {
+                            form.hide_sums = !sums;
+                            edit.changed(true);
+                        }
+                        ui.end_row();
+                    }
+                    ui.label("");
+                    let mut drawn = form.layout.is_some();
+                    if ui.checkbox(&mut drawn, tr("Own drawn form")).on_hover_text(tr("Draw the page yourself: graphics for every page and a row drawing repeated for every row; texts take the columns as placeholders")).changed() {
+                        let width = openecraft_core::frame::of_page(prj, self.session.page).area().width() - 17.0;
+                        form.layout = drawn.then(|| forms::starting_layout(&headers, &titles, &table.widths, width));
+                        fu.item = None;
                         edit.changed(true);
                     }
                     ui.end_row();
-                }
-                ui.label("");
-                let mut drawn = form.layout.is_some();
-                if ui.checkbox(&mut drawn, tr("Own drawn form")).on_hover_text(tr("Draw the page yourself: graphics for every page and a row drawing repeated for every row; texts take the columns as placeholders")).changed() {
-                    let width = openecraft_core::frame::of_page(prj, self.session.page).area().width() - 17.0;
-                    form.layout = drawn.then(|| forms::starting_layout(&headers, &titles, &table.widths, width));
-                    fu.item = None;
-                    edit.changed(true);
-                }
-                ui.end_row();
-                if openecraft_core::report_blocks::has_graphic(kind) && form.layout.is_none() {
-                    ui.label("");
-                    let graphic = ui.checkbox(&mut form.graphic, tr("Graphical form"))
-                        .on_hover_text(tr("Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used"));
-                    edit.changed(graphic.changed());
-                    ui.end_row();
-                }
+                    if openecraft_core::report_blocks::has_graphic(kind) && form.layout.is_none() {
+                        ui.label("");
+                        let graphic = ui.checkbox(&mut form.graphic, tr("Graphical form"))
+                            .on_hover_text(tr("Draws the strip with its terminals and jumpers, the cables with their cores, or the copper bars for the workshop, instead of a table; the columns of the form are not used"));
+                        edit.changed(graphic.changed());
+                        ui.end_row();
+                    }
+                });
             });
-            ui.add_space(4.0);
+            ui.add_space(6.0);
             if let Some(layout) = &mut form.layout {
-                let page = self.session.page.min(prj.pages.len().saturating_sub(1));
-                edit.and(super::form_layout_ui::layout_editor(ui, fu, prj, page, layout, &table, &kind_title));
-                ui.separator();
+                card(ui, |ui| {
+                    let page = self.session.page.min(prj.pages.len().saturating_sub(1));
+                    edit.and(super::form_layout_ui::layout_editor(ui, fu, prj, page, layout, &table, &kind_title));
+                });
+                ui.add_space(6.0);
             }
             // The part data a bill of materials shows when the form names it, after the report's columns.
             let (mut all_headers, mut all_titles, mut widths, mut on_demand) = (headers.clone(), titles.clone(), table.widths.clone(), table.on_demand.clone());
@@ -510,14 +533,19 @@ impl App {
                 widths.push(1.2);
             }
             ui.columns(2, |cols| {
-                let (columns, column_moved) = columns_editor(&mut cols[0], &mut form, &all_headers, &all_titles, &widths, &on_demand);
-                edit.and(columns);
-                moved = column_moved;
-                edit.and(filter_editor(&mut cols[1], &mut form, &all_headers, &all_titles));
-                cols[1].add_space(8.0);
-                edit.and(sort_editor(&mut cols[1], &mut form, &all_headers, &all_titles));
+                card(&mut cols[0], |ui| {
+                    let (columns, column_moved) = columns_editor(ui, &mut form, &all_headers, &all_titles, &widths, &on_demand);
+                    edit.and(columns);
+                    moved = column_moved;
+                });
+                card(&mut cols[1], |ui| {
+                    edit.and(filter_editor(ui, &mut form, &all_headers, &all_titles));
+                    ui.add_space(8.0);
+                    edit.and(sort_editor(ui, &mut form, &all_headers, &all_titles));
+                });
             });
-            ui.horizontal(|ui| {
+            ui.add_space(6.0);
+            ui.horizontal_wrapped(|ui| {
                 if ui.button(tr("Reset to standard")).clicked() {
                     form = ReportForm::default();
                     edit.clicked(true, "reset_report_form");

@@ -1,0 +1,4 @@
+- **Panes of the project and the tools:** reports, revisions, comparison, import preview, change requests, languages, configurator, project template, projects, AI assistant, electrical calculations, simulation, inspection, process, integration, project server and Vault are divided into cards; lists with details beside them have a border to drag, and wide tables scroll sideways on their own.
+- **Languages:** the source language of the project can be typed letter by letter; before, the field took the first letter back.
+- **Projects › Options:** a condition that cannot be evaluated no longer pushes the columns after it out of line, and its mark says why.
+- **Import preview and AI assistant:** the buttons and the input stay at the bottom of the pane, however long the list above is.

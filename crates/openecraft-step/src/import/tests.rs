@@ -207,3 +207,44 @@ fn cyclic_assembly_is_refused_even_beside_a_valid_root() {
     let error = native::read_native(source.as_bytes(), &|_| false).err().unwrap();
     assert!(error.contains("cyclic STEP assembly"), "{error}");
 }
+
+#[test]
+fn the_import_settings_change_what_a_step_file_gives() {
+    use openecraft_parts::import3d::{Bodies, ModelUnit, UpAxis};
+    let with = |text: &str, options: ImportOptions| parse_step_with(text.as_bytes(), &|_| false, &options).unwrap();
+    // A file without a length unit is read in the unit of the settings; one with a unit
+    // keeps it.
+    let unitless = CUBOID_MM.replacen("( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) )", "( NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) )", 1);
+    assert_ne!(unitless, CUBOID_MM);
+    let inch = ImportOptions { unit: ModelUnit::Inch, ..Default::default() };
+    assert_size(&with(&unitless, ImportOptions::default()), [10.0, 20.0, 30.0]);
+    assert_size(&with(&unitless, inch), [254.0, 508.0, 762.0]);
+    assert_size(&with(CUBOID_MM, inch), [10.0, 20.0, 30.0]);
+    // Only the largest body of two equal ones: the first.
+    let two = assembly_file(CUBOID_MM, &[0.0, 50.0]);
+    assert_size(&with(&two, ImportOptions::default()), [60.0, 20.0, 30.0]);
+    assert_size(&with(&two, ImportOptions { bodies: Bodies::Largest, ..Default::default() }), [10.0, 20.0, 30.0]);
+    // A file with Y up stands on Z.
+    assert_size(&with(CUBOID_MM, ImportOptions { up: UpAxis::Y, ..Default::default() }), [10.0, 30.0, 20.0]);
+}
+
+#[test]
+fn the_import_settings_of_the_user_are_read_by_parse_step() {
+    use openecraft_core::settings::{with_levels, Levels, IMPORT_UP_AXIS};
+    let mut levels = Levels::default();
+    levels.user.insert(IMPORT_UP_AXIS.to_string(), "x".to_string());
+    let mesh = with_levels(levels, || parse_step(CUBOID_MM.as_bytes())).unwrap();
+    assert_size(&mesh, [30.0, 20.0, 10.0]);
+}
+
+#[test]
+fn a_finer_tessellation_still_falls_back_to_the_coarsest_step_of_the_normal_one() {
+    use openecraft_parts::import3d::Tessellation;
+    assert_eq!(tolerances(Tessellation::Normal.factor()), TOLERANCES);
+    let fine = tolerances(Tessellation::Fine.factor());
+    assert_eq!(fine[0], TOLERANCES[0] * Tessellation::Fine.factor(), "starts finer");
+    assert_eq!(fine.last(), TOLERANCES.last(), "{fine:?}");
+    assert!(fine.windows(2).all(|w| w[0] < w[1]), "coarser step by step: {fine:?}");
+    let coarse = tolerances(Tessellation::Coarse.factor());
+    assert_eq!(coarse, TOLERANCES.map(|t| t * Tessellation::Coarse.factor()));
+}

@@ -8,9 +8,19 @@
 mod app;
 mod session;
 
+/// Puts the settings levels of this computer in place (`openecraft_core::settings`), as the
+/// editor does: the 3D models of parts and EDZ archives are read with the import settings
+/// of 3D data of the user (`openecraft_step::import_options`).
+fn install_settings() {
+    for note in openecraft_client::places::install_settings() {
+        log::warn!("{note}");
+    }
+}
+
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
     env_logger::init();
+    install_settings();
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("OpenECraft parts manager")
@@ -25,6 +35,7 @@ fn main() -> eframe::Result {
 fn main() {
     use wasm_bindgen::JsCast;
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
+    install_settings();
     openecraft_ui::io::send_site_cookies();
     if let Some(lang) = web_sys::window().and_then(|w| w.navigator().language()).and_then(|code| openecraft_i18n::Lang::from_code(&code)) {
         openecraft_i18n::set_lang(lang);

@@ -109,6 +109,81 @@ pub struct Param {
     pub required: bool,
     #[serde(default)]
     pub help: Text,
+    /// The values a text parameter may take, when they are a fixed set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub values: Option<Values>,
+    /// The smallest and largest value of a number parameter.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minimum: Option<i64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub maximum: Option<i64>,
+    /// The value used when the parameter is left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default: Option<Value>,
+}
+
+/// The fixed set of values of a text parameter: named in the code, or read from
+/// the JSON of an external plugin.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Values {
+    Static(&'static [&'static str]),
+    Owned(Vec<String>),
+}
+
+impl Values {
+    pub fn list(&self) -> Vec<&str> {
+        match self {
+            Values::Static(values) => values.to_vec(),
+            Values::Owned(values) => values.iter().map(String::as_str).collect(),
+        }
+    }
+
+    /// Whether `value` is one of them, as the `from_key` of the enums reads it (any case, spaces around it).
+    pub fn contains(&self, value: &str) -> bool {
+        self.list().iter().any(|v| v.eq_ignore_ascii_case(value.trim()))
+    }
+}
+
+impl Serialize for Values {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.list().serialize(serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for Values {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Values, D::Error> {
+        Vec::<String>::deserialize(deserializer).map(Values::Owned)
+    }
+}
+
+impl Param {
+    /// The range of a number parameter.
+    pub const fn range(mut self, minimum: i64, maximum: i64) -> Param {
+        self.minimum = Some(minimum);
+        self.maximum = Some(maximum);
+        self
+    }
+
+    /// The value used when the parameter is left out.
+    pub fn default(mut self, value: Value) -> Param {
+        self.default = Some(value);
+        self
+    }
+}
+
+/// The keys of the enum `$t` in the order of its `ALL` (`key` is a `const fn`), for the values of a
+/// parameter ([`param_values`]): a new variant is a new value without a list to keep.
+#[macro_export]
+macro_rules! enum_keys {
+    ($t:ty) => {{
+        let mut keys = [""; <$t>::ALL.len()];
+        let mut i = 0;
+        while i < keys.len() {
+            keys[i] = <$t>::ALL[i].key();
+            i += 1;
+        }
+        keys
+    }};
 }
 
 fn yes() -> bool {
@@ -116,33 +191,139 @@ fn yes() -> bool {
 }
 
 pub const fn param(name: &'static str, kind: Kind, help: &'static str) -> Param {
-    Param { name: Cow::Borrowed(name), kind, required: true, help: Cow::Borrowed(help) }
+    Param {
+        name: Cow::Borrowed(name),
+        kind,
+        required: true,
+        help: Cow::Borrowed(help),
+        values: None,
+        minimum: None,
+        maximum: None,
+        default: None,
+    }
+}
+
+/// A required text parameter with a fixed set of values.
+pub const fn param_values(name: &'static str, help: &'static str, values: &'static [&'static str]) -> Param {
+    Param {
+        name: Cow::Borrowed(name),
+        kind: Kind::Str,
+        required: true,
+        help: Cow::Borrowed(help),
+        values: Some(Values::Static(values)),
+        minimum: None,
+        maximum: None,
+        default: None,
+    }
+}
+
+/// An optional text parameter with a fixed set of values.
+pub const fn optional_values(name: &'static str, help: &'static str, values: &'static [&'static str]) -> Param {
+    Param {
+        name: Cow::Borrowed(name),
+        kind: Kind::Str,
+        required: false,
+        help: Cow::Borrowed(help),
+        values: Some(Values::Static(values)),
+        minimum: None,
+        maximum: None,
+        default: None,
+    }
 }
 
 pub const fn optional(name: &'static str, kind: Kind, help: &'static str) -> Param {
-    Param { name: Cow::Borrowed(name), kind, required: false, help: Cow::Borrowed(help) }
+    Param {
+        name: Cow::Borrowed(name),
+        kind,
+        required: false,
+        help: Cow::Borrowed(help),
+        values: None,
+        minimum: None,
+        maximum: None,
+        default: None,
+    }
+}
+
+/// The JSON type of a value, for error messages.
+fn type_name(v: &Value) -> &'static str {
+    match v {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+    }
+}
+
+impl Kind {
+    /// The JSON type a value of this kind has, for schemas and error messages.
+    pub fn type_name(self) -> &'static str {
+        match self {
+            Kind::Str => "string",
+            Kind::Int => "integer",
+            Kind::Num => "number",
+            Kind::Bool => "boolean",
+            Kind::Ids | Kind::Points | Kind::List => "array",
+            Kind::Object => "object",
+        }
+    }
 }
 
 /// Checks JSON arguments against the parameters: no unknown ones (`not_found`), all required ones,
-/// each of the declared type.
+/// each of the declared type, value set and range. An optional parameter may be left out or null.
 pub fn check(params: &[Param], values: &Map<String, Value>) -> Result<(), String> {
     for name in values.keys() {
         if !params.iter().any(|p| p.name == name.as_str()) {
-            return Err(crate::error_kind::coded(crate::error_kind::ErrorKind::NotFound, tr_fmt!("Unknown parameter: {}", name)));
+            let known: Vec<&str> = params.iter().map(|p| p.name.as_ref()).collect();
+            return Err(crate::error_kind::coded(
+                crate::error_kind::ErrorKind::NotFound,
+                tr_fmt!("Unknown parameter: {} (known: {})", name, known.join(", ")),
+            ));
         }
     }
     for p in params {
         match values.get(p.name.as_ref()) {
-            None | Some(Value::Null) if p.required => return Err(tr_fmt!("Missing parameter: {}", p.name)),
+            None | Some(Value::Null) if p.required => {
+                return Err(tr_fmt!("Missing parameter: {} ({})", p.name, p.kind.type_name()));
+            }
             None | Some(Value::Null) => {}
-            Some(v) if !p.kind.fits(v) => return Err(tr_fmt!("Parameter {} has the wrong type", p.name)),
-            Some(_) => {}
+            Some(v) if !p.kind.fits(v) => {
+                return Err(tr_fmt!("Parameter {} must be {} (got {})", p.name, p.kind.type_name(), type_name(v)));
+            }
+            Some(v) => {
+                if let (Some(allowed), Some(given)) = (&p.values, v.as_str()) {
+                    if !allowed.contains(given) {
+                        return Err(crate::error_kind::coded(
+                            crate::error_kind::ErrorKind::NotFound,
+                            tr_fmt!("Parameter {} must be one of {} (got {})", p.name, allowed.list().join(", "), given),
+                        ));
+                    }
+                }
+                if let Some(n) = v.as_f64() {
+                    let below = p.minimum.is_some_and(|min| n < min as f64);
+                    let above = p.maximum.is_some_and(|max| n > max as f64);
+                    if below || above {
+                        return Err(crate::error_kind::coded(
+                            crate::error_kind::ErrorKind::OutOfRange,
+                            tr_fmt!(
+                                "Parameter {} must be between {} and {} (got {})",
+                                p.name,
+                                p.minimum.unwrap_or(i64::MIN),
+                                p.maximum.unwrap_or(i64::MAX),
+                                n
+                            ),
+                        ));
+                    }
+                }
+            }
         }
     }
     Ok(())
 }
 
-/// JSON schema of the parameters (MCP `inputSchema`).
+/// JSON schema of the parameters (MCP `inputSchema`). An optional parameter may be sent as null
+/// ([`check`]), but its schema names the one type: not every provider takes a list of types (Gemini).
 pub fn schema(params: &[Param]) -> Value {
     let mut props = Map::new();
     for p in params {
@@ -159,6 +340,18 @@ pub fn schema(params: &[Param]) -> Value {
             Kind::Object => json!({ "type": "object" }),
             Kind::List => json!({ "type": "array", "items": {} }),
         };
+        if let Some(values) = &p.values {
+            s["enum"] = json!(values.list());
+        }
+        if let Some(minimum) = p.minimum {
+            s["minimum"] = json!(minimum);
+        }
+        if let Some(maximum) = p.maximum {
+            s["maximum"] = json!(maximum);
+        }
+        if let Some(default) = &p.default {
+            s["default"] = default.clone();
+        }
         s["description"] = p.help.as_ref().into();
         props.insert(p.name.to_string(), s);
     }
@@ -181,7 +374,9 @@ pub fn from_cli(params: &[Param], json: Option<&str>, pairs: &[(String, Option<S
         let value = match (p.kind, raw) {
             (Kind::Bool, None) => Value::Bool(true),
             (_, None) => return Err(tr_fmt!("Missing value for --{}", name)),
-            (kind, Some(raw)) => kind.parse(raw).ok_or_else(|| tr_fmt!("Parameter {} has the wrong type", name))?,
+            (kind, Some(raw)) => kind
+                .parse(raw)
+                .ok_or_else(|| tr_fmt!("Parameter {} must be {} (got {})", name, kind.type_name(), "text"))?,
         };
         out.insert(name.clone(), value);
     }

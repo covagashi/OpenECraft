@@ -298,3 +298,139 @@ fn bench_evict_removed_pages() {
     println!("1500 pages: netlist {:?}, index {:?}", q.entries(), idx.entries());
     assert_eq!(q.entries(), fresh_entries(&prj));
 }
+
+fn keys(prj: &Project) -> Vec<ConnectionKey> {
+    let mut keys: Vec<ConnectionKey> = legacy(prj).2.iter().map(|c| c.key).collect();
+    keys.sort();
+    keys
+}
+
+/// A connection of one wire on one page between two connection points of devices.
+fn single(prj: &Project) -> Connection {
+    legacy(prj).2.into_iter().find(|c| c.cable.is_empty() && c.a.page == c.b.page && c.wires.len() == 1).expect("a single wire in the demo")
+}
+
+#[test]
+fn a_connection_keeps_its_key_through_edits_that_leave_its_ends_alone() {
+    let prj = openecraft_core::sample::demo_project();
+    let before = keys(&prj);
+    let c = single(&prj);
+    assert_eq!(c.key, connection_key(&prj, c.b, c.a), "the key does not depend on the order of the ends");
+    assert_eq!(openecraft_core::analysis::Analysis::build(&prj).connection(&c.key), Some(&c));
+
+    let mut edited = prj.clone();
+    edited.info.description = "unrelated".into();
+    assert_eq!(keys(&edited), before, "an unrelated edit");
+
+    let mut reordered = prj.clone();
+    reordered.pages.reverse();
+    let moved = legacy(&reordered).2.into_iter().find(|x| x.key == c.key).expect("the connection after a page reorder");
+    assert_eq!(moved.wires.iter().map(|w| w.1).collect::<Vec<_>>(), c.wires.iter().map(|w| w.1).collect::<Vec<_>>());
+
+    let reloaded = Project::read_json(&prj.to_json()).unwrap();
+    assert_eq!(keys(&reloaded), before, "a save and reload");
+
+    let mut exchanged = prj.clone();
+    let (from, to) = (pin_designation(&prj, c.a), pin_designation(&prj, c.b));
+    ends::exchange(&mut exchanged, &from, &to).unwrap();
+    let swapped = legacy(&exchanged).2.into_iter().find(|x| x.key == c.key).expect("the connection after exchanging its ends");
+    assert_eq!((swapped.a, swapped.b), (c.b, c.a), "the ends are exchanged, the key stays");
+}
+
+/// The world place of pin `pin` of the symbol `sym` on the first page.
+fn pin_at(prj: &Project, sym: usize, pin: usize) -> P {
+    let s = &prj.pages[0].symbols[sym];
+    prj.symbol(&s.sym).unwrap().pin_world(pin, s.pos, s.rot, s.mirror)
+}
+
+/// Two coils (10, 11) and a wire (20) from the second connection point of the one to the first of the other.
+fn two_coils() -> Project {
+    let mut prj = Project::default();
+    for (id, tag, x) in [(10, "-K1", 40.0), (11, "-K2", 120.0)] {
+        let def = openecraft_core::symbols::builtin("coil").unwrap();
+        let pins = def.pins.iter().map(|x| x.label.to_string()).collect();
+        prj.pages[0].symbols.push(SymbolInst { id, sym: "coil".into(), pos: p(x, 100.0), tag: tag.into(), pins, ..Default::default() });
+    }
+    let (from, to) = (pin_at(&prj, 0, 1), pin_at(&prj, 1, 0));
+    prj.pages[0].wires.push(openecraft_core::model::Wire { id: 20, a: from, b: to, ..Default::default() });
+    prj
+}
+
+#[test]
+fn a_key_follows_the_connection_points_through_the_queries() {
+    use openecraft_core::model::Wire;
+    let prj = two_coils();
+    let mut q = NetQueries::default();
+    let mut of = |prj: &Project, what: &str| -> Vec<String> {
+        assert_same(prj, &mut q, what);
+        legacy(prj).2.iter().map(|c| c.key.to_string()).collect()
+    };
+    assert_eq!(of(&prj, "as drawn"), ["10:1-11:0"]);
+
+    let mut renamed = prj.clone();
+    renamed.pages[0].symbols[0].tag = "-K9".into();
+    assert_eq!(of(&renamed, "a renamed device"), ["10:1-11:0"]);
+
+    let mut moved = prj.clone();
+    moved.pages[0].symbols[0].pos = p(60.0, 140.0);
+    let (from, to) = (pin_at(&moved, 0, 1), pin_at(&moved, 1, 0));
+    let corner = p(90.0, 60.0);
+    moved.pages[0].wires = vec![Wire { id: 20, a: from, b: corner, ..Default::default() }, Wire { id: 21, a: corner, b: to, ..Default::default() }];
+    assert_eq!(of(&moved, "a moved device, its wire around a corner"), ["10:1-11:0"]);
+
+    // The copy of a page has symbols, and so connections, of its own.
+    let mut copied = prj.clone();
+    copied.next_id = 100;
+    openecraft_core::transfer::duplicate_pages(&mut copied, &[0], None).unwrap();
+    let keys = of(&copied, "a copy of the page");
+    assert_eq!(keys.len(), 2);
+    assert!(keys.contains(&"10:1-11:0".to_string()) && keys[0] != keys[1], "{keys:?}");
+
+    // The points of a net without drawn routes are chained in their order on the page: a device between two others
+    // ends their connection.
+    let mut three = prj.clone();
+    three.pages[0].symbols.push(SymbolInst { id: 12, tag: "-K3".into(), pos: p(80.0, 100.0), ..prj.pages[0].symbols[0].clone() });
+    let (a, b) = (pin_at(&three, 2, 0), pin_at(&three, 1, 0));
+    three.pages[0].wires.push(Wire { id: 22, a, b, ..Default::default() });
+    assert_eq!(of(&three, "a third device in the net"), ["10:1-12:0", "11:0-12:0"]);
+
+    assert_eq!(of(&prj, "the edits taken back"), ["10:1-11:0"]);
+}
+
+#[test]
+fn reconnecting_an_end_gives_another_key() {
+    let mut prj = two_coils();
+    let before = legacy(&prj).2;
+    assert_eq!(before.len(), 1);
+    assert_eq!(before[0].key, ConnectionKey::new((10, 1), (11, 0)));
+    prj.pages[0].wires[0].b = pin_at(&prj, 1, 1);
+    let after = legacy(&prj).2;
+    assert_eq!(after.len(), 1);
+    assert_eq!(after[0].key, ConnectionKey::new((10, 1), (11, 1)), "the far end moved to the other connection point");
+}
+
+#[test]
+fn a_flag_of_a_page_type_reaches_the_incremental_netlist_without_a_page_edit() {
+    use openecraft_core::changes::ChangeSet;
+    use openecraft_core::engine::Patch;
+    use openecraft_core::model::page_types::PageType;
+    let mut prj = openecraft_core::sample::demo_project();
+    let i = prj.pages.iter().position(|pg| pg.kind == PageKind::Schematic && !pg.symbols.is_empty()).unwrap();
+    prj.page_types.push(PageType { key: "draft".into(), base: "schematic".into(), analysed: true, ..Default::default() });
+    prj.pages[i].type_key = "draft".into();
+    let mut q = NetQueries::default();
+    let before = queried(&mut q, &prj).0;
+    let on_page = |nl: &Netlist| nl.nets.iter().filter(|n| n.pins.iter().any(|p| p.page == i)).count();
+    assert!(on_page(&before) > 0);
+    let mut off = prj.clone();
+    off.page_types[0].analysed = false;
+    let changes = ChangeSet::of_patch(&Patch::between(&prj, &off).unwrap());
+    q.sync_changed(&off, Some(&changes));
+    let (nl, _) = q.netlists(&off);
+    assert_eq!(on_page(&nl), 0, "the page left the netlist");
+    assert_eq!(nl.nets.len(), Netlist::build(&off, false).nets.len());
+    // Back again, as an undo does.
+    let changes = ChangeSet::of_patch(&Patch::between(&off, &prj).unwrap());
+    q.sync_changed(&prj, Some(&changes));
+    assert_eq!(on_page(&q.netlists(&prj).0), on_page(&before));
+}

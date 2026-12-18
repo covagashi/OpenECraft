@@ -1,0 +1,2 @@
+- **Master data:** the lists of the macros, the parts, the function definitions and the placement schemes can be made wider or narrower; wide tables scroll sideways instead of being cut off, and the data portal fits into narrower panes.
+- **Forms, plugins and help:** their sections are cards, and their bars wrap in a narrow pane.

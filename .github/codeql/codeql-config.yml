@@ -1,0 +1,26 @@
+# Configuration of codeql.yml. Each exclusion below raised only false positives, dismissed by
+# hand again and again because an alert comes back as soon as the lines around it move.
+name: OpenECraft CodeQL configuration
+
+paths-ignore:
+  # Unit and integration tests: fixture passwords, ids and assertion messages.
+  - '**/tests.rs'
+  - '**/tests/**'
+  # Local recording scripts of the videos and the tour, run on the author's machine only.
+  - website/video/**
+  - website/tour.mjs
+
+query-filters:
+  # Matches egui's `from_id_salt`, std's hash seeds of the UUIDs and test fixtures. Passwords are
+  # hashed with Argon2 and salts from `OsRng` (openecraft-auth), nothing else is cryptographic.
+  - exclude:
+      id: rust/hard-coded-cryptographic-value
+  # serde_json into fixed request types of the servers: no arbitrary objects or code, body sizes
+  # limited.
+  - exclude:
+      id: rust/unsafe-deserialization
+  # Only the workflows started by hand check out a ref of their input (mcp-bundles.yml): they need
+  # write access, use no cache and have a read-only token. Take this exclusion out when a workflow
+  # runs on `pull_request_target` or `workflow_run`.
+  - exclude:
+      id: actions/cache-poisoning/poisonable-step

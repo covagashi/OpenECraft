@@ -529,9 +529,11 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
         }
     });
     let h = ui.available_height();
+    let total_w = ui.available_width();
+    let facet_w = (total_w * 0.24).clamp(150.0, 230.0);
     ui.horizontal_top(|ui| {
         // Facets
-        ui.allocate_ui_with_layout(egui::vec2(230.0, h), egui::Layout::top_down(egui::Align::Min), |ui| {
+        ui.allocate_ui_with_layout(egui::vec2(facet_w, h), egui::Layout::top_down(egui::Align::Min), |ui| {
             egui::ScrollArea::vertical().id_salt("portal_facets").auto_shrink([false, false]).show(ui, |ui| {
                 if b.has_filters() && ui.button(tr("Clear filters")).clicked() {
                     b.clear_filters();
@@ -557,7 +559,9 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
         });
         ui.separator();
         // Results; the details keep at least a readable width.
-        let width = (ui.available_width() * 0.55).min(ui.available_width() - 300.0).max(240.0);
+        let rem = ui.available_width();
+        let detail_min = (rem * 0.38).clamp(160.0, 300.0);
+        let width = (rem * 0.55).min((rem - detail_min).max(160.0)).max(160.0);
         ui.allocate_ui_with_layout(egui::vec2(width, h), egui::Layout::top_down(egui::Align::Min), |ui| {
             let Some(r) = b.result.clone() else {
                 ui.weak(tr("Connect to a parts server and search."));
@@ -610,7 +614,7 @@ pub fn browser(ui: &mut egui::Ui, b: &mut Browser, client: &mut ServerClient, lo
         ui.separator();
         // Details
         ui.vertical(|ui| {
-            ui.set_min_width(260.0);
+            ui.set_min_width(ui.available_width().min(260.0));
             egui::ScrollArea::vertical().id_salt("portal_detail").auto_shrink([false, false]).max_height(h).show(ui, |ui| {
                 let Some(brief) = b.selected_part().cloned() else {
                     ui.weak(tr("Select a part to see its details."));

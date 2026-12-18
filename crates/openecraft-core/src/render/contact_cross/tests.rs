@@ -113,7 +113,7 @@ fn a_cross_stays_clear_of_the_conductors_of_its_symbol() {
 
 #[test]
 fn reserve_contacts_have_no_place_in_the_cross_and_two_columns_suffice_without_main_contacts() {
-    let row = |kind, reference: Option<&str>| ContactRow { kind, left: "13".into(), right: "14".into(), reference: reference.map(|r| (r.to_string(), 0)) };
+    let row = |kind, reference: Option<&str>| ContactRow { kind, symbol: None, left: "13".into(), right: "14".into(), reference: reference.map(|r| (r.to_string(), 0, 0)) };
     let rows = [row(ContactKind::No, Some("/1.2")), row(ContactKind::NcOnDelay, Some("/1.3")), row(ContactKind::No, None), row(ContactKind::MainNo, None)];
     let cross = Cross::of(&rows, SMALL_SIZE);
     assert_eq!(cross.columns.iter().map(|c| (c.kind, c.rows.len())).collect::<Vec<_>>(), [(ContactKind::No, 1), (ContactKind::Nc, 1)]);

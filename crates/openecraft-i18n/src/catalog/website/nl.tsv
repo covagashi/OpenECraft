@@ -394,6 +394,7 @@ Smallest cross-section within the limit	Kleinste doorsnede binnen de grenswaarde
 Source code	Broncode
 Speaks 20 languages	Spreekt 20 talen
 Standards from the start	Normen vanaf het begin
+Start page	Startpagina
 Start with an example	Begin met een voorbeeld
 Step by step	Stap voor stap
 Switch the language while you work: menus, generated reports and check messages follow at once. Try it, this page and the demos switch too.	Wissel van taal terwijl u werkt: menu's, gegenereerde rapporten en controlemeldingen volgen direct. Probeer het, ook deze pagina en de demo's schakelen mee.
@@ -423,7 +424,6 @@ The examples include building services with water supply and PV storage, transfo
 The exports run in your browser as well. Nothing is uploaded.	Ook de exports draaien in uw browser. Er wordt niets geüpload.
 The first examples are a lamp circuit, a self-holding relay and a star-delta motor starter; later ones add a PLC, electro-pneumatics, structure identifiers, revisions, control cabinets, rooms and buildings.	De eerste voorbeelden zijn een lampschakeling, een relais met zelfhouding en een ster-driehoekstarter voor een motor; latere voegen een PLC, elektropneumatiek, structuuraanduidingen, revisies, schakelkasten, ruimtes en gebouwen toe.
 The first {} of {} parts	De eerste {} van {} artikelen
-The first {} of {} rows	De eerste {} van {} rijen
 The full editor as a web application. Nothing to install, your projects stay on your computer.	De volledige editor als webapplicatie. Niets te installeren, uw projecten blijven op uw computer.
 The items become devices with tags in their rooms, and a generated single-line page shows every circuit with its protective device and cable.	De elementen worden apparaten met aanduidingen in hun ruimtes, en een gegenereerde eenlijnige pagina toont elke stroomkring met zijn beveiligingsapparaat en kabel.
 The letter N stands for covering objects, and spaces such as rooms have a classification of their own.	De letter N staat voor afdekkende objecten, en ruimten zoals kamers hebben een eigen classificatie.

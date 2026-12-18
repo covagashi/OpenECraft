@@ -231,6 +231,7 @@ up to {} mm²	tot {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elementen
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementen, uit de EPLAN-macro van het artikel
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} driehoeken
+{} – unreadable faces left out: {}	{} – onleesbare vlakken weggelaten: {}
 {}, {} wires per connection point	{}, {} draden per aansluitpunt
 {}: 2D front view with {} elements assigned to {}	{}: 2D-vooraanzicht met {} elementen toegewezen aan {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-model met {} driehoeken ({} × {} × {} mm) toegewezen aan {}

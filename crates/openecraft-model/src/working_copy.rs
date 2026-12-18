@@ -30,7 +30,8 @@
 //! shortcut: copies on one computer share its number; two edited at the same time each go on from the counter read when they were opened and can give the same ids, a number per open session is left to a later pull request of 3.28
 
 use crate::fsys::{FileSystem, Native};
-use crate::model::Project;
+use crate::model::options::Item;
+use crate::model::{ConnDef, Page, Project};
 use crate::objectid::{Client, Clients};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -70,6 +71,11 @@ pub struct Computer {
     /// stops writing ([`Installed::keep`]) and none takes it again.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub retired: BTreeMap<String, BTreeSet<u16>>,
+    /// The ID and the last sequence number of the revision lines of each working copy
+    /// (`store::history`, roadmap 3.13) by project ID, then canonical folder path: a
+    /// reclone at the same place finds them again, two folders never share one.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub copies: BTreeMap<String, BTreeMap<String, CopyRecord>>,
     /// The places [`Computer::place`] and [`Computer::accept`] recorded since the record
     /// was last written.
     #[serde(skip)]
@@ -77,6 +83,16 @@ pub struct Computer {
     /// The places [`Computer::place`] forgot since the record was last written.
     #[serde(skip)]
     pub forgotten: BTreeMap<String, Vec<String>>,
+}
+
+/// What the record keeps of the revision lines of a working copy ([`Computer::copies`]).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CopyRecord {
+    /// A random name of 8 hex digits.
+    pub id: String,
+    /// The sequence number of the last line written.
+    pub seq: u64,
 }
 
 /// What a recorded place of a project holds now ([`Computer::place`]).
@@ -167,6 +183,32 @@ impl Computer {
         true
     }
 
+    /// The working copy of `project` at the canonical folder path `folder` ([`Computer::copies`]).
+    pub fn copy(&self, project: &str, folder: &str) -> Option<&CopyRecord> {
+        self.copies.get(project).and_then(|f| f.get(folder))
+    }
+
+    /// Keeps `copy` as the working copy of `project` at `folder`: the first ID kept for a
+    /// place stays (another program of the computer may have drawn one first), its larger
+    /// sequence number wins. Returns whether the record changed.
+    pub fn keep_copy(&mut self, project: &str, folder: &str, copy: &CopyRecord) -> bool {
+        if project.is_empty() || copy.id.is_empty() {
+            return false;
+        }
+        let folders = self.copies.entry(project.into()).or_default();
+        match folders.get_mut(folder) {
+            None => {
+                folders.insert(folder.into(), copy.clone());
+                true
+            }
+            Some(kept) if kept.id == copy.id && copy.seq > kept.seq => {
+                kept.seq = copy.seq;
+                true
+            }
+            Some(_) => false,
+        }
+    }
+
     /// Takes the larger counters of `other` (the record as another program on this
     /// computer left it) and its places, with the places this record added or forgot
     /// since it was last written.
@@ -178,6 +220,11 @@ impl Computer {
         }
         for (project, numbers) in &other.retired {
             self.retired.entry(project.clone()).or_default().extend(numbers);
+        }
+        for (project, folders) in &other.copies {
+            for (folder, copy) in folders {
+                self.keep_copy(project, folder, copy);
+            }
         }
         self.folders = other.folders.clone();
         for (id, places) in &self.added {
@@ -306,8 +353,9 @@ impl Computer {
             Err(e) => return Err(openecraft_i18n::tr_fmt!("Cannot read {}: {}", path.display(), openecraft_i18n::io_error(&e))),
         };
         let content = self.merged(stored.as_deref());
-        // A temporary file of this process: another one writing at the same time has its own.
-        let tmp = path.with_extension(format!("json.{}.tmp", std::process::id()));
+        // A temporary file of its own: another process writing at the same time has another (no
+        // process id, which the browser lacks).
+        let tmp = path.with_extension(format!("json.{:016x}.tmp", Native.nonce()));
         write_private(&tmp, &content).and_then(|()| Native.rename(&tmp, path)).map_err(|e| cannot_write(path, &e))
     }
 }
@@ -618,8 +666,9 @@ fn renumber_props(json: &mut serde_json::Value, map: &BTreeMap<u32, u32>) {
 }
 
 /// Replaces the ids of `map` where the project keeps one as text: the page ids of the export
-/// baseline ([`BASELINE_PAGE_ID`]) and the object a check message accepted was about (the
-/// last part of `Issue::fingerprint`, `code:hash:item`).
+/// baseline ([`BASELINE_PAGE_ID`]), the objects a check message accepted was about (the
+/// last part of `Issue::finding_key`, `code:hash:items`) and the symbols a pre-planned definition
+/// point connects ([`ConnDef::planned`]).
 fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
     // The protections are keyed by id (roadmap 2.36).
     for m in [&mut prj.protection.objects, &mut prj.protection.devices] {
@@ -634,11 +683,24 @@ fn renumber_texts(prj: &mut Project, map: &BTreeMap<u64, u64>) {
         }
     }
     for accepted in &mut prj.check_settings.accepted {
-        if let Some((head, item)) = accepted.id.rsplit_once(':') {
-            if let Some(id) = new(item) {
-                accepted.id = format!("{head}:{id}");
-            }
+        accepted.id = crate::issue::renumber_key(&accepted.id, |id| map.get(&id).copied());
+    }
+    let plan = |c: &mut ConnDef| [&mut c.from, &mut c.to].into_iter().flatten().for_each(|end| end.0 = map.get(&end.0).copied().unwrap_or(end.0));
+    let plans = |pages: &[Page]| pages.iter().any(|pg| pg.conn_defs.iter().any(|c| c.from.is_some()));
+    let in_pages = |pages: &mut [Page]| pages.iter_mut().flat_map(|pg| &mut pg.conn_defs).for_each(plan);
+    in_pages(&mut prj.pages);
+    for parked in prj.model_options.options.iter_mut().flat_map(|o| &mut o.parked) {
+        match &mut parked.item {
+            Item::Page(pg) => pg.conn_defs.iter_mut().for_each(plan),
+            Item::ConnDef(c) => plan(c),
+            _ => {}
         }
+    }
+    for r in prj.revisions.iter_mut().filter(|r| plans(&r.pages.0)) {
+        in_pages(std::sync::Arc::make_mut(&mut r.pages.0).as_mut_slice());
+    }
+    for b in prj.baselines.iter_mut().filter(|b| plans(&b.project.0.pages)) {
+        in_pages(&mut std::sync::Arc::make_mut(&mut b.project.0).pages);
     }
 }
 
@@ -655,7 +717,7 @@ impl Project {
     /// as their JSON, read once. `Ok(None)`: there is no clash; an error names why a clash
     /// cannot be resolved.
     pub fn resolve_clash(&mut self, theirs: &serde_json::Value, base: Option<&serde_json::Value>, own: &str, counters: &BTreeMap<u16, u64>, retired: &BTreeSet<u16>) -> Result<Option<Renumbered>, String> {
-        use crate::objectid::{client_of, counter_of, make};
+        use crate::objectid::{client_of, given_counter, make};
         use openecraft_i18n::{tr, tr_fmt};
         if own.is_empty() {
             return Err(tr("This computer has no ID in the project").into());
@@ -709,7 +771,7 @@ impl Project {
             }
             None => Default::default(),
         };
-        let used = ours_ids.iter().chain(&theirs_ids).filter(|id| client_of(**id) == to).map(|id| counter_of(*id) + 1).max();
+        let used = ours_ids.iter().chain(&theirs_ids).filter(|id| client_of(**id) == to).filter_map(|id| Some(given_counter(*id)? + 1)).max();
         let start = counters.get(&to).copied().unwrap_or(0).max(used.unwrap_or(0));
         let ids: BTreeMap<u64, u64> = ours_ids.iter().filter(|id| from.contains(&client_of(**id)) && !pushed.contains(id)).zip(start..).map(|(old, counter)| (*old, make(to, counter))).collect();
         let range = prop_range(to);
@@ -859,6 +921,22 @@ impl Installed {
             }
         }
         if prj.keep_counter(&mut self.computer, project) || self.unsaved {
+            self.write()?;
+        }
+        Ok(())
+    }
+
+    /// The working copy of `project` at `folder` ([`Computer::copy`]), from the record read
+    /// again first.
+    pub fn copy(&mut self, project: &str, folder: &str) -> Option<CopyRecord> {
+        self.reread();
+        self.computer.copy(project, folder).cloned()
+    }
+
+    /// [`Computer::keep_copy`] on the record read again first; written when it changed.
+    pub fn keep_copy(&mut self, project: &str, folder: &str, copy: &CopyRecord) -> Result<(), String> {
+        self.reread();
+        if self.computer.keep_copy(project, folder, copy) || self.unsaved {
             self.write()?;
         }
         Ok(())

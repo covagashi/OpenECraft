@@ -231,6 +231,7 @@ up to {} mm²	op til {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elementer
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementer, fra artiklens EPLAN-makro
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} trekanter
+{} – unreadable faces left out: {}	{} – ulæselige flader udeladt: {}
 {}, {} wires per connection point	{}, {} ledninger pr. tilslutningspunkt
 {}: 2D front view with {} elements assigned to {}	{}: 2D-frontvisning med {} elementer tildelt {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-model med {} trekanter ({} × {} × {} mm) tildelt {}

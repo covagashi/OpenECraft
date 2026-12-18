@@ -45,6 +45,15 @@ modifiées (avec les éléments modifiés), appareils, articles, potentiels, câ
 faisceaux, armoires, borniers, connecteurs, cartes API et sections de paramètres. Les
 différences sélectionnées sont reprises.
 
+Les commandes `compare_projects` et `verify_incoming` (ligne de commande, MCP, l'onglet
+Plugins) listent les modifications objet par objet, par l'identifiant de chaque objet :
+ajoutés, supprimés, modifiés et déplacés, avec chaque propriété modifiée et son ancienne et
+sa nouvelle valeur ; un appareil renommé est modifié, non supprimé et ajouté.
+`verify_incoming` vérifie un projet entrant par rapport à une référence (une référence du
+projet ou un autre projet) sans modifier ni l'un ni l'autre : ses modifications, le
+contrôle des données, les constats des contrôles que la référence n'a pas et les règles de
+planification enfreintes.
+
 ## Revue : commentaires et annotations redline
 
 Des commentaires à une position de page avec état (ouvert, en
@@ -59,6 +68,15 @@ autre visionneuse : notes, zones de texte, surlignages, formes, réponses) sont 
 dans le calque de revue (*Révision › Importer des commentaires PDF…*, commande
 `import_pdf_comments`) ; les rectangles et les lignes deviennent aussi des annotations
 redline, les commentaires déjà importés sont ignorés.
+
+Le nom des commentaires, réponses, annotations, approbations et nouvelles révisions, qui
+est aussi le nom comparé aux approbateurs, est un nom que le serveur de projets connaît
+(l'utilisateur du projet partagé ouvert, même si la connexion a expiré,
+l'appelant qu'un serveur derrière Cloudflare Access nomme, l'utilisateur connecté, un
+nom d'utilisateur saisi pour le serveur) ; sans lui, le nom de *Paramètres › Général*
+(aussi le créateur d'un nouveau projet), sinon le nom du compte de cet ordinateur ou le
+créateur du projet. Un nom défini là change le nom avec lequel les approbations sont
+vérifiées.
 
 ## Demandes de modification
 

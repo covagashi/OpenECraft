@@ -10,6 +10,7 @@ use cadmpeg_ir::CadIr;
 use monstertruck_io::cadmpeg::{to_bodies, ImportedBody};
 use monstertruck_meshing::prelude::*;
 use monstertruck_modeling::Surface as MtSurface;
+use openecraft_parts::import3d::ImportOptions;
 use openecraft_parts::{Mesh3d, MeshBuilder};
 use parasolid_core::brep::{map_xb_brep, map_xt_brep, BrepModel, CurveKind, NurbsCurve, NurbsSurface, Sense, SurfaceKind};
 use parasolid_core::{
@@ -881,7 +882,7 @@ pub(crate) fn triangulate(mut rings: Vec<Vec<V3>>) -> Vec<[V3; 3]> {
 
 /// Tessellates the converted bodies after aligning each face with the Parasolid
 /// face normal.
-fn mesh_bodies(builder: &Builder<'_>, ix: &Index) -> Result<Mesh3d, String> {
+fn mesh_bodies(builder: &Builder<'_>, ix: &Index, factor: f64) -> Result<Mesh3d, String> {
     let bodies = to_bodies(&builder.ir, "Parasolid").map_err(|e| e.to_string())?;
     let mut shells = Vec::new();
     let mut k = 0;
@@ -906,16 +907,24 @@ fn mesh_bodies(builder: &Builder<'_>, ix: &Index) -> Result<Mesh3d, String> {
                 _ => wanted,
             };
         }
-        shells.push((shell, Matrix4::identity()));
+        shells.push((shell, vec![Matrix4::identity()]));
     }
-    mesh_shells(&shells, 1.0)
+    mesh_shells(&shells, 1.0, factor)
 }
 
 /// Reads a Parasolid transmit file (`.x_t` text or `.x_b` binary, V13 or newer with
 /// embedded schema, or a schema `parasolid-core` knows) into a mesh in mm. Planes,
 /// cylinders, cones, spheres, tori and B-surfaces are tessellated exactly; faces on
-/// blend, offset, swept or spun surfaces are filled from their boundary.
+/// blend, offset, swept or spun surfaces are filled from their boundary. With the import
+/// settings of the user.
 pub fn parse_parasolid(bytes: &[u8]) -> Result<Mesh3d, String> {
+    parse_parasolid_with(bytes, &crate::import_options())
+}
+
+/// Reads a Parasolid file as [`parse_parasolid`] with `options` (the tessellation quality,
+/// the bodies kept and the up axis; Parasolid files are in metres).
+pub fn parse_parasolid_with(bytes: &[u8], options: &ImportOptions) -> Result<Mesh3d, String> {
+    let factor = options.tessellation.factor();
     let model = read_model(bytes)?;
     let ix = Index::new(&model);
     let mut by_body: Vec<(u32, Vec<usize>)> = Vec::new();
@@ -936,14 +945,14 @@ pub fn parse_parasolid(bytes: &[u8]) -> Result<Mesh3d, String> {
     }
     let mut meshes = Vec::new();
     if !builder.ir.model.bodies.is_empty() {
-        match mesh_bodies(&builder, &ix) {
+        match mesh_bodies(&builder, &ix, factor) {
             Ok(mesh) => meshes.push(mesh),
             // One face the tessellator refuses must not lose the others: one at a time.
             Err(_) => {
                 for &(face, _) in &builder.faces {
                     let mut single = Builder::new(&model);
                     let left = single.body(&ix, &[face]);
-                    match mesh_bodies(&single, &ix) {
+                    match mesh_bodies(&single, &ix, factor) {
                         Ok(mesh) if left.is_empty() => meshes.push(mesh),
                         _ => rest.push(face),
                     }
@@ -963,7 +972,7 @@ pub fn parse_parasolid(bytes: &[u8]) -> Result<Mesh3d, String> {
             b.triangle(f(t[0]), f(t[1]), f(t[2]))?;
         }
     }
-    b.finish()
+    b.finish().map(|mesh| options.finish(mesh))
 }
 
 #[cfg(test)]

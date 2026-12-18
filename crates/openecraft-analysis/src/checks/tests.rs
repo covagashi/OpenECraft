@@ -99,8 +99,8 @@ fn check_schemes_are_exchanged_without_the_accepted_messages() {
     let mut b = openecraft_core::sample::demo_project();
     b.check_settings.accepted.push(openecraft_core::model::checks::Accepted { id: "y".into(), ..Default::default() });
     apply_scheme(&mut b, &json).unwrap();
-    assert_eq!(b.check_settings.disabled, vec!["cables".to_string()]);
-    assert_eq!(b.check_settings.levels.len(), 1);
+    assert_eq!(b.check_settings.disabled_checks(), vec!["cables".to_string()]);
+    assert_eq!(b.check_settings.message_levels().len(), 1);
     assert_eq!(b.check_settings.accepted.len(), 1, "own acceptances stay");
     assert!(apply_scheme(&mut b, "[1, 2]").is_err());
 }
@@ -116,9 +116,9 @@ fn other_json_objects_are_no_check_scheme() {
         let err = apply_scheme(&mut prj, json).unwrap_err();
         assert!(err.contains("Not a check scheme"), "{err}");
     }
-    assert_eq!(prj.check_settings.disabled, vec!["cables".to_string()], "unchanged");
+    assert_eq!(prj.check_settings.disabled_checks(), vec!["cables".to_string()], "unchanged");
     apply_scheme(&mut prj, "{}").unwrap();
-    assert!(prj.check_settings.disabled.is_empty(), "an empty scheme switches every check on");
+    assert!(prj.check_settings.disabled_checks().is_empty(), "an empty scheme switches every check on");
 }
 
 #[test]
@@ -420,6 +420,8 @@ fn on_the_whole_project(name: &str, prj: &Project, an: &Analysis) -> Vec<Issue> 
         "single_line" => openecraft_core::singleline::problems(prj, &an.index, &an.netlist).into_iter().map(|(severity, message, target)| Issue::plain(severity, message, target)).collect(),
         "twin_ferrules" => check_twin_ferrules(prj, &an.ends),
         "open_wire_ends" => check_open_wire_ends(prj),
+        "orphan_definition_point" => openecraft_core::conndef::orphans(prj),
+        "conflicting_definition_points" => [openecraft_core::conndef::conflicts(prj, &an.open), openecraft_core::conndef::drawn_plans(prj, &an.connections)].concat(),
         "fluid_and_process" => check_fluid_and_process(prj, &an.index, &an.open),
         "structure" => {
             let mut v: Vec<Issue> = openecraft_core::structure::problems(prj).into_iter().map(|message| Issue::plain(Severity::Warning, message, None)).collect();
@@ -461,6 +463,14 @@ fn odd_demo() -> Project {
     let id = odd.new_id();
     let open = openecraft_core::model::Wire { id, a: openecraft_core::geom::P { x: 200.0, y: 271.0 }, b: openecraft_core::geom::P { x: 208.0, y: 271.0 }, ..Default::default() };
     odd.pages[page].wires.push(open);
+    // A definition point on no wire.
+    let point = odd.new_id();
+    odd.pages[page].conn_defs.push(openecraft_core::model::ConnDef { id: point, pos: openecraft_core::geom::P { x: 2.0, y: 2.0 }, ..Default::default() });
+    // Two points on one wire that contradict each other.
+    for (x, color) in [(202.0, "BU"), (206.0, "RD")] {
+        let point = odd.new_id();
+        odd.pages[page].conn_defs.push(openecraft_core::model::ConnDef { id: point, pos: openecraft_core::geom::P { x, y: 271.0 }, line: id, t: (x - 200.0) / 8.0, color: color.into(), ..Default::default() });
+    }
     let mut frame = openecraft_core::frame::of_page(&odd, page);
     (frame.name, frame.columns) = ("Odd".into(), 4);
     openecraft_core::frame::set(&mut odd, frame).expect("the frame of the project");
@@ -498,7 +508,7 @@ fn projects() -> Vec<(String, Project)> {
 fn the_checks_that_declare_their_areas_find_what_they_found_on_the_whole_project() {
     let declared: Vec<Check> = builtin().into_iter().filter(|c| matches!(&c.reads, openecraft_core::ext::Reads::Declared(d) if !d.areas.is_empty())).collect();
     let names: Vec<&str> = declared.iter().map(|c| c.name.as_str()).collect();
-    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "interruption_directions", "readability"] {
+    for name in ["twin_ferrules", "structure", "devices", "single_line", "fluid_and_process", "open_wire_ends", "wires", "terminal_strips_and_plc", "letter_codes", "plc_hardware", "accessories", "busbars", "potentials", "plugs", "connectors", "temperature_rise", "separation", "loads", "page_numbers", "interruption_directions", "readability", "orphan_definition_point", "conflicting_definition_points"] {
         assert!(names.contains(&name), "{name} declares its areas");
     }
     let mut found: BTreeMap<String, usize> = BTreeMap::new();
@@ -728,7 +738,7 @@ fn chain(pages: &[&[bool]]) -> Project {
     for (i, dirs) in pages.iter().enumerate() {
         if i > 0 {
             let id = prj.new_id();
-            prj.pages.push(Page { id, ..Default::default() });
+            prj.pages.push(Page::new(id, "1", "", openecraft_core::model::PageKind::Schematic));
         }
         prj.pages[i].name = (i + 1).to_string();
         for (j, out) in dirs.iter().enumerate() {

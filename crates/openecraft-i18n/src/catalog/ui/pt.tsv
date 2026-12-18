@@ -231,6 +231,7 @@ up to {} mm²	até {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elementos
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementos, da macro EPLAN da peça
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triângulos
+{} – unreadable faces left out: {}	{} – faces ilegíveis omitidas: {}
 {}, {} wires per connection point	{}, {} fios por ponto de conexão
 {}: 2D front view with {} elements assigned to {}	{}: vista frontal 2D com {} elementos atribuída a {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: modelo 3D com {} triângulos ({} × {} × {} mm) atribuído a {}

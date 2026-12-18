@@ -158,6 +158,48 @@ fn equal_symbols_share_a_block() {
     assert!(p[at..at + 8].contains(&(10, "40.000")) && p[at..at + 8].contains(&(20, "197.000")), "{:?}", &p[at..at + 8]);
 }
 
+/// #1023: nanoCAD draws invisible attributes unless their layer is off, and heeds no alignment.
+#[test]
+fn hidden_attributes_are_on_a_layer_that_is_off() {
+    let prj = demo_project();
+    let page = prj.pages.iter().position(|p| p.symbols.iter().any(|s| s.tag == "-K1")).unwrap();
+    let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[page], true);
+    let p = pairs(&dxf);
+    let layers: Vec<_> = p.windows(4).filter(|w| w[0] == (0, "LAYER") && w[1].0 == 2).map(|w| (w[1].1, w[3].1)).collect();
+    assert!(layers.contains(&(HIDDEN_LAYER, "-8")), "{layers:?}");
+    assert!(layers.iter().all(|(name, color)| color.starts_with('-') == (*name == HIDDEN_LAYER)), "{layers:?}");
+    let mut hidden = 0;
+    for entity in p.chunk_by(|_, b| b.0 != 0) {
+        if ["ATTDEF", "ATTRIB"].contains(&entity[0].1) {
+            assert_eq!(entity.contains(&(8, HIDDEN_LAYER)), entity.contains(&(70, "1")), "{entity:?}");
+            hidden += entity.contains(&(70, "1")) as usize;
+        } else {
+            assert!(!entity.contains(&(8, HIDDEN_LAYER)), "{entity:?}");
+        }
+    }
+    assert!(hidden > 0);
+}
+
+#[test]
+fn texts_start_where_their_alignment_puts_them() {
+    let start = |h, v, angle| {
+        let st = TextStyle { angle, ..TextStyle::plain(2.0, h, v) };
+        let dxf = drawing_dxf(100.0, |d| d.styled_text(P { x: 50.0, y: 40.0 }, "A2", &st, Ink::Text));
+        let p = pairs(&dxf);
+        let text = p.iter().position(|x| *x == (0, "TEXT")).unwrap();
+        let value = |code| p[text..].iter().find(|x| x.0 == code).unwrap().1.parse::<f32>().unwrap();
+        assert_eq!((value(11), value(21)), (50.0, 60.0), "the aligned point stays");
+        (value(10) - 50.0, value(20) - 60.0)
+    };
+    let near = |a: (f32, f32), b: (f32, f32)| assert!((a.0 - b.0).abs() < 0.002 && (a.1 - b.1).abs() < 0.002, "{a:?} {b:?}");
+    let width = crate::text::drawn_width("A2", 2.0, false);
+    near(start(Anchor::Left, VAnchor::Middle, 0.0), (0.0, -0.7));
+    near(start(Anchor::Center, VAnchor::Top, 0.0), (-width / 2.0, -1.9));
+    near(start(Anchor::Right, VAnchor::Bottom, 0.0), (-width, 0.2));
+    // Upwards: the text ends at the point, its capitals are to the left of the baseline.
+    near(start(Anchor::Right, VAnchor::Middle, 90.0), (0.7, -width));
+}
+
 #[test]
 fn exploded_symbols_keep_their_texts() {
     let prj = demo_project();
@@ -214,9 +256,9 @@ fn page_on_plan() -> (crate::model::Project, usize, u64) {
 #[test]
 fn a_page_in_the_coordinates_of_its_reference_drawing() {
     let (mut prj, page, id) = page_on_plan();
-    let r = prj.pages[page].ref_drawings[0].clone();
+    let r = prj.pages[page].graphics().ref_drawings()[0].clone();
     let line = crate::model::Shape { id: prj.new_id(), kind: crate::model::ShapeKind::Line, a: r.place(P { x: 2000.0, y: 1000.0 }), b: r.place(P { x: 4000.0, y: 1000.0 }), ..Default::default() };
-    prj.pages[page].shapes.push(line);
+    prj.pages[page].graphics_mut().shapes_mut().push(line);
     let an = Analysis::build(&prj);
     let dxf = page_dxf_in_reference(&prj, &an, page, id, false, true).unwrap();
     let p = pairs(&dxf);
@@ -241,13 +283,97 @@ fn a_filled_sector_is_a_fan_of_solids() {
     let mut prj = crate::model::Project::default();
     let id = prj.new_id();
     let sector = crate::model::Shape { id, kind: crate::model::ShapeKind::Arc, a: P { x: 100.0, y: 100.0 }, b: P { x: 140.0, y: 100.0 }, sweep: 90.0, pie: true, fill: true, ..Default::default() };
-    prj.pages[0].shapes.push(sector);
+    prj.pages[0].graphics_mut().shapes_mut().push(sector);
     let count = |prj: &crate::model::Project| {
         let dxf = pages_dxf_with(prj, &Analysis::build(prj), &[0], false);
         pairs(&dxf).iter().filter(|x| **x == (0, "SOLID")).count()
     };
     let filled = count(&prj);
-    prj.pages[0].shapes[0].fill = false;
+    prj.pages[0].graphics_mut().shapes_mut()[0].fill = false;
     // One triangle from the centre per piece of the arc (90° in 5° steps).
     assert_eq!(filled - count(&prj), 18);
+}
+
+#[test]
+fn a_spline_is_a_polyline_along_its_curve_in_dxf() {
+    let mut prj = crate::model::Project::default();
+    let id = prj.new_id();
+    let pts = vec![P { x: 20.0, y: 20.0 }, P { x: 40.0, y: 30.0 }, P { x: 60.0, y: 20.0 }];
+    prj.pages[0].graphics_mut().shapes_mut().push(crate::model::Shape { id, kind: crate::model::ShapeKind::Polyline, pts, spline: true, ..Default::default() });
+    let vertices = |prj: &crate::model::Project| {
+        let dxf = pages_dxf_with(prj, &Analysis::build(prj), &[0], false);
+        pairs(&dxf).iter().filter(|x| **x == (0, "VERTEX")).count()
+    };
+    let curve = vertices(&prj);
+    prj.pages[0].graphics_mut().shapes_mut()[0].spline = false;
+    let corners = vertices(&prj);
+    // R12 has no SPLINE: the curve is the line through many points along it.
+    assert!(curve >= corners + 2 * 8 - 1, "{curve} {corners}");
+}
+
+#[test]
+fn a_filled_arrow_head_is_a_solid_in_dxf() {
+    let mut prj = crate::model::Project::default();
+    let id = prj.new_id();
+    let line = crate::model::Shape { id, a: P { x: 20.0, y: 20.0 }, b: P { x: 60.0, y: 20.0 }, ..Default::default() };
+    prj.pages[0].graphics_mut().shapes_mut().push(line);
+    let solids = |prj: &crate::model::Project| {
+        let dxf = pages_dxf_with(prj, &Analysis::build(prj), &[0], false);
+        pairs(&dxf).iter().filter(|x| **x == (0, "SOLID")).count()
+    };
+    assert_eq!(solids(&prj), 0);
+    prj.pages[0].graphics_mut().shapes_mut()[0].end_arrow = crate::model::LineEnd::Filled;
+    assert_eq!(solids(&prj), 1);
+}
+
+#[test]
+fn a_line_type_of_the_table_is_written_as_its_strokes_on_a_continuous_layer() {
+    let mut prj = crate::model::Project::default();
+    prj.line_types.push(crate::graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.0], ..Default::default() });
+    let mut layer = crate::graphics::Layer::new("Long lines");
+    layer.set_line_type("Long", &prj.line_types);
+    prj.layers.push(layer);
+    let id = prj.new_id();
+    prj.pages[0].graphics_mut().shapes_mut().push(crate::model::Shape { id, a: P { x: 20.0, y: 20.0 }, b: P { x: 60.0, y: 20.0 }, layer: "Long lines".into(), ..Default::default() });
+    let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[0], false);
+    let pairs = pairs(&dxf);
+    // Ten strokes of 3 mm, none of them dashed again by the layer.
+    let at = pairs.iter().position(|x| x.0 == 2 && x.1.starts_with("USER_LONG")).unwrap();
+    assert_eq!(pairs[at..].iter().take(8).find(|x| x.0 == 6).map(|x| x.1), Some("CONTINUOUS"), "{dxf}");
+    let strokes = pairs.windows(2).filter(|w| w[0] == (0, "POLYLINE") && w[1].0 == 8 && w[1].1.starts_with("USER_LONG")).count();
+    assert_eq!(strokes, 10, "{dxf}");
+}
+
+/// #768 review: a shape whose own line type is solid or of the table, on a layer of the DASHED type, is not dashed
+/// again by its layer; a shape of the layer's line type stays dashed.
+#[test]
+fn a_shape_with_its_own_line_type_is_not_dashed_by_a_dashed_layer() {
+    let mut prj = crate::model::Project::default();
+    prj.line_types.push(crate::graphics::LineTypeDef { name: "Long".into(), pattern: vec![3.0, -1.0], ..Default::default() });
+    let mut layer = crate::graphics::Layer::new("Hidden");
+    layer.line_type = crate::graphics::LineType::Dashed;
+    prj.layers.push(layer);
+    for (y, line_type) in [(20.0, "solid"), (40.0, "Long"), (60.0, "")] {
+        let id = prj.new_id();
+        let mut s = crate::model::Shape { id, a: P { x: 20.0, y }, b: P { x: 60.0, y }, layer: "Hidden".into(), ..Default::default() };
+        crate::graphics::set_shape_line_type(&mut s, line_type, &prj.line_types);
+        prj.pages[0].graphics_mut().shapes_mut().push(s);
+    }
+    let dxf = pages_dxf_with(&prj, &Analysis::build(&prj), &[0], false);
+    let pairs = pairs(&dxf);
+    // The line type of each LINE and POLYLINE on the layer (None: by layer).
+    let mut types: Vec<(&str, Option<&str>)> = Vec::new();
+    for (i, w) in pairs.windows(2).enumerate() {
+        if w[0].0 == 0 && matches!(w[0].1, "LINE" | "POLYLINE") && w[1] == (8, "USER_HIDDEN") {
+            let own = pairs[i + 2..].iter().take_while(|x| x.0 != 0).find(|x| x.0 == 6).map(|x| x.1);
+            types.push((w[0].1, own));
+        }
+    }
+    assert_eq!(types.iter().filter(|t| **t == ("LINE", Some("CONTINUOUS"))).count(), 1, "{types:?}");
+    assert_eq!(types.iter().filter(|t| **t == ("POLYLINE", Some("CONTINUOUS"))).count(), 10, "{types:?}");
+    assert_eq!(types.iter().filter(|t| **t == ("LINE", Some("DASHED"))).count(), 1, "{types:?}");
+    assert!(types.iter().all(|t| t.1.is_some()), "{types:?}");
+    // The layer keeps its line type.
+    let table = &dxf[dxf.find("USER_HIDDEN").unwrap()..];
+    assert!(table[..table.find("\n0\nENDTAB").unwrap()].contains("6\nDASHED"), "{dxf}");
 }

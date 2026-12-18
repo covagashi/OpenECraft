@@ -18,6 +18,31 @@ fn details_give_counts_of_the_project_and_the_shell_but_no_contents() {
 }
 
 #[test]
+fn details_of_the_assistant_name_the_provider_settings_and_last_error() {
+    let mut a = AssistantFacts {
+        provider: Some("Codex".into()),
+        program: Some("codex-cli 0.178.0".into()),
+        mode: "Agent".into(),
+        changes_without_asking: true,
+        endpoint: false,
+        endpoint_trusted: false,
+        last_error: Some(format!("MCP tool call requires approval\n{}", "x".repeat(400))),
+    };
+    let text = assistant_details(&a);
+    assert!(text.starts_with("\n### Assistant\n- Provider: Codex\n- Program: codex-cli 0.178.0\n- Mode: Agent\n- Changes without asking: yes\n- MCP endpoint for agents: off\n"), "{text}");
+    let last = text.lines().last().unwrap();
+    assert!(last.starts_with("- Last error: MCP tool call requires approval x") && last.ends_with('…') && last.chars().count() < 330, "{last}");
+    a.provider = None;
+    a.program = None;
+    a.endpoint = true;
+    a.endpoint_trusted = true;
+    a.last_error = None;
+    let text = assistant_details(&a);
+    assert!(text.contains("- Provider: none\n- Mode: Agent\n") && !text.contains("Program"));
+    assert!(text.ends_with("- MCP endpoint for agents: on, changes without asking\n- Last error: none\n"), "{text}");
+}
+
+#[test]
 fn details_list_the_last_messages_on_one_line_each_and_bounded() {
     let mut messages: Vec<(Level, String)> = (0..10).map(|i| (Level::Info, format!("message {i}"))).collect();
     messages.push((Level::Error, format!("Saving failed\n{}", "x".repeat(400))));

@@ -55,7 +55,7 @@ fn remove_resolved_state_drops_messages_no_check_finds() {
     openecraft_core::checks::accept(&mut prj, &theirs, true, "", "", "");
     let done = step(&p, &prj, "remove_resolved_state", json!({}), true, &[]);
     assert_eq!(done.check_settings.accepted.len(), 1);
-    assert_eq!(done.check_settings.accepted[0].id, theirs.fingerprint());
+    assert_eq!(done.check_settings.accepted[0].id, theirs.finding_key());
 }
 
 #[test]
@@ -64,11 +64,14 @@ fn the_management_reads_run_through_a_context_and_change_nothing() {
     let mut c = Chain::new(openecraft_core::sample::demo_project());
     c.prj.subprojects.children.push(Default::default());
     c.prj.subprojects.children[0].name = "Ctrl".into();
+    openecraft_core::compare::add_baseline(&mut c.prj, "B1", "", "", "");
     c.step("define_model_option", json!({ "name": "PLC", "description": "With PLC" }));
     let reads = [
         ("share_link", json!({ "editor": " https://example.org/editor/ " })),
         ("list_subprojects", json!({})),
         ("list_model_options", json!({})),
+        ("compare_projects", json!({ "baseline": "B1" })),
+        ("verify_incoming", json!({ "baseline": "B1" })),
     ];
     c.reads(super::CTX_COMMANDS, &reads);
     let read = |name: &str, args| attempt(&c.plugins, &c.prj, name, args).0.unwrap();
@@ -122,4 +125,40 @@ fn a_working_copy_whose_number_the_other_side_took_is_renumbered() {
     assert!(bad.contains("counters"), "{bad}");
     assert!(run(&mut fresh.clone(), json!({ "theirs": json(&theirs), "computer": "" })).is_err());
     assert!(run(&mut fresh, json!({ "theirs": { "pages": 5 }, "computer": one.id_in("p") })).is_err());
+}
+
+#[test]
+fn compare_projects_lists_the_changes_by_id_and_verify_incoming_changes_nothing() {
+    use crate::builtin::step_testing::setup;
+    let (p, prj) = setup();
+    let mut cur = prj.clone();
+    openecraft_core::compare::add_baseline(&mut cur, "B1", "", "", "");
+    let tag = prj.devices.keys().find(|t| prj.device_id(t).is_some()).unwrap().clone();
+    let device = prj.device_id(&tag).unwrap();
+    openecraft_core::ops::rename_device(&mut cur, &tag, "-Q99");
+    let cable = cur.cables.remove(0).id;
+    let run = |name: &str, args: serde_json::Value| {
+        let mut prj = cur.clone();
+        let out = p.run(p.command(name).unwrap(), &mut prj, args.as_object().unwrap());
+        assert_eq!(prj, cur, "{name} changes nothing");
+        out
+    };
+    let entries = |out: &serde_json::Value, object: &str, id: u64| -> Vec<serde_json::Value> {
+        out["changes"].as_array().unwrap().iter().filter(|c| c["object"] == object && c["id"] == id).cloned().collect()
+    };
+    let by_baseline = run("compare_projects", json!({ "baseline": "B1" })).unwrap();
+    let renamed = entries(&by_baseline, "Device", device);
+    assert!(renamed.iter().all(|c| c["kind"] == "changed") && renamed.iter().any(|c| c["property"] == "Device tag" && c["old"] == tag && c["new"] == "-Q99"), "{renamed:?}");
+    assert_eq!(entries(&by_baseline, "Cable", cable)[0]["kind"], "removed");
+    assert_eq!(by_baseline["baseline"], "B1");
+    // The same with the other project given whole.
+    let by_file = run("compare_projects", json!({ "other": serde_json::to_value(&prj).unwrap() })).unwrap();
+    assert_eq!(by_file["changes"], by_baseline["changes"]);
+    assert!(run("compare_projects", json!({ "baseline": "none" })).is_err());
+    assert!(run("compare_projects", json!({})).is_err());
+
+    let verified = run("verify_incoming", json!({ "baseline": "B1" })).unwrap();
+    assert_eq!(verified["comparison"]["changes"], by_baseline["changes"]);
+    assert!(verified["new_findings"].is_array() && verified["rules"].is_array() && verified["findings"].is_array());
+    assert_eq!(run("verify_incoming", json!({ "reference": serde_json::to_value(&cur).unwrap() })).unwrap()["comparison"]["changes"], json!([]));
 }

@@ -165,7 +165,7 @@ fn the_exchange_form_is_unchanged_by_every_store_round_trip() {
         let (joined, conv) = openecraft_core::storage::join(&openecraft_core::storage::split(&prj).unwrap()).unwrap();
         assert!(!conv.converted(), "{name}");
         assert_eq!(exchange(&joined), before, "{name}: split folder");
-        let (restored, _, conv) = openecraft_core::archive::restore(&openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new())).unwrap();
+        let (restored, _, conv) = openecraft_core::archive::restore(&openecraft_core::archive::archive_with(&prj, &Default::default(), Vec::new()).unwrap()).unwrap();
         assert!(!conv.converted(), "{name}");
         assert_eq!(exchange(&restored), before, "{name}: archive");
         assert!(opened == prj && joined == prj && restored == prj, "{name}");

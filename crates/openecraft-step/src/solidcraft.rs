@@ -8,6 +8,7 @@ use cadmpeg_ir::CadIr;
 use monstertruck_io::cadmpeg::{to_bodies, ImportedSheet};
 use monstertruck_meshing::prelude::*;
 use openecraft_core::solidcraft::{self as sc, Brep, Curve, Shape, Surface};
+use openecraft_parts::import3d::ImportOptions;
 use openecraft_parts::Mesh3d;
 use std::f64::consts::TAU;
 
@@ -449,8 +450,14 @@ fn matrix4(m: &sc::Matrix) -> Matrix4 {
 /// Reads a SolidCraft design (`.sc`, container or JSON) into a mesh in mm: the bodies
 /// of its evaluated model, B-rep tessellated, placed by their components. Planes and
 /// the NURBS form SolidCraft keeps of every curved face are tessellated exactly; faces
-/// without one are filled from their boundary.
+/// without one are filled from their boundary. With the import settings of the user.
 pub fn parse_solidcraft(bytes: &[u8]) -> Result<Mesh3d, String> {
+    parse_solidcraft_with(bytes, &crate::import_options())
+}
+
+/// Reads a SolidCraft design as [`parse_solidcraft`] with `options` (the tessellation
+/// quality, the bodies kept and the up axis; designs are in millimetres).
+pub fn parse_solidcraft_with(bytes: &[u8], options: &ImportOptions) -> Result<Mesh3d, String> {
     let design = sc::read(bytes)?;
     let mut shells = Vec::new();
     let mut extra: Vec<[[f32; 3]; 3]> = Vec::new();
@@ -464,14 +471,15 @@ pub fn parse_solidcraft(bytes: &[u8]) -> Result<Mesh3d, String> {
             }
             Shape::Brep(brep) => {
                 let (converted, rest) = convert(brep);
+                let placements: Vec<Matrix4> = body.placements.iter().map(matrix4).collect();
+                shells.extend(converted.into_iter().map(|s| (s, placements.clone())));
                 for m in &body.placements {
-                    shells.extend(converted.iter().map(|s| (s.clone(), matrix4(m))));
                     extra.extend(rest.iter().map(|t| t.map(|p| place(m, p))));
                 }
             }
         }
     }
-    mesh_shells_with(&shells, 1.0, &extra)
+    mesh_shells_with(&shells, 1.0, &extra, options.tessellation.factor()).map(|(mesh, _)| options.finish(mesh))
 }
 
 #[cfg(test)]

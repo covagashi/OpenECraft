@@ -8,9 +8,6 @@ use egui::{vec2, Color32, CursorIcon, FontId, Painter, Pos2, Rect, Stroke};
 use openecraft_core::geom::{p, P};
 use openecraft_core::grips::Grip;
 
-/// Size of a grip and how near the pointer has to be to take it, px.
-const GRIP: f32 = 7.0;
-const GRIP_HIT: f32 = 5.0;
 /// Length of the turning handle and how near the pointer has to be to take it, px.
 const TURN_HANDLE: f32 = 24.0;
 const TURN_HANDLE_HIT: f32 = 8.0;
@@ -51,10 +48,11 @@ impl Handles {
 
     /// The handle under the pointer `s`: the turning handle first, then the nearest grip.
     pub fn hit(&self, s: Pos2) -> Option<Handle> {
+        let hit = crate::env::grip_hit();
         if self.turn_line(None).is_some_and(|(_, h)| h.distance(s) <= TURN_HANDLE_HIT) {
             return Some(Handle::Turn);
         }
-        self.grips.iter().map(|(g, q)| (q.distance(s), *g)).filter(|(d, _)| *d <= GRIP_HIT).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, g)| Handle::Grip(g))
+        self.grips.iter().map(|(g, q)| (q.distance(s), *g)).filter(|(d, _)| *d <= hit).min_by(|a, b| a.0.total_cmp(&b.0)).map(|(_, g)| Handle::Grip(g))
     }
 
     /// Draws the handles in `color` on `background`; `active` (under the pointer or
@@ -72,9 +70,10 @@ impl Handles {
                 painter.galley(at, text, color);
             }
         }
+        let grip = crate::env::grip_size();
         for (g, q) in &self.grips {
             let on = active == Some(Handle::Grip(*g));
-            let r = Rect::from_center_size(*q, vec2(GRIP, GRIP) * if on { 1.4 } else { 1.0 });
+            let r = Rect::from_center_size(*q, vec2(grip, grip) * if on { 1.4 } else { 1.0 });
             painter.rect_filled(r, 0.0, if on { color } else { background });
             painter.rect_stroke(r, 0.0, Stroke::new(1.5, color), egui::StrokeKind::Inside);
         }

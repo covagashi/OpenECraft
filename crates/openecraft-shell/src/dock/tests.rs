@@ -151,14 +151,15 @@ fn arrangements_saved_before_tools_were_panes_are_read() {
 }
 
 #[test]
-fn the_start_page_of_earlier_versions_is_dropped_from_arrangements() {
+fn the_welcome_page_is_a_document_beside_the_page() {
+    let welcome = Pane::Tool(ToolPane::Start);
+    assert!(welcome.is_document() && !welcome.floats(), "it opens as a tab beside the page");
     let mut tree = default_tree();
-    show(&mut tree, Pane::Tool(ToolPane::Start));
-    assert!(find(&tree, Pane::Tool(ToolPane::Start)).is_some());
+    show(&mut tree, welcome);
     let read = from_json(&to_json(&tree)).expect("the arrangement is kept");
-    assert!(find(&read, Pane::Tool(ToolPane::Start)).is_none(), "File › Start took its place");
+    assert!(find(&read, welcome).is_some(), "an arrangement keeps it");
     assert!(find(&read, Pane::Page).is_some());
-    assert!(menu_groups().iter().all(|(_, panes)| !panes.contains(&Pane::Tool(ToolPane::Start))));
+    assert!(menu_groups().iter().any(|(_, panes)| panes.contains(&welcome)), "View › Panes lists it");
 }
 
 #[test]

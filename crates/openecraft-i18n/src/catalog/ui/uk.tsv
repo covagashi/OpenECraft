@@ -231,6 +231,7 @@ up to {} mm²	до {} мм²
 {} × {} mm, {} elements	{} × {} мм, елементів: {}
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} мм, елементів: {}, з макросу EPLAN виробу
 {} × {} × {} mm, {} triangles	{} × {} × {} мм, трикутників: {}
+{} – unreadable faces left out: {}	{} – пропущено нечитабельні грані: {}
 {}, {} wires per connection point	{}, {} проводів на точку підключення
 {}: 2D front view with {} elements assigned to {}	{}: 2D-фронтальний вигляд з {} елементами призначено {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-модель з {} трикутниками ({} × {} × {} мм) призначено {}

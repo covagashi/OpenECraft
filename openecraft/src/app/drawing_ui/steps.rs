@@ -25,6 +25,8 @@ pub(in crate::app) enum Step {
     OpenCables(Vec<Cable>),
     /// The layers (the ones only items name defined) after the edit.
     OpenLayers(Vec<Layer>),
+    /// The line-type table after the edit.
+    OpenLineTypes(Vec<graphics::LineTypeDef>),
     /// The layers new items go onto.
     OpenDefaultLayers(DefaultLayers),
     /// An object replaced by a click, under the name of the click.
@@ -62,6 +64,8 @@ pub(in crate::app) enum Step {
     NewCable(String),
     /// The device renamed.
     RenameDevice(String, String),
+    /// The value of a property (key, value; empty removes it) the region at page row and id gives, through `update_region`.
+    RegionValue { page: usize, id: u64, key: String, value: String },
 }
 
 /// What a step gives back.
@@ -124,7 +128,7 @@ fn page_name(prj: &Project, page: usize) -> Result<String, String> {
     Ok(full)
 }
 
-/// The point `before` as drawn replaced by `after`, and the wires of its connection take its values, as an open edit.
+/// The point `before` as drawn replaced by `after`, and the wires of its connection take its values but the number (read from the point), as an open edit.
 fn open_conn_def(session: &mut Session, page: usize, before: &ConnDef, after: &ConnDef) -> Result<(), String> {
     let prj: &Project = &session.prj;
     let now = check(prj, page, before.id, |pg| pg.conn_defs.as_slice(), |c| c.id)?;
@@ -138,6 +142,17 @@ fn open_conn_def(session: &mut Session, page: usize, before: &ConnDef, after: &C
     let open_net = Netlist::build(&next, false);
     conndef::apply(&mut next, &open_net, page, after.id);
     let ops = engine::diff(prj, &next);
+    open(session, ops)
+}
+
+/// The line-type table `after` as an open edit: each changed row is defined as by `set_line_type`, checked, and the
+/// shapes and layers that use it take the look of older versions anew.
+fn open_line_types(session: &mut Session, after: Vec<graphics::LineTypeDef>) -> Result<(), String> {
+    let mut next = session.prj.clone();
+    for def in after.into_iter().filter(|t| !session.prj.line_types.contains(t)) {
+        graphics::define_line_type(&mut next, def)?;
+    }
+    let ops = engine::diff(&session.prj, &next);
     open(session, ops)
 }
 
@@ -172,6 +187,7 @@ fn set_interruption_direction(session: &mut Session, page: usize, rows: &[(usize
 
 /// Runs the step of a frame. Open edits change nothing when what they ask is what the project holds already; a step
 /// that fails changes nothing and gives the reason.
+#[allow(clippy::too_many_lines)]
 pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, step: Step) -> Result<Done, String> {
     match step {
         Step::OpenObject { page, before, after } => {
@@ -198,6 +214,7 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
             }
             Ok(Done::Nothing)
         }
+        Step::OpenLineTypes(after) => open_line_types(session, after).map(|_| Done::Nothing),
         Step::OpenDefaultLayers(after) => {
             if !same(&session.prj.default_layers, &after) {
                 let op = TypedOp::set_field(FieldValue::default_layers(session.prj.default_layers.clone()), FieldValue::default_layers(after));
@@ -322,7 +339,15 @@ pub(in crate::app) fn drawing_step(session: &mut Session, plugins: &Plugins, ste
             run_named(session, plugins, "rename_device", json!({ "tag": old, "new_tag": new }))?;
             Ok(Done::Nothing)
         }
+        Step::RegionValue { page, id, key, value } => region_value(session, plugins, page, id, key, value),
     }
+}
+
+fn region_value(session: &mut Session, plugins: &Plugins, page: usize, id: u64, key: String, value: String) -> Result<Done, String> {
+    check(&session.prj, page, id, |pg| pg.regions.as_slice(), |r| r.id)?;
+    let args = json!({ "page": page_name(&session.prj, page)?, "id": id, "values": { (key): value } });
+    run_named(session, plugins, "update_region", args)?;
+    Ok(Done::Nothing)
 }
 
 #[cfg(test)]

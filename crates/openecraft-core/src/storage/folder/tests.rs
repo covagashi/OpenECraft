@@ -17,7 +17,7 @@ fn with_document() -> Project {
     let mut prj = demo_project();
     let id = prj.new_id();
     let mut doc = Page::new(id, "8", "Data sheet", PageKind::Document);
-    doc.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
+    *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 test"));
     prj.pages.push(doc);
     prj
 }
@@ -217,7 +217,7 @@ fn a_save_keeps_what_another_program_changed() {
     // page of theirs may use it. Alone we remove it.
     let mut tracked = Some(track(&index).unwrap());
     let mut alone = merged.clone();
-    let doc = alone.pages.iter().position(|p| p.document.is_some()).unwrap();
+    let doc = alone.pages.iter().position(|p| p.graphics().document().is_some()).unwrap();
     alone.pages.remove(doc);
     change(&dir.join(page(&merged, 3)), &{
         let mut p = merged.clone();
@@ -311,7 +311,7 @@ fn a_tracked_save_serializes_only_what_changed() {
     assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 3);
     // A removed page goes; its embedded file stays until the project is saved as a
     // whole (other pages that were not looked at may use it).
-    let doc = prj.pages.iter().position(|p| p.document.is_some()).unwrap();
+    let doc = prj.pages.iter().position(|p| p.graphics().document().is_some()).unwrap();
     prj.pages.remove(doc);
     assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 3);
     assert_eq!(dir.join("files").read_dir().unwrap().count(), 1);
@@ -333,18 +333,18 @@ fn an_embedded_file_added_after_a_tracked_save_is_written() {
     save_tracked(&index, &prj, &mut tracked).unwrap();
     let id = prj.new_id();
     let mut doc = Page::new(id, "8", "Data sheet", PageKind::Document);
-    doc.document = Some(Document::new("sheet.pdf", b"%PDF-1.4 added later"));
+    *doc.graphics_mut().document_mut() = Some(Document::new("sheet.pdf", b"%PDF-1.4 added later"));
     prj.pages.push(doc);
     // The page and its graphics file, the embedded file, the index and the id counter.
     assert_eq!(save_tracked(&index, &prj, &mut tracked).unwrap().changed, 5);
     assert_eq!(dir.join("files").read_dir().unwrap().count(), 1);
     let (back, _) = open(&index).unwrap();
     assert!(back == prj);
-    assert_eq!(back.pages.last().unwrap().document.as_ref().unwrap().bytes().unwrap(), b"%PDF-1.4 added later");
+    assert_eq!(back.pages.last().unwrap().graphics().document().unwrap().bytes().unwrap(), b"%PDF-1.4 added later");
     // An image on a page that was already saved, and a second use of the same file.
     let (first, second) = (prj.new_id(), prj.new_id());
-    prj.pages[0].images.push(crate::model::ImageItem { id: first, file: Document::new("photo.png", b"png bytes"), ..Default::default() });
-    prj.pages[1].images.push(crate::model::ImageItem { id: second, file: Document::new("copy.pdf", b"%PDF-1.4 added later"), ..Default::default() });
+    prj.pages[0].graphics_mut().images_mut().push(crate::model::ImageItem { id: first, file: Document::new("photo.png", b"png bytes"), ..Default::default() });
+    prj.pages[1].graphics_mut().images_mut().push(crate::model::ImageItem { id: second, file: Document::new("copy.pdf", b"%PDF-1.4 added later"), ..Default::default() });
     save_tracked(&index, &prj, &mut tracked).unwrap();
     assert_eq!(dir.join("files").read_dir().unwrap().count(), 2);
     assert!(reads_as(&index, &prj));
@@ -784,14 +784,14 @@ fn a_page_file_of_layout_3_another_program_changed_is_not_hidden_by_a_graphics_f
     let index = dir.join("p.oecp");
     let mut prj = with_document();
     let id = prj.new_id();
-    prj.pages[1].shapes.push(Shape { id, ..Default::default() });
+    prj.pages[1].graphics_mut().shapes_mut().push(Shape { id, ..Default::default() });
     write(&index, &crate::storage::layout_3_files(&prj)).unwrap();
     let (opened, _, tracked) = open_tracked(&index).unwrap();
     assert!(opened == prj);
     let mut tracked = Some(tracked);
     // Another program changes the drawing of a page we do not touch, in the page file of layout 3.
     let mut theirs = opened.clone();
-    theirs.pages[1].shapes[0].dashed = true;
+    theirs.pages[1].graphics_mut().shapes_mut()[0].dashed = true;
     let other = format!("pages/{}.json", theirs.pages[1].id);
     let their_page = crate::storage::layout_3_files(&theirs)[&other].clone();
     change(&dir.join(&other), &their_page);
@@ -802,7 +802,7 @@ fn a_page_file_of_layout_3_another_program_changed_is_not_hidden_by_a_graphics_f
     assert!(err.contains(&other), "{err}");
     let files = read(&index).unwrap();
     assert!(files[&other] == their_page && !files.contains_key(&crate::storage::graphics::path(theirs.pages[1].id)), "nothing was written");
-    assert!(open(&index).unwrap().0.pages[1].shapes[0].dashed);
+    assert!(open(&index).unwrap().0.pages[1].graphics().shapes()[0].dashed);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1005,12 +1005,12 @@ fn an_empty_graphics_file_kept_by_a_save_without_stamps_is_not_another_programs(
     let mut prj = demo_project();
     let id = prj.new_id();
     let mut drawn = Page::new(id, "9", "Drawn", PageKind::Schematic);
-    drawn.shapes.push(Shape { id: prj.new_id(), ..Default::default() });
+    drawn.graphics_mut().shapes_mut().push(Shape { id: prj.new_id(), ..Default::default() });
     prj.pages.push(drawn);
     let mut tracked = None;
     save_tracked(&index, &prj, &mut tracked).unwrap();
     // The line erased: the graphics file stays, empty.
-    prj.pages.last_mut().unwrap().shapes.clear();
+    prj.pages.last_mut().unwrap().graphics_mut().shapes_mut().clear();
     save_tracked(&index, &prj, &mut tracked).unwrap();
     assert_eq!(read(&index).unwrap().get(&graphics::path(id)), Some(&graphics::empty_file()));
     // Saved without stamps (a new place, a session restored without them), then again: the

@@ -23,6 +23,45 @@ pub struct ProjectFacts {
     pub shared: bool,
 }
 
+/// What the details say about the AI assistant: its settings and the last error, no
+/// keys and no chat.
+pub struct AssistantFacts {
+    /// The kind of the provider in use (`Codex`, `Anthropic`, …); `None`: none set up.
+    pub provider: Option<String>,
+    /// What the check of an agent program found (its version and path, or the error).
+    pub program: Option<String>,
+    pub mode: String,
+    pub changes_without_asking: bool,
+    pub endpoint: bool,
+    pub endpoint_trusted: bool,
+    pub last_error: Option<String>,
+}
+
+/// One line of text of a report: the home folder hidden, cut to `MESSAGE_CHARS`.
+fn report_line(text: &str) -> String {
+    let mut text: String = bug_report::hide_home(text).replace('\n', " ");
+    if text.chars().count() > MESSAGE_CHARS {
+        text = format!("{}…", text.chars().take(MESSAGE_CHARS).collect::<String>());
+    }
+    text
+}
+
+/// The assistant's part of the technical details (Markdown).
+pub fn assistant_details(a: &AssistantFacts) -> String {
+    let yes = |b: bool| if b { "yes" } else { "no" };
+    let mut out = String::from("\n### Assistant\n");
+    let _ = writeln!(out, "- Provider: {}", a.provider.as_deref().unwrap_or("none"));
+    if let Some(program) = &a.program {
+        let _ = writeln!(out, "- Program: {}", report_line(program));
+    }
+    let _ = writeln!(out, "- Mode: {}", a.mode);
+    let _ = writeln!(out, "- Changes without asking: {}", yes(a.changes_without_asking));
+    let endpoint = if !a.endpoint { "off" } else if a.endpoint_trusted { "on, changes without asking" } else { "on" };
+    let _ = writeln!(out, "- MCP endpoint for agents: {endpoint}");
+    let _ = writeln!(out, "- Last error: {}", a.last_error.as_deref().map(report_line).unwrap_or_else(|| "none".into()));
+    out
+}
+
 /// The editor's part of the technical details (Markdown).
 pub fn details(facts: &ProjectFacts, shell: &[(&str, String)], plugins: &[String], messages: &[(crate::style::Level, String)]) -> String {
     let yes = |b: bool| if b { "yes" } else { "no" };
@@ -52,11 +91,7 @@ pub fn details(facts: &ProjectFacts, shell: &[(&str, String)], plugins: &[String
     } else {
         let _ = writeln!(out, "\n### Messages (last {shown} of {})", messages.len());
         for (level, text) in &messages[messages.len() - shown..] {
-            let mut text: String = bug_report::hide_home(text).replace('\n', " ");
-            if text.chars().count() > MESSAGE_CHARS {
-                text = format!("{}…", text.chars().take(MESSAGE_CHARS).collect::<String>());
-            }
-            let _ = writeln!(out, "- {level:?}: {text}");
+            let _ = writeln!(out, "- {level:?}: {}", report_line(text));
         }
     }
     out

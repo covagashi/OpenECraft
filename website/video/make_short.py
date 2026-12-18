@@ -34,13 +34,13 @@ change("""    await sleep(120);
     await dispatch("mouseReleased", { button: "left", buttons: 0, clickCount: 1 });
     await sleep(250);
 }
-async function drag(""", """    await sleep(250);
+// A click with the Shift key""", """    await sleep(250);
     await dispatch("mousePressed", { button: "left", buttons: 1, clickCount: 1 });
     await sleep(250);
     await dispatch("mouseReleased", { button: "left", buttons: 0, clickCount: 1 });
     await sleep(500);
 }
-async function drag(""")
+// A click with the Shift key""")
 change("""modifiers, text });
     await page.call("Input.dispatchKeyEvent", { type: "keyUp", key: name, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers });
     await sleep(200);""", """modifiers, text });
@@ -139,7 +139,7 @@ async function say(name, actions = async () => {}) {
     const left = at + sounds[name].seconds + 0.35 - (Date.now() - began) / 1000;
     if (left > 0 && !FAST) await sleep(left * 1000);
 }
-const api = { click, tap, glide, pull, move, drag, key, press, type, wheel, zoomAt, scroll, sleep, shot, count, show, say, log, mode };
+const api = { click, shiftClick, twice, tap, glide, pull, move, drag, key, press, type, wheel, zoomAt, scroll, sleep, shot, count, show, say, log, mode };
 
 await scene.prepare(api);
 await shot("short-" + NAME + "-before");

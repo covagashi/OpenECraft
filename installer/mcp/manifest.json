@@ -48,9 +48,9 @@
     "tools": {
       "type": "string",
       "title": "Tools",
-      "description": "The tools the server offers: core (schematics, the others through find_tools), * (all) or names separated by commas such as core,panel*,parts_*",
+      "description": "The tools the server offers: empty (core listed, the others through find_tools), core (only the core tools), * (all) or names separated by commas such as panel*,parts_*; named tools are the only ones that can be called",
       "required": false,
-      "default": "core"
+      "default": ""
     }
   }
 }

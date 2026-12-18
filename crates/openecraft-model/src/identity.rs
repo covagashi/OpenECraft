@@ -117,8 +117,8 @@ impl Project {
     /// The keys of the library items by kind, as the library files of a project folder
     /// name them (`storage::library`): one item of a kind per key. A report form is keyed by
     /// its report; the plot style table and the dictionary are one item each, keyed `project`; a
-    /// labeling scheme by its name.
-    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 17] {
+    /// labeling scheme, a report definition, a check scheme and a view definition by its name.
+    pub fn library_keys(&self) -> [(&'static str, Vec<&str>); 21] {
         fn names<T>(list: &[T], key: impl Fn(&T) -> &str) -> Vec<&str> {
             list.iter().map(key).filter(|k| !k.is_empty()).collect()
         }
@@ -141,6 +141,10 @@ impl Project {
             ("plot_style_table", self.plot_table.iter().map(|_| "project").collect()),
             ("dictionary", (!self.languages.dictionary.is_empty()).then_some("project").into_iter().collect()),
             ("labeling_scheme", names(&self.marking.schemes, |s| &s.name)),
+            ("page_type", names(&self.page_types, |t| &t.key)),
+            ("report_definition", names(&forms.report_defs, |r| &r.name)),
+            ("check_scheme", names(&self.check_settings.schemes, |s| &s.name)),
+            ("view_definition", names(&forms.view_defs, |v| &v.name)),
         ]
     }
 
@@ -387,6 +391,39 @@ impl Project {
                 }
             },
         );
+    }
+
+    /// Unbinds every holder and keeps the rows of the four device tables under pending ids:
+    /// the references and the tables as a project read from its written form has them, before
+    /// [`Project::adopt_device_ids`] and [`Project::bind_devices`].
+    pub fn unbind_devices(&mut self) {
+        self.devices.forget_ids();
+        self.strips.forget_ids();
+        self.plugs.forget_ids();
+        self.plc_cards.forget_ids();
+        self.each_ref_mut(
+            None,
+            |_, _, crate::model::SymbolInst { device, cable_ref, .. }| {
+                *device = Default::default();
+                *cable_ref = Default::default();
+            },
+            |_, _, r| *r = Default::default(),
+            |_, _, r| *r = Default::default(),
+        );
+    }
+
+    /// The ids every holder is bound to (0: unbound), in the order of the walk of
+    /// [`Project::bind_devices`]: references take no part in `==`, so two projects are bound
+    /// alike when these are equal.
+    pub fn bound_ids(&mut self) -> Vec<u64> {
+        let ids = std::cell::RefCell::new(Vec::new());
+        self.each_ref_mut(
+            None,
+            |_, _, s| ids.borrow_mut().extend([s.device.0, s.cable_ref.0]),
+            |_, _, r| ids.borrow_mut().push(r.0),
+            |_, _, r| ids.borrow_mut().push(r.0),
+        );
+        ids.into_inner()
     }
 
     /// Binds every symbol of `symbols` (`None`: every symbol) that shows one of `tags` to the device the

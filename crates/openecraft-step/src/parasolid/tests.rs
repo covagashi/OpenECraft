@@ -117,7 +117,7 @@ fn ring_edges_are_split_in_two() {
     for f in 0..model.faces.len() {
         let mut single = Builder::new(&model);
         assert!(single.body(&ix, &[f]).is_empty());
-        assert!(!mesh_bodies(&single, &ix).unwrap().triangles.is_empty());
+        assert!(!mesh_bodies(&single, &ix, 1.0).unwrap().triangles.is_empty());
     }
 }
 
@@ -125,4 +125,12 @@ fn ring_edges_are_split_in_two() {
 fn other_files_are_refused() {
     assert!(parse_parasolid(b"ISO-10303-21;").unwrap_err().contains("Parasolid"));
     assert!(parse_parasolid(b"").is_err());
+}
+
+#[test]
+fn the_tessellation_quality_divides_curved_faces_more_or_less_finely() {
+    use openecraft_parts::import3d::Tessellation;
+    let count = |tessellation| parse_parasolid_with(cylinder().as_bytes(), &ImportOptions { tessellation, ..Default::default() }).unwrap().triangles.len();
+    let (coarse, normal, fine) = (count(Tessellation::Coarse), count(Tessellation::Normal), count(Tessellation::Fine));
+    assert!(coarse < normal && normal < fine, "{coarse} {normal} {fine}");
 }

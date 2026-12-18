@@ -11,9 +11,8 @@
 
 use super::scene3d::{Scene3d, SceneFace, SceneLine, SceneSide};
 use super::OUTER_WALLS;
-use eframe::egui_glow;
-use eframe::glow::{self, HasContext};
 use egui::{Color32, Pos2, Rect, Vec2};
+use glow::HasContext;
 use openecraft_core::parts::bvh::Frustum;
 use openecraft_core::parts::vec3::{dot, sub, V3};
 use std::sync::{Arc, Mutex};

@@ -148,7 +148,7 @@ fn nothing_is_copied_into_the_main_project_while_it_is_closed() {
     app.close_project();
     app.activate(n);
     app.session.edit(openecraft_core::engine::Origin::Editor, "test", |prj| *prj = openecraft_core::sample::demo_project());
-    assert!(app.copy_targets().is_empty(), "the main window shows File › Start");
+    assert!(app.copy_targets().is_empty(), "the main window shows the welcome page");
     let i = app.session.prj.pages.iter().position(|p| p.kind == PageKind::Schematic && !p.symbols.is_empty()).unwrap();
     assert!(app.describe_copy(page_dnd::Dragged::Page(i), MAIN).is_err());
     let before = app.session_of(MAIN).unwrap().prj.clone();

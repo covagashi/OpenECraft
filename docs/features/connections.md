@@ -17,6 +17,11 @@ breakers, fuses, residual current devices, motor protection switches, overload r
 main switches and main contacts by default, a meter through the pairs the current passes
 through), so the wire after a circuit breaker is still L1; values set by hand there are
 the branch's own and are not reported as differences.
+The function definition says which connection points are a pole (*Current passes through*):
+the built-in ones pair `1:2 3:4 5:6 7:8 N:N'`, `L1:T1`, `1/L1:2/T1` and the like of their
+symbol, whatever designations the placed symbol has; a definition of the project for a
+symbol with other names declares its own pairs. The check reports a protective device whose
+definition has no pair that fits.
 The wire properties show
 the automatic value and where it comes from; the wire lists, panel wiring, duct fill,
 ferrules, harnesses and marking use it. The check reports GNYE outside protective
@@ -140,8 +145,23 @@ including counts, free cores, conflicts and ordered wire/core candidates.
 A connection definition point on a wire sets
 number, colour and cross-section of the whole connection and the core of its wire; a
 cable definition line drawn across wires makes them cores of a cable (new cable with
-numbered cores, or a chosen one). The check reports points beside wires, contradicting
-or not applied points, and lines of unknown cables.
+numbered cores, or a chosen one). A point stays on its piece of the wire when the wire
+is moved, stretched, bent, rerouted, split by an inserted symbol or joined with a wire in line.
+The number is read from the point, so it holds through these edits; a number typed for
+the connection is the point's too, and automatic numbers written over those set by hand
+take them off the points. Wires carry no number: numbering a connection without a
+point places one for its number, drawn only as the wire number and moved with its wire, and
+the wire numbers of an older project move onto such points when it is opened. When two
+points of one connection give different values, as after joining two wires, the point
+nearer the source of the connection counts; the check *Definition points that contradict
+each other* (`conflicting_definition_points`) reports the connection once. The wire
+properties show where the number and the values of
+the points come from. A point placed on no line by the command
+`place_definition_point` plans a connection between two connection points before it is
+drawn; the command `list_connections` lists it with the values of the point. Once the connection is drawn, the check reports
+the planned point, which it no longer reads. The check reports
+lines of unknown cables; the check *Definition points on no line*
+(`orphan_definition_point`) reports points beside wires.
 
 ## Connection symbols: T-junctions, corners, crossings and bridges
 
@@ -250,7 +270,8 @@ One number per connection (all its wire segments; the two sides of a
 terminal are separate connections). Automatic numbering: sequential, page/column
 (`3.4.1`) or by potential name (`L1`, `+24V`), with prefix and start value; manually
 set numbers are kept. Shown on the schematic, in the connection list and the panel
-wire list; checks for conflicting and duplicate numbers.
+wire list; checks for conflicting and duplicate numbers. A project with connection numbers
+is written in file format 11, which version 0.1.6 and older refuse to open.
 
 For pre-cut wires the project can number every wire instead (*One number per wire*
 in the wire numbering, `set_wire_numbering --per wire`): a connection is split into

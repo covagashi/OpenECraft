@@ -1,0 +1,1 @@
+- **Device tags keep counting after a rename:** the counter that never gives a number twice now follows a structure identifier when it is renamed, so after renaming `=A1` to `=PUMP` a new contactor gets the next number instead of one an earlier, deleted device had. Projects saved before are converted when they are opened.

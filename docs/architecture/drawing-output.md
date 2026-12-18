@@ -1,6 +1,7 @@
 # Drawing output
 
-How revisions are marked on drawings and how layers and plot styles colour the output.
+How revisions are marked on drawings, how layers and plot styles colour the output, and where the graphic objects take
+their specification from.
 
 ## Revision marking
 
@@ -45,3 +46,27 @@ A layer manager as in AutoCAD decides how objects look, and plot styles decide h
   work.
 - AutoCAD `.ctb` and `.stb` files can be imported. The screen can preview the plot style, and PDF, print and DXF
   use it.
+
+## Graphic objects specified after IFCCAD
+
+The free graphics of a page (shapes, texts, dimensions, pictures, and what [F02.17](../roadmap/phase-4-parity/02-pages.md#f02-17)
+adds to them) follow the [IFCCAD](https://open-aec.com/ifccad/) profile of the OpenAEC Foundation as their
+specification: an open CAD drawing model on IFCX, written in Rust, whose DWG / DXF mapping goes through `acadrust`
+like `openecraft-dwg`.
+
+- **Specification, not storage.** Before a new kind of graphic object or pen property is built (hatches, splines,
+  line patterns, ByBlock, multi-line texts, leaders, tables, paper layouts with viewports), its fields, defaults and
+  edge cases are taken from the IFCCAD schema (`schemas/ifccad` of
+  [OpenAEC-Foundation/ifccad](https://github.com/OpenAEC-Foundation/ifccad)). A difference is a decision, written
+  down here with its reason.
+- **The project keeps its own format.** Graphics stay in `pages/<n>.graphics.json` as our JSON: one object per line,
+  defaults left out, unknown fields kept, our IDs, edited by typed operations. No IFCCAD file is stored in a project:
+  a second format beside the engineering data would add a reader, a writer and a conversion on every open, and
+  IFCX's namespaced node graph is larger and slower to read than the flat files the speed budgets
+  ([speed.md](speed.md)) are measured on.
+- **Why IFCCAD.** It has already worked out how DWG and DXF objects map to an open model, so following it saves that
+  design work, keeps our DWG / DXF import and export close to lossless, and makes an IFCCAD exporter cheap should one
+  be wanted.
+- **Its status.** IFCCAD is an alpha (release 2026.50.0, profile 0.14.0, MPL-2.0) without file compatibility between
+  releases, so a comparison names the profile version it was made against. Its code is not copied into our crates
+  (MPL-2.0 is per-file copyleft; the workspace is MIT or Apache-2.0).

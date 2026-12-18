@@ -168,9 +168,11 @@ fn the_section_commands_are_typed_and_keep_ids_through_undo() {
 #[test]
 fn set_cross_references_is_a_typed_field_op() {
     let (p, prj) = setup();
-    let args = json!({ "prefix": "#", "row": true, "structure": "always", "interruptions": "star", "contact_image": false });
+    let args = json!({ "prefix": "#", "row": true, "row_separator": "", "structure": "always", "interruptions": "star", "contact_image": false });
     let after = step(&p, &prj, "set_cross_references", args, true, &[]);
-    assert_eq!((after.xref.prefix.as_str(), after.xref.row, after.xref.hide_contact_image), ("#", true, true));
+    assert_eq!((after.xref.prefix.as_str(), after.xref.row, after.xref.row_separator.as_deref(), after.xref.hide_contact_image), ("#", true, Some(""), true));
+    let reset = step(&p, &after, "set_cross_references", json!({ "row_separator": "." }), true, &[]);
+    assert_eq!(reset.xref.row_separator, None);
     assert!(changes(&p, &prj, "set_cross_references", json!({ "prefix": "#" })).contains(Input::Area("xref")));
 }
 
@@ -246,6 +248,69 @@ fn a_typed_command_after_a_pending_edit_is_still_one_undo_step() {
     assert_eq!(h.committed(), &work);
     h.undo(&mut work);
     assert_eq!(work, prj);
+}
+
+#[test]
+fn a_page_type_of_the_project_changes_how_its_pages_are_analysed() {
+    let (p, prj) = setup();
+    let page = prj.pages.iter().find(|pg| pg.kind == PageKind::Schematic && pg.symbols.iter().any(|s| s.device.id().is_some())).unwrap();
+    let (name, id) = (page.name.clone(), page.id);
+    let nets = |prj: &Project| Netlist::build(prj, false).nets.iter().filter(|n| n.pins.iter().any(|pt| prj.pages[pt.page].id == id)).count();
+    assert!(nets(&prj) > 0);
+    let defined = step(&p, &prj, "define_page_type", json!({ "key": "draft", "name": "Draft", "base": "schematic", "flags": "" }), true, &[]);
+    assert!(defined.page_types.iter().any(|t| t.key == "draft" && !t.analysed));
+    let typed = step(&p, &defined, "set_page_type", json!({ "page": name, "type": "draft" }), true, &[id]);
+    assert_eq!(nets(&typed), 0, "a page of a type that is not analysed has no nets");
+    let analysed = step(&p, &typed, "define_page_type", json!({ "key": "draft", "flags": "analysed" }), true, &[]);
+    assert!(nets(&analysed) > 0);
+    // A type of another base, an unknown flag and a graphic type for a page with functions are refused.
+    assert!(changes_err(&p, &defined, "set_page_type", json!({ "page": name, "type": "graphic" })).contains("not based"));
+    assert!(changes_err(&p, &defined, "define_page_type", json!({ "key": "x", "base": "schematic", "flags": "fast" })).contains("fast"));
+    let sketch = step(&p, &defined, "define_page_type", json!({ "key": "sketch", "base": "schematic", "flags": "graphic" }), true, &[]);
+    assert!(changes_err(&p, &sketch, "set_page_type", json!({ "page": name, "type": "sketch" })).contains("functions"));
+    let list = changes_ok(&p, &sketch, "list_page_types");
+    assert!(list.as_array().unwrap().iter().any(|t| t["key"] == "sketch" && t["base"] == "schematic" && t["flags"][0] == "graphic"));
+    let removed = step(&p, &typed, "define_page_type", json!({ "key": "draft", "remove": true }), true, &[]);
+    assert!(removed.pages.iter().all(|pg| pg.type_key.is_empty()) && nets(&removed) > 0);
+}
+
+/// A change of a type refuses what `set_page_type` refuses on the pages that have the type.
+#[test]
+fn a_page_type_in_use_keeps_its_base_and_turns_graphic_only_without_functions() {
+    let (p, prj) = setup();
+    let page = prj.pages.iter().find(|pg| pg.kind == PageKind::Schematic && pg.symbols.iter().any(|s| s.device.id().is_some())).unwrap();
+    let (name, id) = (page.name.clone(), page.id);
+    let defined = step(&p, &prj, "define_page_type", json!({ "key": "draft", "base": "schematic", "flags": "" }), true, &[]);
+    // Not in use: free to change.
+    let moved = step(&p, &defined, "define_page_type", json!({ "key": "draft", "base": "overview" }), true, &[]);
+    assert_eq!(moved.page_types[0].base, "overview");
+    let typed = step(&p, &defined, "set_page_type", json!({ "page": name, "type": "draft" }), true, &[id]);
+    assert!(changes_err(&p, &typed, "define_page_type", json!({ "key": "draft", "base": "overview" })).contains("not based"));
+    assert!(changes_err(&p, &typed, "define_page_type", json!({ "key": "draft", "flags": "graphic" })).contains("functions"));
+    // Nor a type in place of the built-in one of the page.
+    assert!(changes_err(&p, &prj, "define_page_type", json!({ "key": "schematic", "flags": "graphic" })).contains("functions"));
+}
+
+#[test]
+fn a_page_type_shows_the_name_the_project_gives_it() {
+    let (p, prj) = setup();
+    let named = step(&p, &prj, "define_page_type", json!({ "key": "schematic", "name": "Plant schematic" }), true, &[]);
+    let both = step(&p, &named, "define_page_type", json!({ "key": "draft", "base": "schematic" }), true, &[]);
+    let list = changes_ok(&p, &both, "list_page_types");
+    let shown = |key: &str| list.as_array().unwrap().iter().find(|t| t["key"] == key).unwrap()["name"].clone();
+    assert_eq!((shown("schematic"), shown("draft")), (json!("Plant schematic"), json!("draft")));
+}
+
+fn changes_err(p: &crate::Plugins, prj: &Project, name: &str, args: Value) -> String {
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    p.run_txn(p.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, args.as_object().unwrap()).unwrap_err()
+}
+
+fn changes_ok(p: &crate::Plugins, prj: &Project, name: &str) -> Value {
+    let mut work = prj.clone();
+    let mut h = History::new(&work);
+    p.run_txn(p.command(name).unwrap(), &mut h, &mut work, EngineOrigin::Cli, true, &Map::new()).unwrap().0
 }
 
 /// Issue #851: pages copied within the project in one typed step, after the page named;

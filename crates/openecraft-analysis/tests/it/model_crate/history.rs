@@ -183,9 +183,10 @@ fn steps_are_capped_at_200_and_the_log_is_bounded() {
         super::commit(&mut h, &prj);
     }
     assert_eq!(h.undo_steps(), 200);
-    assert_eq!(h.log().len(), 400);
+    // The engine keeps one step more (an amend joins the last step), the log twice that.
+    assert_eq!(h.log().len(), 402);
     assert_eq!(h.log().entries().last().unwrap().seq, 450);
-    assert_eq!(h.log().entries()[0].seq, 51);
+    assert_eq!(h.log().entries()[0].seq, 49);
 }
 
 #[test]
@@ -211,7 +212,85 @@ fn undo_and_redo_keep_the_log_bounded() {
         h.undo(&mut prj);
         h.redo(&mut prj);
     }
-    assert_eq!(h.log().len(), 400);
+    assert_eq!(h.log().len(), 402);
+}
+
+/// Undoes everything there is; the project is never at the state `saved` with another content.
+fn undo_all(h: &mut History, prj: &mut Project, saved: (u64, &Project)) {
+    while h.can_undo() {
+        h.undo(prj);
+        assert_eq!(h.state() == saved.0, prj.info == saved.1.info, "the state names what the project holds");
+    }
+}
+
+#[test]
+fn a_joined_step_at_the_limit_keeps_the_states_beside_the_steps() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    h.set_limit(3);
+    let mut saved = (0, Project::default());
+    for name in ["A", "B", "C", "D"] {
+        prj.info.name = name.into();
+        super::commit(&mut h, &prj);
+        if name == "B" {
+            saved = (h.state(), prj.clone());
+        }
+    }
+    prj.info.description = "follows D".into();
+    super::commit(&mut h, &prj);
+    h.join_last();
+    let end = h.state();
+    assert_eq!(h.undo_steps(), 3);
+    undo_all(&mut h, &mut prj, (saved.0, &saved.1));
+    assert_eq!(prj.info.name, "A");
+    while h.can_redo() {
+        h.redo(&mut prj);
+    }
+    assert_eq!((h.state(), prj.info.description.as_str()), (end, "follows D"));
+}
+
+#[test]
+fn a_full_history_without_steps_after_a_replacement_or_a_rebase_counts_none() {
+    for rebase in [false, true] {
+        let mut prj = Project::default();
+        let mut h = History::new(&prj);
+        h.set_limit(2);
+        for name in ["A", "B", "C"] {
+            prj.info.name = name.into();
+            super::commit(&mut h, &prj);
+        }
+        if rebase {
+            // The others' project has the name already: no step changes anything.
+            h.rebase(&mut prj, |p| {
+                let mut p = p.clone();
+                p.info.name = "Theirs".into();
+                p
+            });
+        } else {
+            h.replace(&prj, "replace_project");
+        }
+        assert_eq!((h.undo_steps(), h.can_undo()), (0, false), "rebase: {rebase}");
+        prj.info.description = "next".into();
+        super::commit(&mut h, &prj);
+        assert_eq!(h.undo_steps(), 1);
+    }
+}
+
+#[test]
+fn a_batch_taken_back_at_a_limit_of_one_leaves_the_step_before_it() {
+    let mut prj = Project::default();
+    let mut h = History::new(&prj);
+    h.set_limit(1);
+    prj.info.name = "A".into();
+    super::commit(&mut h, &prj);
+    let mark = h.batch_mark();
+    prj.info.name = "B".into();
+    super::commit(&mut h, &prj);
+    assert!(h.take_back_batch(&mut prj, mark));
+    assert_eq!((prj.info.name.as_str(), h.undo_steps()), ("A", 1));
+    h.undo(&mut prj);
+    assert_eq!(prj.info.name, Project::default().info.name);
+    assert!(!h.can_undo());
 }
 
 /// The snapshot history this one replaced, as the reference of the differential test.

@@ -9,10 +9,11 @@ use crate::view_cube::{Action, ViewCube};
 use openecraft_parts::vec3::{cross, dot, norm, quarter_turn, sub, view_from, Orbit};
 use openecraft_parts::{
     default_connection_points, distinct_values, parse_mesh, parse_photometry, parse_svg, natural_cmp, ConnectionPoint, Exit, FnKind, FunctionTemplate, Grouping,
-    Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, Photometry, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
+    CategoryOrder, Component, Cutout, LinkKind, Mesh3d, Model2d, MountingData, Part, PartFilter, PartLink, Photometry, PlacedCutout, Prim2d, RestrictedArea, Restriction, Shared, TopGroup, ENCLOSURE_FACES, MOUNTING_KEYS, PRODUCT_GROUPS,
 };
 use openecraft_parts::portal::{Attachment, Lifecycle};
 use openecraft_parts::{date_from_unix, productgroups};
+use openecraft_step::Missing;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A part dragged from a part list (parts management, data portal) to be dropped
@@ -61,18 +62,28 @@ impl FileKind for ModelKind {
     }
 }
 
-/// Reads a 3D model by file name extension.
-pub fn parse_model_3d(file: &str, bytes: &[u8]) -> Result<Mesh3d, String> {
+/// Reads a 3D model by file name extension, with the import settings of 3D data of the
+/// user (roadmap F27B.9) and what it lacks of the file.
+pub fn parse_model_3d(file: &str, bytes: &[u8]) -> Result<(Mesh3d, Missing), String> {
+    parse_model_3d_with(file, bytes, &openecraft_step::import_options())
+}
+
+/// Reads a 3D model by file name extension with `options`: STL and OBJ files, which name
+/// no unit, are read in the unit of the options.
+pub fn parse_model_3d_with(file: &str, bytes: &[u8], options: &openecraft_step::ImportOptions) -> Result<(Mesh3d, Missing), String> {
     let lower = file.to_lowercase();
     let ext = lower.rsplit('.').next().unwrap_or_default();
-    match ext {
-        "step" | "stp" => openecraft_step::parse_step(bytes),
-        "igs" | "iges" => openecraft_step::parse_iges(bytes),
-        "x_t" | "x_b" | "xmt_txt" | "xmt_bin" => openecraft_step::parse_parasolid(bytes),
-        "jt" => openecraft_jt::parse_jt(bytes),
-        "sc" => openecraft_step::parse_solidcraft(bytes),
-        _ => parse_mesh(file, bytes),
-    }
+    let mesh = match ext {
+        "step" | "stp" => return openecraft_step::parse_step_reported(bytes, &|_| false, options),
+        "igs" | "iges" => openecraft_step::parse_iges_with(bytes, options),
+        "x_t" | "x_b" | "xmt_txt" | "xmt_bin" => openecraft_step::parse_parasolid_with(bytes, options),
+        "jt" => openecraft_jt::parse_jt(bytes).map(|mesh| options.finish(mesh)),
+        "sc" => openecraft_step::parse_solidcraft_with(bytes, options),
+        "stl" => openecraft_parts::parse_stl_in(bytes, options.unit.mm() as f32).map(|mesh| options.finish(mesh)),
+        "obj" => openecraft_parts::parse_obj_in(&String::from_utf8_lossy(bytes), options.unit.mm() as f32).map(|mesh| options.finish(mesh)),
+        _ => parse_mesh(file, bytes).map(|mesh| options.finish(mesh)),
+    };
+    mesh.map(|mesh| (mesh, Missing::default()))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -189,40 +200,76 @@ fn filter_controls(ui: &mut egui::Ui, id: &str, parts: &[&Part], f: &mut PartFil
     });
 }
 
-/// Part tree, grouped as the filter says (product group, manufacturer or supplier).
-/// Returns the part number that was double clicked.
-pub fn part_tree(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, selected: &mut Option<String>) -> Option<String> {
-    part_tree_with(ui, id, parts, filter, selected, false)
+/// The levels of the part tree in the order shown: first level (top group, manufacturer
+/// or supplier), product group, subgroup ("" for none) and the parts below it.
+pub type PartGroups<'a> = Vec<(String, Vec<(String, Vec<(&'a str, Vec<&'a Part>)>)>)>;
+
+/// The parts that pass the filter grouped as it says, the categories of `order` first on
+/// every level (the category tree of the user), the others in their own order: top
+/// groups as [`TopGroup::ALL`], the rest by their shown name; the parts by number.
+pub fn part_groups<'a>(parts: &[&'a Part], filter: &PartFilter, order: &CategoryOrder) -> PartGroups<'a> {
+    let (no_group, no_manufacturer, no_supplier) = (tr("(no product group)"), tr("(no manufacturer)"), tr("(no supplier)"));
+    let or = |s: &str, empty: &str| if s.is_empty() { empty } else { s }.to_string();
+    type Subs<'a> = BTreeMap<(usize, &'a str), Vec<&'a Part>>;
+    type Groups<'a> = BTreeMap<(usize, String), Subs<'a>>;
+    let mut tree: BTreeMap<(usize, usize, String), Groups> = BTreeMap::new();
+    for p in parts.iter().copied().filter(|p| filter.matches(p)) {
+        // Sorted as shown: product groups in the user's language.
+        let raw_group = or(&p.group, no_group);
+        let group = crate::portal::group_text(&raw_group);
+        let (first, raw_first, sub) = match filter.grouping {
+            Grouping::ProductGroup => ((p.top_group as usize, tr(p.top_group.title()).to_string()), p.top_group.title(), p.subgroup.as_str()),
+            Grouping::Manufacturer => ((0, or(&p.manufacturer, no_manufacturer)), p.manufacturer.as_str(), ""),
+            Grouping::Supplier => ((0, or(&p.supplier, no_supplier)), p.supplier.as_str(), ""),
+        };
+        let first = (order.rank(&[raw_first, &first.1]), first.0, first.1);
+        let group_key = (order.rank(&[&raw_group, &group]), group);
+        let sub_key = (if sub.is_empty() { 0 } else { order.rank(&[sub, &crate::portal::group_text(sub)]) }, sub);
+        tree.entry(first).or_default().entry(group_key).or_default().entry(sub_key).or_default().push(p);
+    }
+    tree.into_iter()
+        .map(|((_, _, top), groups)| {
+            let groups = groups.into_iter().map(|((_, group), subs)| {
+                let subs = subs.into_iter().map(|((_, sub), mut list)| {
+                    list.sort_by(|a, b| natural_cmp(&a.number, &b.number));
+                    (sub, list)
+                });
+                (group, subs.collect())
+            });
+            (top, groups.collect())
+        })
+        .collect()
+}
+
+/// Part tree, grouped as the filter says (product group, manufacturer or supplier), the
+/// categories of `order` first. Returns the part number that was double clicked.
+pub fn part_tree(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, order: &CategoryOrder, selected: &mut Option<String>) -> Option<String> {
+    part_tree_with(ui, id, parts, filter, order, selected, false)
 }
 
 /// [`part_tree`] whose parts can be dragged out of it as [`PartDrag`] (`drag`).
-pub fn part_tree_with(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, selected: &mut Option<String>, drag: bool) -> Option<String> {
-    part_tree_checked(ui, id, parts, filter, selected, drag, None)
+pub fn part_tree_with(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, order: &CategoryOrder, selected: &mut Option<String>, drag: bool) -> Option<String> {
+    part_tree_checked(ui, id, parts, filter, order, selected, drag, None)
 }
 
 /// [`part_tree_with`] with a checkbox before every part, for acting on several parts
 /// at once (bulk delete); the checked part numbers collect in `checked`.
-pub fn part_tree_checked(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &PartFilter, selected: &mut Option<String>, drag: bool, mut checked: Option<&mut BTreeSet<String>>) -> Option<String> {
-    let (no_group, no_manufacturer, no_supplier) = (tr("(no product group)"), tr("(no manufacturer)"), tr("(no supplier)"));
-    let or = |s: &str, empty: &str| if s.is_empty() { empty } else { s }.to_string();
-    // First level: (sort key, title); product groups keep the top group order.
-    type Groups<'a> = BTreeMap<String, BTreeMap<&'a str, Vec<&'a Part>>>;
-    let mut tree: BTreeMap<(usize, String), Groups> = BTreeMap::new();
-    for p in parts.iter().filter(|p| filter.matches(p)) {
-        // Sorted as shown: product groups in the user's language.
-        let group = crate::portal::group_text(&or(&p.group, no_group));
-        let (first, sub) = match filter.grouping {
-            Grouping::ProductGroup => ((p.top_group as usize, tr(p.top_group.title()).to_string()), p.subgroup.as_str()),
-            Grouping::Manufacturer => ((0, or(&p.manufacturer, no_manufacturer)), ""),
-            Grouping::Supplier => ((0, or(&p.supplier, no_supplier)), ""),
-        };
-        tree.entry(first).or_default().entry(group).or_default().entry(sub).or_default().push(p);
-    }
+#[allow(clippy::too_many_arguments)]
+pub fn part_tree_checked(
+    ui: &mut egui::Ui,
+    id: &str,
+    parts: &[&Part],
+    filter: &PartFilter,
+    order: &CategoryOrder,
+    selected: &mut Option<String>,
+    drag: bool,
+    mut checked: Option<&mut BTreeSet<String>>,
+) -> Option<String> {
+    let tree = part_groups(parts, filter, order);
     let open = if filter.is_active() { Some(true) } else { None };
     let mut activated = None;
-    let mut leaf = |ui: &mut egui::Ui, list: &mut Vec<&Part>| {
-        list.sort_by(|a, b| natural_cmp(&a.number, &b.number));
-        for p in list.iter() {
+    let mut leaf = |ui: &mut egui::Ui, list: &[&Part]| {
+        for p in list {
             let is_sel = selected.as_deref() == Some(p.number.as_str());
             let r = ui.horizontal(|ui| {
                 if let Some(checked) = checked.as_deref_mut() {
@@ -250,16 +297,16 @@ pub fn part_tree_checked(ui: &mut egui::Ui, id: &str, parts: &[&Part], filter: &
         }
     };
     let grouping = filter.grouping.title();
-    for ((_, top), groups) in tree.iter_mut() {
+    for (top, groups) in &tree {
         let top = top.as_str();
         egui::CollapsingHeader::new(RichText::new(top).strong())
             .id_salt((id, grouping, top))
             .default_open(true)
             .open(open)
             .show(ui, |ui| {
-                for (group, subs) in groups.iter_mut() {
+                for (group, subs) in groups {
                     egui::CollapsingHeader::new(group.as_str()).id_salt((id, grouping, top, group.as_str())).open(open).show(ui, |ui| {
-                        for (sub, list) in subs.iter_mut() {
+                        for (sub, list) in subs {
                             if sub.is_empty() {
                                 leaf(ui, list);
                             } else {
@@ -385,7 +432,7 @@ fn restricted_table(ui: &mut egui::Ui, list: &mut Vec<RestrictedArea>) {
     header.show(ui, |ui| {
         ui.weak(tr("Areas of the enclosure kept free of devices (placing) or of cutouts and holes (cut-out); place and size in the coordinates of the face, as its items have them."));
         let mut remove = None;
-        egui::ScrollArea::vertical().id_salt("prestricted_rows").max_height(260.0).show(ui, |ui| {
+        egui::ScrollArea::both().id_salt("prestricted_rows").max_height(260.0).show(ui, |ui| {
             egui::Grid::new("prestricted_grid").num_columns(7).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
                 for h in [tr("Kind"), tr("Face"), "X", "Y", tr("Width"), tr("Height"), ""] {
                     ui.label(RichText::new(h).strong());
@@ -434,47 +481,49 @@ fn cutout_size(v: &mut f32) -> egui::DragValue<'_> {
 fn cutout_table(ui: &mut egui::Ui, id: &str, list: &mut Vec<PlacedCutout>) {
     let mut remove = None;
     if !list.is_empty() {
-        egui::Grid::new(id).num_columns(8).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
-            for h in [tr("Shape"), tr("Width / Ø"), tr("Height"), "X", "Y", tr("Angle"), tr("Corner radius"), ""] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.end_row();
-            for (i, c) in list.iter_mut().enumerate() {
-                let mut round = matches!(c.shape, Cutout::Round { .. });
-                let was = round;
-                egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(90.0).show_ui(ui, |ui| {
-                    ui.selectable_value(&mut round, true, tr("Round"));
-                    ui.selectable_value(&mut round, false, tr("Rectangular"));
-                });
-                if round != was {
-                    let [w, h] = c.size();
-                    c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
-                }
-                match &mut c.shape {
-                    Cutout::Round { d } => {
-                        ui.add(cutout_size(d));
-                        ui.label("");
-                    }
-                    Cutout::Rect { w, h } => {
-                        ui.add(cutout_size(w));
-                        ui.add(cutout_size(h));
-                    }
-                }
-                for v in &mut c.offset {
-                    ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                if round {
-                    ui.label("");
-                    ui.label("");
-                } else {
-                    ui.add(egui::DragValue::new(&mut c.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
-                    ui.add(egui::DragValue::new(&mut c.radius).speed(0.25).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    remove = Some(i);
+        egui::ScrollArea::horizontal().id_salt((id, "h")).auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new(id).num_columns(8).striped(true).spacing([6.0, 4.0]).show(ui, |ui| {
+                for h in [tr("Shape"), tr("Width / Ø"), tr("Height"), "X", "Y", tr("Angle"), tr("Corner radius"), ""] {
+                    ui.label(RichText::new(h).strong());
                 }
                 ui.end_row();
-            }
+                for (i, c) in list.iter_mut().enumerate() {
+                    let mut round = matches!(c.shape, Cutout::Round { .. });
+                    let was = round;
+                    egui::ComboBox::from_id_salt((id, "shape", i)).selected_text(if round { tr("Round") } else { tr("Rectangular") }).width(90.0).show_ui(ui, |ui| {
+                        ui.selectable_value(&mut round, true, tr("Round"));
+                        ui.selectable_value(&mut round, false, tr("Rectangular"));
+                    });
+                    if round != was {
+                        let [w, h] = c.size();
+                        c.shape = if round { Cutout::Round { d: w.min(h) } } else { Cutout::Rect { w, h } };
+                    }
+                    match &mut c.shape {
+                        Cutout::Round { d } => {
+                            ui.add(cutout_size(d));
+                            ui.label("");
+                        }
+                        Cutout::Rect { w, h } => {
+                            ui.add(cutout_size(w));
+                            ui.add(cutout_size(h));
+                        }
+                    }
+                    for v in &mut c.offset {
+                        ui.add(egui::DragValue::new(v).speed(0.5).range(-5000.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    if round {
+                        ui.label("");
+                        ui.label("");
+                    } else {
+                        ui.add(egui::DragValue::new(&mut c.angle).speed(1.0).range(-360.0..=360.0).clamp_existing_to_range(false).suffix("°"));
+                        ui.add(egui::DragValue::new(&mut c.radius).speed(0.25).range(0.0..=1000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        remove = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
         });
     }
     if let Some(i) = remove {
@@ -1019,37 +1068,39 @@ fn connections_tab(ui: &mut egui::Ui, part: &mut Part, selected: &mut Option<usi
     });
     if own {
         let mut remove = None;
-        egui::Grid::new("pcp").num_columns(10).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
-            ui.label("");
-            for h in [tr("Designation"), "X", "Y", "Z", tr("Wire leaves")] {
-                ui.label(RichText::new(h).strong());
-            }
-            ui.label(RichText::new(tr("Min. mm²")).strong()).on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
-            ui.label(RichText::new(tr("Max. mm²")).strong()).on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
-            ui.label(RichText::new(tr("Wires")).strong()).on_hover_text(tr("Most wires the clamp takes (0: not known)"));
-            ui.label("");
-            ui.end_row();
-            for (i, c) in part.connection_points.iter_mut().enumerate() {
-                if ui.radio(*selected == Some(i), "").on_hover_text(tr("Place by clicking into the view")).clicked() {
-                    *selected = Some(i);
+        egui::ScrollArea::horizontal().id_salt("pcp_h").auto_shrink([false, true]).show(ui, |ui| {
+            egui::Grid::new("pcp").num_columns(10).striped(true).spacing([8.0, 4.0]).show(ui, |ui| {
+                ui.label("");
+                for h in [tr("Designation"), "X", "Y", "Z", tr("Wire leaves")] {
+                    ui.label(RichText::new(h).strong());
                 }
-                ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(60.0).font(egui::TextStyle::Monospace));
-                for v in &mut c.pos {
-                    ui.add(egui::DragValue::new(v).speed(0.5).range(0.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
-                }
-                egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(110.0).show_ui(ui, |ui| {
-                    for e in Exit::ALL {
-                        ui.selectable_value(&mut c.exit, e, exit_title(e));
-                    }
-                });
-                ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
-                ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false));
-                if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
-                    remove = Some(i);
-                }
+                ui.label(RichText::new(tr("Min. mm²")).strong()).on_hover_text(tr("Smallest conductor the clamp takes (0: not known)"));
+                ui.label(RichText::new(tr("Max. mm²")).strong()).on_hover_text(tr("Largest conductor the clamp takes (0: not known)"));
+                ui.label(RichText::new(tr("Wires")).strong()).on_hover_text(tr("Most wires the clamp takes (0: not known)"));
+                ui.label("");
                 ui.end_row();
-            }
+                for (i, c) in part.connection_points.iter_mut().enumerate() {
+                    if ui.radio(*selected == Some(i), "").on_hover_text(tr("Place by clicking into the view")).clicked() {
+                        *selected = Some(i);
+                    }
+                    ui.add(egui::TextEdit::singleline(&mut c.pin).desired_width(60.0).font(egui::TextStyle::Monospace));
+                    for v in &mut c.pos {
+                        ui.add(egui::DragValue::new(v).speed(0.5).range(0.0..=5000.0).clamp_existing_to_range(false).suffix(" mm"));
+                    }
+                    egui::ComboBox::from_id_salt(("cpx", i)).selected_text(exit_title(c.exit)).width(110.0).show_ui(ui, |ui| {
+                        for e in Exit::ALL {
+                            ui.selectable_value(&mut c.exit, e, exit_title(e));
+                        }
+                    });
+                    ui.add(egui::DragValue::new(&mut c.min_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
+                    ui.add(egui::DragValue::new(&mut c.max_cross_section).speed(0.05).range(0.0..=1000.0).clamp_existing_to_range(false).max_decimals(2));
+                    ui.add(egui::DragValue::new(&mut c.max_wires).range(0..=99).clamp_existing_to_range(false));
+                    if icons::button(ui, Icon::Delete, tr("Remove")).clicked() {
+                        remove = Some(i);
+                    }
+                    ui.end_row();
+                }
+            });
         });
         if let Some(i) = remove {
             part.connection_points.remove(i);
@@ -1250,8 +1301,8 @@ pub fn apply_model(part: &mut Part, kind: ModelKind, name: &str, bytes: &[u8]) -
 /// a light distribution.
 pub enum Model {
     Front2d(Model2d),
-    Mesh3d(Mesh3d),
-    MountingPlate(Mesh3d),
+    Mesh3d(Mesh3d, Missing),
+    MountingPlate(Mesh3d, Missing),
     Photometry(Photometry),
 }
 
@@ -1260,9 +1311,23 @@ pub enum Model {
 pub fn read_model(kind: ModelKind, name: &str, bytes: &[u8]) -> Result<Model, String> {
     match kind {
         ModelKind::Front2d => Ok(Model::Front2d(parse_svg(&String::from_utf8_lossy(bytes))?)),
-        ModelKind::Mesh3d => Ok(Model::Mesh3d(parse_model_3d(short_name(name), bytes)?)),
-        ModelKind::MountingPlate => Ok(Model::MountingPlate(parse_model_3d(short_name(name), bytes)?)),
+        ModelKind::Mesh3d => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::Mesh3d(mesh, missing)),
+        ModelKind::MountingPlate => parse_model_3d(short_name(name), bytes).map(|(mesh, missing)| Model::MountingPlate(mesh, missing)),
         ModelKind::Photometry => Ok(Model::Photometry(parse_photometry(short_name(name), bytes)?)),
+    }
+}
+
+/// The number of faces a model lacks and the types of their entities, some of them if many.
+fn left_out(missing: &Missing) -> Option<String> {
+    const SHOWN: usize = 5;
+    let mut types: Vec<&str> = missing.types.iter().map(String::as_str).take(SHOWN).collect();
+    if missing.types.len() > SHOWN {
+        types.push("…");
+    }
+    match missing.faces {
+        0 => None,
+        n if types.is_empty() => Some(n.to_string()),
+        n => Some(format!("{n} ({})", types.join(", "))),
     }
 }
 
@@ -1270,13 +1335,17 @@ pub fn read_model(kind: ModelKind, name: &str, bytes: &[u8]) -> Result<Model, St
 pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
     let file = short_name(name);
     let number = &part.number;
-    match model {
+    let left_out = match &model {
+        Model::Mesh3d(_, missing) | Model::MountingPlate(_, missing) => left_out(missing),
+        _ => None,
+    };
+    let msg = match model {
         Model::Front2d(m) => {
             let msg = tr_fmt!("{}: 2D front view with {} elements assigned to {}", file, m.prims.len(), number);
             part.model_2d = Some(m.into());
             msg
         }
-        Model::Mesh3d(m) => {
+        Model::Mesh3d(m, _) => {
             let s = m.size();
             let msg = tr_fmt!("{}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}", file, m.triangles.len(), format!("{:.1}", s[0]), format!("{:.1}", s[1]), format!("{:.1}", s[2]), number);
             // Parts without mounting data take the model size.
@@ -1288,7 +1357,7 @@ pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
             part.model_3d = Some(m.into());
             msg
         }
-        Model::MountingPlate(m) => {
+        Model::MountingPlate(m, _) => {
             let (s, number) = (m.size(), part.number.clone());
             match openecraft_parts::set_mounting_plate(part, s) {
                 Some([w, h]) => tr_fmt!("{}: mounting plate of {} × {} mm for {}", file, w, h, number),
@@ -1300,6 +1369,10 @@ pub fn assign_model(part: &mut Part, name: &str, model: Model) -> String {
             part.photometry = Some(p.into());
             msg
         }
+    };
+    match left_out {
+        Some(faces) => tr_fmt!("{} – unreadable faces left out: {}", msg, faces),
+        None => msg,
     }
 }
 

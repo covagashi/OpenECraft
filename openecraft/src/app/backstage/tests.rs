@@ -7,7 +7,7 @@ fn start_draws_and_opening_the_chosen_example_replaces_the_project() {
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
     app.recent = vec![crate::recent::Recent { path: "C:/projects/plant.oecp".into(), date: "2026-12-08".into(), pinned: true }];
     ctx.run_ui(egui::RawInput::default(), |ui| app.start_page(ui)).textures_delta.clear();
-    // The example links of File › Start set the chosen example, then run the command.
+    // The example links of the welcome page set the chosen example, then run the command.
     let key = sample::EXAMPLES[0].key;
     app.pending_example = Some(key);
     app.run(&ctx, Cmd::OpenExample);
@@ -51,7 +51,7 @@ fn an_export_profile_runs_its_export_with_its_settings_and_is_listed_under_expor
 fn the_backstage_is_worked_by_access_characters_and_arrow_keys() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.backstage = Some(Page::Start);
+    app.backstage = Some(Page::Info);
     let key = |key: Key, modifiers: egui::Modifiers| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers };
     let press = |app: &mut App, events: Vec<egui::Event>| {
         let raw = egui::RawInput { events, ..Default::default() };
@@ -73,10 +73,10 @@ fn the_backstage_is_worked_by_access_characters_and_arrow_keys() {
     press(&mut app, vec![key(Key::ArrowUp, egui::Modifiers::NONE)]);
     let at = app.backstage_cursor.unwrap();
     assert!(at < entries.iter().position(|e| *e == Entry::Page(Page::Help)).unwrap());
-    // Back to a page: Down until one is highlighted.
-    app.backstage_cursor = Some(0);
-    press(&mut app, vec![key(Key::ArrowDown, egui::Modifiers::NONE)]);
-    assert_eq!(app.backstage_cursor, Some(1));
+    // Back to a page: Up until one is highlighted.
+    app.backstage_cursor = Some(1);
+    press(&mut app, vec![key(Key::ArrowUp, egui::Modifiers::NONE)]);
+    assert_eq!(app.backstage_cursor, Some(0));
     press(&mut app, vec![key(Key::Enter, egui::Modifiers::NONE)]);
     assert_eq!(app.backstage, Some(Page::New));
     // Drawn with the characters.
@@ -87,7 +87,7 @@ fn the_backstage_is_worked_by_access_characters_and_arrow_keys() {
 fn the_backstage_leaves_its_keys_to_a_dialog_in_front_and_to_disabled_entries() {
     let ctx = egui::Context::default();
     let mut app = App::new(&eframe::CreationContext::_new_kittest(ctx.clone()));
-    app.backstage = Some(Page::Start);
+    app.backstage = Some(Page::New);
     let entries = crate::ribbon::backstage_entries();
     let keys = crate::ribbon::backstage_keys();
     let key_of = |e: Entry| Key::from_name(&keys[entries.iter().position(|x| *x == e).unwrap()].to_string()).unwrap();
@@ -108,13 +108,13 @@ fn the_backstage_leaves_its_keys_to_a_dialog_in_front_and_to_disabled_entries() 
     app.dialogs.top = Some(dialog::dialog_id("settings"));
     assert_eq!(press(&mut app, vec![event(key_of(Entry::Page(Page::Open)))]), 1, "the key stays in the queue");
     press(&mut app, vec![event(Key::ArrowDown), event(Key::Enter)]);
-    assert_eq!(app.backstage, Some(Page::Start));
+    assert_eq!(app.backstage, Some(Page::New));
     assert_eq!(app.backstage_cursor, None);
     app.dialogs.top = None;
     // A disabled entry (Print needs a project; none is open) leaves its key alone.
     app.closed = true;
     assert_eq!(press(&mut app, vec![event(key_of(Entry::Page(Page::Print)))]), 1);
-    assert_eq!(app.backstage, Some(Page::Start));
+    assert_eq!(app.backstage, Some(Page::New));
     // An Alt access key takes the text it types on macOS too.
     let alt = egui::Event::Key { key: key_of(Entry::Page(Page::Open)), physical_key: None, pressed: true, repeat: false, modifiers: egui::Modifiers::ALT };
     assert_eq!(press(&mut app, vec![alt, egui::Event::Text("o".into())]), 0);

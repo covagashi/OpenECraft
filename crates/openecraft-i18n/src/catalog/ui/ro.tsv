@@ -231,6 +231,7 @@ up to {} mm²	până la {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elemente
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elemente, din macroul EPLAN al articolului
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} triunghiuri
+{} – unreadable faces left out: {}	{} – fețe ilizibile omise: {}
 {}, {} wires per connection point	{}, {} conductoare pe punct de conexiune
 {}: 2D front view with {} elements assigned to {}	{}: vedere frontală 2D cu {} elemente atribuită lui {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: model 3D cu {} triunghiuri ({} × {} × {} mm) atribuit lui {}

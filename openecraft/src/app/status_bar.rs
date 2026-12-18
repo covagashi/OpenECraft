@@ -201,22 +201,24 @@ impl App {
                     ui.add(egui::Spinner::new().size(12.0));
                     ui.separator();
                 }
-                // The project check applies in every workspace.
-                let n = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();
-                let w = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Warning && !i.accepted).count();
-                let c = crate::style::colors(self.dark);
-                // After a cancelled check the counts are of an earlier state, or of fewer messages.
-                let outdated = self.session.issues_outdated();
-                let (text, color) = if outdated { (format!("{} ?", super::errors_warnings(n, w)), ui.visuals().weak_text_color()) } else { (super::errors_warnings(n, w), if n > 0 { c.error } else if w > 0 { c.warning } else { ui.visuals().weak_text_color() }) };
-                let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false));
-                let why = if outdated { tr("Results of an earlier state: the project changed since it was last checked") } else { tr("Results of the project check") };
-                if r.on_hover_text(why).clicked() {
-                    self.show_tab(LeftTab::Check);
+                // The project check applies in every workspace, while a project is open.
+                if !self.closed {
+                    let n = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Error && !i.accepted).count();
+                    let w = self.session.analysis.issues.iter().filter(|i| i.severity == Severity::Warning && !i.accepted).count();
+                    let c = crate::style::colors(self.dark);
+                    // After a cancelled check the counts are of an earlier state, or of fewer messages.
+                    let outdated = self.session.issues_outdated();
+                    let (text, color) = if outdated { (format!("{} ?", super::errors_warnings(n, w)), ui.visuals().weak_text_color()) } else { (super::errors_warnings(n, w), if n > 0 { c.error } else if w > 0 { c.warning } else { ui.visuals().weak_text_color() }) };
+                    let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false));
+                    let why = if outdated { tr("Results of an earlier state: the project changed since it was last checked") } else { tr("Results of the project check") };
+                    if r.on_hover_text(why).clicked() {
+                        self.show_tab(LeftTab::Check);
+                    }
+                    if outdated && ui.add(egui::Button::new(RichText::new(tr("Check again")).small()).frame(false)).on_hover_text(tr("Check the project as it is now")).clicked() {
+                        self.session.plugins_changed();
+                    }
+                    ui.separator();
                 }
-                if outdated && ui.add(egui::Button::new(RichText::new(tr("Check again")).small()).frame(false)).on_hover_text(tr("Check the project as it is now")).clicked() {
-                    self.session.plugins_changed();
-                }
-                ui.separator();
                 if on_page {
                     // Work area: the navigators show its pages and devices.
                     let areas: Vec<String> = self.session.prj.structures.work_areas.iter().map(|w| w.name.clone()).collect();
@@ -278,6 +280,9 @@ impl App {
         let mut text = format!("{}{}", origin.label(), if self.session.dirty() { " *" } else { "" });
         if let Some(state) = state {
             text = format!("{text} – {}", state.label());
+        } else if self.session.awaiting_disk() {
+            // Written, not yet confirmed by the browser's file system.
+            text = format!("{text} – {}", tr("Saving…"));
         }
         let r = ui.add(egui::Button::new(RichText::new(text).color(color)).frame(false)).on_hover_text(tip);
         if let Some(icon) = icon {

@@ -52,6 +52,18 @@ impl App {
             .collect();
         let mut out = bug_report::environment(ctx, "OpenECraft", env!("CARGO_PKG_VERSION"));
         out.push_str(&details(&facts, &shell, &plugins, &messages));
+        let a = &self.assistant;
+        let provider = a.settings.provider();
+        let assistant = AssistantFacts {
+            provider: provider.map(|p| format!("{:?}", p.kind)),
+            program: provider.and_then(|p| a.versions.get(&p.id)).map(|v| v.clone().unwrap_or_else(|e| format!("not found: {e}"))),
+            mode: format!("{:?}", a.agent.mode),
+            changes_without_asking: a.settings.approvals.everything,
+            endpoint: a.settings.endpoint,
+            endpoint_trusted: a.settings.endpoint_trusted,
+            last_error: a.agent.last_error().map(str::to_string),
+        };
+        out.push_str(&assistant_details(&assistant));
         out
     }
 

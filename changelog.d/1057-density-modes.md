@@ -1,0 +1,1 @@
+- **Density:** Settings › Appearance chooses how much room rows and buttons get: compact (the desktop as before), comfortable or touch. Touch is the tablet mode; the Tablet mode button switches between it and compact, and a tablet mode chosen before stays on as touch.

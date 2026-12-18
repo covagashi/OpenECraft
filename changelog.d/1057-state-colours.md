@@ -1,0 +1,1 @@
+- **State colours readable in both designs:** the states of the review, request, revision, compare, import, integration, process, single-line, preplanning, field and parts manager panes take their colours from the shared design (new colours for work in progress, changes and neutral states), so they keep enough contrast in the light design too.

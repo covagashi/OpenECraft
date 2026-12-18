@@ -51,7 +51,7 @@ fn reads_the_comments_of_the_pages_in_millimetres() {
 fn imports_comments_replies_and_shapes_once() {
     let mut prj = demo_project();
     let bytes = pdf(&commented());
-    let res = import(&mut prj, &bytes, "me", "2026-10-25").unwrap();
+    let res = import(&mut prj, &bytes, "me", &[], "2026-10-25").unwrap();
     assert_eq!(res, Imported { comments: 4, replies: 1, markups: 2, skipped: 0, outside: 0 });
     let page = prj.pages[0].id;
     let c: Vec<_> = prj.review.live_comments().filter(|c| c.page == page).collect();
@@ -62,15 +62,60 @@ fn imports_comments_replies_and_shapes_once() {
     let hl = c.iter().find(|c| c.text == "Highlight").unwrap();
     assert_eq!((hl.author.as_str(), hl.date.as_str()), ("me", "2026-10-25"), "defaults where the PDF has none");
     assert_eq!(prj.review.live_markups().count(), 2);
-    let again = import(&mut prj, &bytes, "me", "2026-10-25").unwrap();
+    let again = import(&mut prj, &bytes, "me", &[], "2026-10-25").unwrap();
     assert_eq!(again, Imported { comments: 0, replies: 0, markups: 0, skipped: 4, outside: 0 });
+}
+
+/// [`commented`] with a reply without an author besides the highlight without one.
+fn authorless() -> Vec<(u32, String)> {
+    let mut objs = commented();
+    objs[2].1 = objs[2].1.replace("16 0 R]", "16 0 R 17 0 R]");
+    objs.push((17, "<< /Type /Annot /Subtype /Text /Rect [72 523.28 92 543.28] /Contents (Done) /IRT 10 0 R >>".into()));
+    objs
+}
+
+#[test]
+fn comments_and_replies_without_an_author_are_found_again_under_another_default_name() {
+    let mut prj = demo_project();
+    prj.info.creator = "Creator".into();
+    let bytes = pdf(&authorless());
+    let first = import(&mut prj, &bytes, "Creator", &[], "2026-10-25").unwrap();
+    assert_eq!((first.comments, first.replies), (4, 2));
+    // The override identity set since: the name of the first import (the creator) is a default name still.
+    let again = import(&mut prj, &bytes, "J. Doe", &[], "2026-10-26").unwrap();
+    assert_eq!(again, Imported { comments: 0, replies: 0, markups: 0, skipped: 4, outside: 0 });
+    // The account name of the first import, given among the other default names.
+    let mut prj = demo_project();
+    import(&mut prj, &bytes, "jdoe", &[], "2026-10-25").unwrap();
+    let again = import(&mut prj, &bytes, "J. Doe", &["J. Doe".to_string(), "jdoe".to_string()], "2026-10-26").unwrap();
+    assert_eq!(again.skipped, 4);
+}
+
+#[test]
+fn a_comment_or_reply_of_another_user_with_the_same_text_is_no_earlier_import() {
+    let mut prj = demo_project();
+    let bytes = pdf(&authorless());
+    import(&mut prj, &bytes, "jdoe", &[], "2026-10-25").unwrap();
+    // Bob wrote the same texts in the editor: the highlight at that place and the reply.
+    for c in &mut prj.review.comments {
+        if c.text == "Highlight" {
+            c.author = "Bob".into();
+        }
+        for r in &mut c.replies {
+            if r.text == "Done" {
+                r.author = "Bob".into();
+            }
+        }
+    }
+    let again = import(&mut prj, &bytes, "jdoe", &[], "2026-10-26").unwrap();
+    assert_eq!((again.comments, again.replies, again.skipped), (1, 1, 3), "{again:?}");
 }
 
 #[test]
 fn comments_on_pages_the_project_does_not_have_are_counted() {
     let mut prj = demo_project();
     prj.pages.clear();
-    let res = import(&mut prj, &pdf(&commented()), "me", "2026-10-25").unwrap();
+    let res = import(&mut prj, &pdf(&commented()), "me", &[], "2026-10-25").unwrap();
     assert_eq!(res.outside, 4);
     assert_eq!(res.comments, 0);
 }
@@ -142,7 +187,7 @@ fn coordinates_that_are_no_finite_number_are_not_read() {
     let mut objs = commented();
     objs[8] = (14, "<< /Type /Annot /Subtype /Line /Rect [-nan +inf 100 100] /L [-nan 0 +infinity 566.93] /T (Anna) >>".into());
     let mut prj = demo_project();
-    import(&mut prj, &pdf(&objs), "me", "2026-10-25").unwrap();
+    import(&mut prj, &pdf(&objs), "me", &[], "2026-10-25").unwrap();
     let finite = |p: openecraft_core::geom::P| p.x.is_finite() && p.y.is_finite();
     assert!(prj.review.markups.iter().all(|m| finite(m.a) && finite(m.b)));
     assert!(prj.review.comments.iter().all(|c| finite(c.pos)));

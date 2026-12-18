@@ -231,6 +231,7 @@ up to {} mm²	en fazla {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} öğe
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} öğe, parçanın EPLAN makrosundan
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} üçgen
+{} – unreadable faces left out: {}	{} – okunamayan yüzeyler atlandı: {}
 {}, {} wires per connection point	{}, bağlantı noktası başına {} tel
 {}: 2D front view with {} elements assigned to {}	{}: {} öğeli 2D ön görünüm {} öğesine atandı
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: {} üçgenli 3D model ({} × {} × {} mm) {} öğesine atandı

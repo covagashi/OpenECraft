@@ -1,7 +1,8 @@
 //! Grips of a selected item, dragged to change its size or shape: the corners and
 //! edge middles of rectangles, ellipses, structure boxes and device boxes, the corners
 //! of images (their aspect ratio is kept), the ends and corner points of lines,
-//! polylines, polygons and dimensions, the radius of circles and the ends of arcs and sectors.
+//! polylines, polygons, regions and dimensions, the points a spline runs through, the
+//! radius of circles and the ends of arcs and sectors.
 //! Shapes, images and texts are also turned to any angle about their middle.
 
 use crate::device_boxes;
@@ -21,7 +22,7 @@ pub enum Grip {
     /// 0 (middle) or 1 (right, bottom).
     Frame(i8, i8),
     /// End or corner point: 0 = `a`, 1 = `b` of lines and dimensions, the start of an
-    /// arc or a sector (1), corner `i` of polylines and polygons.
+    /// arc or a sector (1), corner `i` of polylines and polygons, point `i` of splines.
     Point(usize),
     /// A point on a circle (right, bottom, left, top): its radius.
     Radius(u8),
@@ -39,6 +40,8 @@ enum Item {
     /// Its rectangle before the angle, and the angle.
     Image(R, f32),
     StructureBox(R),
+    /// The corners of its outline.
+    Region(Vec<P>),
     DeviceBox(R),
     Dimension(P, P),
 }
@@ -60,6 +63,9 @@ fn item(prj: &Project, page: &Page, id: u64) -> Option<Item> {
     }
     if let Some(b) = page.structure_boxes.iter().find(|b| b.id == id) {
         return Some(Item::StructureBox(R::from_points(b.a, b.b)));
+    }
+    if let Some(r) = page.regions.iter().find(|r| r.id == id) {
+        return Some(Item::Region(r.polygon.clone()));
     }
     if let Some(d) = page.graphics().dimensions().iter().find(|d| d.id == id) {
         return Some(Item::Dimension(d.a, d.b));
@@ -122,6 +128,8 @@ fn shape_grips(s: &Shape) -> Vec<(Grip, P)> {
             vec![(Grip::Point(1), s.b), (Grip::ArcEnd, polar(s.a, r, angle(s.a, s.b) + s.sweep))]
         }
         ShapeKind::Polyline | ShapeKind::Polygon => s.pts.iter().enumerate().map(|(i, q)| (Grip::Point(i), *q)).collect(),
+        // A kind of a later version: its points mean what that version says.
+        ShapeKind::Other(_) => Vec::new(),
     }
 }
 
@@ -133,6 +141,7 @@ pub fn grips(prj: &Project, page_i: usize, id: u64) -> Vec<(Grip, P)> {
         Some(Item::Image(r, angle)) => turned(frame(r, false), r, angle),
         Some(Item::StructureBox(r) | Item::DeviceBox(r)) => frame(r, true),
         Some(Item::Dimension(a, b)) => vec![(Grip::Point(0), a), (Grip::Point(1), b)],
+        Some(Item::Region(poly)) => poly.into_iter().enumerate().map(|(i, q)| (Grip::Point(i), q)).collect(),
         None => Vec::new(),
     }
 }
@@ -274,6 +283,17 @@ pub fn drag(prj: &mut Project, page_i: usize, g: &Grab, to: P) -> Result<(), Str
             let r = reframe(*r, (x, y), to, MIN_SIZE);
             if let Some(b) = prj.pages[page_i].structure_boxes.iter_mut().find(|b| b.id == g.id) {
                 (b.a, b.b) = (r.min, r.max);
+            }
+        }
+        (Item::Region(poly), Grip::Point(i)) if i < poly.len() => {
+            // A corner that would make the outline cross itself or lose its area stays where it
+            // was last valid: the region keeps an outline its devices can lie in.
+            let mut next = poly.clone();
+            next[i] = to;
+            if region::check_polygon(&next).is_ok() {
+                if let Some(r) = prj.pages[page_i].regions.iter_mut().find(|r| r.id == g.id) {
+                    r.polygon = next;
+                }
             }
         }
         (Item::DeviceBox(r), Grip::Frame(x, y)) => {

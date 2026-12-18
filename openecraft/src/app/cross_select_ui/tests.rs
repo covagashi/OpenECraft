@@ -304,13 +304,120 @@ fn the_selected_device_is_highlighted_on_every_page() {
     app.cross_select_frame();
     app.enter_page_view(Pane::Page, false);
     assert!(app.editor.linked.is_empty());
-    // Switched off: the selected device alone.
+    // Switched off: the selected function alone.
     app.goto_items(page, vec![sym]);
     app.cross_select_frame();
     app.run(&ctx, Cmd::HighlightDevice);
     assert_eq!(app.cmd_checked(Cmd::HighlightDevice), Some(false));
     app.enter_page_view(Pane::Page, false);
-    assert!(app.editor.linked.is_empty());
+    assert_eq!(app.editor.linked, BTreeSet::from([sym]));
+}
+
+/// The main function of -K1 drawn once more in single-line on a new page: its page and
+/// symbol, the page and the symbol of the placement, its item.
+fn drawn_twice(app: &mut App) -> (usize, u64, usize, u64, (usize, u64)) {
+    let l = app.session.analysis.index.devices["-K1"].mains[0];
+    let (other, placed) = {
+        let prj = &mut *app.session.prj.test_edit();
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page::new(id, "SL", "", openecraft_core::model::PageKind::Schematic));
+        let other = prj.pages.len() - 1;
+        (other, openecraft_core::placement_ops::place(prj, l.sym_id, other, "sl_contactor", openecraft_core::geom::p(60.0, 60.0), 0, false).unwrap().id)
+    };
+    commit(app);
+    let (ei, it) = panel::locate(&app.session.prj, "-K1").unwrap();
+    let item = (ei, it.id);
+    (l.page, l.sym_id, other, placed, item)
+}
+
+#[test]
+fn a_function_drawn_twice_is_marked_in_every_view() {
+    let (mut app, ctx) = app();
+    let (page, sym, other, placed, item) = drawn_twice(&mut app);
+    assert!(!app.shell.cross_select);
+    app.goto_page(page, 0);
+    app.editor.selection = [sym].into_iter().collect();
+    for highlight in [true, false] {
+        app.shell.highlight_device = highlight;
+        app.cross_select_frame();
+        app.probe_repaint(&ctx);
+        app.enter_page_view(Pane::Page, false);
+        assert_eq!(app.editor.linked, if highlight { symbols_of(&app, page, "-K1") } else { BTreeSet::from([sym]) });
+        assert_eq!(app.panel_ui.linked, BTreeSet::from([item.1]));
+        assert!(app.panel_ui.pick().is_empty(), "marked, not selected");
+        // A second page pane with the single-line page.
+        app.session.page = other;
+        assert_eq!(app.probed_on_page(), BTreeSet::from([placed]));
+        app.session.page = page;
+    }
+}
+
+#[test]
+fn show_in_schematic_selects_the_function_drawn_twice_without_the_contacts() {
+    let (mut app, ctx) = app();
+    let (page, sym, other, placed, item) = drawn_twice(&mut app);
+    let contacts = (0..app.session.prj.pages.len()).find(|i| ![page, other].contains(i) && !symbols_of(&app, *i, "-K1").is_empty()).expect("a page with contacts alone");
+    for (shown, want) in [(page, BTreeSet::from([sym])), (other, BTreeSet::from([placed])), (contacts, symbols_of(&app, contacts, "-K1"))] {
+        app.session.page = shown;
+        app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick { items: vec![item], ..Default::default() });
+        app.run(&ctx, Cmd::ShowInSchematic);
+        assert_eq!((app.session.page, app.editor.selection.iter().copied().collect()), (shown, want));
+    }
+}
+
+#[test]
+fn the_selection_the_cross_select_mode_takes_over_keeps_the_probed_function() {
+    let (mut app, ctx) = app();
+    let sym = app.session.analysis.index.devices["-K1"].mains[0].sym_id;
+    let item = panel::locate(&app.session.prj, "-K1").map(|(ei, it)| (ei, it.id)).unwrap();
+    let contact = app.session.prj.pages.iter().enumerate().find_map(|(pi, p)| p.symbols.iter().find(|s| s.tag == "-K1" && s.id != sym).map(|s| (pi, s.id))).expect("a contact");
+    app.run(&ctx, Cmd::CrossSelect);
+    // A contact selected on the page: the layout selects the device, the probe stays the contact.
+    app.session.page = contact.0;
+    app.editor.selection = [contact.1].into_iter().collect();
+    app.cross_select_frame();
+    app.cross_select_frame();
+    assert_eq!(app.panel_ui.pick().items, vec![item]);
+    assert_eq!(app.session.probe.function, Some(contact.1));
+    // The device picked in the layout: the page selects its symbols, the probe stays the main function.
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick::default());
+    app.cross_select_frame();
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick { items: vec![item], ..Default::default() });
+    app.cross_select_frame();
+    app.cross_select_frame();
+    assert!(!app.editor.selection.is_empty());
+    assert_eq!(app.session.probe.function, Some(sym));
+}
+
+#[test]
+fn the_device_tree_follows_the_layout() {
+    let (mut app, _ctx) = app();
+    let (_, _, item) = placed_main(&app);
+    assert_eq!(app.tree_tag(), None);
+    // A frame before: the first one takes no layout selection.
+    app.cross_select_frame();
+    app.panel_ui.cross_select(&app.session.prj, &app.session.analysis, &LayoutPick { items: vec![item], ..Default::default() });
+    app.cross_select_frame();
+    assert_eq!(app.tree_tag(), app.session.prj.layout.enclosures[item.0].item(item.1).map(|i| i.tag.clone()));
+}
+
+#[test]
+fn a_terminal_deleted_completely_at_its_placement_has_no_heir() {
+    let (mut app, _ctx) = app();
+    let terminal = app.session.prj.pages.iter().flat_map(|p| &p.symbols).find(|s| s.tag == "-X1" && s.sym == "term").unwrap().id;
+    let (page, id, placed) = {
+        let prj = &mut *app.session.prj.test_edit();
+        let id = prj.new_id();
+        prj.pages.push(openecraft_core::model::Page::new(id, "OV", "", openecraft_core::model::PageKind::Overview));
+        let page = prj.pages.len() - 1;
+        (page, id, openecraft_core::placement_ops::place(prj, terminal, page, "term", openecraft_core::geom::p(60.0, 60.0), 0, false).unwrap().id)
+    };
+    commit(&mut app);
+    let strip = |app: &App| app.session.prj.pages.iter().flat_map(|p| &p.symbols).filter(|s| s.tag == "-X1").count();
+    let (before, rev, n) = (project(&app), app.session.history.rev, strip(&app));
+    delete_step(&mut app.session, Step::Page { page, id, selected: vec![placed], items: [placed].into_iter().collect(), editable: true }).unwrap();
+    assert_eq!(strip(&app), n - 2);
+    exact_step(&mut app, &before, rev, "delete_page_items_completely");
 }
 
 fn project(app: &App) -> openecraft_core::model::Project {

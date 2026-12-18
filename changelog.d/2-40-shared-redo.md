@@ -1,0 +1,1 @@
+- **Redo and "undo the rest" in shared sessions:** redo of a step is refused with a notice when another user changed one of its objects or properties after the undo; "undo the rest" takes back the part of a refused step that no one else changed since (roadmap 2.40).

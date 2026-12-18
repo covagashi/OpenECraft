@@ -130,7 +130,7 @@ fn gather(prj: &Project, nl: &Netlist) -> Vec<Feed> {
     let mains = mains(prj, nl);
     let turned = fed_at_even(prj, nl);
     let mut out: Vec<Feed> = Vec::new();
-    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| p.kind == PageKind::Schematic) {
+    for (pi, pg) in prj.pages.iter().enumerate().filter(|(_, p)| prj.analysed(p)) {
         for (si, s) in pg.symbols.iter().enumerate() {
             if !is_protective(&s.sym) || s.tag.is_empty() {
                 continue;
@@ -158,7 +158,7 @@ fn gather(prj: &Project, nl: &Netlist) -> Vec<Feed> {
 /// the schematic pages ([`on_line_side`]).
 fn sides(prj: &Project, nl: &Netlist, tag: &str, turned: &BTreeSet<u64>) -> (BTreeSet<usize>, BTreeSet<usize>) {
     let (mut line, mut load) = (BTreeSet::new(), BTreeSet::new());
-    for s in prj.pages.iter().filter(|p| p.kind == PageKind::Schematic).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
+    for s in prj.pages.iter().filter(|p| prj.analysed(p)).flat_map(|p| p.symbols.iter()).filter(|s| s.tag == tag) {
         for i in 0..s.pins.len() {
             let (Some(line_side), Some(&n)) = (on_line_side(s, i, turned), nl.pin_net.get(&(s.id, i))) else { continue };
             if line_side { line.insert(n) } else { load.insert(n) };
@@ -177,7 +177,7 @@ fn link(prj: &Project, nl: &Netlist, feeds: &mut [Feed]) {
     let mut tags: Vec<String> = prj
         .pages
         .iter()
-        .filter(|p| p.kind == PageKind::Schematic)
+        .filter(|p| prj.analysed(p))
         .flat_map(|p| p.symbols.iter())
         .filter(|s| residual_release(&s.sym) && !s.tag.is_empty())
         .map(|s| s.tag.clone())

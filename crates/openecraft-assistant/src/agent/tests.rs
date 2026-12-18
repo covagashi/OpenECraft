@@ -197,6 +197,22 @@ fn a_program_turn_fills_the_chat_and_keeps_its_session() {
 }
 
 #[test]
+fn the_last_error_of_a_chat_is_the_notice_or_the_last_failed_tool() {
+    let mut agent = Agent::new(Mode::Agent);
+    assert_eq!(agent.last_error(), None);
+    agent.ask(None, "Place a breaker".into());
+    agent.program_request(Kind::Codex, "Rules.").unwrap();
+    agent.program_line(r#"{"type":"item.completed","item":{"id":"i1","type":"mcp_tool_call","tool":"list_pages","status":"completed","result":{"content":[{"type":"text","text":"1 page"}]}}}"#);
+    agent.program_line(r#"{"type":"item.completed","item":{"id":"i2","type":"mcp_tool_call","tool":"place_symbol","status":"failed","error":{"message":"MCP tool call requires approval, but approval policy is never"}}}"#);
+    agent.program_line(r#"{"type":"item.completed","item":{"id":"i3","type":"mcp_tool_call","tool":"list_pages","status":"completed","result":{"content":[{"type":"text","text":"1 page"}]}}}"#);
+    agent.program_line(r#"{"type":"turn.completed"}"#);
+    agent.program_end(None);
+    assert_eq!(agent.last_error(), Some("MCP tool call requires approval, but approval policy is never"));
+    agent.fail("The service cannot be reached".into());
+    assert_eq!(agent.last_error(), Some("The service cannot be reached"));
+}
+
+#[test]
 fn allowing_a_batch_allows_its_commands_not_the_next_batch() {
     let plugins = Plugins::new(Vec::<String>::new());
     let mut prj = demo_project();

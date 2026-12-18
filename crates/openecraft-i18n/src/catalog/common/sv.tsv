@@ -1,7 +1,9 @@
 # English<TAB>Svenska – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(alla)
 (no entries)	(inga poster)
+(no part)	(ingen artikel)
 (no structure)	(ingen struktur)
+(none)	(ingen)
 (optional)	(valfritt)
 --json needs a JSON object	--json kräver ett JSON-objekt
 3D	3D
@@ -42,6 +44,7 @@ At rest	I vila
 Automatic	Automatisk
 Automation	Automatisering
 Aux	Hjälp
+Average	Medel
 Average illuminance	Medelbelysningsstyrka
 Barrier	Skydd
 Below	Nedanför
@@ -77,6 +80,7 @@ Catalog	Katalog
 Catalog id	Katalog-ID
 Category	Kategori
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Kategori; \" / \" skiljer dess nivåer åt, t.ex. Motorer / Stjärna-triangel
+Centimetre	Centimeter
 Centre point	Centrum
 Centred	Centrerad
 Certificates	Certifikat
@@ -120,6 +124,7 @@ Connecting…	Ansluter…
 Connection class	Förbindelseklass
 Connection class {} already exists	Förbindelseklassen {} finns redan
 Connection point	Anslutningspunkt
+Connection point {}	Anslutningspunkt {}
 Connection points	Anslutningspunkter
 Connections	Förbindelser
 Connector	Kontaktdon
@@ -162,6 +167,7 @@ Daylight factor	Dagsljusfaktor
 Default value	Standardvärde
 Degree of protection	Kapslingsklass
 Delete	Ta bort
+Density	Densitet
 Deny	Neka
 Depth	Djup
 Descending	Fallande
@@ -184,6 +190,7 @@ Diode	Diod
 Direction	Riktning
 Discard	Ignorera
 Discard changes	Släng ändringarna
+Discard the unsaved changes of {}?	Vill du ignorera de osparade ändringarna i {}?
 Disconnector, main switch	Frånskiljare, huvudbrytare
 Display	Visning
 Document	Dokument
@@ -286,6 +293,7 @@ Illuminance of the walls	Belysningsstyrka på väggarna
 Image	Bild
 Import	Import
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Importerar en PLC-hårdvarukonfiguration från AutomationML (t.ex. exporterad från TIA Portal): stationer, moduler, adresser, subnät, portanslutningar och variabelkommentarer
+Inch	Tum
 Incomplete	Ofullständig
 Input	Ingång
 Insert after this page (default: at the end)	Infoga efter den här sidan (standard: i slutet)
@@ -337,6 +345,7 @@ Length	Längd
 Letter-code class	Bokstavskodsklass
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Bokstäverna A till Z, fler godtagna koder efter | (QA|FC); tomt: symbolernas bokstäver
 Level	Nivå
+Library items	Biblioteksobjekt
 Lifecycle	Livscykel
 Light	Ljust
 Light distribution	Ljusfördelning
@@ -375,6 +384,7 @@ Maintenance factor	Underhållsfaktor
 Manufacturer	Tillverkare
 Manufacturers	Tillverkare
 Manufacturing	Tillverkning
+Markers	Märkningar
 Marking	Märkning
 Match case	Matcha versaler/gemener
 Material	Material
@@ -382,6 +392,8 @@ Measured at the origin	Uppmätt vid matningspunkten
 Median {} %	Median {} %
 Medium	Medium
 Metal carriers meeting at a node are connected	Metalliska kabelbärare som möts vid en nod är förbundna
+Metre	Meter
+Millimetre	Millimeter
 Minimum digits of the counter (leading zeros)	Minsta antal siffror i räknaren (inledande nollor)
 Missing parameter: {}	Parameter saknas: {}
 Missing value for --{}	Värde saknas för --{}
@@ -432,6 +444,7 @@ No item with id {}	Inget objekt med ID {}
 No item {}	Inget objekt {}
 No items to save in {}	Inga objekt att spara i {}
 No labeling scheme named {}	Inget märkningsschema med namnet {}
+No layer {}	Inget lager {}
 No machine {}	Ingen maskin {}
 No macro named {}	Inget makro med namnet {}
 No observer {}	Ingen observatör {}
@@ -498,6 +511,7 @@ Off	Av
 On	På
 Only rows containing this text	Endast rader som innehåller den här texten
 Only web and e-mail addresses (http, https, mailto) are links	Endast webb- och e-postadresser (http, https, mailto) är länkar
+Open the dialogs again that were open at exit in the reopened project	Öppna dialogrutorna som var öppna vid avslut igen i det återöppnade projektet
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft levereras utan garanti. Dess beräkningar och kontroller stöder projekteringen; en kvalificerad person måste kontrollera resultaten mot gällande standarder och föreskrifter.
 Operating pressure	Drifttryck
@@ -520,6 +534,7 @@ PLC	PLC
 PLC address {} used on several cards: {}	PLC-adress {} används på flera kort: {}
 PLC address {} used {} times on card {}	PLC-adress {} används {} gånger på kort {}
 PLC card	PLC-kort
+PLC channels	PLC-kanaler
 PV array	Solcellsfält
 PVC (70 °C)	PVC (70 °C)
 Packaging quantity	Förpackningsantal
@@ -595,6 +610,7 @@ Previous page	Föregående sida
 Price	Pris
 Price unit	Prisenhet
 Privacy	Integritet
+Problem	Problem
 Problems	Problem
 Process engineering	Processteknik
 Product	Produkt
@@ -758,7 +774,6 @@ Stand-offs	Distanser
 Standard	Standard
 Standards	Standarder
 Start	Start
-Start page	Startsida
 Started	Påbörjad
 State	Tillstånd
 Status	Status
@@ -805,6 +820,7 @@ Texts	Texter
 The PLC plugin is switched off	PLC-pluginet är avstängt
 The change could not be made an undo step and was not made	Ändringen kunde inte bli ett ångra-steg och gjordes inte
 The doors shown closed (otherwise they are left out and the inside shows)	Dörrarna visas stängda (annars utelämnas de och insidan syns)
+The first {} of {} rows	De första {} av {} rader
 The freestanding PV array {} stands outside the plot boundary	Det markmonterade solcellsfältet {} står utanför tomtgränsen
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Bländningen värderas vid antagna sittplatser: i ett rutnät, sittande, med blicken längs rummets båda axlar
 The glare rating UGR {} is above its limit of {}	Bländningsvärderingen UGR {} ligger över sitt gränsvärde på {}
@@ -859,6 +875,7 @@ Unknown face: {}	Okänd yta: {}
 Unknown field: {}	Okänt fält: {}
 Unknown format: {}	Okänt format: {}
 Unknown function definition: {}	Okänd funktionsdefinition: {}
+Unknown kind of library item: {} (kinds: {})	Okänd typ av biblioteksobjekt: {} (typer: {})
 Unknown language: {}	Okänt språk: {}
 Unknown macro box	Okänd makroruta
 Unknown node: {}	Okänd nod: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Okänd parameter: {}
 Unknown part: {}	Okänd artikel: {}
 Unknown property: {}	Okänd egenskap: {}
 Unknown report scheme: {}	Okänt rapportschema: {}
+Unknown report step: {}	Okänt rapportsteg: {}
 Unknown report: {}	Okänd rapport: {}
 Unknown scheme: {}	Okänt schema: {}
 Unknown segment	Okänt segment
@@ -931,6 +949,7 @@ page {}	sida {}
 pcs	st.
 portrait	stående
 rejected	avvisad
+removed	borttagen
 right	höger
 spare	reserv
 strip {} mm, {}	skala {} mm, {}
@@ -949,6 +968,7 @@ yes	ja
 {} is missing at this revision	{} saknas i denna revision
 {} is not a PNG or JPEG image	{} är inte en PNG- eller JPEG-bild
 {} is not defined	{} är inte definierad
+{} is used by: {}	{} används av: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, jämnhet {}
 {} mm	{} mm

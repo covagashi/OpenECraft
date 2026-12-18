@@ -11,6 +11,7 @@ use openecraft_core::potentials::Palette;
 use openecraft_core::analysis::Analysis;
 use openecraft_core::wiring::{self, Mark, Order, Status, Step};
 use crate::session::Session;
+use crate::style::WORKBENCH_TARGET;
 use openecraft_core::engine::TypedOp;
 use egui::{vec2, Color32, RichText, Stroke};
 
@@ -90,20 +91,143 @@ pub struct WiringUi {
     pub export: bool,
 }
 
-/// Larger controls for touch screens.
-fn touch_spacing(ui: &mut egui::Ui) {
-    let s = ui.spacing_mut();
-    s.interact_size.y = 40.0;
-    s.button_padding = vec2(12.0, 8.0);
-    s.item_spacing = vec2(8.0, 8.0);
+/// Visual state for workshop checklist rows and hero badges.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) enum StepBadge {
+    Open,
+    Done,
+    Changed,
+    Problem,
 }
 
-fn icon(s: Status) -> (&'static str, Color32) {
+/// Touch status button drawn with crisp vector icons instead of Unicode symbols.
+pub(crate) fn status_button(ui: &mut egui::Ui, badge: StepBadge, tip: &str) -> egui::Response {
+    let dark = ui.visuals().dark_mode;
+    let s = crate::style::tones(ui.visuals());
+    let c = crate::style::colors(dark);
+    let (bg, fg) = match badge {
+        StepBadge::Open => (ui.visuals().widgets.inactive.weak_bg_fill, ui.visuals().weak_text_color()),
+        StepBadge::Done => (s.ok_bg, c.ok),
+        StepBadge::Changed => (s.warning_bg, c.warning),
+        StepBadge::Problem => (s.error_bg, c.error),
+    };
+    let (rect, resp) = ui.allocate_exact_size(egui::Vec2::splat(WORKBENCH_TARGET), egui::Sense::click());
+    let stroke = if resp.hovered() { Stroke::new(1.5, fg) } else { Stroke::new(1.0, s.card_border) };
+    ui.painter().rect_filled(rect, egui::CornerRadius::same(8), bg);
+    ui.painter().rect_stroke(rect, egui::CornerRadius::same(8), stroke, egui::StrokeKind::Inside);
+    let inner = rect.shrink(12.0);
+    match badge {
+        StepBadge::Open => {
+            ui.painter().rect_stroke(inner.shrink(1.0), egui::CornerRadius::same(4), Stroke::new(2.0, fg), egui::StrokeKind::Inside);
+        }
+        StepBadge::Done => icons::paint(ui.painter(), inner, Icon::Check, fg),
+        StepBadge::Changed => icons::paint(ui.painter(), inner, Icon::Rotate, fg),
+        StepBadge::Problem => icons::paint(ui.painter(), inner, Icon::Warning, fg),
+    }
+    let enabled = ui.is_enabled();
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, enabled, tip));
+    resp.on_hover_text(tip)
+}
+
+/// Tonal status pill for the current step hero card.
+pub(crate) fn status_pill(ui: &mut egui::Ui, badge: StepBadge, label: &str) {
+    let dark = ui.visuals().dark_mode;
+    let s = crate::style::tones(ui.visuals());
+    let c = crate::style::colors(dark);
+    let (bg, fg, icon) = match badge {
+        StepBadge::Open => (s.header, ui.visuals().weak_text_color(), None),
+        StepBadge::Done => (s.ok_bg, c.ok, Some(Icon::Check)),
+        StepBadge::Changed => (s.warning_bg, c.warning, Some(Icon::Rotate)),
+        StepBadge::Problem => (s.error_bg, c.error, Some(Icon::Warning)),
+    };
+    egui::Frame::new()
+        .fill(bg)
+        .stroke(Stroke::new(1.0, fg))
+        .corner_radius(egui::CornerRadius::same(10))
+        .inner_margin(egui::Margin::symmetric(8, 3))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 4.0;
+                if let Some(icon) = icon {
+                    let (r, _) = ui.allocate_exact_size(vec2(14.0, 14.0), egui::Sense::hover());
+                    icons::paint(ui.painter(), r, icon, fg);
+                }
+                ui.label(RichText::new(label).strong().color(fg));
+            });
+        });
+}
+
+/// The main button of the workbench ("Wired" / "Mounted").
+pub(crate) fn primary_ok_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    let s = crate::style::tones(ui.visuals());
+    let (bg, fg) = (s.ok_button, s.ok_button_text);
+    let atom = egui::Atom::paint(vec2(16.0, 16.0), move |ui, args| icons::paint(ui.painter(), args.rect, Icon::Check, fg));
+    ui.add(
+        egui::Button::new((atom, RichText::new(label).strong().color(fg)))
+            .fill(bg)
+            .stroke(Stroke::NONE)
+            .corner_radius(egui::CornerRadius::same(8))
+            .min_size(vec2(110.0, WORKBENCH_TARGET)),
+    )
+}
+
+/// Touch-sized icon + text button for secondary workshop actions.
+pub(crate) fn touch_icon_button(ui: &mut egui::Ui, icon: Icon, label: &str, tint: Option<Color32>) -> egui::Response {
+    let color = tint.unwrap_or_else(|| ui.visuals().text_color());
+    let atom = egui::Atom::paint(vec2(16.0, 16.0), move |ui, args| icons::paint(ui.painter(), args.rect, icon, color));
+    let btn = egui::Button::new((atom, RichText::new(label).strong().color(color)))
+        .corner_radius(egui::CornerRadius::same(8))
+        .min_size(vec2(0.0, WORKBENCH_TARGET));
+    ui.add(btn)
+}
+
+/// Touch-sized navigation icon button (Previous / Next).
+pub(crate) fn touch_nav_button(ui: &mut egui::Ui, icon: Icon, tip: &str) -> egui::Response {
+    let color = ui.visuals().text_color();
+    let atom = egui::Atom::paint(vec2(16.0, 16.0), move |ui, args| icons::paint(ui.painter(), args.rect, icon, color));
+    ui.add(
+        egui::Button::new(atom)
+            .corner_radius(egui::CornerRadius::same(8))
+            .min_size(egui::Vec2::splat(WORKBENCH_TARGET)),
+    )
+    .on_hover_text(tip)
+}
+
+/// Prominent accented tonal hero card for the active workshop step.
+pub(crate) fn hero_card<R>(ui: &mut egui::Ui, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
+    let s = crate::style::tones(ui.visuals());
+    egui::Frame::new()
+        .fill(s.card)
+        .stroke(Stroke::new(1.5, s.accent_fg))
+        .corner_radius(egui::CornerRadius::same(10))
+        .inner_margin(egui::Margin::same(12))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            body(ui)
+        })
+        .inner
+}
+
+/// Compact metric chip for workshop step details (replaces vertical separators in wrapped rows).
+pub(crate) fn metric_chip(ui: &mut egui::Ui, text: &str, strong: bool) {
+    let s = crate::style::tones(ui.visuals());
+    egui::Frame::new()
+        .fill(s.header)
+        .stroke(Stroke::new(1.0, s.card_border))
+        .corner_radius(egui::CornerRadius::same(6))
+        .inner_margin(egui::Margin::symmetric(8, 3))
+        .show(ui, |ui| {
+            let rt = if strong { RichText::new(text).strong() } else { RichText::new(text) };
+            ui.label(rt);
+        });
+}
+
+fn badge_of(s: Status) -> StepBadge {
     match s {
-        Status::Open => ("☐", Color32::GRAY),
-        Status::Done => ("✔", Color32::from_rgb(50, 170, 80)),
-        Status::Changed => ("⟳", crate::style::warning()),
-        Status::Problem => ("⚠", crate::style::error()),
+        Status::Open => StepBadge::Open,
+        Status::Done => StepBadge::Done,
+        Status::Changed => StepBadge::Changed,
+        Status::Problem => StepBadge::Problem,
     }
 }
 
@@ -213,44 +337,58 @@ impl WiringUi {
     /// Progress, filters and the checklist (left side); gives the clicks that change the
     /// project.
     pub fn checklist(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Vec<Action> {
-        touch_spacing(ui);
+        crate::style::workbench(ui.spacing_mut());
         let mut actions = Vec::new();
         let prog = wiring::progress(prj, &an.wiring, self.enclosure);
         ui.add_space(4.0);
-        ui.heading(tr("Wiring"));
-        ui.add(
-            egui::ProgressBar::new(prog.fraction())
-                .desired_height(28.0)
-                .text(RichText::new(tr_fmt!("{} of {} wires", prog.done - prog.changed, prog.total)).strong()),
-        );
-        ui.label(tr_fmt!("{} m of {} m wired", format!("{:.1}", prog.length_done / 1000.0), format!("{:.1}", prog.length_total / 1000.0)));
-        if prog.changed > 0 || prog.problems > 0 {
-            ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since wired · {} problems", prog.changed, prog.problems));
-        }
-        ui.separator();
-        let all = tr("All enclosures");
-        let name = |e: Option<usize>| e.and_then(|e| prj.layout.enclosures.get(e)).map(|e| e.name.clone()).unwrap_or_else(|| all.to_string());
-        egui::ComboBox::from_id_salt("wiring_enc").width(ui.available_width()).selected_text(name(self.enclosure)).show_ui(ui, |ui| {
-            ui.selectable_value(&mut self.enclosure, None, all);
-            for (i, e) in prj.layout.enclosures.iter().enumerate() {
-                ui.selectable_value(&mut self.enclosure, Some(i), &e.name);
+        openecraft_ui::ui_kit::card(ui, |ui| {
+            ui.heading(tr("Wiring"));
+            ui.add(
+                egui::ProgressBar::new(prog.fraction())
+                    .desired_height(28.0)
+                    .text(RichText::new(tr_fmt!("{} of {} wires", prog.done - prog.changed, prog.total)).strong()),
+            );
+            ui.label(tr_fmt!("{} m of {} m wired", format!("{:.1}", prog.length_done / 1000.0), format!("{:.1}", prog.length_total / 1000.0)));
+            if prog.changed > 0 || prog.problems > 0 {
+                ui.colored_label(crate::style::warning(), tr_fmt!("{} changed since wired · {} problems", prog.changed, prog.problems));
             }
+            openecraft_ui::ui_kit::hairline(ui);
+            let all = tr("All enclosures");
+            let name = |e: Option<usize>| e.and_then(|e| prj.layout.enclosures.get(e)).map(|e| e.name.clone()).unwrap_or_else(|| all.to_string());
+            egui::ComboBox::from_id_salt("wiring_enc").width(ui.available_width()).selected_text(name(self.enclosure)).show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.enclosure, None, all);
+                for (i, e) in prj.layout.enclosures.iter().enumerate() {
+                    ui.selectable_value(&mut self.enclosure, Some(i), &e.name);
+                }
+            });
+            egui::ComboBox::from_id_salt("wiring_order").width(ui.available_width()).selected_text(self.order.title()).show_ui(ui, |ui| {
+                for o in Order::ALL {
+                    ui.selectable_value(&mut self.order, o, o.title());
+                }
+            });
+            let filters: Vec<(Filter, &str)> = Filter::ALL.into_iter().map(|f| (f, f.title())).collect();
+            openecraft_ui::ui_kit::segmented_tabs(ui, "wiring_filter_tabs", &filters, &mut self.filter);
         });
-        egui::ComboBox::from_id_salt("wiring_order").width(ui.available_width()).selected_text(self.order.title()).show_ui(ui, |ui| {
-            for o in Order::ALL {
-                ui.selectable_value(&mut self.order, o, o.title());
-            }
+        ui.add_space(6.0);
+        // Pin the footer BEFORE the scroll area so Export CSV / Remove old marks are never clipped.
+        let stale = wiring::stale(prj, &an.wiring).len();
+        let footer_frame = egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top: 6, bottom: 2 });
+        egui::Panel::bottom("wiring_checklist_footer").frame(footer_frame).show_separator_line(true).show(ui, |ui| {
+            crate::style::workbench(ui.spacing_mut());
+            ui.horizontal_wrapped(|ui| {
+                if ui.button(tr("Export CSV")).on_hover_text(tr("Checklist with the wiring state")).clicked() {
+                    self.export = true;
+                }
+                if stale > 0 && ui.button(tr_fmt!("Remove {} old marks", stale)).on_hover_text(tr("Marks of wires that no longer exist")).clicked() {
+                    actions.push(Action::RemoveStale);
+                }
+            });
         });
-        ui.horizontal(|ui| {
-            for f in Filter::ALL {
-                ui.selectable_value(&mut self.filter, f, f.title());
-            }
-        });
-        ui.separator();
         let steps = self.steps(prj, an);
         let current = self.current_index(an);
         let mut clicked: Option<usize> = None;
         let mut toggled: Option<usize> = None;
+        let surf = crate::style::tones(ui.visuals());
         egui::ScrollArea::vertical().id_salt("wiring_steps").auto_shrink([false, false]).show(ui, |ui| {
             let shown: Vec<&Step> = steps.iter().filter(|s| self.filter.shows(s.status)).collect();
             if shown.is_empty() {
@@ -258,22 +396,30 @@ impl WiringUi {
             }
             for s in shown {
                 let w = &an.wiring[s.wire];
-                let (sym, color) = icon(s.status);
-                ui.horizontal(|ui| {
-                    let tip = if s.status == Status::Open { tr("Mark as wired") } else { tr("Mark as open") };
-                    if ui.add_sized([44.0, 44.0], egui::Button::new(RichText::new(sym).size(22.0).color(color))).on_hover_text(tip).clicked() {
-                        toggled = Some(s.wire);
-                    }
-                    swatch(ui, Palette::of(prj), &w.color, 14.0);
-                    let mut text = egui::text::LayoutJob::default();
-                    let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
-                    let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
-                    text.append(&format!("{} – {}\n", w.from, w.to), 0.0, strong);
-                    let number = if w.number.is_empty() { String::new() } else { format!("{} · ", w.number) };
-                    text.append(&format!("{number}{} · {} · {:.0} mm", w.color, w.cross_section, w.length), 0.0, weak);
-                    if ui.selectable_label(Some(s.wire) == current, text).clicked() {
-                        clicked = Some(s.wire);
-                    }
+                let selected = Some(s.wire) == current;
+                let frame = egui::Frame::new()
+                    .fill(if selected { surf.accent_soft } else { surf.card })
+                    .stroke(Stroke::new(if selected { 1.5 } else { 1.0 }, if selected { surf.accent_fg } else { surf.card_border }))
+                    .corner_radius(egui::CornerRadius::same(8))
+                    .inner_margin(egui::Margin::symmetric(8, 6));
+                frame.show(ui, |ui| {
+                    ui.set_min_width(ui.available_width());
+                    ui.horizontal(|ui| {
+                        let tip = if s.status == Status::Open { tr("Mark as wired") } else { tr("Mark as open") };
+                        if status_button(ui, badge_of(s.status), tip).clicked() {
+                            toggled = Some(s.wire);
+                        }
+                        swatch(ui, Palette::of(prj), &w.color, 16.0);
+                        let mut text = egui::text::LayoutJob::default();
+                        let strong = egui::TextFormat { font_id: egui::FontId::proportional(16.0), color: ui.visuals().strong_text_color(), ..Default::default() };
+                        let weak = egui::TextFormat { font_id: egui::FontId::proportional(13.0), color: ui.visuals().weak_text_color(), ..Default::default() };
+                        text.append(&format!("{} – {}\n", w.from, w.to), 0.0, strong);
+                        let number = if w.number.is_empty() { String::new() } else { format!("{} · ", w.number) };
+                        text.append(&format!("{number}{} · {} · {:.0} mm", w.color, w.cross_section, w.length), 0.0, weak);
+                        if ui.add(egui::Button::selectable(selected, text).fill(Color32::TRANSPARENT).min_size(vec2(ui.available_width(), WORKBENCH_TARGET))).clicked() {
+                            clicked = Some(s.wire);
+                        }
+                    });
                 });
             }
         });
@@ -285,16 +431,6 @@ impl WiringUi {
         if let Some(i) = clicked {
             self.select(prj, panel, &an.wiring[i]);
         }
-        ui.separator();
-        ui.horizontal_wrapped(|ui| {
-            if ui.button(tr("Export CSV")).on_hover_text(tr("Checklist with the wiring state")).clicked() {
-                self.export = true;
-            }
-            let stale = wiring::stale(prj, &an.wiring).len();
-            if stale > 0 && ui.button(tr_fmt!("Remove {} old marks", stale)).on_hover_text(tr("Marks of wires that no longer exist")).clicked() {
-                actions.push(Action::RemoveStale);
-            }
-        });
         actions
     }
 }
@@ -314,7 +450,7 @@ impl WiringUi {
     /// The current wire under a heading with its actions, above the 3D view; gives the clicks
     /// that change the project.
     pub fn workbench(&mut self, ui: &mut egui::Ui, prj: &Project, an: &Analysis, panel: &mut PanelUi) -> Vec<Action> {
-        touch_spacing(ui);
+        crate::style::workbench(ui.spacing_mut());
         let mut actions = Vec::new();
         let Some(wi) = self.current_index(an) else {
             ui.add_space(8.0);
@@ -329,13 +465,11 @@ impl WiringUi {
         let wire_ends = &an.ends;
         let ends = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| wire_ends.end(prj, at, other, &w.cross_section));
         let twins = [(&w.from, &w.to), (&w.to, &w.from)].map(|(at, other)| wire_ends.twin(prj, at, other));
-        egui::Frame::group(ui.style()).inner_margin(12.0).show(ui, |ui| {
-            ui.set_width(ui.available_width());
+        hero_card(ui, |ui| {
             ui.horizontal(|ui| {
                 swatch(ui, Palette::of(prj), &w.color, ui.text_style_height(&egui::TextStyle::Heading));
                 ui.label(RichText::new(format!("{}  –  {}", w.from, w.to)).heading().strong());
-                let (sym, color) = icon(status);
-                ui.label(RichText::new(format!("{sym} {}", status.title())).color(color));
+                status_pill(ui, badge_of(status), status.title());
                 details_toggle(ui, &mut self.details_hidden);
             });
             if self.details_hidden {
@@ -343,27 +477,21 @@ impl WiringUi {
             }
             ui.horizontal_wrapped(|ui| {
                 if !w.number.is_empty() {
-                    ui.label(tr_fmt!("Wire no. {}", w.number));
-                    ui.separator();
+                    metric_chip(ui, &tr_fmt!("Wire no. {}", w.number), true);
                 }
-                ui.label(format!("{} · {}", w.color, w.cross_section));
-                ui.separator();
-                ui.label(tr_fmt!("Length {} mm", format!("{:.0}", w.length)));
-                ui.separator();
+                metric_chip(ui, &format!("{} · {}", w.color, w.cross_section), false);
+                metric_chip(ui, &tr_fmt!("Length {} mm", format!("{:.0}", w.length)), true);
                 // What the ends get: once where both get the same.
                 let what = |e: &openecraft_core::production::EndTreatment| if e.part().is_empty() { e.describe() } else { format!("{} ({})", e.describe(), e.part()) };
                 match ends {
                     [Some(a), Some(b)] if a == b => {
-                        ui.label(tr_fmt!("Strip {} mm", format!("{:.0}", a.strip)));
-                        ui.separator();
-                        ui.label(what(&a));
-                        ui.separator();
+                        metric_chip(ui, &tr_fmt!("Strip {} mm", format!("{:.0}", a.strip)), false);
+                        metric_chip(ui, &what(&a), false);
                     }
                     _ => {
                         for (at, e) in [(&w.from, ends[0]), (&w.to, ends[1])] {
                             if let Some(e) = e {
-                                ui.label(tr_fmt!("{}: strip {} mm, {}", at, format!("{:.0}", e.strip), what(&e)));
-                                ui.separator();
+                                metric_chip(ui, &tr_fmt!("{}: strip {} mm, {}", at, format!("{:.0}", e.strip), what(&e)), false);
                             }
                         }
                     }
@@ -371,14 +499,12 @@ impl WiringUi {
                 // Wires sharing a twin ferrule are crimped together.
                 for (at, t) in [&w.from, &w.to].into_iter().zip(&twins) {
                     if let Some(t) = t {
-                        ui.label(RichText::new(tr_fmt!("{}: crimp together with the wire to {}", at, t.with)).strong());
-                        ui.separator();
+                        metric_chip(ui, &tr_fmt!("{}: crimp together with the wire to {}", at, t.with), true);
                     }
                 }
-                ui.label(w.routing().to_string());
+                metric_chip(ui, w.routing(), false);
                 if w.net != w.number && !w.net.is_empty() {
-                    ui.separator();
-                    ui.label(tr_fmt!("Potential {}", w.net));
+                    metric_chip(ui, &tr_fmt!("Potential {}", w.net), false);
                 }
             });
             if status == Status::Changed {
@@ -391,26 +517,27 @@ impl WiringUi {
             }
             ui.horizontal_wrapped(|ui| {
                 let mark = |mark: Option<Mark>, note: &str, advance: bool| Action::Mark { wire: wi, key: w.key(), mark, note: note.to_string(), advance };
-                if ui.add(egui::Button::new(tr("✔ Wired")).fill(crate::style::ok())).clicked() {
+                if primary_ok_button(ui, tr("Wired")).clicked() {
                     actions.push(mark(Some(Mark::Done), &self.note, true));
                 }
-                if ui.add(egui::Button::new(tr("⚠ Problem"))).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
+                let warn_color = crate::style::colors(ui.visuals().dark_mode).error;
+                if touch_icon_button(ui, Icon::Warning, tr("Problem"), Some(warn_color)).on_hover_text(tr("Mark as not wirable; describe the problem in the note")).clicked() {
                     actions.push(mark(Some(Mark::Problem), &self.note, true));
                 }
-                if status != Status::Open && ui.add(egui::Button::new(tr("Reset"))).on_hover_text(tr("Mark as open")).clicked() {
+                if status != Status::Open && ui.add(egui::Button::new(tr("Reset")).corner_radius(egui::CornerRadius::same(8)).min_size(vec2(0.0, WORKBENCH_TARGET))).on_hover_text(tr("Mark as open")).clicked() {
                     actions.push(mark(None, "", false));
                 }
                 let steps = self.steps(prj, an);
                 let at = steps.iter().position(|s| s.wire == wi);
                 let n = steps.len();
                 if let Some(at) = at.filter(|_| n > 1) {
-                    if ui.add(egui::Button::new("◀")).on_hover_text(tr("Previous wire")).clicked() {
+                    if touch_nav_button(ui, Icon::ChevronLeft, tr("Previous wire")).clicked() {
                         self.select(prj, panel, &an.wiring[steps[(at + n - 1) % n].wire]);
                     }
-                    if ui.add(egui::Button::new("▶")).on_hover_text(tr("Next wire")).clicked() {
+                    if touch_nav_button(ui, Icon::ChevronRight, tr("Next wire")).clicked() {
                         self.select(prj, panel, &an.wiring[steps[(at + 1) % n].wire]);
                     }
-                    ui.label(format!("{} / {n}", at + 1));
+                    ui.label(RichText::new(format!("{} / {n}", at + 1)).strong());
                 }
             });
             ui.horizontal(|ui| {

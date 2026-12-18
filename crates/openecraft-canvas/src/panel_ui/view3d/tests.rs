@@ -140,3 +140,17 @@ fn a_roof_clicked_is_selected_with_the_point_on_it() {
     ui.pick_3d(&prj, &an, &scene, &camera().0, camera().1, &view, Pos2::new(150.0, 50.0));
     assert!(ui.selected_roof.is_none());
 }
+
+#[test]
+fn the_row_of_view_buttons_and_the_view_cube_do_not_cover_each_other() {
+    let (size, cube) = (vec2(300.0, 28.0), ViewCube::full().size());
+    for width in [320.0, 420.0, 480.0, 600.0, 1200.0] {
+        let rect = Rect::from_min_size(Pos2::new(50.0, 20.0), vec2(width, 600.0));
+        let bar = bar_rect(rect, size, cube);
+        let corner = Rect::from_min_max(Pos2::new(rect.right() - cube.x - 6.0, rect.top()), Pos2::new(rect.right(), rect.top() + 6.0 + cube.y));
+        assert!(!bar.intersects(corner), "{width}: {bar:?} and {corner:?}");
+        assert!(rect.contains_rect(bar), "{width}: all buttons in the view");
+    }
+    let wide = Rect::from_min_size(Pos2::ZERO, vec2(1200.0, 600.0));
+    assert_eq!(bar_rect(wide, size, cube).center().x, 600.0, "in the middle where there is room");
+}

@@ -145,6 +145,15 @@ fn without_a_project_only_files_settings_and_help_run() {
 }
 
 #[test]
+fn synchronize_library_is_a_dialog_beside_the_library_items() {
+    let d = def(Cmd::SyncLibrary);
+    assert!(d.title.ends_with('…') && d.pane.is_none() && d.kind == Kind::Button);
+    assert!(needs_project(Cmd::SyncLibrary));
+    assert_eq!(ribbon::places(Cmd::SyncLibrary), vec!["master_data/library".to_string()]);
+    assert!(ribbon::places(Cmd::LibraryItems).contains(&"master_data/library".to_string()));
+}
+
+#[test]
 fn former_ids_still_name_their_command() {
     assert_eq!(by_id("save_workspace").map(|d| d.cmd), Some(Cmd::SaveWorkspace));
     assert_eq!(by_id("saved_workspaces").map(|d| d.cmd), Some(Cmd::SavedWorkspaces));

@@ -53,7 +53,7 @@ impl App {
             s.planned = planned(&s.w);
         }
         if create {
-            let prj = wizard::project(&s.w, &s.plan, &s.parts);
+            let prj = self.signed(wizard::project(&s.w, &s.plan, &s.parts));
             self.request_replace(ctx, Replace::Project(Box::new(prj), None));
         } else if open && !cancel {
             self.wizard_ui.state = Some(s);

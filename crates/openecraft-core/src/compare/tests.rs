@@ -268,3 +268,15 @@ fn a_connection_class_taken_away_leaves_no_wire_referring_to_it() {
     assert!(cur.connection_classes.is_empty());
     assert!(cur.pages[i].wires[0].class.is_empty());
 }
+
+#[test]
+fn page_types_are_compared_and_taken_over_as_a_whole() {
+    let a = Project::default();
+    let mut b = a.clone();
+    b.page_types.push(crate::model::page_types::PageType { key: "draft".into(), base: "schematic".into(), ..Default::default() });
+    assert_eq!(diff(&a, &b).into_iter().map(|d| d.item).collect::<Vec<_>>(), [Item::Section(Section::PageTypes)]);
+    let mut to = a.clone();
+    take(&mut to, &b, &Item::Section(Section::PageTypes));
+    assert_eq!(to.page_types, b.page_types);
+    assert!(diff(&to, &b).is_empty());
+}

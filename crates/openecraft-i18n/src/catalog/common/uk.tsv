@@ -1,7 +1,9 @@
 # English<TAB>Українська – texts shown by several areas (texts without a line are shown in English). Sorted by the English text: cargo run -p openecraft-i18n --example tidy
 (all)	(усі)
 (no entries)	(немає записів)
+(no part)	(без виробу)
 (no structure)	(без структури)
+(none)	(немає)
 (optional)	(необов’язково)
 --json needs a JSON object	--json потребує об’єкта JSON
 3D	3D
@@ -42,6 +44,7 @@ At rest	У спокої
 Automatic	Автоматично
 Automation	Автоматизація
 Aux	Доп.
+Average	Середнє
 Average illuminance	Середня освітленість
 Barrier	Огородження
 Below	Знизу
@@ -77,6 +80,7 @@ Catalog	Каталог
 Catalog id	Ідентифікатор каталогу
 Category	Категорія
 Category; \" / \" separates its levels, e.g. Motors / Star-delta	Категорія; \" / \" розділяє її рівні, напр. Двигуни / Зірка-трикутник
+Centimetre	Сантиметр
 Centre point	Центр
 Centred	По центру
 Certificates	Сертифікати
@@ -120,6 +124,7 @@ Connecting…	Підключення…
 Connection class	Клас з’єднання
 Connection class {} already exists	Клас з’єднання {} уже існує
 Connection point	Точка підключення
+Connection point {}	Точка підключення {}
 Connection points	Точки підключення
 Connections	З’єднання
 Connector	Роз’єм
@@ -162,6 +167,7 @@ Daylight factor	Коефіцієнт денного світла
 Default value	Значення за замовчуванням
 Degree of protection	Ступінь захисту
 Delete	Видалити
+Density	Густина
 Deny	Заборонити
 Depth	Глибина
 Descending	За спаданням
@@ -184,6 +190,7 @@ Diode	Діод
 Direction	Напрямок
 Discard	Скасувати
 Discard changes	Скасувати зміни
+Discard the unsaved changes of {}?	Відхилити незбережені зміни {}?
 Disconnector, main switch	Роз’єднувач, головний вимикач
 Display	Відображення
 Document	Документ
@@ -286,6 +293,7 @@ Illuminance of the walls	Освітленість стін
 Image	Зображення
 Import	Імпорт
 Imports a PLC hardware configuration from AutomationML (e.g. exported from TIA Portal): stations, modules, addresses, subnets, port connections and tag comments	Імпортує апаратну конфігурацію ПЛК з AutomationML (напр. експортовану з TIA Portal): станції, модулі, адреси, підмережі, з’єднання портів і коментарі змінних
+Inch	Дюйм
 Incomplete	Не завершено
 Input	Вхід
 Insert after this page (default: at the end)	Вставити після цієї сторінки (за замовчуванням: у кінці)
@@ -337,6 +345,7 @@ Length	Довжина
 Letter-code class	Клас літерного коду
 Letters A to Z, further accepted codes after | (QA|FC); empty: the letters of the symbols	Літери від A до Z, інші допустимі коди після | (QA|FC); порожньо: літери символів
 Level	Рівень
+Library items	Елементи бібліотеки
 Lifecycle	Життєвий цикл
 Light	Світла
 Light distribution	Світлорозподіл
@@ -375,6 +384,7 @@ Maintenance factor	Коефіцієнт обслуговування
 Manufacturer	Виробник
 Manufacturers	Виробники
 Manufacturing	Виготовлення
+Markers	Маркери
 Marking	Маркування
 Match case	Враховувати регістр
 Material	Матеріал
@@ -382,6 +392,8 @@ Measured at the origin	Виміряно на вводі
 Median {} %	Медіана {} %
 Medium	Середовище
 Metal carriers meeting at a node are connected	Металеві кабельні конструкції, що сходяться у вузлі, з’єднані
+Metre	Метр
+Millimetre	Міліметр
 Minimum digits of the counter (leading zeros)	Мінімальна кількість цифр лічильника (нулі на початку)
 Missing parameter: {}	Відсутній параметр: {}
 Missing value for --{}	Відсутнє значення для --{}
@@ -432,6 +444,7 @@ No item with id {}	Немає елемента з ідентифікатором
 No item {}	Немає елемента {}
 No items to save in {}	Немає елементів для збереження в {}
 No labeling scheme named {}	Немає схеми маркування з назвою {}
+No layer {}	Немає шару {}
 No machine {}	Немає верстата {}
 No macro named {}	Немає макросу з назвою {}
 No observer {}	Немає спостерігача {}
@@ -498,6 +511,7 @@ Off	Вимк.
 On	Увімк.
 Only rows containing this text	Лише рядки з цим текстом
 Only web and e-mail addresses (http, https, mailto) are links	Посиланнями можуть бути лише веб- і поштові адреси (http, https, mailto)
+Open the dialogs again that were open at exit in the reopened project	Знову відкривати в знову відкритому проєкті діалоги, відкриті під час виходу
 OpenECraft	OpenECraft
 OpenECraft comes without warranty. Its calculations and checks support the planning; a qualified person has to verify the results against the standards and regulations that apply.	OpenECraft надається без гарантій. Його розрахунки та перевірки допомагають у проєктуванні; кваліфікований фахівець має перевірити результати на відповідність чинним стандартам і нормам.
 Operating pressure	Робочий тиск
@@ -520,6 +534,7 @@ PLC	ПЛК
 PLC address {} used on several cards: {}	Адресу ПЛК {} використано на кількох платах: {}
 PLC address {} used {} times on card {}	Адресу ПЛК {} використано {} разів на платі {}
 PLC card	Плата ПЛК
+PLC channels	Канали ПЛК
 PV array	Фотоелектричне поле
 PVC (70 °C)	ПВХ (70 °C)
 Packaging quantity	Кількість в упаковці
@@ -595,6 +610,7 @@ Previous page	Попередня сторінка
 Price	Ціна
 Price unit	Одиниця ціни
 Privacy	Конфіденційність
+Problem	Проблема
 Problems	Проблеми
 Process engineering	Технологія процесів
 Product	Виріб
@@ -758,7 +774,6 @@ Stand-offs	Дистанційні стійки
 Standard	Стандарт
 Standards	Стандарти
 Start	Пуск
-Start page	Початкова сторінка
 Started	Розпочато
 State	Стан
 Status	Стан
@@ -805,6 +820,7 @@ Texts	Тексти
 The PLC plugin is switched off	Плагін ПЛК вимкнено
 The change could not be made an undo step and was not made	Зміну не вдалося зробити кроком скасування, і її не виконано
 The doors shown closed (otherwise they are left out and the inside shows)	Двері показано зачиненими (інакше їх пропущено і видно внутрішність)
+The first {} of {} rows	Перші {} з {} рядків
 The freestanding PV array {} stands outside the plot boundary	Наземне фотоелектричне поле {} стоїть за межею ділянки
 The glare is rated at assumed seats: on a grid, seated, looking along both axes of the room	Засліплення оцінюється на припущених місцях: у сітці, сидячи, дивлячись уздовж обох осей приміщення
 The glare rating UGR {} is above its limit of {}	Оцінка засліплення UGR {} перевищує свою межу {}
@@ -859,6 +875,7 @@ Unknown face: {}	Невідома грань: {}
 Unknown field: {}	Невідоме поле: {}
 Unknown format: {}	Невідомий формат: {}
 Unknown function definition: {}	Невідоме визначення функції: {}
+Unknown kind of library item: {} (kinds: {})	Невідомий вид елемента бібліотеки: {} (види: {})
 Unknown language: {}	Невідома мова: {}
 Unknown macro box	Невідома рамка макросу
 Unknown node: {}	Невідомий вузол: {}
@@ -867,6 +884,7 @@ Unknown parameter: {}	Невідомий параметр: {}
 Unknown part: {}	Невідомий виріб: {}
 Unknown property: {}	Невідома властивість: {}
 Unknown report scheme: {}	Невідома схема звіту: {}
+Unknown report step: {}	Невідомий крок звіту: {}
 Unknown report: {}	Невідомий звіт: {}
 Unknown scheme: {}	Невідома схема: {}
 Unknown segment	Невідомий сегмент
@@ -931,6 +949,7 @@ page {}	сторінка {}
 pcs	шт.
 portrait	книжкова
 rejected	відхилено
+removed	вилучено
 right	праворуч
 spare	резерв
 strip {} mm, {}	зачистити {} мм, {}
@@ -949,6 +968,7 @@ yes	так
 {} is missing at this revision	{} відсутній у цій ревізії
 {} is not a PNG or JPEG image	{} не є зображенням PNG або JPEG
 {} is not defined	{} не визначено
+{} is used by: {}	{} використовується для: {}
 {} lx	{} lx
 {} lx, uniformity {}	{} lx, рівномірність {}
 {} mm	{} мм

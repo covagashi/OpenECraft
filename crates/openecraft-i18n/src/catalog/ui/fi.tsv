@@ -237,6 +237,7 @@ up to {} mm²	enintään {} mm²
 {} × {} mm, {} elements	{} × {} mm, {} elementtiä
 {} × {} mm, {} elements, from the EPLAN macro of the part	{} × {} mm, {} elementtiä, osan EPLAN-makrosta
 {} × {} × {} mm, {} triangles	{} × {} × {} mm, {} kolmiota
+{} – unreadable faces left out: {}	{} – lukukelvottomat pinnat jätetty pois: {}
 {}, {} wires per connection point	{}, {} johtoa liitäntäpistettä kohti
 {}: 2D front view with {} elements assigned to {}	{}: 2D-etunäkymä, jossa {} elementtiä, määritetty kohteeseen {}
 {}: 3D model with {} triangles ({} × {} × {} mm) assigned to {}	{}: 3D-malli, jossa {} kolmiota ({} × {} × {} mm), määritetty kohteeseen {}

@@ -68,7 +68,7 @@ fn random_op(prj: &mut Project, rng: &mut Rng) -> TypedOp {
             }
             2 => {
                 let id = prj.new_id();
-                let page = Page { id, name: "new".into(), ..Default::default() };
+                let page = Page::new(id, "new", "", PageKind::Schematic);
                 Some(TypedOp::Create { at: Place { parent: PROJECT, index: rng.below(prj.pages.len() + 1) }, object: Object::Page(Box::new(page)) })
             }
             3 => TypedOp::delete(prj, some(rng)),

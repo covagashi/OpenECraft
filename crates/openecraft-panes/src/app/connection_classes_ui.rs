@@ -50,14 +50,15 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
     let mut classes = session.prj.connection_classes.clone();
     let own = session.prj.wire_defaults.colors.clone();
     let palette = Palette::new(&own);
-    ui.horizontal_wrapped(|ui| {
-        if icons::text_button(ui, Icon::Plus, tr("New connection class")).clicked() {
-            steps.push(Step::Add);
-        }
+    openecraft_ui::ui_kit::toolbar(ui, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            if icons::text_button(ui, Icon::Plus, tr("New connection class")).clicked() {
+                steps.push(Step::Add);
+            }
+            ui.weak(tr("Wires of a class take its colour, cross-section and wire type unless set on the wire or its connection definition point; the class never connects them."));
+        });
     });
-    ui.weak(tr("Wires of a class take its colour, cross-section and wire type unless set on the wire or its connection definition point; the class never connects them."));
-    ui.separator();
-    egui::ScrollArea::both().auto_shrink([false, true]).show(ui, |ui| {
+    egui::ScrollArea::both().auto_shrink([false, false]).show(ui, |ui| {
         egui::Grid::new("connection_classes").striped(true).num_columns(7).spacing([10.0, 4.0]).show(ui, |ui| {
             for h in [tr("Class"), tr("Colour"), tr("Cross-section"), tr("Wire type"), tr("Description"), tr("Wires"), ""] {
                 ui.label(RichText::new(h).strong());
@@ -78,6 +79,9 @@ pub fn connection_classes_pane(session: &mut Session, ui: &mut egui::Ui) -> Opti
                 ui.end_row();
             }
         });
+        if classes.is_empty() {
+            ui.weak(tr("(no entries)"));
+        }
     });
     let writes = session.prj.writes();
     let mut error = open_classes(session, classes).err();

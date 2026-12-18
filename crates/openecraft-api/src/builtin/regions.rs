@@ -109,7 +109,7 @@ fn devices_inside(symbols: &Symbols, pg: &Page, r: &Region) -> Vec<String> {
     let mut tags: Vec<String> = pg
         .symbols
         .iter()
-        .filter(|s| !s.tag.is_empty() && matches!(symbols.get(&s.sym).map(|d| d.func), Some(Func::Main { .. })) && holds(s.pos))
+        .filter(|s| !s.tag.is_empty() && matches!(symbols.get(&s.sym).map(|d| s.func(&d)), Some(Func::Main { .. })) && holds(s.pos))
         .map(|s| s.tag.clone())
         .collect();
     tags.sort();

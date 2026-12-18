@@ -2,6 +2,8 @@
 
 Terminal strips with multi-level terminals and accessories, plugs, PLC cards with the exchange to PLC programming tools, and the markers for the workshop.
 
+A new terminal joins the strip of the terminal placed or selected last with the next number; without one it starts a new strip with number 1 at the next free tag (`-X2` when `-X1` exists), named by the device tag format of the project.
+
 ## Terminal strip editor
 
 Terminal order (move up / down, sort; `move_terminal` puts a terminal before another, and a new terminal takes its place among its neighbours by designation), renumbering 1 … n,
@@ -48,9 +50,13 @@ level in the project file that is not 1 to 9 (it counts as no level, as 0 does; 
 no whole number up to 255 is left out when the project is saved). A jumper belongs to
 the key of a terminal and bridges exactly the terminals of its keys, also on one level
 across blocks; it follows its terminal to another level unless another symbol keeps the
-old key. In the terminal strip window and the field *Terminal level* a designation with
-levels on its symbols gets the new level on the symbol, any other by the strip, as
-before. Renumbering and copying a block keep its levels under one number, and the
+old key. In the terminal strip window and the field *Terminal level* a terminal whose
+designation another terminal of the schematic has too gets the new level on its own
+symbol, so that terminals placed as `3`, `3`, `3` become the levels of one block one
+by one (a further placement of a terminal is the same terminal); a designation with
+levels on its symbols gets it on the symbol of the row, any other by the strip, as
+before. A designation that has its level from the strip keeps it there: level 1 takes
+it back first. Renumbering and copying a block keep its levels under one number, and the
 revision list names a changed level. A strip placed whole in the panel layout takes the
 length of its blocks after a change of level (`set_terminal`, `set_properties`, `place_symbol`,
 `update_symbol`, the terminal strip window, the properties, the terminals table) and after `set_strip` with `order` or `spares`,
@@ -97,8 +103,9 @@ each, the terminal diagram names both wires of a side.
 
 **Connection point designations** of a terminal (e.g. `a` / `b`, `a` … `d` on the
 terminal with four connection points) are entered in *Properties › Connection points*
-and drawn at the ends of its leads, placed like those of other symbols; the terminal
-number stays the designation in the reports (#796).
+and drawn at the ends of its leads, placed like those of other symbols; the reports and
+lists name a connection point with a designation after the terminal number (`-X1:3:a`),
+one without as before (`-X1:3`) (#796).
 
 ## Plugs
 
