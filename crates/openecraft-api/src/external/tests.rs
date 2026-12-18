@@ -290,7 +290,7 @@ fn rows_of_plugin_reports_lead_to_their_pages_in_the_pdf() {
     // The export asks the plugin like the editor does: its rows are in the PDF, with
     // a link for each row that leads somewhere.
     let args = json!({ "format": "pdf" }).as_object().unwrap().clone();
-    let pdf = crate::output::export_content(&p, &prj, &Args(&args), None).unwrap().text().unwrap();
+    let pdf = openecraft_pdf::pdf::decoded::contents(&crate::output::export_content(&p, &prj, &Args(&args), None).unwrap().text().unwrap());
     assert!(pdf.contains("(Cover sheet) Tj") && pdf.contains("(Gone) Tj"));
     assert_eq!(pdf.matches("/Subtype /Link").count(), 2);
     assert_eq!(log.lock().unwrap().last().unwrap()["method"], "report");

@@ -13,5 +13,9 @@ miniz_oxide = "0.8"
 png = "0.18"
 epaint_default_fonts = "0.37"
 
+[features]
+# The decoder of the page content streams, for the tests of other crates.
+test-support = []
+
 [dev-dependencies]
 openecraft-analysis = { path = "../openecraft-analysis" }

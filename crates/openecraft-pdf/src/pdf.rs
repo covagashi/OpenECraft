@@ -1123,11 +1123,15 @@ fn assemble(pages: Vec<PdfDraw>, sheets: Sheets, pdfa: bool, layers: bool) -> St
                 annots.join(" ")
             ),
         );
-        w.obj(po + 1, &format!("<< /Length {} >>\nstream\n{}\nendstream", d.ops.len(), d.ops));
+        let ops = ascii85(&miniz_oxide::deflate::compress_to_vec_zlib(d.ops.as_bytes(), 6));
+        w.obj(po + 1, &format!("<< /Length {} /Filter [/ASCII85Decode /FlateDecode] >>\nstream\n{ops}\nendstream", ops.len()));
     }
     let names = if attachments.is_empty() { String::new() } else { format!(" /Names << /EmbeddedFiles << /Names [{}] >> >>", attachments.join(" ")) };
     finish(w, next, pdfa, &names, (ocg, &layer_names), &files)
 }
+
+#[cfg(any(test, feature = "test-support"))]
+pub mod decoded;
 
 #[cfg(test)]
 mod tests;

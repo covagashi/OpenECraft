@@ -1,17 +1,19 @@
 use super::*;
+use super::decoded::{contents as plain, from_ascii85};
 use openecraft_core::geom::p;
 use openecraft_core::model::{PageKind, Wire};
 use openecraft_core::plotstyle::OutputMode;
 use openecraft_core::sample::demo_project;
 
 fn document(prj: &Project) -> String {
-    document_with(prj, &openecraft_analysis::builtin_analysis(prj))
+    plain(&document_with(prj, &openecraft_analysis::builtin_analysis(prj)))
 }
+
 
 #[test]
 fn document_structure_is_valid() {
     let prj = demo_project();
-    let pdf = document(&prj);
+    let pdf = document_with(&prj, &openecraft_analysis::builtin_analysis(&prj));
     assert!(pdf.starts_with("%PDF-1.4\n") && pdf.ends_with("%%EOF\n"));
     assert!(pdf.is_ascii());
     // startxref points at the cross reference table, whose offsets point at the objects.
@@ -30,6 +32,17 @@ fn document_structure_is_valid() {
     }
     assert_eq!(pdf.matches("/Type /Page ").count(), prj.pages.len());
     assert_eq!(pdf.matches("/Parent 4 0 R").count(), prj.pages.len(), "one bookmark per page");
+}
+
+#[test]
+fn page_content_streams_are_compressed() {
+    let prj = demo_project();
+    let pdf = document_with(&prj, &openecraft_analysis::builtin_analysis(&prj));
+    assert!(!pdf.contains(" RG ") && !pdf.contains(" Tf "), "no drawing operator is written in clear");
+    assert!(pdf.matches(" /Filter [/ASCII85Decode /FlateDecode] >>\nstream\n").count() >= prj.pages.len());
+    let decoded = plain(&pdf);
+    assert!(decoded.contains(" RG ") && decoded.contains(" Tf "), "the decoded pages draw lines and text");
+    assert!(decoded.len() > 2 * pdf.len(), "the pages shrink: {} of {} bytes", pdf.len(), decoded.len());
 }
 
 #[test]
@@ -119,30 +132,6 @@ fn images_become_xobjects() {
     assert!(!pdf.contains("(alpha.png) Tj"));
 }
 
-/// Decodes ASCII85 up to its end marker `~>`.
-fn from_ascii85(text: &str) -> Vec<u8> {
-    let mut out = Vec::new();
-    let mut group = Vec::new();
-    for c in text[..text.find("~>").unwrap()].bytes() {
-        if c == b'z' && group.is_empty() {
-            out.extend_from_slice(&[0; 4]);
-            continue;
-        }
-        group.push(c - b'!');
-        if group.len() == 5 {
-            let v = group.iter().fold(0u32, |v, d| v * 85 + *d as u32);
-            out.extend_from_slice(&v.to_be_bytes());
-            group.clear();
-        }
-    }
-    if !group.is_empty() {
-        let n = group.len();
-        group.resize(5, 84);
-        let v = group.iter().fold(0u32, |v, d| v * 85 + *d as u32);
-        out.extend_from_slice(&v.to_be_bytes()[..n - 1]);
-    }
-    out
-}
 
 /// The number of the object that contains the first `marker`.
 fn object_with(pdf: &str, marker: &str) -> usize {
@@ -294,12 +283,13 @@ fn plain_export_has_neither_layers_nor_metadata() {
 fn layers_become_optional_content_groups() {
     let mut prj = demo_project();
     prj.pages[0].texts.push(openecraft_core::model::TextItem { layer: "Notes".into(), text: "hello".into(), ..Default::default() });
-    let pdf = export(&prj, Options { pdfa: false, layers: true, ..Default::default() });
+    let pdf = plain(&export(&prj, Options { pdfa: false, layers: true, ..Default::default() }));
     assert!(pdf.starts_with("%PDF-1.5\n"));
     assert!(pdf.contains("/OCProperties << /OCGs [") && pdf.contains("/Type /OCG /Name (Notes)"));
     assert!(pdf.contains("/Type /OCG /Name (Wires)"));
     // Every group the content opens is a property of its page, and every BDC has its EMC.
     assert!(pdf.contains("/Properties << /L0 "));
+    assert!(pdf.matches("/OC /L").count() >= 2, "the pages open their groups");
     assert_eq!(pdf.matches("/OC /L").count(), pdf.matches("BDC").count());
     assert_eq!(pdf.matches("BDC").count(), pdf.matches("EMC\n").count());
 }
@@ -308,7 +298,7 @@ fn layers_become_optional_content_groups() {
 fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
     let mut prj = demo_project();
     prj.info.name = "Pumpe & <Co>".into();
-    let pdf = export(&prj, Options { pdfa: true, layers: true, ..Default::default() });
+    let pdf = plain(&export(&prj, Options { pdfa: true, layers: true, ..Default::default() }));
     assert!(pdf.starts_with("%PDF-1.7\n%"));
     assert!(pdf.contains("<pdfaid:part>3</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>"));
     assert!(pdf.contains("Pumpe &amp; &lt;Co&gt;"));
@@ -318,7 +308,7 @@ fn pdfa_embeds_fonts_and_carries_metadata_and_an_output_intent() {
     // No standard font: everything used is embedded.
     assert!(!pdf.contains("/Type1") && !pdf.contains("/Helvetica"));
     assert!(pdf.contains("/FontFile2 "));
-    assert!(!pdf.contains("/F1 "));
+    assert!(!pdf.contains("/F1 ") && pdf.contains(" Tf "), "the texts are set, none in a standard font");
     // Annotations are printed; no device colour space other than RGB and gray.
     assert!(pdf.matches("/Subtype /Link").count() == pdf.matches("/F 4").count());
     assert!(!pdf.contains("DeviceCMYK"));
@@ -372,7 +362,7 @@ fn pdfa_never_references_notdef() {
     let mut prj = demo_project();
     // No bundled or fallback font has a private use character.
     prj.pages[0].texts.push(openecraft_core::model::TextItem { text: "a\u{e000}b".into(), ..Default::default() });
-    let pdf = export(&prj, Options { pdfa: true, layers: false, ..Default::default() });
+    let pdf = plain(&export(&prj, Options { pdfa: true, layers: false, ..Default::default() }));
     let mut shown = 0;
     for line in pdf.lines().filter(|l| l.contains(" Tj")) {
         for run in line.split('<').skip(1).filter_map(|r| r.split('>').next()) {
@@ -471,13 +461,13 @@ fn the_pdf_applies_the_plot_style_table_and_the_mode() {
     prj.fix_next_id();
     prj.plot_table = Some(openecraft_core::plotstyle::parse(&plot_table()).unwrap());
     let an = openecraft_analysis::builtin_analysis(&prj);
-    let pdf = document_pages_with(&prj, &an, &[0], Default::default());
+    let pdf = plain(&document_pages_with(&prj, &an, &[0], Default::default()));
     assert!(pdf.contains("1.000 0.000 0.000 RG"));
     let plain = Project::default();
     let an = openecraft_analysis::builtin_analysis(&plain);
-    let normal = document_pages_with(&plain, &an, &[0], Default::default());
+    let normal = self::plain(&document_pages_with(&plain, &an, &[0], Default::default()));
     assert!(normal.contains("0.330 0.330 0.330 RG"), "the frame is grey");
-    let bw = document_pages_with(&plain, &an, &[0], Options { output: OutputMode::BlackWhite, ..Default::default() });
+    let bw = self::plain(&document_pages_with(&plain, &an, &[0], Options { output: OutputMode::BlackWhite, ..Default::default() }));
     assert!(!bw.contains("0.330 0.330 0.330 RG"), "the frame turns black");
 }
 
@@ -488,7 +478,7 @@ fn pdf_layers_survive_the_output_mode() {
     prj.fix_next_id();
     let an = openecraft_analysis::builtin_analysis(&prj);
     let options = Options { layers: true, output: OutputMode::BlackWhite, ..Default::default() };
-    let pdf = document_pages_with(&prj, &an, &[0], options);
+    let pdf = plain(&document_pages_with(&prj, &an, &[0], options));
     for name in ["Wires", "Frame"] {
         assert!(pdf.contains(&format!("/Name ({name})")), "{name} group");
     }
@@ -526,7 +516,7 @@ fn the_pdf_of_an_archive_has_the_reports_of_the_host() {
         Ok(t)
     });
     let opts = ArchiveOptions { pdf: Some(document_with), ..Default::default() };
-    let pdf = |bytes: Vec<u8>| String::from_utf8(read_zip(&bytes).unwrap().into_iter().find(|f| f.0 == PDF_FILE).unwrap().1).unwrap();
+    let pdf = |bytes: Vec<u8>| plain(&String::from_utf8(read_zip(&bytes).unwrap().into_iter().find(|f| f.0 == PDF_FILE).unwrap().1).unwrap());
     let with = pdf(archive_with(&prj, &opts, openecraft_analysis::reports::builtin().into_iter().chain(reg.reports).collect()).unwrap());
     assert!(with.contains("(Pump station) Tj") && with.contains("/Subtype /Link"));
     // Without the plugin the page says that its report is missing.
@@ -607,7 +597,7 @@ fn bill_of_materials_tags_link_to_their_main_functions() {
     let bom = openecraft_core::report_blocks::page_table(&prj, &an, 2).unwrap();
     let devices = bom.rows.iter().map(|r| r.join(" ")).collect::<Vec<_>>().join(" ");
     assert!(devices.contains("-X1") && devices.contains("-X9"), "{devices}");
-    let pdf = document_pages(&prj, &an, &[1, 2]);
+    let pdf = plain(&document_pages(&prj, &an, &[1, 2]));
     let links = positioned_links(&pdf);
     // -F1, -S1, -S2, -P1 and -P2; neither the terminal nor the device without a symbol.
     assert_eq!(links.len(), 5, "{links:?}");
@@ -628,7 +618,7 @@ fn device_list_tags_link_to_their_main_functions() {
     let list = openecraft_core::report_blocks::page_table(&prj, &an, 3).unwrap();
     assert!(list.rows.iter().any(|r| r[0] == "-X1"), "the terminal is listed");
     assert!(list.targets.iter().all(Option::is_some), "the rows still jump to their devices in the editor");
-    let pdf = document_pages(&prj, &an, &[1, 3]);
+    let pdf = plain(&document_pages(&prj, &an, &[1, 3]));
     assert_eq!(positioned_links(&pdf).len(), 5);
     // The terminal has no main function: its row links to its page as before.
     assert_eq!(pdf.matches("/Subtype /Link").count(), 6);
@@ -650,7 +640,7 @@ fn a_later_tag_of_a_cell_links_where_the_pdf_draws_it() {
     // -P2, -S1 and -X1 share a part: one cell lists the three.
     prj.devices.get_mut("-S1").unwrap().parts.push(PartRef { number: "GEN.LMP-RD-24".into(), count: 1, total: false });
     let an = openecraft_analysis::checked_analysis(&prj);
-    let pdf = document_pages(&prj, &an, &[1, 2]);
+    let pdf = plain(&document_pages(&prj, &an, &[1, 2]));
     let shown = pdf.split(" Tj").filter_map(|s| s.rsplit_once(" Td (")).find(|(_, t)| t.contains("-S1") && t.starts_with('-') && !t.starts_with("-S1")).expect("a cell with -S1 after another tag");
     let (op, text) = shown;
     let words: Vec<&str> = op.rsplit("BT ").next().unwrap().split(' ').collect();
@@ -683,7 +673,7 @@ fn free_drawings_are_pages_with_their_size_and_bookmark() {
         d.line(p(10.0, 10.0), p(100.0, 10.0), 0.25, Ink::Line, false);
         d.text(p(10.0, 20.0), "500 lx", 3.0, Anchor::Left, VAnchor::Top, Ink::Text);
     };
-    let pdf = drawings("Lighting", &[Drawing { title: "Room 1".into(), size: (210.0, 297.0), draw: &draw }, Drawing { title: "Room 2".into(), size: (297.0, 210.0), draw: &draw }]);
+    let pdf = plain(&drawings("Lighting", &[Drawing { title: "Room 1".into(), size: (210.0, 297.0), draw: &draw }, Drawing { title: "Room 2".into(), size: (297.0, 210.0), draw: &draw }]));
     assert!(pdf.starts_with("%PDF-1.4") && pdf.trim_end().ends_with("%%EOF"));
     assert_eq!(pdf.matches("/Type /Page ").count(), 2);
     assert!(pdf.contains("/MediaBox [0 0 595.28 841.89]") && pdf.contains("/MediaBox [0 0 841.89 595.28]"));

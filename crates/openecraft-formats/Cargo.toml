@@ -21,4 +21,5 @@ openecraft-pdf = { path = "../openecraft-pdf" }
 serde_json = "1"
 
 [dev-dependencies]
+openecraft-pdf = { path = "../openecraft-pdf", features = ["test-support"] }
 openecraft-analysis = { path = "../openecraft-analysis" }

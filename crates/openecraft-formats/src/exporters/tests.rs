@@ -154,7 +154,7 @@ fn the_lighting_report_is_a_pdf_with_a_page_per_room() {
     assert_eq!(all.matches("/Type /Page ").count(), 2);
     assert!(all.contains("/MediaBox [0 0 595.28 841.89]") && all.contains("/Title (Lit rooms)"));
     assert!(all.contains("/Title (Lighting of +R1)") && all.contains("/Title (Lighting of +R2)"));
-    let one = pdf(json!({ "room": "+R1" })).unwrap();
+    let one = openecraft_pdf::pdf::decoded::contents(&pdf(json!({ "room": "+R1" })).unwrap());
     assert_eq!(one.matches("/Type /Page ").count(), 1);
     assert!(one.contains("(Average illuminance) Tj") && one.contains("(GEN.LAMP-CEILING-LED) Tj"));
     assert!(pdf(json!({ "room": "+R9" })).unwrap_err().contains("+R9"));
