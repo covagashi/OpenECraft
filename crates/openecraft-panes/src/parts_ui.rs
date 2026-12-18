@@ -108,6 +108,8 @@ pub struct PartsUi {
     selected: Option<String>,
     /// Parts checked in the tree, for deleting several at once.
     checked_parts: std::collections::BTreeSet<String>,
+    /// The list the parts were checked in.
+    checked_source: Source,
     confirm: Option<Confirm>,
     editor: EditorState,
     select: Option<SelectRequest>,
@@ -136,6 +138,7 @@ impl Default for PartsUi {
             filter: PartFilter::default(),
             selected: None,
             checked_parts: Default::default(),
+            checked_source: Source::Database,
             confirm: None,
             editor: EditorState { front_view: Some(openecraft_core::symlib::front_views()), ..Default::default() },
             select: None,
@@ -346,6 +349,7 @@ impl PartsUi {
                         .inner
                         .on_disabled_hover_text(tr("Open or create a project first"));
                     ui.separator();
+                    self.keep_checked_of_source();
                     let list: &mut Vec<Part> = match self.source {
                         Source::Database => &mut db.parts,
                         Source::Project => &mut prj.parts,
@@ -384,6 +388,7 @@ impl PartsUi {
                 });
             });
             ui.add_space(6.0);
+            self.confirm_bar(ui, db, prj, &mut actions);
             if self.show_server {
                 let selected = self.selected.as_ref().and_then(|n| match self.source {
                     Source::Database => db.get(n).cloned(),
@@ -449,87 +454,115 @@ impl PartsUi {
                 });
             });
         });
-        self.confirm_window(ui, db, prj, &mut actions);
         actions
     }
 
     /// The Extras menu of parts management: import, export, synchronize, reset.
     fn extras_menu(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project, project: bool, actions: &mut Vec<PartsAction>) {
-            ui.menu_button(tr("Extras"), |ui| {
-                if ui.button(tr("Import parts (CSV / JSON)…")).clicked() {
-                    actions.push(PartsAction::Import);
+        ui.menu_button(tr("Extras"), |ui| {
+            if ui.button(tr("Import parts (CSV / JSON)…")).clicked() {
+                actions.push(PartsAction::Import);
+            }
+            let src = match self.source {
+                Source::Database => db.parts.clone(),
+                Source::Project => prj.parts.clone(),
+            };
+            let base = if self.source == Source::Database { "parts_database" } else { "project_parts" };
+            if ui.button(tr("Export as CSV…")).clicked() {
+                actions.push(PartsAction::Export { name: format!("{base}.csv"), filter: ("CSV", "csv"), content: parts::to_csv(&src) });
+            }
+            if ui.button(tr("Export as EPLAN parts XML…")).on_hover_text(tr("For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)")).clicked() {
+                actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml(&src) });
+            }
+            if ui.button(tr("Export as JSON…")).clicked() {
+                let json = serde_json::to_string_pretty(&PartsDb { parts: src }).unwrap_or_default();
+                actions.push(PartsAction::Export { name: format!("{base}.json"), filter: ("JSON", "json"), content: json });
+            }
+            ui.separator();
+            ui.add_enabled_ui(project, |ui| {
+                if ui.button(tr("Synchronize project parts from database")).on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
+                    let n = parts::sync_project_from_db(prj, db);
+                    actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
                 }
-                let src = match self.source {
-                    Source::Database => db.parts.clone(),
-                    Source::Project => prj.parts.clone(),
-                };
-                let base = if self.source == Source::Database { "parts_database" } else { "project_parts" };
-                if ui.button(tr("Export as CSV…")).clicked() {
-                    actions.push(PartsAction::Export { name: format!("{base}.csv"), filter: ("CSV", "csv"), content: parts::to_csv(&src) });
+                if ui.button(tr("Transfer project parts to database")).on_hover_text(tr("Adds parts that only exist in the project to the database")).clicked() {
+                    let n = parts::transfer_project_to_db(prj, db);
+                    actions.push(PartsAction::Message(tr_fmt!("{} parts added to the database", n)));
                 }
-                if ui.button(tr("Export as EPLAN parts XML…")).on_hover_text(tr("For the import into EPLAN parts management (P_ARTICLE_* attributes, texts in en_US)")).clicked() {
-                    actions.push(PartsAction::Export { name: format!("{base}.xml"), filter: ("XML", "xml"), content: openecraft_parts::to_eplan_xml(&src) });
-                }
-                if ui.button(tr("Export as JSON…")).clicked() {
-                    let json = serde_json::to_string_pretty(&PartsDb { parts: src }).unwrap_or_default();
-                    actions.push(PartsAction::Export { name: format!("{base}.json"), filter: ("JSON", "json"), content: json });
-                }
-                ui.separator();
-                ui.add_enabled_ui(project, |ui| {
-                    if ui.button(tr("Synchronize project parts from database")).on_hover_text(tr("Updates the project parts with the current database data")).clicked() {
-                        let n = parts::sync_project_from_db(prj, db);
-                        actions.push(PartsAction::Message(tr_fmt!("{} project parts updated", n)));
-                    }
-                    if ui.button(tr("Transfer project parts to database")).on_hover_text(tr("Adds parts that only exist in the project to the database")).clicked() {
-                        let n = parts::transfer_project_to_db(prj, db);
-                        actions.push(PartsAction::Message(tr_fmt!("{} parts added to the database", n)));
-                    }
-                    if ui.button(tr("Remove unused project parts")).clicked() {
-                        let n = parts::purge_unused(prj);
-                        actions.push(PartsAction::Message(tr_fmt!("{} unused project parts removed", n)));
-                    }
-                });
-                ui.separator();
-                if ui
-                    .button(tr("Refresh example catalog parts (GEN.*)"))
-                    .on_hover_text(tr("Replaces the GEN.* parts in the database with the current example catalog (including models)"))
-                    .clicked()
-                {
-                    let catalog = parts::default_catalog();
-                    let n = catalog.len();
-                    for p in catalog {
-                        db.upsert(p);
-                    }
-                    db.sort();
-                    actions.push(PartsAction::Message(tr_fmt!("{} example catalog parts refreshed", n)));
-                }
-                if self.source == Source::Database
-                    && ui
-                        .button(tr("Reset parts database…"))
-                        .on_hover_text(tr("Drops every part of the database and restores the example catalog, e.g. after importing a huge database"))
-                        .clicked()
-                {
-                    self.confirm = Some(Confirm::ResetDatabase);
-                }
-                if ui.button(tr("Add missing parts of the example catalog")).clicked() {
-                    let mut n = 0;
-                    for p in parts::default_catalog() {
-                        if db.get(&p.number).is_none() {
-                            db.parts.push(p);
-                            n += 1;
-                        }
-                    }
-                    actions.push(PartsAction::Message(tr_fmt!("{} catalog parts added", n)));
+                if ui.button(tr("Remove unused project parts")).clicked() {
+                    let n = parts::purge_unused(prj);
+                    actions.push(PartsAction::Message(tr_fmt!("{} unused project parts removed", n)));
                 }
             });
+            ui.separator();
+            if ui
+                .button(tr("Refresh example catalog parts (GEN.*)"))
+                .on_hover_text(tr("Replaces the GEN.* parts in the database with the current example catalog (including models)"))
+                .clicked()
+            {
+                let catalog = parts::default_catalog();
+                let n = catalog.len();
+                for p in catalog {
+                    db.upsert(p);
+                }
+                db.sort();
+                actions.push(PartsAction::Message(tr_fmt!("{} example catalog parts refreshed", n)));
+            }
+            if self.source == Source::Database
+                && ui
+                    .button(tr("Reset parts database…"))
+                    .on_hover_text(tr("Drops every part of the database and restores the example catalog, e.g. after importing a huge database"))
+                    .clicked()
+            {
+                self.confirm = Some(Confirm::ResetDatabase);
+            }
+            if ui.button(tr("Add missing parts of the example catalog")).clicked() {
+                let mut n = 0;
+                for p in parts::default_catalog() {
+                    if db.get(&p.number).is_none() {
+                        db.parts.push(p);
+                        n += 1;
+                    }
+                }
+                actions.push(PartsAction::Message(tr_fmt!("{} catalog parts added", n)));
+            }
+        });
     }
 
-    /// The confirmation of a destructive parts action (reset, bulk delete).
-    fn confirm_window(&mut self, ui: &egui::Ui, db: &mut PartsDb, prj: &mut Project, actions: &mut Vec<PartsAction>) {
-        if let Some(confirm) = self.confirm {
+    /// Unchecks the parts when the list shown (database or project parts) is another one than the one they were
+    /// checked in, so that a bulk delete only takes parts checked in the list it deletes from.
+    fn keep_checked_of_source(&mut self) {
+        if self.checked_source != self.source {
+            self.checked_parts.clear();
+            self.checked_source = self.source;
+            if self.confirm == Some(Confirm::DeleteChecked) {
+                self.confirm = None;
+            }
+        }
+    }
+
+    /// Deletes the checked parts from the list shown. Returns how many were deleted.
+    fn delete_checked(&mut self, db: &mut PartsDb, prj: &mut Project) -> usize {
+        self.keep_checked_of_source();
+        let list: &mut Vec<Part> = match self.source {
+            Source::Database => &mut db.parts,
+            Source::Project => &mut prj.parts,
+        };
+        let before = list.len();
+        list.retain(|p| !self.checked_parts.contains(&p.number));
+        if self.selected.as_ref().is_some_and(|n| self.checked_parts.contains(n)) {
+            self.selected = None;
+        }
+        self.checked_parts.clear();
+        before - list.len()
+    }
+
+    /// The confirmation of a destructive parts action (reset, bulk delete), drawn in the pane under its toolbar: the
+    /// pane draws on a copy of the project, and a click outside its rect would not make the change an edit
+    /// (`view_may_edit`).
+    fn confirm_bar(&mut self, ui: &mut egui::Ui, db: &mut PartsDb, prj: &mut Project, actions: &mut Vec<PartsAction>) {
+        let Some(confirm) = self.confirm else { return };
         let mut answer = None;
-        egui::Modal::new(egui::Id::unique("confirm_parts")).show(ui.ctx(), |ui| {
-            ui.set_width(400.0);
+        card(ui, |ui| {
             match confirm {
                 Confirm::ResetDatabase => {
                     ui.label(tr_fmt!("Reset the parts database? Its {} parts are dropped and the example catalog is restored.", db.parts.len()));
@@ -537,10 +570,12 @@ impl PartsUi {
                 }
                 Confirm::DeleteChecked => {
                     ui.label(tr_fmt!("Delete the {} checked parts?", self.checked_parts.len()));
-                    ui.weak(tr("This cannot be undone."));
+                    // Project parts are an edit of the project, which Undo takes back.
+                    if self.source == Source::Database {
+                        ui.weak(tr("This cannot be undone."));
+                    }
                 }
             }
-            ui.add_space(8.0);
             ui.horizontal(|ui| {
                 let label = match confirm {
                     Confirm::ResetDatabase => tr("Reset database"),
@@ -554,32 +589,23 @@ impl PartsUi {
                 }
             });
         });
-        if let Some(yes) = answer {
-            self.confirm = None;
-            if yes {
-                match confirm {
-                    Confirm::ResetDatabase => {
-                        let before = db.reset();
-                        self.selected = None;
-                        self.checked_parts.clear();
-                        actions.push(PartsAction::Message(tr_fmt!("Parts database reset: {} parts dropped, {} example catalog parts restored", before, db.parts.len())));
-                    }
-                    Confirm::DeleteChecked => {
-                        let list: &mut Vec<Part> = match self.source {
-                            Source::Database => &mut db.parts,
-                            Source::Project => &mut prj.parts,
-                        };
-                        let before = list.len();
-                        list.retain(|p| !self.checked_parts.contains(&p.number));
-                        if self.selected.as_ref().is_some_and(|n| self.checked_parts.contains(n)) {
-                            self.selected = None;
-                        }
-                        actions.push(PartsAction::Message(tr_fmt!("{} parts deleted", before - list.len())));
-                        self.checked_parts.clear();
-                    }
-                }
-            }
+        ui.add_space(6.0);
+        let Some(yes) = answer else { return };
+        self.confirm = None;
+        if !yes {
+            return;
         }
+        match confirm {
+            Confirm::ResetDatabase => {
+                let before = db.reset();
+                self.selected = None;
+                self.checked_parts.clear();
+                actions.push(PartsAction::Message(tr_fmt!("Parts database reset: {} parts dropped, {} example catalog parts restored", before, db.parts.len())));
+            }
+            Confirm::DeleteChecked => {
+                let n = self.delete_checked(db, prj);
+                actions.push(PartsAction::Message(tr_fmt!("{} parts deleted", n)));
+            }
         }
     }
 

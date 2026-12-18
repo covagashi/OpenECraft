@@ -130,3 +130,64 @@ fn part_selection_stays_on_a_small_screen() {
     }
     assert!(screen.expand(0.5).contains_rect(rect) && rect.width() <= screen.width() * 0.95 + 1.0, "{rect:?} on {screen:?}");
 }
+
+#[test]
+fn checked_parts_are_deleted_only_from_the_list_they_were_checked_in() {
+    let mut prj = demo_project();
+    let mut db = PartsDb::default();
+    let part = Part { number: "TEST.CHECKED".into(), ..Default::default() };
+    db.parts.push(part.clone());
+    prj.parts.push(part);
+    let mut ui = PartsUi::default();
+    // Checked in the database's list, then the project's parts are shown: nothing of them is deleted (#1024).
+    ui.checked_parts.insert("TEST.CHECKED".into());
+    ui.confirm = Some(Confirm::DeleteChecked);
+    ui.source = Source::Project;
+    let (in_db, in_prj) = (db.parts.len(), prj.parts.len());
+    assert_eq!(ui.delete_checked(&mut db, &mut prj), 0);
+    assert_eq!((db.parts.len(), prj.parts.len()), (in_db, in_prj));
+    assert!(ui.checked_parts.is_empty() && ui.confirm.is_none());
+    // Checked in the project's list, the part goes from there only.
+    ui.checked_parts.insert("TEST.CHECKED".into());
+    ui.selected = Some("TEST.CHECKED".into());
+    assert_eq!(ui.delete_checked(&mut db, &mut prj), 1);
+    assert!(prj.parts.iter().all(|p| p.number != "TEST.CHECKED") && db.get("TEST.CHECKED").is_some());
+    assert!(ui.selected.is_none() && ui.checked_parts.is_empty());
+}
+
+/// The middle of the text `text` drawn in `shapes`.
+fn text_at(shapes: &[egui::epaint::ClippedShape], text: &str) -> Option<egui::Pos2> {
+    fn find(shape: &egui::Shape, text: &str) -> Option<egui::Pos2> {
+        match shape {
+            egui::Shape::Text(t) if t.galley.text() == text => Some(t.pos + t.galley.rect.center().to_vec2()),
+            egui::Shape::Vec(v) => v.iter().find_map(|s| find(s, text)),
+            _ => None,
+        }
+    }
+    shapes.iter().find_map(|c| find(&c.shape, text))
+}
+
+#[test]
+fn the_confirmation_of_a_bulk_delete_is_drawn_in_the_pane() {
+    // The pane draws on a copy of the project; a click outside its rect is no edit (`view_may_edit`), so a
+    // confirmation centred on the screen would leave the deletion of project parts on the copy (#1024).
+    let (mut prj, mut db) = (demo_project(), PartsDb::default());
+    let mut parts_ui = PartsUi::default();
+    parts_ui.checked_parts.extend(db.parts.iter().take(2).map(|p| p.number.clone()));
+    parts_ui.confirm = Some(Confirm::DeleteChecked);
+    let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, vec2(1400., 900.));
+    let pane = egui::Rect::from_min_max(egui::pos2(950., 0.), egui::pos2(1400., 900.));
+    let ctx = egui::Context::default();
+    let mut at = None;
+    for _ in 0..3 {
+        let input = egui::RawInput { screen_rect: Some(screen), ..Default::default() };
+        let out = ctx.run_ui(input, |ui| {
+            ui.scope_builder(egui::UiBuilder::new().max_rect(pane), |ui| {
+                parts_ui.manager(ui, &mut db, &mut prj, None);
+            });
+        });
+        at = text_at(&out.shapes, "Delete the 2 checked parts?");
+    }
+    let at = at.expect("confirmation shown");
+    assert!(pane.contains(at), "{at:?} outside {pane:?}");
+}
